@@ -264,13 +264,13 @@ test('a static Astro site is still static', async () => {
   assert.equal(app.startCommand, null, 'Caddy supplies the start command for a static site');
 });
 
-test('an explicit start command in orchard.json retires the detected entry', async () => {
+test('an explicit start command in espalier.json retires the detected entry', async () => {
   const { paths, read } = repo({
     'package.json': pkg({
       dependencies: { '@sveltejs/adapter-node': '^5' },
       devDependencies: { '@sveltejs/kit': '^2' }
     }),
-    'orchard.json': JSON.stringify({ startCommand: 'node ./custom.js' })
+    'espalier.json': JSON.stringify({ startCommand: 'node ./custom.js' })
   });
   const { apps } = await detectApps(paths, read);
   const app = primaryApp(apps)!;
@@ -552,9 +552,9 @@ test('a subdirectory app outside a workspace keeps plain commands', async () => 
   assert.equal(fe.outputDirectory, 'dist');
 });
 
-test('orchard.json overrides detection for the app it names', async () => {
+test('espalier.json overrides detection for the app it names', async () => {
   const { paths, read } = repo({
-    'orchard.json': JSON.stringify({
+    'espalier.json': JSON.stringify({
       rootDirectory: 'apps/web',
       buildCommand: 'make bundle',
       outputDirectory: 'public'
@@ -580,9 +580,9 @@ test('orchard.json overrides detection for the app it names', async () => {
   assert.equal(api.buildCommand, 'pnpm --filter @acme/api build', 'other apps are untouched');
 });
 
-test('orchard.json without a rootDirectory applies to the repo root app', async () => {
+test('espalier.json without a rootDirectory applies to the repo root app', async () => {
   const { paths, read } = repo({
-    'orchard.json': JSON.stringify({ outputDirectory: 'site', port: 8081 }),
+    'espalier.json': JSON.stringify({ outputDirectory: 'site', port: 8081 }),
     'package.json': pkg({ scripts: { build: 'vite build' }, devDependencies: { vite: '^5' } }),
     'vite.config.ts': 'export default {}'
   });
@@ -592,7 +592,7 @@ test('orchard.json without a rootDirectory applies to the repo root app', async 
   assert.equal(root.port, 8081);
 });
 
-test('a malformed or hostile orchard.json is ignored rather than trusted', async () => {
+test('a malformed or hostile espalier.json is ignored rather than trusted', async () => {
   assert.equal(parseRepoConfig('{ not json'), null);
   assert.equal(parseRepoConfig(''), null);
   assert.equal(parseRepoConfig('null'), null);

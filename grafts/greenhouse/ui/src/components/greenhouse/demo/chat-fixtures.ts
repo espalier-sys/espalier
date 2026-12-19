@@ -12,7 +12,7 @@ const SEB = { id: 'user-seb', name: 'Seb' };
 const ALEX = { id: 'user-alex', name: 'Alex Rivera' };
 const SAM = { id: 'user-sam', name: 'Sam Okafor' };
 
-const MARKDOWN = `The redirect loop comes from the session cookie being scoped to \`app.orchard.my\` while the login callback lands on \`orchard.my\`. I scoped it to the parent domain and added a regression test.
+const MARKDOWN = `The redirect loop comes from the session cookie being scoped to \`app.espalier.my\` while the login callback lands on \`espalier.my\`. I scoped it to the parent domain and added a regression test.
 
 Two things changed:
 
@@ -30,7 +30,7 @@ function sessions(): ChatSession[] {
     {
       id: 'ses_login',
       title: 'Fix the login redirect loop',
-      directory: '/persist/home/.worktrees/orchard/fix-login',
+      directory: '/persist/home/.worktrees/espalier/fix-login',
       repo: 'fix-login',
       pending: false,
       createdAt: BASE,
@@ -39,8 +39,8 @@ function sessions(): ChatSession[] {
     {
       id: 'ses_dark',
       title: 'Dark mode for the billing page',
-      directory: '/persist/home/orchard',
-      repo: 'orchard',
+      directory: '/persist/home/espalier',
+      repo: 'espalier',
       pending: false,
       createdAt: BASE - 3_600_000,
       updatedAt: BASE - 3_600_000
@@ -53,7 +53,7 @@ function entries(): ChatEntry[] {
     {
       kind: 'user',
       key: 'u1',
-      text: 'Logging in on app.orchard.my bounces me back to the login page forever. Can you find out why and fix it?',
+      text: 'Logging in on app.espalier.my bounces me back to the login page forever. Can you find out why and fix it?',
       time: BASE,
       messageID: 'msg_u1'
     },
@@ -86,10 +86,10 @@ function entries(): ChatEntry[] {
       time: BASE + 11000,
       id: 'prt_2',
       name: 'Read',
-      input: { file_path: '/persist/home/orchard/apps/server/src/auth/auth.controller.ts' },
+      input: { file_path: '/persist/home/espalier/apps/server/src/auth/auth.controller.ts' },
       output: null,
       summary: 'auth.controller.ts',
-      title: '/persist/home/orchard/apps/server/src/auth/auth.controller.ts',
+      title: '/persist/home/espalier/apps/server/src/auth/auth.controller.ts',
       diff: null,
       status: 'completed',
       failed: false,
@@ -102,14 +102,14 @@ function entries(): ChatEntry[] {
       id: 'prt_3',
       name: 'Edit',
       input: {
-        file_path: '/persist/home/orchard/apps/server/src/auth/auth.controller.ts',
+        file_path: '/persist/home/espalier/apps/server/src/auth/auth.controller.ts',
         old_string: "res.cookie('session', token, { sameSite: 'lax' });",
         new_string:
           "res.cookie('session', token, {\n  domain: env.COOKIE_DOMAIN,\n  sameSite: 'lax'\n});"
       },
       output: null,
       summary: 'auth.controller.ts',
-      title: '/persist/home/orchard/apps/server/src/auth/auth.controller.ts',
+      title: '/persist/home/espalier/apps/server/src/auth/auth.controller.ts',
       diff: { add: 4, del: 1 },
       status: 'completed',
       failed: false,
@@ -184,13 +184,13 @@ function entries(): ChatEntry[] {
       id: 'prt_6',
       name: 'Write',
       input: {
-        file_path: '/persist/home/orchard/apps/server/src/auth/return-to.ts',
+        file_path: '/persist/home/espalier/apps/server/src/auth/return-to.ts',
         content:
           'export function safeReturnTo(value: string) {\n  return value.startsWith("/") ? value : "/";\n}\n'
       },
       output: null,
       summary: 'return-to.ts',
-      title: '/persist/home/orchard/apps/server/src/auth/return-to.ts',
+      title: '/persist/home/espalier/apps/server/src/auth/return-to.ts',
       diff: { add: 3, del: 0 },
       status: 'error',
       failed: true,
@@ -227,7 +227,7 @@ function comments(): ChatComment[] {
     {
       id: 'c1',
       author: SAM,
-      body: 'Heads up, the staging cookie domain is .staging.orchard.my, not the apex.',
+      body: 'Heads up, the staging cookie domain is .staging.espalier.my, not the apex.',
       createdAt: BASE + 120_000,
       sessionId: 'ses_login'
     },
@@ -453,8 +453,8 @@ function longEntries(): ChatEntry[] {
       't9',
       T4 + 5000,
       'Bash',
-      { command: 'orchard deploy --env staging' },
-      'orchard deploy --env staging',
+      { command: 'espalier deploy --env staging' },
+      'espalier deploy --env staging',
       { status: 'error', failed: true, output: 'error: no staging environment linked' }
     ),
     {
@@ -508,7 +508,7 @@ export function longStore(): ChatSessionStore {
   return store;
 }
 
-const DIR = '/persist/home/.worktrees/orchard/fix-login';
+const DIR = '/persist/home/.worktrees/espalier/fix-login';
 
 export function seedRequests(store: ChatSessionStore, kind: 'ask' | 'plan') {
   const requests =

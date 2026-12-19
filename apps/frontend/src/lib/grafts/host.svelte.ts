@@ -145,7 +145,7 @@ function safeJson(text: string): unknown {
 }
 
 const IMPORT_ATTEMPTS = 3;
-const RELOAD_KEY = 'orchard:graft-reload-at';
+const RELOAD_KEY = 'espalier:graft-reload-at';
 const RELOAD_WINDOW_MS = 60_000;
 
 async function importEntry(url: string): Promise<Record<string, unknown>> {

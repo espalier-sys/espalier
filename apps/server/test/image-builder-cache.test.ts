@@ -57,7 +57,7 @@ async function createJob(
     BUILDER_SOURCE_CPU_LIMIT: options.sourceCpuLimit,
     DOCKER_REGISTRY_PUSH: 'registry.example.invalid',
     DOCKER_REGISTRY_PULL: 'registry.example.invalid',
-    REGISTRY_PROJECT: 'orchard',
+    REGISTRY_PROJECT: 'espalier',
     REGISTRY_PULL_SECRET_NAME: 'registry-creds',
     REGISTRY_HTTP_HOSTS: 'registry.example.invalid'
   };
@@ -132,9 +132,9 @@ function executeBuilder(
     '-C',
     workspace,
     '-c',
-    'user.name=Orchard Test',
+    'user.name=Espalier Test',
     '-c',
-    'user.email=orchard@example.invalid',
+    'user.email=espalier@example.invalid',
     'commit',
     '--allow-empty',
     '-qm',
@@ -213,11 +213,11 @@ if (exportAt !== -1 && args[exportAt + 1].startsWith('type=local,')) {
   for (const [source, destination] of [
     ['/usr/bin/buildctl-daemonless.sh', join(bin, 'buildctl-daemonless.sh')],
     ['/tmp/buildkitd-env', join(directory, 'buildkitd-env')],
-    ['/tmp/orchard-run', join(directory, 'run')],
-    ['/tmp/orchard-bin', bin],
+    ['/tmp/espalier-run', join(directory, 'run')],
+    ['/tmp/espalier-bin', bin],
     ['/tmp/cache-export.tar', join(directory, 'cache-export.tar')],
     ['/cache/buildkit', cache],
-    ['/orchard-build', meta],
+    ['/espalier-build', meta],
     ['/workspace', workspace],
     ['/output', output]
   ]) {
@@ -338,7 +338,7 @@ for (const daemon of ['ready', 'unavailable', 'absent'] as const) {
       );
       assert.equal(pod.containers[0].args![0].includes('tcp://192.0.2.42:1234'), true);
       assert.equal(
-        generated.job.spec!.template.metadata!.labels!['orchard.my/tenant-key'],
+        generated.job.spec!.template.metadata!.labels!['espalier.my/tenant-key'],
         'test-tenant'
       );
     } else {
@@ -453,7 +453,7 @@ test('daemon fallback without a sidecar keeps direct push and external cache', a
 for (const scenario of ['preinstalled', 'install', 'unavailable', 'pull-failure'] as const) {
   test(`source checkout preserves best-effort LFS behavior when ${scenario}`, async (t) => {
     const generated = await createJob(t, { backend: 'none' });
-    const directory = mkdtempSync(join(tmpdir(), 'orchard-clone-job-'));
+    const directory = mkdtempSync(join(tmpdir(), 'espalier-clone-job-'));
     t.after(() => rmSync(directory, { recursive: true, force: true }));
     const bin = join(directory, 'bin');
     const workspace = join(directory, 'workspace');
@@ -534,8 +534,8 @@ test('the S3 cache key reaches buildkitd through its environment, never a comman
     names.some((n) => n.startsWith('AWS_')),
     false
   );
-  assert.ok(names.includes('ORCHARD_S3_CACHE_KEY_ID'));
-  assert.ok(names.includes('ORCHARD_S3_CACHE_SECRET'));
+  assert.ok(names.includes('ESPALIER_S3_CACHE_KEY_ID'));
+  assert.ok(names.includes('ESPALIER_S3_CACHE_SECRET'));
   const script = builder.args![0];
   assert.doesNotMatch(script, /access_key_id|secret_access_key|session_token/);
   assert.match(script, /type=s3,/);
@@ -577,8 +577,8 @@ for (const { name, options } of credentialPostures) {
       assert.equal(daemons[0].env.AWS_SECRET_ACCESS_KEY, SHARED_SECRET);
       assert.equal(daemons[0].env.AWS_SESSION_TOKEN, undefined);
       assert.equal(daemons[0].env.AWS_PROFILE, undefined);
-      assert.equal(daemons[0].env.ORCHARD_S3_CACHE_KEY_ID, undefined);
-      assert.equal(daemons[0].env.ORCHARD_S3_CACHE_SECRET, undefined);
+      assert.equal(daemons[0].env.ESPALIER_S3_CACHE_KEY_ID, undefined);
+      assert.equal(daemons[0].env.ESPALIER_S3_CACHE_SECRET, undefined);
       assert.equal(
         daemons[0].env.ROOTLESSKIT_PARENT,
         options.posture === 'rootless' ? '1' : undefined

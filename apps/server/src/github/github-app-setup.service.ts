@@ -78,7 +78,7 @@ export class GithubAppSetupService {
     await this.settings.set(STATE_KEY, JSON.stringify(record));
 
     const manifest = {
-      name: `Orchard (${host})`,
+      name: `Espalier (${host})`,
       url: base,
       hook_attributes: { url: `${base}/apiv1/github/app/webhook`, active: true },
       redirect_url: `${base}/apiv1/setup/github-app/callback`,

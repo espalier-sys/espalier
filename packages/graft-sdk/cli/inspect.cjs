@@ -55,7 +55,7 @@ function noteTokens(cls) {
   for (const token of tokens) {
     if (typeof token !== 'symbol') continue;
     const key = Symbol.keyFor(token);
-    const match = key && /^orchard\.graft\.door\.([a-zA-Z.]+)@(\d+)$/.exec(key);
+    const match = key && /^espalier\.graft\.door\.([a-zA-Z.]+)@(\d+)$/.exec(key);
     if (!match) continue;
     const prior = uses[match[1]];
     if (prior && prior !== Number(match[2]))

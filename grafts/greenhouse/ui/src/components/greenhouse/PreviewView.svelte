@@ -14,7 +14,7 @@
 		if (!tab.url) return `localhost:${tab.port}`;
 		try {
 			const url = new URL(tab.url);
-			return `${url.host}${url.pathname === '/__orchard_preview' ? '/' : url.pathname}`;
+			return `${url.host}${url.pathname === '/__espalier_preview' ? '/' : url.pathname}`;
 		} catch {
 			return tab.url;
 		}

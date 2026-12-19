@@ -65,7 +65,7 @@ type LinkRow = {
 };
 
 export function envFilePathFor(projectSlug: string): string {
-  return `~/.config/orchard/env/${projectSlug}.env`;
+  return `~/.config/espalier/env/${projectSlug}.env`;
 }
 
 export function toLinkDto(row: LinkRow): SandboxProjectLinkDto {

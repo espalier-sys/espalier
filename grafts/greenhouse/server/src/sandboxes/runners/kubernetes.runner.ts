@@ -78,9 +78,9 @@ import {
   opencodeConfigJson
 } from './sandbox-init-files';
 import {
-  ORCHARD_ENV_INIT_FILE,
-  ORCHARD_ENV_SYNC_SCRIPT,
-  orchardEnvBundle
+  ESPALIER_ENV_INIT_FILE,
+  ESPALIER_ENV_SYNC_SCRIPT,
+  espalierEnvBundle
 } from '../links/sandbox-env-files';
 import { applyObservation } from './sandbox-status';
 import { TtlCache } from './ttl-cache';
@@ -529,7 +529,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
   }
 
   get namespace(): string {
-    return process.env.SANDBOX_NAMESPACE || 'orchard-sandboxes';
+    return process.env.SANDBOX_NAMESPACE || 'espalier-sandboxes';
   }
 
   async instanceId(): Promise<string> {
@@ -572,7 +572,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
       'app.kubernetes.io/name': 'sandbox',
       'app.kubernetes.io/managed-by': MANAGED_BY,
       [SANDBOX_ID_LABEL]: spec.id,
-      'orchard.my/user-id': spec.userId,
+      'espalier.my/user-id': spec.userId,
       [INSTANCE_LABEL]: instanceId
     };
   }
@@ -591,8 +591,8 @@ export class KubernetesSandboxRunner implements SandboxRunner {
           'pod-security.kubernetes.io/warn': level
         },
         annotations: {
-          'meta.helm.sh/release-name': 'orchard',
-          'meta.helm.sh/release-namespace': process.env.ORCHARD_SERVER_NAMESPACE || 'orchard'
+          'meta.helm.sh/release-name': 'espalier',
+          'meta.helm.sh/release-namespace': process.env.ESPALIER_SERVER_NAMESPACE || 'espalier'
         }
       }
     };
@@ -630,7 +630,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
   }
 
   networkPolicyManifest(clusterExcepts: string[] = []): k8s.KubernetesObject {
-    const serverNamespace = process.env.ORCHARD_SERVER_NAMESPACE || 'orchard';
+    const serverNamespace = process.env.ESPALIER_SERVER_NAMESPACE || 'espalier';
     const policy: k8s.V1NetworkPolicy = {
       apiVersion: 'networking.k8s.io/v1',
       kind: 'NetworkPolicy',
@@ -639,7 +639,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
         namespace: this.namespace,
         labels: { 'app.kubernetes.io/managed-by': 'Helm' },
         annotations: {
-          'meta.helm.sh/release-name': 'orchard',
+          'meta.helm.sh/release-name': 'espalier',
           'meta.helm.sh/release-namespace': serverNamespace
         }
       },
@@ -695,7 +695,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
     ports: readonly number[],
     instanceId: string
   ): k8s.KubernetesObject {
-    const serverNamespace = process.env.ORCHARD_SERVER_NAMESPACE || 'orchard';
+    const serverNamespace = process.env.ESPALIER_SERVER_NAMESPACE || 'espalier';
     const policy: k8s.V1NetworkPolicy = {
       apiVersion: 'networking.k8s.io/v1',
       kind: 'NetworkPolicy',
@@ -898,7 +898,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
       data: { runnerState: { ...state, secretHash: hash } }
     });
     if (row.status === 'running') {
-      await this.pushOrchardEnv(row, data[ORCHARD_ENV_INIT_FILE] ?? '');
+      await this.pushEspalierEnv(row, data[ESPALIER_ENV_INIT_FILE] ?? '');
       await this.pushOpencodePassword(row, data['opencode-password'] ?? '');
     }
   }
@@ -917,17 +917,17 @@ export class KubernetesSandboxRunner implements SandboxRunner {
     }
   }
 
-  private async pushOrchardEnv(ref: SandboxRef, bundle: string): Promise<void> {
+  private async pushEspalierEnv(ref: SandboxRef, bundle: string): Promise<void> {
     try {
-      const result = await this.exec(ref, ['/bin/sh', '-c', ORCHARD_ENV_SYNC_SCRIPT], {
+      const result = await this.exec(ref, ['/bin/sh', '-c', ESPALIER_ENV_SYNC_SCRIPT], {
         stdin: Buffer.from(bundle, 'utf8'),
         timeoutMs: 20_000
       });
       if (!result.ok) {
-        this.logger.warn(`orchard env sync exited ${result.exitCode} in ${ref.id}`);
+        this.logger.warn(`espalier env sync exited ${result.exitCode} in ${ref.id}`);
       }
     } catch (e: any) {
-      this.logger.warn(`orchard env sync failed in ${ref.id}: ${e?.message}`);
+      this.logger.warn(`espalier env sync failed in ${ref.id}: ${e?.message}`);
     }
   }
 
@@ -974,7 +974,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
     data['setup.sh'] = input.setupScript || '';
     data['opencode-auth.json'] = opencodeAuthJson(input.claudeToken);
     data['opencode-config.json'] = opencodeConfigJson(input.mcpToken);
-    data[ORCHARD_ENV_INIT_FILE] = orchardEnvBundle(input.attachedEnv);
+    data[ESPALIER_ENV_INIT_FILE] = espalierEnvBundle(input.attachedEnv);
     data[GIT_IDENTITY_INIT_FILE] = gitIdentityFile(input.gitIdentity);
     return data;
   }
@@ -1018,16 +1018,16 @@ export class KubernetesSandboxRunner implements SandboxRunner {
     const sha = await this.bridgeChecksums.resolve(url, pinned).catch(() => null);
     if (!sha || !SHA256_RE.test(sha)) return [];
     const env = [
-      { name: 'ORCHARD_BRIDGE_URL', value: url },
-      { name: 'ORCHARD_BRIDGE_SHA256', value: sha }
+      { name: 'ESPALIER_BRIDGE_URL', value: url },
+      { name: 'ESPALIER_BRIDGE_SHA256', value: sha }
     ];
     if (url === defaultBridgeBinaryUrl()) {
       const armUrl = defaultBridgeBinaryUrl(undefined, 'arm64');
       const armSha = await this.bridgeChecksums.resolve(armUrl, null, 'arm64').catch(() => null);
       if (armSha) {
         env.push(
-          { name: 'ORCHARD_BRIDGE_URL_ARM64', value: armUrl },
-          { name: 'ORCHARD_BRIDGE_SHA256_ARM64', value: armSha }
+          { name: 'ESPALIER_BRIDGE_URL_ARM64', value: armUrl },
+          { name: 'ESPALIER_BRIDGE_SHA256_ARM64', value: armSha }
         );
       }
     }
@@ -1068,7 +1068,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
     const container: Record<string, any> = {
       name: CONTAINER,
       image: spec.image,
-      command: ['/bin/bash', '/orchard-init/bootstrap.sh'],
+      command: ['/bin/bash', '/espalier-init/bootstrap.sh'],
       env: [
         { name: 'SANDBOX_REPO_URL', value: spec.repoUrl || '' },
         { name: 'SANDBOX_HOME_MODE', value: homeMode },
@@ -1094,7 +1094,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
       },
       volumeMounts: [
         { name: 'authkeys', mountPath: '/etc/ssh/authorized_keys.d', readOnly: true },
-        { name: 'init', mountPath: '/orchard-init', readOnly: true }
+        { name: 'init', mountPath: '/espalier-init', readOnly: true }
       ]
     };
     if (homeMode === 'block') {
@@ -1141,7 +1141,7 @@ export class KubernetesSandboxRunner implements SandboxRunner {
                     { key: 'opencode-config.json', path: 'opencode-config.json' },
                     { key: 'opencode-password', path: 'opencode-password', mode: 0o600 },
                     { key: 'agentd-token', path: 'agentd-token', mode: 0o600 },
-                    { key: ORCHARD_ENV_INIT_FILE, path: ORCHARD_ENV_INIT_FILE, mode: 0o600 },
+                    { key: ESPALIER_ENV_INIT_FILE, path: ESPALIER_ENV_INIT_FILE, mode: 0o600 },
                     { key: GIT_IDENTITY_INIT_FILE, path: GIT_IDENTITY_INIT_FILE }
                   ],
                   defaultMode: 0o644,

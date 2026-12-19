@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
-// Stable exit codes, documented in `orchard help exit-codes` and AGENTS.md.
+// Stable exit codes, documented in `espalier help exit-codes` and AGENTS.md.
 const (
 	OK             = 0
 	Generic        = 1

@@ -13,26 +13,26 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/sshkey"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/sshkey"
 )
 
 var sshHomeDir = os.UserHomeDir
 
-const orchardSSHInclude = "Include ~/.orchard/ssh/config"
+const espalierSSHInclude = "Include ~/.espalier/ssh/config"
 
-type orchardSSHPaths struct {
+type espalierSSHPaths struct {
 	Home string
 }
 
-func (p orchardSSHPaths) Dir() string           { return filepath.Join(p.Home, ".orchard", "ssh") }
-func (p orchardSSHPaths) Key() string           { return filepath.Join(p.Dir(), "id_ed25519") }
-func (p orchardSSHPaths) PublicKey() string     { return p.Key() + ".pub" }
-func (p orchardSSHPaths) Config() string        { return filepath.Join(p.Dir(), "config") }
-func (p orchardSSHPaths) UserSSHConfig() string { return filepath.Join(p.Home, ".ssh", "config") }
+func (p espalierSSHPaths) Dir() string           { return filepath.Join(p.Home, ".espalier", "ssh") }
+func (p espalierSSHPaths) Key() string           { return filepath.Join(p.Dir(), "id_ed25519") }
+func (p espalierSSHPaths) PublicKey() string     { return p.Key() + ".pub" }
+func (p espalierSSHPaths) Config() string        { return filepath.Join(p.Dir(), "config") }
+func (p espalierSSHPaths) UserSSHConfig() string { return filepath.Join(p.Home, ".ssh", "config") }
 
-func ensureOrchardSSHKey(p orchardSSHPaths, comment string) (string, bool, error) {
+func ensureEspalierSSHKey(p espalierSSHPaths, comment string) (string, bool, error) {
 	if err := os.MkdirAll(p.Dir(), 0o700); err != nil {
 		return "", false, err
 	}
@@ -84,31 +84,31 @@ func proxyCommandExecutable(exe string) (string, error) {
 		exe = filepath.ToSlash(exe)
 	}
 	if strings.ContainsAny(exe, "\"`$\\\n\r") {
-		return "", fmt.Errorf("orchard is installed at %q, which can't be quoted safely in an ssh ProxyCommand; move the binary and rerun", exe)
+		return "", fmt.Errorf("espalier is installed at %q, which can't be quoted safely in an ssh ProxyCommand; move the binary and rerun", exe)
 	}
 	return strings.ReplaceAll(exe, "%", "%%"), nil
 }
 
-func renderOrchardSSHConfig(exe string) (string, error) {
+func renderEspalierSSHConfig(exe string) (string, error) {
 	quoted, err := proxyCommandExecutable(exe)
 	if err != nil {
 		return "", err
 	}
 	lines := []string{
-		"Host orchard-*",
+		"Host espalier-*",
 		"  User dev",
-		"  IdentityFile ~/.orchard/ssh/id_ed25519",
+		"  IdentityFile ~/.espalier/ssh/id_ed25519",
 		"  IdentitiesOnly yes",
 		"  ProxyCommand \"" + quoted + "\" sandbox proxy --host '%n'",
 		"  StrictHostKeyChecking accept-new",
-		"  UserKnownHostsFile ~/.orchard/ssh/known_hosts",
+		"  UserKnownHostsFile ~/.espalier/ssh/known_hosts",
 		"  ServerAliveInterval 30",
 	}
 	return strings.Join(lines, "\n") + "\n", nil
 }
 
-func writeOrchardSSHConfig(p orchardSSHPaths, exe string) (bool, error) {
-	content, err := renderOrchardSSHConfig(exe)
+func writeEspalierSSHConfig(p espalierSSHPaths, exe string) (bool, error) {
+	content, err := renderEspalierSSHConfig(exe)
 	if err != nil {
 		return false, err
 	}
@@ -138,9 +138,9 @@ func sshConfigKeyword(line string) (string, string) {
 	return strings.ToLower(line[:i]), strings.TrimSpace(rest)
 }
 
-func hasOrchardSSHInclude(content string, p orchardSSHPaths) bool {
+func hasEspalierSSHInclude(content string, p espalierSSHPaths) bool {
 	targets := map[string]bool{
-		"~/.orchard/ssh/config":      true,
+		"~/.espalier/ssh/config":      true,
 		p.Config():                   true,
 		filepath.ToSlash(p.Config()): true,
 	}
@@ -162,7 +162,7 @@ func hasOrchardSSHInclude(content string, p orchardSSHPaths) bool {
 	return false
 }
 
-func ensureOrchardSSHInclude(p orchardSSHPaths) (bool, error) {
+func ensureEspalierSSHInclude(p espalierSSHPaths) (bool, error) {
 	path := p.UserSSHConfig()
 	dir := filepath.Dir(path)
 	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
@@ -182,10 +182,10 @@ func ensureOrchardSSHInclude(p orchardSSHPaths) (bool, error) {
 		return false, err
 	}
 	content := string(data)
-	if hasOrchardSSHInclude(content, p) {
+	if hasEspalierSSHInclude(content, p) {
 		return false, nil
 	}
-	next := orchardSSHInclude + "\n"
+	next := espalierSSHInclude + "\n"
 	if strings.TrimSpace(content) != "" {
 		next += "\n" + content
 	}
@@ -207,7 +207,7 @@ func sshIdentityNameForHost(host string) string {
 		b.WriteRune(r)
 		dash = r == '-'
 	}
-	name := "orchard-cli"
+	name := "espalier-cli"
 	if h := strings.Trim(b.String(), "-._"); h != "" {
 		name += "-" + h
 	}
@@ -217,7 +217,7 @@ func sshIdentityNameForHost(host string) string {
 	return name
 }
 
-func registerOrchardSSHIdentity(ctx context.Context, cl *api.Client, pub, host string) (string, bool, error) {
+func registerEspalierSSHIdentity(ctx context.Context, cl *api.Client, pub, host string) (string, bool, error) {
 	raw, err := fetchSSHIdentities(ctx, cl)
 	if err != nil {
 		return "", false, err
@@ -244,7 +244,7 @@ func registerOrchardSSHIdentity(ctx context.Context, cl *api.Client, pub, host s
 	return name, true, nil
 }
 
-func orchardExecutablePath() (string, error) {
+func espalierExecutablePath() (string, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return "", err
@@ -276,13 +276,13 @@ type sshInstallResult struct {
 	Example         string `json:"example"`
 }
 
-func installOrchardSSH(ctx context.Context, cl *api.Client) (*sshInstallResult, error) {
+func installEspalierSSH(ctx context.Context, cl *api.Client) (*sshInstallResult, error) {
 	home, err := sshHomeDir()
 	if err != nil {
 		return nil, fmt.Errorf("locate home directory: %w", err)
 	}
-	p := orchardSSHPaths{Home: home}
-	exe, err := orchardExecutablePath()
+	p := espalierSSHPaths{Home: home}
+	exe, err := espalierExecutablePath()
 	if err != nil {
 		return nil, err
 	}
@@ -290,26 +290,26 @@ func installOrchardSSH(ctx context.Context, cl *api.Client) (*sshInstallResult, 
 		return nil, err
 	}
 	host, _ := os.Hostname()
-	pub, keyCreated, err := ensureOrchardSSHKey(p, "orchard-cli@"+host)
+	pub, keyCreated, err := ensureEspalierSSHKey(p, "espalier-cli@"+host)
 	if err != nil {
 		return nil, fmt.Errorf("ssh key: %w", err)
 	}
-	identity, identityCreated, err := registerOrchardSSHIdentity(ctx, cl, pub, host)
+	identity, identityCreated, err := registerEspalierSSHIdentity(ctx, cl, pub, host)
 	if err != nil {
 		return nil, fmt.Errorf("register ssh identity: %w", err)
 	}
-	configChanged, err := writeOrchardSSHConfig(p, exe)
+	configChanged, err := writeEspalierSSHConfig(p, exe)
 	if err != nil {
 		return nil, fmt.Errorf("write %s: %w", p.Config(), err)
 	}
-	includeAdded, err := ensureOrchardSSHInclude(p)
+	includeAdded, err := ensureEspalierSSHInclude(p)
 	if err != nil {
 		return nil, fmt.Errorf("update %s: %w", p.UserSSHConfig(), err)
 	}
-	example := "ssh orchard-<name>"
+	example := "ssh espalier-<name>"
 	if raw, ferr := fetchSandboxes(ctx, cl); ferr == nil {
 		if items := asList(raw["sandboxes"]); len(items) > 0 && sandboxHostNamePattern.MatchString(str(items[0]["name"])) {
-			example = "ssh orchard-" + str(items[0]["name"])
+			example = "ssh espalier-" + str(items[0]["name"])
 		}
 	}
 	return &sshInstallResult{
@@ -342,9 +342,9 @@ func printSSHInstallResult(r *sshInstallResult) error {
 	}
 	output.Successf("wrote %s", r.ConfigPath)
 	if r.IncludeAdded {
-		output.Successf("added %q to the top of %s", orchardSSHInclude, r.SSHConfigPath)
+		output.Successf("added %q to the top of %s", espalierSSHInclude, r.SSHConfigPath)
 	} else {
-		output.Successf("%s already includes the orchard config", r.SSHConfigPath)
+		output.Successf("%s already includes the espalier config", r.SSHConfigPath)
 	}
 	output.Println()
 	output.Println("connect with:  " + output.SanitizeLine(r.Example))

@@ -42,7 +42,7 @@
 	const BLOCKERS: Record<Blocker, string> = {
 		no_image: 'Set an image first',
 		source: 'Builds from source, so redeploys pick up changes',
-		platform: 'Built by Orchard, so redeploys pick up changes',
+		platform: 'Built by Espalier, so redeploys pick up changes',
 		digest: 'Pinned to a digest, so the image never moves',
 		pull_policy: 'Pinned to a version. Set the pull policy to Always pull to follow this tag'
 	};
@@ -51,7 +51,7 @@
 		if (reason === 'http_404') return "the registry doesn't have this tag";
 		if (/^(http_401|http_403|unauthorized|token_refused)$/.test(reason))
 			return 'the registry wants a credential';
-		if (reason.startsWith('blocked')) return "Orchard can't reach this registry";
+		if (reason.startsWith('blocked')) return "Espalier can't reach this registry";
 		return "the registry didn't answer";
 	}
 

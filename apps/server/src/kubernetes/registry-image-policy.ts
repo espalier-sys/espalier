@@ -5,10 +5,10 @@ import {
   sameRegistryHost
 } from '../projects/image-ref';
 
-export const REGISTRY_PREFIX_LABEL = 'orchard.my/registry-prefix';
-export const REGISTRY_FOREIGN_ANNOTATION = 'orchard.my/registry-foreign';
-export const REGISTRY_OWN_ANNOTATION = 'orchard.my/registry-own';
-export const REGISTRY_POLICY_NAME = 'orchard-tenant-images';
+export const REGISTRY_PREFIX_LABEL = 'espalier.my/registry-prefix';
+export const REGISTRY_FOREIGN_ANNOTATION = 'espalier.my/registry-foreign';
+export const REGISTRY_OWN_ANNOTATION = 'espalier.my/registry-own';
+export const REGISTRY_POLICY_NAME = 'espalier-tenant-images';
 
 export type RegistryPolicyMode = 'enforce' | 'warn' | 'off';
 export type RegistryPolicySetting = RegistryPolicyMode | 'auto';

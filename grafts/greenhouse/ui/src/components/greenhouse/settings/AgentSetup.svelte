@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { Check, Copy, ExternalLink } from 'lucide-svelte';
-	import { Button, Input, StatusDot, statusMeta } from '@orchardlabs/graft-ui';
+	import { Button, Input, StatusDot, statusMeta } from '@espalierlabs/graft-ui';
 	import { toasts } from '../../../host/stores';
 	import { queryClient } from '../../../host/query';
 	import type { SandboxCredentials } from '../../../lib/types/sandbox';

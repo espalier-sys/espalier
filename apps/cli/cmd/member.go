@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -54,7 +54,7 @@ func validOrgRole(r string, allowGuest bool) error {
 		if allowGuest {
 			return nil
 		}
-		return fmt.Errorf("guests can't be invited at the organization level: invite them to a project with `orchard project member add`")
+		return fmt.Errorf("guests can't be invited at the organization level: invite them to a project with `espalier project member add`")
 	}
 	want := "owner|admin|member"
 	if allowGuest {
@@ -130,7 +130,7 @@ func memberInviteCmd() *cobra.Command {
 			"they must accept themselves (it expires after 7 days). On an instance with no\n" +
 			"email, this prints a one-time link for you to send instead.\n\n" +
 			"Only owners can invite new owners. Guests can't be invited at the organization\n" +
-			"level; use `orchard project member add` to invite a guest to a project.",
+			"level; use `espalier project member add` to invite a guest to a project.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := validOrgRole(role, false); err != nil {

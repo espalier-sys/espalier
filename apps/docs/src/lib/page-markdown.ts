@@ -16,13 +16,13 @@ function indent(text: string): string {
 
 export function homeMarkdown(): string {
   const parts = [
-    '# Hack Club Orchard Docs',
+    '# Espalier Docs',
     '',
     `> ${HERO_TEXT}`,
     '',
     `Source: ${SITE_URL}/`,
     '',
-    '- [Get started](/start/what-is-orchard/)',
+    '- [Get started](/start/what-is-espalier/)',
     '- [Install](/start/install/)',
     '- [Agent setup](/agent-setup/)',
     '- [Directory](/directory/)',

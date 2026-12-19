@@ -4,7 +4,7 @@ import { mapTrivyReport, summaryFromStored } from '../src/security/trivy-report'
 
 const report = {
   Trivy: { Version: '0.58.1' },
-  Metadata: { RepoDigests: [`registry.example.com/orchard/api@sha256:${'a'.repeat(64)}`] },
+  Metadata: { RepoDigests: [`registry.example.com/espalier/api@sha256:${'a'.repeat(64)}`] },
   Results: [
     {
       Vulnerabilities: [
@@ -143,7 +143,7 @@ test('trivy failures keep only the fatal line', async () => {
   assert.equal(trivyErrorMessage('   '), 'The scanner exited with an error');
   assert.equal(
     trivyErrorMessage(
-      'FATAL Fatal error run error: scan failed: Post "http://trivy.orchard-scans.svc.cluster.local:4954/twirp/trivy.scanner.v1.Scanner/Scan": dial tcp 10.43.0.9:4954: connect: connection refused'
+      'FATAL Fatal error run error: scan failed: Post "http://trivy.espalier-scans.svc.cluster.local:4954/twirp/trivy.scanner.v1.Scanner/Scan": dial tcp 10.43.0.9:4954: connect: connection refused'
     ),
     "Couldn't reach the Trivy server"
   );

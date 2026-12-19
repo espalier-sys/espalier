@@ -8,7 +8,7 @@ import {
   isExecableAppPod
 } from '../src/kubernetes/pod-exec-policy';
 
-const app = { 'app.kubernetes.io/name': 'web', 'app.kubernetes.io/managed-by': 'orchard' };
+const app = { 'app.kubernetes.io/name': 'web', 'app.kubernetes.io/managed-by': 'espalier' };
 
 test('tenant app pods are exec-able', () => {
   assert.equal(isExecableAppPod({ ...app, 'pod-template-hash': 'abc' }), true);
@@ -19,7 +19,7 @@ test('cnpg instance pods are refused', () => {
     isExecableAppPod({
       'cnpg.io/cluster': 'db',
       'cnpg.io/podRole': 'instance',
-      'app.kubernetes.io/managed-by': 'orchard',
+      'app.kubernetes.io/managed-by': 'espalier',
       'app.kubernetes.io/name': 'db'
     }),
     false
@@ -41,8 +41,8 @@ test('tailscale proxy pods are refused', () => {
     isExecableAppPod({
       ...app,
       'app.kubernetes.io/name': 'ts--proxy--web',
-      'orchard.my/tailscale': 'true',
-      'orchard.my/target-deployment': 'web'
+      'espalier.my/tailscale': 'true',
+      'espalier.my/target-deployment': 'web'
     }),
     false
   );
@@ -50,10 +50,10 @@ test('tailscale proxy pods are refused', () => {
 
 test('job, build and unmanaged pods are refused', () => {
   assert.equal(
-    isExecableAppPod({ 'app.kubernetes.io/managed-by': 'orchard-job', 'orchard/job-id': 'j' }),
+    isExecableAppPod({ 'app.kubernetes.io/managed-by': 'espalier-job', 'espalier/job-id': 'j' }),
     false
   );
-  assert.equal(isExecableAppPod({ ...app, 'orchard/job-id': 'j' }), false);
+  assert.equal(isExecableAppPod({ ...app, 'espalier/job-id': 'j' }), false);
   assert.equal(isExecableAppPod({ 'app.kubernetes.io/name': 'web' }), false);
   assert.equal(isExecableAppPod({}), false);
   assert.equal(isExecableAppPod(undefined), false);

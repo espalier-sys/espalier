@@ -96,7 +96,7 @@ const cache = new Map<string, { until: number; value: unknown }>();
 const CACHE_MAX = 512;
 
 export function registryBase() {
-	return (env.REGISTRY_URL || 'https://assets.orchard.my/registry').replace(/\/+$/, '');
+	return (env.REGISTRY_URL || 'https://assets.espalier.systems/registry').replace(/\/+$/, '');
 }
 
 export function registryHref(path: string) {
@@ -105,7 +105,7 @@ export function registryHref(path: string) {
 
 async function fetchRegistry(fetch: Fetch, path: string) {
 	const response = await fetch(registryHref(path), {
-		headers: { 'user-agent': 'orchard-landing' },
+		headers: { 'user-agent': 'espalier-landing' },
 		signal: AbortSignal.timeout(TIMEOUT_MS)
 	});
 	if (response.status === 404) return null;

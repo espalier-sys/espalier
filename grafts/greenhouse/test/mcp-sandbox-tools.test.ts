@@ -91,7 +91,7 @@ test('tools behind exec routes declare the exec scope', () => {
   ];
   for (const [name, tool] of tools) {
     assert.equal(
-      tool.config._meta?.['orchard/scope'],
+      tool.config._meta?.['espalier/scope'],
       exec.includes(name) ? 'exec' : undefined,
       name
     );

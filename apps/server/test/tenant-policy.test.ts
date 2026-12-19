@@ -16,28 +16,28 @@ function withEnv(value: string | undefined, fn: () => void) {
 
 test('unset keeps the namespaces this project has always used', () => {
   withEnv(undefined, () => {
-    assert.deepEqual(tenantIngressNamespaces(), ['network', 'orchard']);
+    assert.deepEqual(tenantIngressNamespaces(), ['network', 'espalier']);
   });
 });
 
 test('an empty value is treated as unset rather than as no namespaces', () => {
   withEnv('', () => {
-    assert.deepEqual(tenantIngressNamespaces(), ['network', 'orchard']);
+    assert.deepEqual(tenantIngressNamespaces(), ['network', 'espalier']);
   });
   withEnv('  ', () => {
-    assert.deepEqual(tenantIngressNamespaces(), ['network', 'orchard']);
+    assert.deepEqual(tenantIngressNamespaces(), ['network', 'espalier']);
   });
 });
 
 test('a k3s cluster can name Traefik instead', () => {
-  withEnv('traefik,orchard', () => {
-    assert.deepEqual(tenantIngressNamespaces(), ['traefik', 'orchard']);
+  withEnv('traefik,espalier', () => {
+    assert.deepEqual(tenantIngressNamespaces(), ['traefik', 'espalier']);
   });
 });
 
 test('whitespace and trailing commas are tolerated', () => {
-  withEnv(' traefik , orchard , ', () => {
-    assert.deepEqual(tenantIngressNamespaces(), ['traefik', 'orchard']);
+  withEnv(' traefik , espalier , ', () => {
+    assert.deepEqual(tenantIngressNamespaces(), ['traefik', 'espalier']);
   });
 });
 

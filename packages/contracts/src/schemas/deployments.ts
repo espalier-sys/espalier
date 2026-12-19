@@ -126,7 +126,7 @@ const ingressRecord = z
     statusAddress: z.string().nullable().optional(),
     tlsEnabled: z.boolean().optional(),
     url: z.string().optional(),
-    protectionMode: z.enum(['none', 'password', 'orchard']).optional(),
+    protectionMode: z.enum(['none', 'password', 'espalier']).optional(),
     protectionBypassSecret: z.string().nullable().optional(),
     redirectTarget: z.string().nullable().optional(),
     redirectStatus: z
@@ -420,7 +420,7 @@ const deploymentWithRelations = deploymentBase.extend({
 const deploymentDetail = deploymentWithRelations.extend({
   availableReplicas: z.number(),
   // Mirrored from the live Deployment. `specReplicas` is what Kubernetes is
-  // asked to run and `replicas` is what Orchard intends; render the first as
+  // asked to run and `replicas` is what Espalier intends; render the first as
   // state and the second as the target. Null means the mirror has not seen the
   // object yet, which is the case for a deployment whose first build has not
   // landed.
@@ -512,7 +512,7 @@ const githubDeploymentRecord = z
 
 const protectionResponse = z
   .object({
-    protectionMode: z.enum(['none', 'password', 'orchard']),
+    protectionMode: z.enum(['none', 'password', 'espalier']),
     protectionBypassSecret: z.string().nullable(),
     openPaths: z.array(z.string()).optional()
   })
@@ -563,8 +563,8 @@ const deploymentSecurity = z.object({
   image: z.object({
     ref: z.string().nullable(),
     source: z
-      .enum(['orchard', 'external', 'none'])
-      .describe('Only images Orchard builds live in its registry and get scanned.'),
+      .enum(['espalier', 'external', 'none'])
+      .describe('Only images Espalier builds live in its registry and get scanned.'),
     tag: z.string().nullable(),
     digest: z.string().nullable(),
     pushedAt: z.string().nullable(),
@@ -1205,7 +1205,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
         url: z.string(),
         routes: z.array(ingressRouteRecord),
         basicAuthEnabled: z.boolean(),
-        protectionMode: z.enum(['none', 'password', 'orchard']),
+        protectionMode: z.enum(['none', 'password', 'espalier']),
         redirectTarget: z.string().nullable().optional(),
         redirectStatus: z
           .union([z.literal(301), z.literal(302), z.literal(307), z.literal(308)])
@@ -1229,7 +1229,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     summary: 'Update ingress protection mode',
     scope: 'deploy',
     request: z.object({
-      mode: z.enum(['none', 'password', 'orchard']),
+      mode: z.enum(['none', 'password', 'espalier']),
       password: z.string().optional()
     }),
     response: protectionResponse

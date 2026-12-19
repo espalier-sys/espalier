@@ -8,7 +8,7 @@ import {
   LISTING_FILE,
   LISTING_SIG_FILE,
   ORIGIN_FILE,
-  signedByOrchard,
+  signedByEspalier,
   TAP_NAME,
   verifyGraftDir,
   type GraftOrigin,
@@ -26,7 +26,7 @@ import {
 import { parseManifest } from './manifest';
 import { extractTarGz } from './untar';
 
-export const DEFAULT_MARKETPLACE_URL = 'https://assets.orchard.my/registry';
+export const DEFAULT_MARKETPLACE_URL = 'https://assets.espalier.systems/registry';
 
 const specSchema = z.array(
   z
@@ -53,12 +53,12 @@ export function parseGraftSpecs(raw: string | undefined): GraftSpec[] {
   const parsed = specSchema.safeParse(JSON.parse(raw));
   if (!parsed.success) {
     throw new Error(
-      `ORCHARD_GRAFTS is invalid: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`
+      `ESPALIER_GRAFTS is invalid: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`
     );
   }
   const ids = new Set<string>();
   for (const spec of parsed.data) {
-    if (ids.has(spec.id)) throw new Error(`ORCHARD_GRAFTS lists ${spec.id} twice`);
+    if (ids.has(spec.id)) throw new Error(`ESPALIER_GRAFTS lists ${spec.id} twice`);
     ids.add(spec.id);
   }
   return parsed.data;
@@ -70,7 +70,7 @@ function trimBase(url: string): string {
 
 export function graftOrigin(spec: GraftSpec): GraftOrigin {
   if (spec.tap) return { source: 'tap', tap: spec.tap };
-  if (spec.source?.startsWith('orchard://')) return { source: 'stored' };
+  if (spec.source?.startsWith('espalier://')) return { source: 'stored' };
   if (spec.source) return { source: 'url' };
   return { source: 'marketplace' };
 }
@@ -82,7 +82,7 @@ export function artifactUrl(spec: GraftSpec, marketplace: string, taps: GraftTap
     const tap = taps.find((t) => t.name === spec.tap);
     if (!tap) {
       throw new Error(
-        `tap ${spec.tap} is not configured; add it with orchardctl graft tap add or graftSettings.taps`
+        `tap ${spec.tap} is not configured; add it with espalierctl graft tap add or graftSettings.taps`
       );
     }
     return `${trimBase(tap.url)}/${file}`;
@@ -97,7 +97,7 @@ function normaliseDigest(digest: string): string {
 
 async function fetchStored(digest: string, databaseUrl: string | undefined): Promise<Buffer> {
   if (!databaseUrl)
-    throw new Error('orchard:// sources need DATABASE_URL in the graft-sync environment');
+    throw new Error('espalier:// sources need DATABASE_URL in the graft-sync environment');
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
   try {
@@ -106,7 +106,7 @@ async function fetchStored(digest: string, databaseUrl: string | undefined): Pro
       [digest]
     );
     if (!rows[0])
-      throw new Error(`no stored artifact ${digest}; upload it again with orchardctl graft add`);
+      throw new Error(`no stored artifact ${digest}; upload it again with espalierctl graft add`);
     return rows[0].content;
   } finally {
     await client.end().catch(() => undefined);
@@ -119,13 +119,14 @@ export async function fetchArtifact(
   databaseUrl?: string,
   timeoutMs?: number
 ): Promise<Buffer> {
-  if (url.startsWith('orchard://')) return fetchStored(url.slice('orchard://'.length), databaseUrl);
+  if (url.startsWith('espalier://'))
+    return fetchStored(url.slice('espalier://'.length), databaseUrl);
   if (url.startsWith('file://')) return readFileSync(new URL(url));
   if (url.startsWith('/')) return readFileSync(url);
   if (url.startsWith('oci://'))
-    throw new Error('oci:// sources are not supported by this Orchard yet');
+    throw new Error('oci:// sources are not supported by this Espalier yet');
   if (url.startsWith('http://') && !allowHttp)
-    throw new Error('plain http sources need ORCHARD_GRAFTS_ALLOW_HTTP=1');
+    throw new Error('plain http sources need ESPALIER_GRAFTS_ALLOW_HTTP=1');
   if (!url.startsWith('https://') && !url.startsWith('http://'))
     throw new Error(`unsupported graft source ${url}`);
   const res = await fetch(url, {
@@ -143,7 +144,7 @@ const MARKETPLACE_TIMEOUT_MS = 15_000;
 const REGISTRY_STATE_FILE = '.registry-state.json';
 
 function fileStateStore(env: NodeJS.ProcessEnv): RegistryIndexStateStore {
-  const path = join(resolve(env.ORCHARD_GRAFTS_DIR ?? '/app/grafts'), REGISTRY_STATE_FILE);
+  const path = join(resolve(env.ESPALIER_GRAFTS_DIR ?? '/app/grafts'), REGISTRY_STATE_FILE);
   const read = (): Record<string, string> => {
     try {
       return JSON.parse(readFileSync(path, 'utf8')) as Record<string, string>;
@@ -285,7 +286,7 @@ export async function recordOrigin(
   const origin = graftOrigin(spec);
   writeFileSync(join(dir, ORIGIN_FILE), JSON.stringify(origin));
   if (origin.source !== 'marketplace' || !existsSync(join(dir, 'MANIFEST.sig'))) return null;
-  if (signedByOrchard(dir)) return null;
+  if (signedByEspalier(dir)) return null;
   const base = `${trimBase(marketplace)}/grafts/${spec.id}/listing.json`;
   try {
     const [listing, signature] = await Promise.all([
@@ -301,12 +302,12 @@ export async function recordOrigin(
 }
 
 export async function syncGrafts(env: NodeJS.ProcessEnv = process.env): Promise<SyncResult> {
-  const specs = parseGraftSpecs(env.ORCHARD_GRAFTS);
-  const dest = resolve(env.ORCHARD_GRAFTS_DIR ?? '/app/grafts');
-  const marketplace = env.ORCHARD_GRAFT_MARKETPLACE_URL || DEFAULT_MARKETPLACE_URL;
-  const dev = env.ORCHARD_GRAFTS_DEV === '1' || env.ORCHARD_GRAFTS_DEV === 'true';
+  const specs = parseGraftSpecs(env.ESPALIER_GRAFTS);
+  const dest = resolve(env.ESPALIER_GRAFTS_DIR ?? '/app/grafts');
+  const marketplace = env.ESPALIER_GRAFT_MARKETPLACE_URL || DEFAULT_MARKETPLACE_URL;
+  const dev = env.ESPALIER_GRAFTS_DEV === '1' || env.ESPALIER_GRAFTS_DEV === 'true';
   const allowHttp =
-    dev || env.ORCHARD_GRAFTS_ALLOW_HTTP === '1' || env.ORCHARD_GRAFTS_ALLOW_HTTP === 'true';
+    dev || env.ESPALIER_GRAFTS_ALLOW_HTTP === '1' || env.ESPALIER_GRAFTS_ALLOW_HTTP === 'true';
   const trust = graftTrustFromEnv(env);
   mkdirSync(dest, { recursive: true });
 

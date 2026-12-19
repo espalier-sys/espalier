@@ -53,7 +53,7 @@ test('Cloudflare then HAProxy with src-ip-header: the real client is found with 
     assert.equal(getClientIp(req(xff('9.9.9.9, 8.8.8.8', CLIENT, CLIENT), haproxyPod)), CLIENT);
     const lookalikes = {
       ...xff(CLIENT),
-      'x-orchard-forwarded-for': '1.1.1.1',
+      'x-espalier-forwarded-for': '1.1.1.1',
       'cf-connecting-ip': '2.2.2.2'
     };
     assert.equal(getClientIp(req(lookalikes, haproxyPod)), CLIENT);

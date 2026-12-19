@@ -16,12 +16,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 const sandboxHostKeyTimeout = 10 * time.Second
 
-func (p orchardSSHPaths) KnownHosts() string { return filepath.Join(p.Dir(), "known_hosts") }
+func (p espalierSSHPaths) KnownHosts() string { return filepath.Join(p.Dir(), "known_hosts") }
 
 func fetchSandboxHostKeys(ctx context.Context, cl *api.Client, id string) ([]string, error) {
 	ctx, cancel := context.WithTimeout(ctx, sandboxHostKeyTimeout)
@@ -152,7 +152,7 @@ func refreshSandboxKnownHosts(ctx context.Context, cl *api.Client, id, alias str
 	if err != nil {
 		return "", err
 	}
-	path := orchardSSHPaths{Home: home}.KnownHosts()
+	path := espalierSSHPaths{Home: home}.KnownHosts()
 	keys, err := fetchSandboxHostKeys(ctx, cl, id)
 	if err != nil {
 		return path, err

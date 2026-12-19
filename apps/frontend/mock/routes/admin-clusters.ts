@@ -53,7 +53,7 @@ const SETTING_KEYS = new Set([
 ]);
 
 const PREREQUISITES = [
-	'ValidatingAdmissionPolicy orchard-registry-images is missing. Install the orchard-member chart.',
+	'ValidatingAdmissionPolicy espalier-registry-images is missing. Install the espalier-member chart.',
 	'Network policies are not enforced: no CNI with NetworkPolicy support answered.'
 ].join('\n');
 
@@ -78,23 +78,23 @@ export function seedClusters(): MockCluster[] {
 			isDefault: false,
 			isHome: false,
 			auth: 'kubeconfig',
-			apiServer: 'https://fra-cp.orchard.my:6443',
+			apiServer: 'https://fra-cp.espalier.my:6443',
 			status: 'ready',
 			statusMessage: null,
 			kubernetesVersion: 'v1.36.4',
 			lastSeenAt: ago(0.6),
 			settings: {
-				appDomain: 'fra.orchard.my',
-				publicDeploymentDomain: 'fra.orchard.app',
-				wildcardDomains: 'fra.orchard.my=wildcard-fra-tls',
-				ingressCname: 'lb.fra.orchard.my',
+				appDomain: 'fra.espalier.my',
+				publicDeploymentDomain: 'fra.espalier.app',
+				wildcardDomains: 'fra.espalier.my=wildcard-fra-tls',
+				ingressCname: 'lb.fra.espalier.my',
 				ingressClass: 'traefik',
 				ingressNamespaces: 'traefik',
 				certIssuer: 'letsencrypt-prod',
 				storageClass: 'hcloud-volumes',
-				backupProxyEndpoint: 'https://backups.orchard.my',
+				backupProxyEndpoint: 'https://backups.espalier.my',
 				tenantRuntimeClass: 'gvisor',
-				registryProject: 'orchard-fra'
+				registryProject: 'espalier-fra'
 			}
 		},
 		{
@@ -108,7 +108,7 @@ export function seedClusters(): MockCluster[] {
 			statusMessage: 'dial tcp 198.51.100.20:6443: i/o timeout',
 			kubernetesVersion: 'v1.35.1',
 			lastSeenAt: ago(190),
-			settings: { appDomain: 'sjc.orchard.my' }
+			settings: { appDomain: 'sjc.espalier.my' }
 		},
 		{
 			id: 'ams',
@@ -116,7 +116,7 @@ export function seedClusters(): MockCluster[] {
 			isDefault: false,
 			isHome: false,
 			auth: 'kubeconfig',
-			apiServer: 'https://ams-cp.orchard.my:6443',
+			apiServer: 'https://ams-cp.espalier.my:6443',
 			status: 'connecting',
 			statusMessage: PREREQUISITES,
 			kubernetesVersion: 'v1.37.0',

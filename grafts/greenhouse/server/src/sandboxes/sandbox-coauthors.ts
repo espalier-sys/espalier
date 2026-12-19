@@ -62,20 +62,20 @@ export function buildCoauthorHookInstall(sessionId: string, worktreePath: string
   if (!isUuid(sessionId)) throw new Error('invalid session');
   if (!isWorktreePath(worktreePath)) throw new Error('invalid worktree');
   const dir = coauthorHookDir(sessionId);
-  const hook = `${dir}/orchard-hook`;
+  const hook = `${dir}/espalier-hook`;
   const wt = shellQuote(worktreePath);
   return [
     `mkdir -p ${shellQuote(dir)} || exit 1`,
     `cat > ${shellQuote(`${hook}.tmp`)} || exit 1`,
     `chmod 755 ${shellQuote(`${hook}.tmp`)} && mv -f ${shellQuote(`${hook}.tmp`)} ${shellQuote(hook)} || exit 1`,
-    `for n in ${COAUTHOR_HOOK_NAMES.join(' ')}; do ln -sfn orchard-hook ${shellQuote(dir)}/"$n"; done`,
+    `for n in ${COAUTHOR_HOOK_NAMES.join(' ')}; do ln -sfn espalier-hook ${shellQuote(dir)}/"$n"; done`,
     `touch ${shellQuote(coauthorListPath(sessionId))}`,
     `git -C ${wt} config extensions.worktreeConfig true || exit 2`,
     `git -C ${wt} config --worktree core.hooksPath ${shellQuote(dir)} || exit 2`
   ].join('\n');
 }
 
-const HOOK_HEREDOC = 'ORCHARD_COAUTHOR_HOOK_EOF';
+const HOOK_HEREDOC = 'ESPALIER_COAUTHOR_HOOK_EOF';
 
 export function buildCoauthorHookInlineInstall(sessionId: string, worktreePath: string): string {
   if (COAUTHOR_HOOK_SCRIPT.split('\n').includes(HOOK_HEREDOC)) throw new Error('bad heredoc');

@@ -4,7 +4,7 @@
     "schemas": {},
     "securitySchemes": {
       "bearerAuth": {
-        "description": "Orchard personal access token",
+        "description": "Espalier personal access token",
         "scheme": "bearer",
         "type": "http"
       },
@@ -17,8 +17,8 @@
     }
   },
   "info": {
-    "description": "Generated from @orchard/contracts route registry (bootstrap source: apps/server auth-coverage snapshot).",
-    "title": "Orchard API",
+    "description": "Generated from @espalier/contracts route registry (bootstrap source: apps/server auth-coverage snapshot).",
+    "title": "Espalier API",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",
@@ -5843,10 +5843,10 @@
         ]
       }
     },
-    "/auth/protect/exchange/orchard": {
+    "/auth/protect/exchange/espalier": {
       "post": {
         "description": "Auth: authenticated",
-        "operationId": "auth_protect_exchange_orchard",
+        "operationId": "auth_protect_exchange_espalier",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5880,7 +5880,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "POST /auth/protect/exchange/orchard",
+        "summary": "POST /auth/protect/exchange/espalier",
         "tags": [
           "auth"
         ]
@@ -11671,7 +11671,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -13225,7 +13225,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -14749,7 +14749,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -16231,7 +16231,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -17751,7 +17751,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -19250,7 +19250,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -21195,7 +21195,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -22823,7 +22823,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -24321,7 +24321,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -26223,7 +26223,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -28728,7 +28728,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -30590,7 +30590,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -33859,7 +33859,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -37099,7 +37099,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -39345,7 +39345,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -40592,9 +40592,9 @@
                           ]
                         },
                         "source": {
-                          "description": "Only images Orchard builds live in its registry and get scanned.",
+                          "description": "Only images Espalier builds live in its registry and get scanned.",
                           "enum": [
-                            "orchard",
+                            "espalier",
                             "external",
                             "none"
                           ],
@@ -41013,9 +41013,9 @@
                           ]
                         },
                         "source": {
-                          "description": "Only images Orchard builds live in its registry and get scanned.",
+                          "description": "Only images Espalier builds live in its registry and get scanned.",
                           "enum": [
-                            "orchard",
+                            "espalier",
                             "external",
                             "none"
                           ],
@@ -42365,7 +42365,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -52697,7 +52697,7 @@
                       "enum": [
                         "none",
                         "password",
-                        "orchard"
+                        "espalier"
                       ],
                       "type": "string"
                     },
@@ -63702,7 +63702,7 @@
                               "enum": [
                                 "none",
                                 "password",
-                                "orchard"
+                                "espalier"
                               ],
                               "type": "string"
                             },
@@ -65333,7 +65333,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -66998,7 +66998,7 @@
                             "enum": [
                               "none",
                               "password",
-                              "orchard"
+                              "espalier"
                             ],
                             "type": "string"
                           },
@@ -68451,7 +68451,7 @@
                       "enum": [
                         "none",
                         "password",
-                        "orchard"
+                        "espalier"
                       ],
                       "type": "string"
                     },
@@ -68708,7 +68708,7 @@
                       "enum": [
                         "none",
                         "password",
-                        "orchard"
+                        "espalier"
                       ],
                       "type": "string"
                     }
@@ -68767,7 +68767,7 @@
                     "enum": [
                       "none",
                       "password",
-                      "orchard"
+                      "espalier"
                     ],
                     "type": "string"
                   },
@@ -68806,7 +68806,7 @@
                       "enum": [
                         "none",
                         "password",
-                        "orchard"
+                        "espalier"
                       ],
                       "type": "string"
                     }

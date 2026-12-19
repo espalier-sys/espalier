@@ -4,7 +4,8 @@ import { PrismaClient } from '@prisma/client';
 import { HttpException } from '@nestjs/common';
 import { RateLimitService, RATE_LIMIT_CONFIGS } from '../src/auth/rate-limit.service';
 
-const URL = process.env.TEST_DATABASE_URL ?? 'postgresql://orchard:orchard@127.0.0.1:15432/orchard';
+const URL =
+  process.env.TEST_DATABASE_URL ?? 'postgresql://espalier:espalier@127.0.0.1:15432/espalier';
 
 const TABLE = `
 CREATE TABLE IF NOT EXISTS "rate_limit_records" (

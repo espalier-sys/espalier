@@ -19,13 +19,13 @@ function jobFor(over: {
   image?: string;
   legacyLabel?: boolean;
 }): k8s.V1Job {
-  const labelKey = over.legacyLabel ? 'orchard.dev/deployment-id' : 'orchard.my/deployment-id';
+  const labelKey = over.legacyLabel ? 'espalier.dev/deployment-id' : 'espalier.my/deployment-id';
   return {
     metadata: {
       name: over.name,
       creationTimestamp: new Date(over.createdAt ?? '2026-09-22T03:27:42.000Z'),
       labels: { [labelKey]: over.deploymentId ?? DEPLOYMENT },
-      annotations: over.image ? { 'orchard.my/full-image': over.image } : {}
+      annotations: over.image ? { 'espalier.my/full-image': over.image } : {}
     },
     status: {
       active: over.active,
@@ -53,12 +53,12 @@ test('a running job reads as running, with its deployment and image', () => {
     jobFor({
       name: 'image-builder-ysws-crescent-crescent-worker-abc',
       active: 1,
-      image: 'harbor/orchard/app:abc'
+      image: 'harbor/espalier/app:abc'
     })
   );
   assert.equal(observation.phase, 'running');
   assert.equal(observation.deploymentId, DEPLOYMENT);
-  assert.equal(observation.image, 'harbor/orchard/app:abc');
+  assert.equal(observation.image, 'harbor/espalier/app:abc');
   assert.equal(observation.createdAt, new Date('2026-09-22T03:27:42.000Z').getTime());
 });
 

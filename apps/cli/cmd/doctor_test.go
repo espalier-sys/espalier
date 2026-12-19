@@ -11,17 +11,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
 )
 
 func doctorTestRoot(t *testing.T, srvURL string) func(args ...string) (string, error) {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srvURL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_ORG", "")
-	t.Setenv("ORCHARD_PROJECT", "")
-	t.Setenv("ORCHARD_ENV", "")
+	t.Setenv("ESPALIER_API_URL", srvURL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_ORG", "")
+	t.Setenv("ESPALIER_PROJECT", "")
+	t.Setenv("ESPALIER_ENV", "")
 	return func(args ...string) (string, error) {
 		root := rootCmd()
 		root.SetArgs(args)

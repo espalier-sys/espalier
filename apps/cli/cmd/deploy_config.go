@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -566,8 +566,8 @@ Pass --device once per resource, as name=count (the count defaults to 1).
 Anything not listed is detached, and --none detaches everything.
 
 Pods restart to pick up the change.`,
-		Example: `  orchard deploy devices set <id> --device nvidia.com/gpu=1
-  orchard deploy devices set <id> --none`,
+		Example: `  espalier deploy devices set <id> --device nvidia.com/gpu=1
+  espalier deploy devices set <id> --none`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if none == (len(devices) > 0) {
@@ -802,7 +802,7 @@ Only the flags you pass are changed. Pass a flag with an empty value to clear
 it, e.g. --target "" to go back to building the Dockerfile's final stage.
 
 Everything except --start-cmd on a Dockerfile build applies to the next build,
-so follow up with "orchard deploy rebuild <id>" to make it live.`,
+so follow up with "espalier deploy rebuild <id>" to make it live.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()

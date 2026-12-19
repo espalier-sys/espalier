@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest something Orchard should do
+description: Suggest something Espalier should do
 labels: [enhancement]
 body:
   - type: textarea
@@ -16,3 +16,15 @@ body:
       description: How you would want it to work, and anything you tried instead.
     validations:
       required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Product surface
+      options:
+        - Web console
+        - iPhone
+        - CLI
+        - API or MCP
+        - Installer or chart
+        - Documentation
+        - Other

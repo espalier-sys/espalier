@@ -27,8 +27,8 @@ for (const bad of REJECTED) {
 }
 
 const ACCEPTED = [
-  'https://github.com/hackclub/orchard',
-  'https://github.com/hackclub/orchard.git',
+  'https://github.com/espalier-sys/espalier',
+  'https://github.com/espalier-sys/espalier.git',
   'https://gitlab.com/group/sub/project',
   'https://git.example.internal:8443/team/repo',
   'https://codeberg.org/some-user/some_repo'

@@ -66,7 +66,7 @@ function domainsWorld(opts: {
     id: 'd1',
     organizationId: 'org1',
     domain: 'acme.com',
-    verificationToken: 'orchard-verify-old',
+    verificationToken: 'espalier-verify-old',
     verifiedAt,
     registeredAt: new Date('2015-01-01T00:00:00Z'),
     missingSince: null,
@@ -98,11 +98,11 @@ const dnsError = (code: string) => Object.assign(new Error(code), { code });
 test('a re-registered domain loses its verification at once, even with the old TXT copied back', async () => {
   const { svc, row, audits } = domainsWorld({
     registeredAt: new Date('2025-02-01T00:00:00Z'),
-    txt: ['orchard-verify-old']
+    txt: ['espalier-verify-old']
   });
   assert.equal(await svc.recheck(row), 'revoked');
   assert.equal(row.verifiedAt, null);
-  assert.notEqual(row.verificationToken, 'orchard-verify-old', 'the old token must stop working');
+  assert.notEqual(row.verificationToken, 'espalier-verify-old', 'the old token must stop working');
   assert.equal(audits[0].action, 'org.domain.revoked');
 });
 
@@ -129,7 +129,7 @@ test('a removed TXT record gets a grace period, then revokes', async () => {
 
 test('putting the TXT record back inside the grace period clears the warning', async () => {
   const { svc, row } = domainsWorld({
-    txt: ['orchard-verify-old'],
+    txt: ['espalier-verify-old'],
     row: { missingSince: new Date(Date.now() - DAY), lastError: 'missing' }
   });
   assert.equal(await svc.recheck(row), 'kept');

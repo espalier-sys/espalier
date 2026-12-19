@@ -38,7 +38,7 @@
 		},
 		unknown: {
 			title: 'Certificate status unknown',
-			note: "Orchard can't read cert-manager from here. If your browser warns about this page, the certificate hasn't issued."
+			note: "Espalier can't read cert-manager from here. If your browser warns about this page, the certificate hasn't issued."
 		},
 		unconfigured: {
 			title: 'No app domain set',

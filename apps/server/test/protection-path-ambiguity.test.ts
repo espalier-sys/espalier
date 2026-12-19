@@ -63,7 +63,7 @@ test('ordinary paths stay unambiguous', () => {
 test('an ambiguous path never matches a bypass pattern end to end', async () => {
   const svc = Object.create(ProtectionService.prototype) as any;
   svc.jwtSecret = new TextEncoder().encode('x');
-  svc.frontendUrl = 'https://orchard.test';
+  svc.frontendUrl = 'https://espalier.test';
   svc.ingressCache = new Map();
   svc.negativeCache = new Map();
   svc.crypto = new SecretCryptoService();
@@ -74,7 +74,7 @@ test('an ambiguous path never matches a bypass pattern end to end', async () => 
           id: 'i1',
           projectId: 'p1',
           namespace: 'ns',
-          protectionMode: 'orchard',
+          protectionMode: 'espalier',
           protectionPasswordHash: null,
           protectionBypassSecret: null,
           protectionBypassPaths: ['/public'],

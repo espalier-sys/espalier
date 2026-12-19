@@ -194,7 +194,7 @@
 
 		{#if !passkeyAvailable}
 			<p class="setup-note">
-				If you get locked out, run <code>sudo orchardctl login</code> on the server to get a one-time
+				If you get locked out, run <code>sudo espalierctl login</code> on the server to get a one-time
 				link.
 			</p>
 		{/if}

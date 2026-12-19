@@ -17,7 +17,7 @@ import { HarborScanError } from '../src/security/harbor-scan.client';
 const MIME = 'application/vnd.security.vulnerability.report; version=1.1';
 const config = {
   registries: ['harbor.example.dev', 'harbor-core.harbor.svc:80'],
-  project: 'orchard'
+  project: 'espalier'
 };
 
 function artifact(overview: Record<string, unknown> | null): HarborArtifact {
@@ -28,7 +28,7 @@ function artifact(overview: Record<string, unknown> | null): HarborArtifact {
   };
 }
 
-test('severities fold into the five Orchard buckets', () => {
+test('severities fold into the five Espalier buckets', () => {
   assert.equal(normalizeSeverity('Critical'), 'critical');
   assert.equal(normalizeSeverity('HIGH'), 'high');
   assert.equal(normalizeSeverity('Negligible'), 'low');
@@ -177,9 +177,9 @@ test('a garbage additions body maps to an empty list', () => {
   assert.deepEqual(mapVulnerabilities({ [MIME]: { vulnerabilities: 'nope' } }), []);
 });
 
-test('only images in the Orchard registry project resolve to a Harbor reference', () => {
-  assert.deepEqual(harborImageRef('harbor.example.dev/orchard/ns-web:v1730000000', config), {
-    project: 'orchard',
+test('only images in the Espalier registry project resolve to a Harbor reference', () => {
+  assert.deepEqual(harborImageRef('harbor.example.dev/espalier/ns-web:v1730000000', config), {
+    project: 'espalier',
     repository: 'ns-web',
     tag: 'v1730000000',
     digest: null,
@@ -187,11 +187,11 @@ test('only images in the Orchard registry project resolve to a Harbor reference'
   });
   const digest = 'sha256:' + 'b'.repeat(64);
   assert.equal(
-    harborImageRef(`harbor.example.dev/orchard/team/app:v1@${digest}`, config)?.reference,
+    harborImageRef(`harbor.example.dev/espalier/team/app:v1@${digest}`, config)?.reference,
     digest
   );
-  assert.equal(harborImageRef('harbor-core.harbor.svc/orchard/app:v2', config)?.repository, 'app');
-  assert.equal(harborImageRef('harbor.example.dev/orchard/app', config)?.reference, 'latest');
+  assert.equal(harborImageRef('harbor-core.harbor.svc/espalier/app:v2', config)?.repository, 'app');
+  assert.equal(harborImageRef('harbor.example.dev/espalier/app', config)?.reference, 'latest');
   assert.equal(harborImageRef('ghcr.io/hackclub/app:latest', config), null);
   assert.equal(harborImageRef('harbor.example.dev/other/app:v1', config), null);
   assert.equal(harborImageRef('nginx', config), null);
@@ -296,7 +296,7 @@ function fakeSource(overrides: Partial<ScanSource> = {}) {
   return { source, calls };
 }
 
-const ref = { project: 'orchard', repository: 'app', reference: 'v1', tag: 'v1', digest: null };
+const ref = { project: 'espalier', repository: 'app', reference: 'v1', tag: 'v1', digest: null };
 
 test('the cache answers repeat reads without calling Harbor again', async () => {
   let now = 1_000_000;

@@ -137,7 +137,7 @@ export class SsoService implements OnApplicationBootstrap {
   /** SP entity id / SAML audience. Stable per provider. */
   entityId(provider: Pick<IdentityProvider, 'id' | 'organizationId' | 'samlIssuer'>): string {
     return (
-      provider.samlIssuer || `orchard-sso-${provider.organizationId ?? 'instance'}-${provider.id}`
+      provider.samlIssuer || `espalier-sso-${provider.organizationId ?? 'instance'}-${provider.id}`
     );
   }
 
@@ -196,7 +196,7 @@ export class SsoService implements OnApplicationBootstrap {
 
   /**
    * Legacy lookup: vanity subdomains still point at an org's login page. Falls
-   * back to reading the label as a slug, because a host like acme.orchard.my
+   * back to reading the label as a slug, because a host like acme.espalier.my
    * is just as likely to be the org's slug as a subdomain someone reserved.
    */
   async getOrgLoginContextBySubdomain(subdomain: string) {
@@ -1146,7 +1146,7 @@ export class SsoService implements OnApplicationBootstrap {
       where: { samlIssuer: issuer, ...(ignoreId ? { NOT: { id: ignoreId } } : {}) },
       select: { id: true }
     });
-    if (taken || issuer.startsWith('orchard-sso-')) {
+    if (taken || issuer.startsWith('espalier-sso-')) {
       throw new BadRequestException('That SP entity ID is already in use');
     }
   }

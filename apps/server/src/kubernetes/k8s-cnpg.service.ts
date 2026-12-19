@@ -575,7 +575,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       // Target only namespaces this server provisioned clusters into (from
       // its own database), never "any namespace with a cnpg cluster": a
       // cluster-wide sweep stamped the platform's own namespace and the
-      // first policy selecting orchard-db's endpoints flipped them to
+      // first policy selecting espalier-db's endpoints flipped them to
       // default-deny, cutting the server off from its database
       // (2026-07-20 incident, second half).
       // The platform's own database is deliberately NOT in this set even
@@ -1049,7 +1049,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     const labels = {
       'app.kubernetes.io/name': name,
       'app.kubernetes.io/component': 'postgres',
-      'app.kubernetes.io/managed-by': 'orchard'
+      'app.kubernetes.io/managed-by': 'espalier'
     };
     const selectorLabels = { 'app.kubernetes.io/name': name };
 
@@ -1780,7 +1780,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     const labels = {
       'app.kubernetes.io/name': name,
       'app.kubernetes.io/component': 'postgres',
-      'app.kubernetes.io/managed-by': 'orchard'
+      'app.kubernetes.io/managed-by': 'espalier'
     };
 
     // App-user credential secret: referenced by the Cluster for initdb bootstrap.
@@ -2369,7 +2369,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
         name: backupName,
         namespace,
         labels: {
-          'app.kubernetes.io/managed-by': 'orchard',
+          'app.kubernetes.io/managed-by': 'espalier',
           'cnpg.io/cluster': clusterName
         }
       },
@@ -2543,7 +2543,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       metadata: {
         name,
         namespace,
-        labels: { 'app.kubernetes.io/managed-by': 'orchard', 'cnpg.io/cluster': clusterName }
+        labels: { 'app.kubernetes.io/managed-by': 'espalier', 'cnpg.io/cluster': clusterName }
       },
       spec: {
         ...objectStoreBody(
@@ -2625,7 +2625,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
         metadata: {
           name,
           namespace,
-          labels: { 'app.kubernetes.io/managed-by': 'orchard', ...labels },
+          labels: { 'app.kubernetes.io/managed-by': 'espalier', ...labels },
           annotations: appliedSharedBuffers(spec.postgresql?.parameters?.shared_buffers)
         },
         spec
@@ -2677,7 +2677,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       Object.entries(data).map(([k, v]) => [k, Buffer.from(v).toString('base64')])
     );
     await this.upsertSecret(coreApi, namespace, name, type, encoded, {
-      'app.kubernetes.io/managed-by': 'orchard'
+      'app.kubernetes.io/managed-by': 'espalier'
     });
   }
 
@@ -2699,7 +2699,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       toName,
       body.type || 'Opaque',
       (body.data ?? {}) as Record<string, string>,
-      { 'app.kubernetes.io/managed-by': 'orchard' }
+      { 'app.kubernetes.io/managed-by': 'espalier' }
     );
   }
 
@@ -2999,7 +2999,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       {
         'app.kubernetes.io/name': name,
         'app.kubernetes.io/component': 'postgres',
-        'app.kubernetes.io/managed-by': 'orchard'
+        'app.kubernetes.io/managed-by': 'espalier'
       }
     );
   }
@@ -3410,7 +3410,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
         ACCESS_SECRET_KEY: Buffer.from(r2.secretKey).toString('base64')
       },
       {
-        'app.kubernetes.io/managed-by': 'orchard',
+        'app.kubernetes.io/managed-by': 'espalier',
         'cnpg.io/cluster': clusterName
       }
     );
@@ -3437,7 +3437,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
           {
             walMaxParallel: WAL_ARCHIVE_MAX_PARALLEL,
             dataCompression: 'gzip',
-            labels: { 'app.kubernetes.io/managed-by': 'orchard', 'cnpg.io/cluster': clusterName }
+            labels: { 'app.kubernetes.io/managed-by': 'espalier', 'cnpg.io/cluster': clusterName }
           }
         )
       );
@@ -3624,7 +3624,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
         name,
         namespace,
         labels: {
-          'app.kubernetes.io/managed-by': 'orchard',
+          'app.kubernetes.io/managed-by': 'espalier',
           'cnpg.io/cluster': clusterName
         }
       },
@@ -3728,7 +3728,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
     process.env.PUBLIC_DB_TLS_SOURCE_NAMESPACE || 'network';
 
   private readonly PUBLIC_TLS_SOURCE_SECRET =
-    process.env.PUBLIC_DB_TLS_SOURCE_SECRET || 'wildcard-db-orchard-my-tls';
+    process.env.PUBLIC_DB_TLS_SOURCE_SECRET || 'wildcard-db-espalier-my-tls';
 
   private readonly PUBLIC_TLS_BASE_DOMAIN = optionalDomain(process.env.PUBLIC_DB_DOMAIN);
 
@@ -3917,7 +3917,7 @@ export class K8sCnpgService implements OnApplicationBootstrap {
       metadata: {
         name: names.ca,
         namespace,
-        labels: { 'app.kubernetes.io/managed-by': 'orchard', 'cnpg.io/cluster': clusterName }
+        labels: { 'app.kubernetes.io/managed-by': 'espalier', 'cnpg.io/cluster': clusterName }
       },
       type: 'Opaque',
       data: { 'ca.crt': ca }

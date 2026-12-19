@@ -12,13 +12,13 @@
 		Settings2,
 		Square
 	} from 'lucide-svelte';
-	import Menu from '@orchardlabs/graft-ui/components/ui/Menu.svelte';
-	import MenuItem from '@orchardlabs/graft-ui/components/ui/MenuItem.svelte';
-	import StatusDot from '@orchardlabs/graft-ui/components/ui/StatusDot.svelte';
+	import Menu from '@espalierlabs/graft-ui/components/ui/Menu.svelte';
+	import MenuItem from '@espalierlabs/graft-ui/components/ui/MenuItem.svelte';
+	import StatusDot from '@espalierlabs/graft-ui/components/ui/StatusDot.svelte';
 	import MachineUsage from './MachineUsage.svelte';
 	import RunnerTile from './RunnerTile.svelte';
 	import { sandboxStatus } from '../../lib/status';
-	import { springRotate } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	import { springRotate } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import { getGreenhouseApp } from './app.svelte';
 	import { ago, runnerLabel } from './format';
 	import { hostOnly } from './workspace.svelte';
@@ -158,10 +158,10 @@
 		<Plus size={14} /> New machine…
 	</MenuItem>
 	<div class="gh-menu-sep"></div>
-	<MenuItem href="https://docs.orchard.hackclub.com/greenhouse/" target="_blank" rel="noopener">
+	<MenuItem href="https://docs.espalier.systems/greenhouse/" target="_blank" rel="noopener">
 		<CircleHelp size={14} /> Help
 	</MenuItem>
-	<MenuItem href="/"><ArrowLeft size={14} /> Back to Orchard</MenuItem>
+	<MenuItem href="/"><ArrowLeft size={14} /> Back to Espalier</MenuItem>
 </Menu>
 
 <style>

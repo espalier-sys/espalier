@@ -139,7 +139,7 @@ test('without resolved resources the cpu and memory columns are left alone', () 
   assert.deepEqual(specColumnUpdate(row, clusterSpecValues(edited), null), {});
 });
 
-test('parameter drift names values the cluster runs that orchard did not set', () => {
+test('parameter drift names values the cluster runs that espalier did not set', () => {
   const keys = ['max_connections', 'shared_buffers', 'work_mem', 'maintenance_work_mem'];
   const baseline = { max_connections: '100', shared_buffers: '2GB' };
   const live = {

@@ -3,7 +3,7 @@
 	import { Check, LoaderCircle, MessagesSquare, NotebookText } from 'lucide-svelte';
 	import { toasts } from '../../../host/stores';
 	import { GitBranch } from 'lucide-svelte';
-	import { motionStagger } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	import { motionStagger } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import Pip from '../../greenhouse/mascot/Pip.svelte';
 	import type { ContextChat, ContextPlan } from './context-attach';
 

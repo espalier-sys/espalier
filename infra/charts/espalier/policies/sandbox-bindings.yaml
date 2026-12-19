@@ -1,0 +1,88 @@
+# Bindings for a live test: every policy applied with Deny to namespaces labelled espalier.my/policy-sandbox=true only.
+# The namespace policy has no namespace selector (it watches Namespace objects), so it is Warn-only here.
+# Needs the parameter ConfigMap from fixtures/params.yaml in the espalier namespace.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-pods }
+spec:
+  policyName: espalier-tenant-pods
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-pods-hardening }
+spec:
+  policyName: espalier-tenant-pods-hardening
+  paramRef: { name: espalier-tenant-policy, namespace: espalier, parameterNotFoundAction: Allow }
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-services }
+spec:
+  policyName: espalier-tenant-services
+  paramRef: { name: espalier-tenant-policy, namespace: espalier, parameterNotFoundAction: Allow }
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-endpointslices }
+spec:
+  policyName: espalier-tenant-endpointslices
+  paramRef: { name: espalier-tenant-policy, namespace: espalier, parameterNotFoundAction: Allow }
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-ingresses }
+spec:
+  policyName: espalier-tenant-ingresses
+  paramRef: { name: espalier-tenant-policy, namespace: espalier, parameterNotFoundAction: Allow }
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-pvcs }
+spec:
+  policyName: espalier-tenant-pvcs
+  paramRef: { name: espalier-tenant-policy, namespace: espalier, parameterNotFoundAction: Allow }
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-networkpolicies }
+spec:
+  policyName: espalier-tenant-networkpolicies
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-rolebindings }
+spec:
+  policyName: espalier-tenant-rolebindings
+  paramRef: { name: espalier-tenant-policy, namespace: espalier, parameterNotFoundAction: Allow }
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-tenant-cnpg-clusters }
+spec:
+  policyName: espalier-tenant-cnpg-clusters
+  paramRef: { name: espalier-tenant-policy, namespace: espalier, parameterNotFoundAction: Allow }
+  validationActions: ["Deny"]
+  matchResources: { namespaceSelector: { matchLabels: { espalier.my/policy-sandbox: "true" } } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: sandbox-espalier-managed-namespaces }
+spec:
+  policyName: espalier-managed-namespaces
+  validationActions: ["Warn", "Audit"]

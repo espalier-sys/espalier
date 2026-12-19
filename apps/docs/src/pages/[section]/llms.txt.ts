@@ -15,7 +15,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 export const GET: APIRoute = ({ props }) => {
   const { title, lines } = props as { title: string; lines: string[] };
-  const body = [`# Orchard: ${title}`, '', `Full index: ${SITE}/llms.txt`, '', ...lines, ''].join(
+  const body = [`# Espalier: ${title}`, '', `Full index: ${SITE}/llms.txt`, '', ...lines, ''].join(
     '\n'
   );
   return new Response(body, {

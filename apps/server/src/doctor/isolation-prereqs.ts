@@ -51,7 +51,7 @@ const ENFORCER_GAP =
   "a NetworkPolicy enforcer (Cilium, or the chart's kube-router enforcer with networkPolicy.enforcer.enabled=true)";
 
 const EMBEDDED_ENFORCER_GAP =
-  'proof that NetworkPolicy is enforced. These are k3s or RKE2 nodes, whose embedded NetworkPolicy controller cannot be seen passively, so Orchard proves enforcement with an isolation self-test on this cluster';
+  'proof that NetworkPolicy is enforced. These are k3s or RKE2 nodes, whose embedded NetworkPolicy controller cannot be seen passively, so Espalier proves enforcement with an isolation self-test on this cluster';
 
 export function passiveEnforcer(facts: Pick<IsolationFacts, 'apiGroups' | 'daemonSets'>): boolean {
   return (
@@ -73,7 +73,7 @@ export interface IsolationPrereqs {
 }
 
 export function tenantSecretsRoleName(env: Record<string, string | undefined> = process.env) {
-  return (env.TENANT_SECRETS_CLUSTER_ROLE || '').trim() || 'orchard-tenant-secrets';
+  return (env.TENANT_SECRETS_CLUSTER_ROLE || '').trim() || 'espalier-tenant-secrets';
 }
 
 export function tenantRuntimeClassName(

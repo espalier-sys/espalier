@@ -12,7 +12,7 @@ import (
 func (d *Daemon) defaultMCP() []json.RawMessage {
 	dir := d.opts.InitDir
 	if dir == "" {
-		dir = "/orchard-init"
+		dir = "/espalier-init"
 	}
 	raw, err := os.ReadFile(filepath.Join(dir, "opencode-config.json"))
 	if err != nil {

@@ -18,10 +18,10 @@
 		off: { label: 'Off', description: 'No image is scanned. Configuration checks still run.' },
 		harbor: {
 			label: 'Harbor',
-			description: "Read results from Harbor's own scanner. Covers images Orchard builds."
+			description: "Read results from Harbor's own scanner. Covers images Espalier builds."
 		},
 		trivy: {
-			label: 'Orchard scanner',
+			label: 'Espalier scanner',
 			description: 'Scan with the bundled Trivy server. Covers built and external images.'
 		}
 	};

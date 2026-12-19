@@ -5,7 +5,7 @@ import {
   type ClusterSettings
 } from '../kubernetes/cluster-registry.service';
 
-export const DEFAULT_REGISTRY_PROJECT = 'orchard';
+export const DEFAULT_REGISTRY_PROJECT = 'espalier';
 
 export const REGISTRY_PROJECT_PATTERN = /^[a-z0-9][a-z0-9._-]{0,254}$/;
 
@@ -71,7 +71,7 @@ export function missingRegistryProject(
   const name = registry?.name(clusterId) ?? clusterId;
   return new ServiceUnavailableException({
     error: 'No registry project',
-    message: `The ${name} cluster has no registry project, so Orchard won't build or store images for it. A superadmin needs to set a registry project for this cluster.`
+    message: `The ${name} cluster has no registry project, so Espalier won't build or store images for it. A superadmin needs to set a registry project for this cluster.`
   });
 }
 

@@ -93,11 +93,11 @@ test('a rolled back claim releases the host for the next claim', async () => {
 test('a claim sees a vanity subdomain committed before it took the lock', async () => {
   const { prisma, committed } = world();
   const svc = access(prisma);
-  process.env.BASE_DOMAIN = 'orchard.my';
+  process.env.BASE_DOMAIN = 'espalier.my';
   try {
     committed.subdomains.add('acme');
     await assert.rejects(
-      beginHostClaim(prisma, (tx) => svc.assertHostnameUnclaimed('acme.orchard.my', 'p1', tx)),
+      beginHostClaim(prisma, (tx) => svc.assertHostnameUnclaimed('acme.espalier.my', 'p1', tx)),
       ConflictException
     );
   } finally {

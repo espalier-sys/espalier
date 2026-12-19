@@ -23,7 +23,7 @@ test('a literal changed with kubectl is adopted', () => {
   assert.deepEqual(p.conflicts, []);
 });
 
-test('a variable added with kubectl becomes an Orchard variable', () => {
+test('a variable added with kubectl becomes an Espalier variable', () => {
   const p = plan([{ name: 'NEW', value: '1' }], []);
   assert.deepEqual(p.upserts, [{ key: 'NEW', value: '1', secret: false }]);
 });
@@ -51,7 +51,7 @@ test('secrets stay in the secret unless kubectl inlined a new value', () => {
   assert.deepEqual(inlined.upserts, [{ key: 'TOKEN', value: 'xyz', secret: true }]);
 });
 
-test('env read from a source Orchard does not manage is reported, not adopted', () => {
+test('env read from a source Espalier does not manage is reported, not adopted', () => {
   const p = plan([{ name: 'CFG', valueFrom: { configMapKeyRef: { name: 'cm', key: 'cfg' } } }], []);
   assert.deepEqual(p.upserts, []);
   assert.deepEqual(p.conflicts, [{ key: 'CFG', reason: 'foreign-source' }]);
@@ -119,7 +119,7 @@ const deploymentWith = (env: any[], written?: string) => ({
   spec: { template: { spec: { containers: [{ name: NAME, env }] } } }
 });
 
-test('env Orchard wrote itself is never adopted back', async () => {
+test('env Espalier wrote itself is never adopted back', async () => {
   const env = [{ name: 'A', value: '1' }];
   const { adopt, calls } = consumerHarness({});
   await adopt(deploymentWith(env, envHash(env)));
@@ -140,16 +140,16 @@ test('an outside edit is adopted once, then recognised', async () => {
   assert.equal(again.calls.length, 0);
 
   const rewritten = envHash([{ name: 'A', value: '3' }]);
-  const afterOrchardWrite = consumerHarness({ observed: first.calls[0].observation });
-  await afterOrchardWrite.adopt(deploymentWith(edited, rewritten));
+  const afterEspalierWrite = consumerHarness({ observed: first.calls[0].observation });
+  await afterEspalierWrite.adopt(deploymentWith(edited, rewritten));
   assert.equal(
-    afterOrchardWrite.calls.length,
+    afterEspalierWrite.calls.length,
     1,
-    'an Orchard write invalidates the old observation'
+    'an Espalier write invalidates the old observation'
   );
 });
 
-test('an Orchard env save moments ago holds adoption back', async () => {
+test('an Espalier env save moments ago holds adoption back', async () => {
   const { adopt, calls } = consumerHarness({ recentEnvWrites: 1 });
   await assert.rejects(adopt(deploymentWith([{ name: 'A', value: '2' }], 'stale-hash')));
   assert.equal(calls.length, 0);

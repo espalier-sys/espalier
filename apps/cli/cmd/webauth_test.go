@@ -12,17 +12,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/config"
 )
 
 func TestManualAuthPrintsTheTunnelNotABrowser(t *testing.T) {
 	var out strings.Builder
-	printManualAuth(&out, "https://orchard.example.com/cli/auth?port=51234", 51234)
+	printManualAuth(&out, "https://espalier.example.com/cli/auth?port=51234", 51234)
 	got := out.String()
 	if strings.Contains(got, "opening browser") {
 		t.Fatalf("--no-browser still claims to open one: %q", got)
 	}
-	for _, want := range []string{"https://orchard.example.com/cli/auth?port=51234", "ssh -L 51234:127.0.0.1:51234"} {
+	for _, want := range []string{"https://espalier.example.com/cli/auth?port=51234", "ssh -L 51234:127.0.0.1:51234"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("missing %q in %q", want, got)
 		}

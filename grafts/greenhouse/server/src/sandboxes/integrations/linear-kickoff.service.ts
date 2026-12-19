@@ -115,7 +115,7 @@ export class LinearKickoffService {
     }
     const userId = await this.mapLinearUser(command.actorId);
     if (!userId) {
-      return { received: true, action: 'ignored', reason: 'author is not linked to Orchard' };
+      return { received: true, action: 'ignored', reason: 'author is not linked to Espalier' };
     }
     void this.run(userId, command).catch((e: any) =>
       this.logger.warn(`linear kickoff failed for ${command.deliveryId}: ${e?.message}`)

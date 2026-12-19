@@ -9,9 +9,9 @@ function intro(markdown: string): string {
 }
 
 test('markdown still renders', () => {
-	const html = intro('Some **bold** text and a [link](https://orchard.my/docs).');
+	const html = intro('Some **bold** text and a [link](https://espalier.my/docs).');
 	assert.match(html, /<strong>bold<\/strong>/);
-	assert.match(html, /<a href="https:\/\/orchard\.my\/docs">link<\/a>/);
+	assert.match(html, /<a href="https:\/\/espalier\.my\/docs">link<\/a>/);
 });
 
 test('inline html shows as text', () => {
@@ -50,8 +50,8 @@ for (const [name, markdown] of [
 
 test('images only load from web addresses', () => {
 	assert.match(
-		intro('![alt](https://orchard.my/a.png)'),
-		/<img src="https:\/\/orchard\.my\/a\.png"/
+		intro('![alt](https://espalier.my/a.png)'),
+		/<img src="https:\/\/espalier\.my\/a\.png"/
 	);
 	const html = intro('![alt](javascript:alert(1))');
 	assert.doesNotMatch(html, /<img/);

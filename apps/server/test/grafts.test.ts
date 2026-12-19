@@ -200,7 +200,7 @@ describe('archive extraction', () => {
 describe('loader', () => {
   test('loads good grafts and contains every kind of failure', async () => {
     const root = tmp('graft-loader');
-    const env = { ORCHARD_GRAFT_TRUST: 'any', ORCHARD_GRAFTS_DIR: root } as NodeJS.ProcessEnv;
+    const env = { ESPALIER_GRAFT_TRUST: 'any', ESPALIER_GRAFTS_DIR: root } as NodeJS.ProcessEnv;
     const routes = [
       decorate('ping', 'Get', 'ping', ["SetMetadata('isPublic', true)"]),
       decorate('secret', 'Get', 'secret')
@@ -302,7 +302,7 @@ describe('loader', () => {
     expectFail('sneaky', 'routes', /public routes not declared/);
     expectFail('drifted', 'routes', /differ from routes.json/);
     expectFail('tampered', 'integrity', /does not match/);
-    expectFail('future', 'compat', /needs Orchard >=99/);
+    expectFail('future', 'compat', /needs Espalier >=99/);
     expectFail('needs-door', 'compat', /auth@7/);
     expectFail('orphan', 'dependencies', /not installed/);
     expectFail('throws', 'load', /kaboom/);
@@ -310,11 +310,11 @@ describe('loader', () => {
     assert.ok(platformVersion());
 
     await assert.rejects(
-      loadGrafts({ dir: root, env: { ...env, ORCHARD_GRAFTS_STRICT: '1' }, migrate: false }),
-      /ORCHARD_GRAFTS_STRICT/
+      loadGrafts({ dir: root, env: { ...env, ESPALIER_GRAFTS_STRICT: '1' }, migrate: false }),
+      /ESPALIER_GRAFTS_STRICT/
     );
     assert.equal(
-      (await loadGrafts({ dir: root, env: { ...env, ORCHARD_GRAFTS_SAFE_MODE: '1' } })).length,
+      (await loadGrafts({ dir: root, env: { ...env, ESPALIER_GRAFTS_SAFE_MODE: '1' } })).length,
       0
     );
     rmSync(root, { recursive: true, force: true });
@@ -462,7 +462,7 @@ describe('boot', () => {
     const { graftRecords } = await import('../src/grafts/graft-registry');
 
     const root = tmp('graft-boot');
-    const env = { ORCHARD_GRAFTS_DEV: '1' } as NodeJS.ProcessEnv;
+    const env = { ESPALIER_GRAFTS_DEV: '1' } as NodeJS.ProcessEnv;
     const aliasRoutes = `
 const { Controller, Get, Module } = require('@nestjs/common');
 class SandboxesController { list() { return { from: 'graft' }; } owned() { return { from: 'graft' }; } }
@@ -570,10 +570,10 @@ describe('sync', () => {
     const dest = join(work, 'installed');
     const env = (grafts: unknown[]) =>
       ({
-        ORCHARD_GRAFTS: JSON.stringify(grafts),
-        ORCHARD_GRAFTS_DIR: dest,
-        ORCHARD_GRAFT_TRUST: 'any',
-        ORCHARD_GRAFT_MARKETPLACE_URL: join(work, 'no-marketplace')
+        ESPALIER_GRAFTS: JSON.stringify(grafts),
+        ESPALIER_GRAFTS_DIR: dest,
+        ESPALIER_GRAFT_TRUST: 'any',
+        ESPALIER_GRAFT_MARKETPLACE_URL: join(work, 'no-marketplace')
       }) as NodeJS.ProcessEnv;
 
     const ok = await syncGrafts(
@@ -598,7 +598,7 @@ describe('sync', () => {
 
     const records = await loadGrafts({
       dir: dest,
-      env: { ORCHARD_GRAFT_TRUST: 'any' } as NodeJS.ProcessEnv,
+      env: { ESPALIER_GRAFT_TRUST: 'any' } as NodeJS.ProcessEnv,
       migrate: false
     });
     const other = records.find((r) => r.id === 'other')!;
@@ -610,8 +610,8 @@ describe('sync', () => {
 
 describe('trust tiers', () => {
   type Pair = ReturnType<typeof generateKeyPairSync>;
-  const orchard = generateKeyPairSync('ed25519');
-  const orchardKey = rawPublicKey(orchard.publicKey);
+  const espalier = generateKeyPairSync('ed25519');
+  const espalierKey = rawPublicKey(espalier.publicKey);
   const author = generateKeyPairSync('ed25519');
   const authorKey = rawPublicKey(author.publicKey);
   const stranger = generateKeyPairSync('ed25519');
@@ -621,11 +621,11 @@ describe('trust tiers', () => {
 
   before(async () => {
     integrity = await import('../src/grafts/integrity');
-    integrity.OFFICIAL_GRAFT_KEYS.push(orchardKey);
+    integrity.OFFICIAL_GRAFT_KEYS.push(espalierKey);
   });
 
   after(() => {
-    const at = integrity.OFFICIAL_GRAFT_KEYS.indexOf(orchardKey);
+    const at = integrity.OFFICIAL_GRAFT_KEYS.indexOf(espalierKey);
     if (at !== -1) integrity.OFFICIAL_GRAFT_KEYS.splice(at, 1);
   });
 
@@ -642,8 +642,8 @@ describe('trust tiers', () => {
         id,
         tier: 'community',
         publisher: 'acme',
-        repo: 'acme/orchard-notes',
-        homepage: 'https://github.com/acme/orchard-notes',
+        repo: 'acme/espalier-notes',
+        homepage: 'https://github.com/acme/espalier-notes',
         keys: [authorKey],
         listedAt: '2026-10-14T00:00:00Z',
         ...extra
@@ -681,49 +681,49 @@ describe('trust tiers', () => {
 
   test('official grafts load under every policy', () => {
     const root = tmp('graft-tier');
-    const dir = graft(root, 'core-thing', orchard.privateKey, { source: 'url' });
+    const dir = graft(root, 'core-thing', espalier.privateKey, { source: 'url' });
     for (const policy of ['official', 'listed', 'taps', 'any'] as const) {
       const sig = verifyGraftDir(dir, trust(policy));
       assert.equal(sig.tier, 'official');
       assert.equal(sig.signedBy, 'official');
-      assert.equal(sig.keyId, integrity.keyId(orchardKey));
+      assert.equal(sig.keyId, integrity.keyId(espalierKey));
     }
     rmSync(root, { recursive: true, force: true });
   });
 
-  test('community grafts need a listing Orchard signed for this id and key', () => {
+  test('community grafts need a listing Espalier signed for this id and key', () => {
     const root = tmp('graft-tier');
     const origin = { source: 'marketplace' };
     const dir = graft(root, 'notes', author.privateKey, origin);
-    writeListing(dir, listingBody('notes'), orchard.privateKey);
+    writeListing(dir, listingBody('notes'), espalier.privateKey);
     const sig = verifyGraftDir(dir, trust('listed'));
     assert.deepEqual(sig, {
       tier: 'community',
       keyId: integrity.keyId(authorKey),
       publisher: 'acme',
-      repo: 'acme/orchard-notes',
+      repo: 'acme/espalier-notes',
       signedBy: 'publisher'
     });
     assert.throws(() => verifyGraftDir(dir, trust('official')), /official/);
 
     const forged = graft(root, 'forged', author.privateKey, origin);
     writeListing(forged, listingBody('forged'), stranger.privateKey);
-    assert.throws(() => verifyGraftDir(forged, trust('any')), /not signed by Orchard/);
+    assert.throws(() => verifyGraftDir(forged, trust('any')), /not signed by Espalier/);
 
     const delisted = graft(root, 'gone', author.privateKey, origin);
-    writeListing(delisted, listingBody('gone', { tier: 'delisted' }), orchard.privateKey);
+    writeListing(delisted, listingBody('gone', { tier: 'delisted' }), espalier.privateKey);
     assert.throws(() => verifyGraftDir(delisted, trust('any')), /delisted/);
 
     const borrowed = graft(root, 'borrowed', author.privateKey, origin);
-    writeListing(borrowed, listingBody('notes'), orchard.privateKey);
+    writeListing(borrowed, listingBody('notes'), espalier.privateKey);
     assert.throws(() => verifyGraftDir(borrowed, trust('any')), /listing is for notes/);
 
     const resigned = graft(root, 'resigned', stranger.privateKey, origin);
-    writeListing(resigned, listingBody('resigned'), orchard.privateKey);
+    writeListing(resigned, listingBody('resigned'), espalier.privateKey);
     assert.throws(() => verifyGraftDir(resigned, trust('any')), /not signed with the key acme/);
 
     const elsewhere = graft(root, 'elsewhere', author.privateKey, { source: 'url' });
-    writeListing(elsewhere, listingBody('elsewhere'), orchard.privateKey);
+    writeListing(elsewhere, listingBody('elsewhere'), espalier.privateKey);
     assert.throws(() => verifyGraftDir(elsewhere, trust('any')), /does not verify/);
 
     writeFileSync(join(dir, 'server/readme.txt'), 'tampered');
@@ -733,7 +733,7 @@ describe('trust tiers', () => {
 
   test('tap grafts need the tap configured with its key and a taps policy', () => {
     const root = tmp('graft-tier');
-    const taps = [{ name: 'acme', url: 'https://acme.dev/orchard', key: tapKey }];
+    const taps = [{ name: 'acme', url: 'https://acme.dev/espalier', key: tapKey }];
     const dir = graft(root, 'notes', tapPair.privateKey, { source: 'tap', tap: 'acme' });
     const sig = verifyGraftDir(dir, trust('taps', { taps }));
     assert.deepEqual(sig, {
@@ -775,23 +775,25 @@ describe('trust tiers', () => {
   });
 
   test('signed is listed, and taps come from the environment', () => {
-    assert.equal(integrity.trustPolicyFromEnv({ ORCHARD_GRAFT_TRUST: 'signed' }), 'listed');
+    assert.equal(integrity.trustPolicyFromEnv({ ESPALIER_GRAFT_TRUST: 'signed' }), 'listed');
     assert.equal(integrity.trustPolicyFromEnv({}), 'listed');
-    assert.throws(() => integrity.trustPolicyFromEnv({ ORCHARD_GRAFT_TRUST: 'yolo' }), /taps/);
+    assert.throws(() => integrity.trustPolicyFromEnv({ ESPALIER_GRAFT_TRUST: 'yolo' }), /taps/);
     assert.deepEqual(
       integrity.tapsFromEnv({
-        ORCHARD_GRAFT_TAPS: JSON.stringify([{ name: 'acme', url: 'https://a.dev/t/', key: tapKey }])
+        ESPALIER_GRAFT_TAPS: JSON.stringify([
+          { name: 'acme', url: 'https://a.dev/t/', key: tapKey }
+        ])
       }),
       [{ name: 'acme', url: 'https://a.dev/t', key: tapKey }]
     );
     assert.throws(
-      () => integrity.tapsFromEnv({ ORCHARD_GRAFT_TAPS: '[{"name":"A","url":"https://x"}]' }),
+      () => integrity.tapsFromEnv({ ESPALIER_GRAFT_TAPS: '[{"name":"A","url":"https://x"}]' }),
       /invalid tap name/
     );
     assert.throws(
       () =>
         integrity.tapsFromEnv({
-          ORCHARD_GRAFT_TAPS: JSON.stringify([{ name: 'acme', url: 'https://x', key: 'nope' }])
+          ESPALIER_GRAFT_TAPS: JSON.stringify([{ name: 'acme', url: 'https://x', key: 'nope' }])
         }),
       /ed25519/
     );
@@ -809,7 +811,7 @@ describe('trust tiers', () => {
     writeFileSync(join(market, 'grafts/notes/listing.json'), listing);
     writeFileSync(
       join(market, 'grafts/notes/listing.json.sig'),
-      `${sign(null, listing, orchard.privateKey).toString('base64')}\n`
+      `${sign(null, listing, espalier.privateKey).toString('base64')}\n`
     );
     const catalog = (revoked: string[]) =>
       writeFileSync(
@@ -820,13 +822,13 @@ describe('trust tiers', () => {
     const dest = join(work, 'installed');
     const env = (trustPolicy: string) =>
       ({
-        ORCHARD_GRAFTS: JSON.stringify([
+        ESPALIER_GRAFTS: JSON.stringify([
           { id: 'notes', version: '1.0.0', digest: digestOf(archive) }
         ]),
-        ORCHARD_GRAFTS_DIR: dest,
-        ORCHARD_GRAFT_TRUST: trustPolicy,
-        ORCHARD_GRAFT_MARKETPLACE_URL: market,
-        ORCHARD_REGISTRY_SIGNATURE: 'auto'
+        ESPALIER_GRAFTS_DIR: dest,
+        ESPALIER_GRAFT_TRUST: trustPolicy,
+        ESPALIER_GRAFT_MARKETPLACE_URL: market,
+        ESPALIER_REGISTRY_SIGNATURE: 'auto'
       }) as NodeJS.ProcessEnv;
 
     const ok = await syncGrafts(env('signed'));
@@ -868,14 +870,14 @@ describe('trust tiers', () => {
     const dest = join(work, 'installed');
     const env = (taps: unknown[], spec: Record<string, unknown>, policy = 'taps') =>
       ({
-        ORCHARD_GRAFTS: JSON.stringify([
+        ESPALIER_GRAFTS: JSON.stringify([
           { id: 'notes', version: '1.0.0', digest: digestOf(archive), ...spec }
         ]),
-        ORCHARD_GRAFTS_DIR: dest,
-        ORCHARD_GRAFT_TRUST: policy,
-        ORCHARD_GRAFT_TAPS: JSON.stringify(taps),
-        ORCHARD_GRAFTS_ALLOW_HTTP: '1',
-        ORCHARD_GRAFT_MARKETPLACE_URL: join(work, 'no-marketplace')
+        ESPALIER_GRAFTS_DIR: dest,
+        ESPALIER_GRAFT_TRUST: policy,
+        ESPALIER_GRAFT_TAPS: JSON.stringify(taps),
+        ESPALIER_GRAFTS_ALLOW_HTTP: '1',
+        ESPALIER_GRAFT_MARKETPLACE_URL: join(work, 'no-marketplace')
       }) as NodeJS.ProcessEnv;
     const tap = { name: 'acme', url, key: tapKey };
     try {
@@ -946,8 +948,8 @@ class ${cls} {
   constructor(ctx, audit) { this.ctx = ctx; this.audit = audit; globalThis.__doorUsers = (globalThis.__doorUsers || []).concat(this); }
 }
 Reflect.decorate([Injectable()], ${cls});
-Inject(Symbol.for('orchard.graft.door.context@1'))(${cls}, undefined, 0);
-Inject(Symbol.for('orchard.graft.door.audit@1'))(${cls}, undefined, 1);
+Inject(Symbol.for('espalier.graft.door.context@1'))(${cls}, undefined, 0);
+Inject(Symbol.for('espalier.graft.door.audit@1'))(${cls}, undefined, 1);
 class Sub {}
 Reflect.decorate([Module({ providers: [${cls}] })], Sub);
 class Root {}
@@ -975,7 +977,7 @@ module.exports = { default: Root };`;
     );
     await loadGrafts({
       dir: root,
-      env: { ORCHARD_GRAFTS_DEV: '1' } as NodeJS.ProcessEnv,
+      env: { ESPALIER_GRAFTS_DEV: '1' } as NodeJS.ProcessEnv,
       migrate: false
     });
 
@@ -1075,7 +1077,7 @@ class ${cls} {
   constructor(storage) { this.storage = storage; globalThis.__storageUsers = (globalThis.__storageUsers || []).concat(this); }
 }
 Reflect.decorate([Injectable()], ${cls});
-Inject(Symbol.for('orchard.graft.door.storage@1'))(${cls}, undefined, 0);
+Inject(Symbol.for('espalier.graft.door.storage@1'))(${cls}, undefined, 0);
 class Root {}
 Reflect.decorate([Module({ providers: [${cls}] })], Root);
 module.exports = { default: Root };`;
@@ -1095,7 +1097,7 @@ module.exports = { default: Root };`;
     );
     await loadGrafts({
       dir: root,
-      env: { ORCHARD_GRAFTS_DEV: '1' } as NodeJS.ProcessEnv,
+      env: { ESPALIER_GRAFTS_DEV: '1' } as NodeJS.ProcessEnv,
       migrate: false
     });
 
@@ -1345,9 +1347,9 @@ describe('mcp', () => {
       { 'mcp/index.js': mcp },
       baseManifest('nocap', { entries: { mcp: 'mcp/index.js' } })
     );
-    const prev = { dir: process.env.ORCHARD_GRAFTS_DIR, dev: process.env.ORCHARD_GRAFTS_DEV };
-    process.env.ORCHARD_GRAFTS_DIR = root;
-    process.env.ORCHARD_GRAFTS_DEV = '1';
+    const prev = { dir: process.env.ESPALIER_GRAFTS_DIR, dev: process.env.ESPALIER_GRAFTS_DEV };
+    process.env.ESPALIER_GRAFTS_DIR = root;
+    process.env.ESPALIER_GRAFTS_DEV = '1';
     try {
       await loadMcpGrafts();
       const registered: string[] = [];
@@ -1360,10 +1362,10 @@ describe('mcp', () => {
       registerGraftMcpTools(server, {});
       assert.deepEqual(registered, ['notes_list', 'list_sandboxes']);
     } finally {
-      process.env.ORCHARD_GRAFTS_DIR = prev.dir;
-      process.env.ORCHARD_GRAFTS_DEV = prev.dev;
-      if (prev.dir === undefined) delete process.env.ORCHARD_GRAFTS_DIR;
-      if (prev.dev === undefined) delete process.env.ORCHARD_GRAFTS_DEV;
+      process.env.ESPALIER_GRAFTS_DIR = prev.dir;
+      process.env.ESPALIER_GRAFTS_DEV = prev.dev;
+      if (prev.dir === undefined) delete process.env.ESPALIER_GRAFTS_DIR;
+      if (prev.dev === undefined) delete process.env.ESPALIER_GRAFTS_DEV;
       rmSync(root, { recursive: true, force: true });
     }
   });
@@ -1384,10 +1386,10 @@ describe('database connection budget', () => {
     assert.deepEqual(graftPoolSize(record('a'), {}), { size: 3, source: 'default' });
     assert.deepEqual(graftPoolSize(record('a', { pool: 10 }), {}), { size: 10, source: 'graft' });
     assert.deepEqual(
-      graftPoolSize(record('a', { pool: 10 }), { ORCHARD_GRAFT_POOLS: '{"a":15}' }),
+      graftPoolSize(record('a', { pool: 10 }), { ESPALIER_GRAFT_POOLS: '{"a":15}' }),
       { size: 15, source: 'values' }
     );
-    assert.deepEqual(graftPoolSize(record('a'), { ORCHARD_GRAFT_POOLS: 'not json' }), {
+    assert.deepEqual(graftPoolSize(record('a'), { ESPALIER_GRAFT_POOLS: 'not json' }), {
       size: 3,
       source: 'default'
     });
@@ -1398,7 +1400,11 @@ describe('database connection budget', () => {
     const budget = planDbBudget(
       { maxConnections: 100, reserved: 3, inUse: 20 },
       [record('greenhouse', { pool: 10 }), record('notes')],
-      { ORCHARD_DB_SERVER_PODS: '2', ORCHARD_DB_WORKER_PODS: '1', DATABASE_CONNECTION_LIMIT: '10' }
+      {
+        ESPALIER_DB_SERVER_PODS: '2',
+        ESPALIER_DB_WORKER_PODS: '1',
+        DATABASE_CONNECTION_LIMIT: '10'
+      }
     );
     assert.equal(budget.perPod, 23);
     assert.equal(budget.steadyPeak, 69);
@@ -1413,10 +1419,10 @@ describe('database connection budget', () => {
       { maxConnections: 100, reserved: 3, inUse: 20 },
       [record('greenhouse', { pool: 10 }), record('notes')],
       {
-        ORCHARD_DB_SERVER_PODS: '2',
-        ORCHARD_DB_WORKER_PODS: '1',
+        ESPALIER_DB_SERVER_PODS: '2',
+        ESPALIER_DB_WORKER_PODS: '1',
         DATABASE_CONNECTION_LIMIT: '10',
-        ORCHARD_DB_POOLER_CONNECTIONS: '40'
+        ESPALIER_DB_POOLER_CONNECTIONS: '40'
       }
     );
     assert.equal(budget.corePerPod, 0);
@@ -1427,22 +1433,22 @@ describe('database connection budget', () => {
 
   test('the core client goes through the pooler while DATABASE_URL stays direct', async () => {
     const { buildDatasourceUrl } = await import('../src/prisma/prisma.service');
-    const direct = 'postgresql://orchard:pw@orchard-db-rw.orchard:5432/orchard';
+    const direct = 'postgresql://espalier:pw@espalier-db-rw.espalier:5432/espalier';
     const pooled = new URL(
       buildDatasourceUrl({
         DATABASE_URL: direct,
-        DATABASE_POOLER_HOST: 'orchard-db-pooler-rw.orchard.svc.cluster.local'
+        DATABASE_POOLER_HOST: 'espalier-db-pooler-rw.espalier.svc.cluster.local'
       })!
     );
-    assert.equal(pooled.hostname, 'orchard-db-pooler-rw.orchard.svc.cluster.local');
+    assert.equal(pooled.hostname, 'espalier-db-pooler-rw.espalier.svc.cluster.local');
     assert.equal(pooled.port, '5432');
-    assert.equal(pooled.username, 'orchard');
+    assert.equal(pooled.username, 'espalier');
     assert.equal(pooled.password, 'pw');
-    assert.equal(pooled.pathname, '/orchard');
+    assert.equal(pooled.pathname, '/espalier');
     assert.equal(pooled.searchParams.get('pgbouncer'), 'true');
     assert.equal(pooled.searchParams.get('connection_limit'), '10');
     const plain = new URL(buildDatasourceUrl({ DATABASE_URL: direct })!);
-    assert.equal(plain.hostname, 'orchard-db-rw.orchard');
+    assert.equal(plain.hostname, 'espalier-db-rw.espalier');
     assert.equal(plain.searchParams.has('pgbouncer'), false);
   });
 

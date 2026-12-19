@@ -66,7 +66,7 @@ function issueCommentPayload(overrides: Record<string, any> = {}) {
   return {
     action: 'created',
     installation: { id: 42 },
-    repository: { full_name: 'hackclub/orchard' },
+    repository: { full_name: 'espalier-sys/espalier' },
     sender: { id: 7, login: 'seb', type: 'User' },
     comment: {
       id: 99,
@@ -77,7 +77,7 @@ function issueCommentPayload(overrides: Record<string, any> = {}) {
       number: 12,
       title: 'Login is broken',
       body: 'Steps to reproduce',
-      html_url: 'https://github.com/hackclub/orchard/issues/12',
+      html_url: 'https://github.com/espalier-sys/espalier/issues/12',
       labels: [{ name: 'bug' }]
     },
     ...overrides
@@ -274,17 +274,17 @@ test('greenhouse command parsing, linear refs, mentions and remotes', () => {
   assert.equal(parseLinearRef('eng-12'), 'ENG-12');
   assert.equal(parseLinearRef('https://linear.app/acme/issue/ENG-12/some-title'), 'ENG-12');
   assert.equal(parseLinearRef('#12'), null);
-  assert.deepEqual(repoMentions('fix hackclub/orchard. and see next.js/next.js, src/foo'), [
-    { owner: 'hackclub', repo: 'orchard' },
+  assert.deepEqual(repoMentions('fix espalier-sys/espalier. and see next.js/next.js, src/foo'), [
+    { owner: 'hackclub', repo: 'espalier' },
     { owner: 'next.js', repo: 'next.js' },
     { owner: 'src', repo: 'foo' }
   ]);
-  assert.equal(repoNameMentioned('please fix the Orchard login', ['api', 'orchard']), 'orchard');
+  assert.equal(repoNameMentioned('please fix the Espalier login', ['api', 'espalier']), 'espalier');
   assert.equal(stripSlackMentions('<@U123ABC> build <@U9|seb> it'), 'build it');
   assert.deepEqual(
-    parseRepoRemotes('orchard|git@github.com:hackclub/orchard.git\nnotes|\n../x|y\n'),
+    parseRepoRemotes('espalier|git@github.com:espalier-sys/espalier.git\nnotes|\n../x|y\n'),
     [
-      { name: 'orchard', owner: 'hackclub', repo: 'orchard' },
+      { name: 'espalier', owner: 'hackclub', repo: 'espalier' },
       { name: 'notes', owner: null, repo: null }
     ]
   );
@@ -387,7 +387,7 @@ test('a replayed comment under a new delivery id never starts a second session',
 test('github kickoff never acts for an unmapped commenter', async () => {
   const { service, runs } = githubKickoffHarness({ mapped: false });
   const result = await service.handle('delivery-2', issueCommentPayload());
-  assert.equal(result.reason, 'commenter is not linked to Orchard');
+  assert.equal(result.reason, 'commenter is not linked to Espalier');
   assert.equal(runs.length, 0);
 });
 
@@ -458,7 +458,7 @@ test('linear comment classification and user mapping refusal', async () => {
     delivery: 'del-2',
     body: fresh
   });
-  assert.equal(refused.reason, 'author is not linked to Orchard');
+  assert.equal(refused.reason, 'author is not linked to Espalier');
   assert.equal(runs.length, 0);
   await assert.rejects(
     service.handle({ rawBody: freshRaw, signature: 'bad', delivery: 'del-3', body: fresh }),
@@ -535,16 +535,16 @@ test('machine choice prefers running machines with the repo cloned', () => {
     },
     {
       sandbox: { id: 's2', name: 'two', status: 'running' as const },
-      remotes: [{ name: 'orchard-fork', owner: 'hackclub', repo: 'orchard' }]
+      remotes: [{ name: 'espalier-fork', owner: 'hackclub', repo: 'espalier' }]
     }
   ];
   assert.deepEqual(
     chooseMachine({
-      target: { kind: 'repo', owner: 'HackClub', repo: 'Orchard' },
+      target: { kind: 'repo', owner: 'HackClub', repo: 'Espalier' },
       running,
       recent: null
     }),
-    { kind: 'ok', sandboxId: 's2', repo: 'orchard-fork' }
+    { kind: 'ok', sandboxId: 's2', repo: 'espalier-fork' }
   );
   const stopped = chooseMachine({
     target: { kind: 'repo', owner: 'x', repo: 'web' },
@@ -569,9 +569,9 @@ test('machine choice prefers running machines with the repo cloned', () => {
     chooseMachine({
       target: { kind: 'hint', text: 'make it faster' },
       running,
-      recent: { sandbox: { id: 's2', name: 'two', status: 'running' }, repo: 'orchard-fork' }
+      recent: { sandbox: { id: 's2', name: 'two', status: 'running' }, repo: 'espalier-fork' }
     }),
-    { kind: 'ok', sandboxId: 's2', repo: 'orchard-fork' }
+    { kind: 'ok', sandboxId: 's2', repo: 'espalier-fork' }
   );
   assert.equal(
     chooseMachine({ target: { kind: 'hint', text: 'hello' }, running, recent: null }).kind,
@@ -593,7 +593,7 @@ function kickoffHarness(opts: {
     sandbox: { findMany: async () => [] },
     sandboxConversation: {
       findFirst: async () => ({
-        repo: 'orchard',
+        repo: 'espalier',
         sandbox: { id: 'sbx-1', name: 'box', status: 'running' }
       })
     }
@@ -669,7 +669,7 @@ test('kickoff creates the session with issue context and audits the provider', a
   });
   assert.equal(result.kind, 'started');
   if (result.kind === 'started') assert.match(result.url, /\/sandboxes\/sbx-1\?session=sess-1$/);
-  assert.equal(created[0].body.repo, 'orchard');
+  assert.equal(created[0].body.repo, 'espalier');
   assert.equal(created[0].extra.issue, issue);
   assert.equal(audits[0].action, 'sandbox.session.started_from');
   assert.equal(audits[0].metadata.provider, 'github');
@@ -837,27 +837,27 @@ test('slack link tokens are hashed, single use, expiring and bound to the Slack 
   assert.notEqual(tokens[0].tokenHash, token);
   assert.equal(tokens[0].tokenHash, hashLinkToken(token));
   assert.equal(tokens[0].expiresAt.getTime(), NOW + SLACK_LINK_TTL_MS);
-  assert.deepEqual(await links.confirm('orchard-a', token, NOW + 1000), {
+  assert.deepEqual(await links.confirm('espalier-a', token, NOW + 1000), {
     connected: true,
     teamId: 'T1'
   });
   assert.deepEqual(
     integrations.map((r) => [r.userId, r.provider, r.externalId]),
-    [['orchard-a', 'slack', 'T1:U9']]
+    [['espalier-a', 'slack', 'T1:U9']]
   );
-  assert.equal(await links.mappedUser('T1', 'U9'), 'orchard-a');
+  assert.equal(await links.mappedUser('T1', 'U9'), 'espalier-a');
   assert.equal(await links.mappedUser('T2', 'U9'), null);
   await assert.rejects(
-    links.confirm('orchard-a', token, NOW + 2000),
+    links.confirm('espalier-a', token, NOW + 2000),
     /expired or was already used/
   );
   const late = tokenFrom(await links.createLink('T1', 'U8', NOW));
   await assert.rejects(
-    links.confirm('orchard-b', late, NOW + SLACK_LINK_TTL_MS + 1),
+    links.confirm('espalier-b', late, NOW + SLACK_LINK_TTL_MS + 1),
     /expired or was already used/
   );
-  await assert.rejects(links.confirm('orchard-b', 'not-a-token', NOW), /expired/);
-  await assert.rejects(links.confirm('orchard-b', 42, NOW), /expired/);
+  await assert.rejects(links.confirm('espalier-b', 'not-a-token', NOW), /expired/);
+  await assert.rejects(links.confirm('espalier-b', 42, NOW), /expired/);
 });
 
 test('the link page can show which Slack account is asking before anyone confirms', async () => {
@@ -873,7 +873,7 @@ test('the link page can show which Slack account is asking before anyone confirm
     teamDomain: 'acme-corp',
     expiresAt: new Date(NOW + SLACK_LINK_TTL_MS).toISOString()
   });
-  await links.confirm('orchard-a', token, NOW + 2000);
+  await links.confirm('espalier-a', token, NOW + 2000);
   await assert.rejects(links.preview(token, NOW + 3000), /expired or was already used/);
   await assert.rejects(links.preview('nope', NOW), /expired/);
 });
@@ -883,18 +883,18 @@ test('a newer slack link replaces older ones and a linked identity cannot be sto
   const links = new SlackLinkService(prisma as any);
   const first = tokenFrom(await links.createLink('T1', 'U9', NOW));
   const second = tokenFrom(await links.createLink('T1', 'U9', NOW));
-  await assert.rejects(links.confirm('orchard-a', first, NOW), /expired/);
-  await links.confirm('orchard-a', second, NOW);
+  await assert.rejects(links.confirm('espalier-a', first, NOW), /expired/);
+  await links.confirm('espalier-a', second, NOW);
   const third = tokenFrom(await links.createLink('T1', 'U9', NOW));
-  await assert.rejects(links.confirm('orchard-b', third, NOW), /another Orchard user/);
-  assert.equal(await links.mappedUser('T1', 'U9'), 'orchard-a');
+  await assert.rejects(links.confirm('espalier-b', third, NOW), /another Espalier user/);
+  assert.equal(await links.mappedUser('T1', 'U9'), 'espalier-a');
   assert.equal(await links.unlinkSlackIdentity('T1', 'U9'), true);
   assert.equal(integrations.length, 0);
-  await assert.rejects(links.confirm('orchard-b', third, NOW), /expired/);
+  await assert.rejects(links.confirm('espalier-b', third, NOW), /expired/);
   assert.equal(await links.mappedUser('T1', 'U9'), null);
 });
 
-test('a Slack user whose email matches an Orchard user is still not mapped without a link', async () => {
+test('a Slack user whose email matches an Espalier user is still not mapped without a link', async () => {
   const { prisma } = fakeLinkPrisma();
   const links = new SlackLinkService(prisma as any);
   assert.equal(await links.mappedUser('T1', 'USEB'), null);
@@ -904,7 +904,7 @@ test('a Slack user whose email matches an Orchard user is still not mapped witho
     ...signed(form),
     body: Object.fromEntries(new URLSearchParams(form))
   });
-  assert.match(String(reply.text), /not linked to Orchard yet/);
+  assert.match(String(reply.text), /not linked to Espalier yet/);
   assert.match(String(reply.text), /integrations\/slack\/link\?token=/);
   await new Promise((r) => setImmediate(r));
   assert.equal(started.length, 0);
@@ -926,9 +926,10 @@ function slackHarness(opts: { prisma?: any } = {}) {
   };
   const fake = opts.prisma ? null : fakeLinkPrisma();
   const prisma = opts.prisma ?? fake!.prisma;
-  if (fake) fake.integrations.push({ userId: 'orchard-1', provider: 'slack', externalId: 'T1:U1' });
   if (fake)
-    fake.integrations.push({ userId: 'orchard-2', provider: 'slack', externalId: 'T1:U123' });
+    fake.integrations.push({ userId: 'espalier-1', provider: 'slack', externalId: 'T1:U1' });
+  if (fake)
+    fake.integrations.push({ userId: 'espalier-2', provider: 'slack', externalId: 'T1:U123' });
   const links = new SlackLinkService(prisma);
   const ephemerals: any[] = [];
   const service = new SlackKickoffService(
@@ -965,15 +966,15 @@ function signed(body: string) {
 test('slack slash command acks before any work runs', async () => {
   const { service, started, release } = slackHarness();
   const form =
-    'command=%2Fgreenhouse&text=fix+hackclub%2Forchard&team_id=T1&user_id=U123&channel_id=C456&trigger_id=t1&response_url=https%3A%2F%2Fhooks.slack.com%2Fcommands%2Fx';
+    'command=%2Fgreenhouse&text=fix+hackclub%2Fespalier&team_id=T1&user_id=U123&channel_id=C456&trigger_id=t1&response_url=https%3A%2F%2Fhooks.slack.com%2Fcommands%2Fx';
   const body = Object.fromEntries(new URLSearchParams(form));
   const ack = await service.handleCommand({ ...signed(form), body });
   assert.equal(ack.response_type, 'ephemeral');
   assert.equal(started.length, 0, 'work has not started when the ack returns');
   await new Promise((r) => setImmediate(r));
   assert.equal(started.length, 1);
-  assert.equal(started[0].userId, 'orchard-2');
-  assert.equal(started[0].text, 'fix hackclub/orchard');
+  assert.equal(started[0].userId, 'espalier-2');
+  assert.equal(started[0].text, 'fix espalier-sys/espalier');
   assert.equal(started[0].responseUrl, 'https://hooks.slack.com/commands/x');
   const dup = await service.handleCommand({ ...signed(form), body });
   assert.equal(dup.text, 'Already on it.');
@@ -993,8 +994,8 @@ test('slack link and unlink commands manage the account link', async () => {
   assert.equal(linkReply.response_type, 'ephemeral');
   assert.match(String(linkReply.text), /expires in 10 minutes/);
   const token = String(linkReply.text).match(/token=([A-Za-z0-9_-]+)/)?.[1] ?? '';
-  await links.confirm('orchard-77', token);
-  assert.equal(await links.mappedUser('T1', 'U77'), 'orchard-77');
+  await links.confirm('espalier-77', token);
+  assert.equal(await links.mappedUser('T1', 'U77'), 'espalier-77');
   assert.match(String((await cmd('unlink')).text), /no longer linked/);
   assert.equal(await links.mappedUser('T1', 'U77'), null);
   assert.match(String((await cmd('unlink')).text), /was not linked/);
@@ -1073,7 +1074,7 @@ test('slack events answer url_verification and ignore bots, other apps, duplicat
   await new Promise((r) => setImmediate(r));
   await new Promise((r) => setImmediate(r));
   assert.equal(started.length, 1);
-  assert.equal(started[0].userId, 'orchard-1');
+  assert.equal(started[0].userId, 'espalier-1');
   assert.equal(started[0].text, 'build it');
   assert.equal(started[0].threadTs, '1700000000.000100');
   const prompt = ephemerals.find((m) => m.user === 'U404');
@@ -1273,7 +1274,7 @@ test('linear key is validated against Linear and stored encrypted', async () => 
   await assert.rejects(service.connectLinear('u1', 42), /must be a string/);
   assert.equal(stored.length, 1);
   claimedBy = 'u1';
-  await assert.rejects(service.connectLinear('u2', 'lin_api_good'), /another Orchard user/);
+  await assert.rejects(service.connectLinear('u2', 'lin_api_good'), /another Espalier user/);
   assert.equal(stored.length, 1);
 });
 
@@ -1299,11 +1300,11 @@ test('linking an account refuses mcp connections as well as api tokens', () => {
   const opts = { refuseApiTokens: true };
   assert.throws(
     () => requestAuthStorage.run({ mcpGateway: true }, () => guard(opts)),
-    /regular Orchard session/
+    /regular Espalier session/
   );
   assert.throws(
     () => requestAuthStorage.run({ apiTokenId: 't' }, () => guard(opts)),
-    /regular Orchard session/
+    /regular Espalier session/
   );
   requestAuthStorage.run({ browserSession: true }, () => guard(opts));
 });

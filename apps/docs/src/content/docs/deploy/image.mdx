@@ -1,13 +1,13 @@
 ---
 title: Deploy from an image
-description: Run a container image in Orchard with no build step, add private registry credentials, and update the image on an existing app.
+description: Run a container image in Espalier with no build step, add private registry credentials, and update the image on an existing app.
 sidebar:
   order: 2
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Deploy from an image when something else already builds it, such as your CI pipeline or a vendor that publishes one. Orchard skips the build and pulls the image directly, so the app starts as fast as the registry can serve it. Private registries work too, with a credential stored once per project or organization.
+Deploy from an image when something else already builds it, such as your CI pipeline or a vendor that publishes one. Espalier skips the build and pulls the image directly, so the app starts as fast as the registry can serve it. Private registries work too, with a credential stored once per project or organization.
 
 ## Create the app
 
@@ -23,16 +23,16 @@ Deploy from an image when something else already builds it, such as your CI pipe
 7. Select a [reach](/deploy/networking/#reach).
 8. Select **Deploy**.
 
-When the image exposes a port, Orchard sets the first port for you and shows the value below **Image**. If the image exposes no port, the form uses port 80. Set the port your process listens on.
+When the image exposes a port, Espalier sets the first port for you and shows the value below **Image**. If the image exposes no port, the form uses port 80. Set the port your process listens on.
 
 </TabItem>
 <TabItem label="CLI">
 
 ```sh
-orchard deploy create --image nginx:alpine --name web --port 80 --wait
+espalier deploy create --image nginx:alpine --name web --port 80 --wait
 ```
 
-Without `--port`, Orchard uses the port the image exposes, or port 80.
+Without `--port`, Espalier uses the port the image exposes, or port 80.
 
 </TabItem>
 </Tabs>
@@ -41,7 +41,7 @@ An app with no port does not get a URL. To run a worker or a queue consumer with
 
 ## Add private registry credentials
 
-To pull a private image, add a credential for its registry. Orchard stores one credential per registry for each project. It checks the credential against the registry when you save it.
+To pull a private image, add a credential for its registry. Espalier stores one credential per registry for each project. It checks the credential against the registry when you save it.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -57,14 +57,14 @@ To pull a private image, add a credential for its registry. Orchard stores one c
 <TabItem label="CLI">
 
 ```sh
-orchard project registry set ghcr.io --username octocat --password-stdin < token.txt
-orchard project registry list
+espalier project registry set ghcr.io --username octocat --password-stdin < token.txt
+espalier project registry list
 ```
 
 </TabItem>
 </Tabs>
 
-Orchard attaches the credential to every app and job in the project whose image is on that registry. Those pods restart to pick it up. `ghcr.io/org/app` uses the `ghcr.io` credential. `user/app` and `docker.io/user/app` use the Docker Hub credential.
+Espalier attaches the credential to every app and job in the project whose image is on that registry. Those pods restart to pick it up. `ghcr.io/org/app` uses the `ghcr.io` credential. `user/app` and `docker.io/user/app` use the Docker Hub credential.
 
 You can also add [credentials for a whole organization](/teams/organizations/#add-registry-credentials) under **Organization settings** > **Registry credentials**. Every project uses them unless it sets its own.
 
@@ -96,7 +96,7 @@ Removing a credential restarts the apps that used it. If their images are privat
 <TabItem label="CLI">
 
 ```sh
-orchard deploy image set <id> ghcr.io/org/app:v2 --wait
+espalier deploy image set <id> ghcr.io/org/app:v2 --wait
 ```
 
 To update the image from CI, you can also use a [webhook token](/run/webhooks/).
@@ -104,7 +104,7 @@ To update the image from CI, you can also use a [webhook token](/run/webhooks/).
 </TabItem>
 </Tabs>
 
-Orchard rolls the app onto the new image. [Health checks](/deploy/scaling/#set-health-checks) and [rollback history](/deploy/rollbacks/) apply as they do for any deploy.
+Espalier rolls the app onto the new image. [Health checks](/deploy/scaling/#set-health-checks) and [rollback history](/deploy/rollbacks/) apply as they do for any deploy.
 
 ## Set the pull policy
 
@@ -116,7 +116,7 @@ If you push a new image to the same tag, nothing changes until the app restarts,
 | **Use cached**  | Starts reuse the copy already on the node.                                                                                                             |
 | **Always pull** | Every start fetches the image again. The new app form calls this option **Always re-pull**.                                                            |
 
-To change the policy on an existing app, go to **Settings** > **Source & build** > **Pulling**, or run `orchard deploy pull-policy set <id> --policy always`. The flag accepts `auto`, `always`, or `ifnotpresent`.
+To change the policy on an existing app, go to **Settings** > **Source & build** > **Pulling**, or run `espalier deploy pull-policy set <id> --policy always`. The flag accepts `auto`, `always`, or `ifnotpresent`.
 
 :::caution
 If you select **Use cached** on a tag that can move, a restart does not pick up a new push.
@@ -126,7 +126,7 @@ Where you control the build, tag images by commit or version. Rollbacks then poi
 
 ## Follow a tag
 
-Orchard can watch a tag that moves, such as `latest` or `1`, and tell you when the registry points it at a new image. It checks every 6 hours. The check uses a `HEAD` request, so it does not count against Docker Hub's pull limit.
+Espalier can watch a tag that moves, such as `latest` or `1`, and tell you when the registry points it at a new image. It checks every 6 hours. The check uses a `HEAD` request, so it does not count against Docker Hub's pull limit.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -137,19 +137,19 @@ Go to **Settings** > **Source & build** > **Pulling**. **Newest image** shows wh
 <TabItem label="CLI">
 
 ```sh
-orchard deploy image-update status <id>
-orchard deploy image-update check <id>
-orchard deploy image-update apply <id>
-orchard deploy image-update auto <id> on
+espalier deploy image-update status <id>
+espalier deploy image-update check <id>
+espalier deploy image-update apply <id>
+espalier deploy image-update auto <id> on
 ```
 
 </TabItem>
 </Tabs>
 
-Orchard follows a tag only when the app runs a moving tag with the **Always pull** policy. It does not follow an app that:
+Espalier follows a tag only when the app runs a moving tag with the **Always pull** policy. It does not follow an app that:
 
 - builds from a repository, because every build gets its own tag
-- runs an image Orchard built
+- runs an image Espalier built
 - runs an image pinned by digest, such as `nginx@sha256:...`
 - runs a pinned version with a pull policy other than **Always pull**
 

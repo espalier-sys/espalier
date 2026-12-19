@@ -58,7 +58,7 @@
 		{
 			title: 'Resource quotas',
 			body: 'Cap each project’s CPU and memory, so one can’t starve the others.',
-			yaml: 'apiVersion: v1\nkind: ResourceQuota\nmetadata:\n  name: orchard-org-quota\nspec:\n  hard:\n    requests.cpu: 4000m\n    pods: "200"',
+			yaml: 'apiVersion: v1\nkind: ResourceQuota\nmetadata:\n  name: espalier-org-quota\nspec:\n  hard:\n    requests.cpu: 4000m\n    pods: "200"',
 			at: [26, 30, 8],
 			tilt: 4,
 			wide: true
@@ -269,7 +269,7 @@
 	class="relative overflow-x-clip bg-crimson text-white"
 	aria-labelledby="kubernetes-title"
 >
-	<WaveEdge fill="#f9445a" class="absolute inset-x-0 bottom-full" />
+	<WaveEdge fill="#5bc0de" class="absolute inset-x-0 bottom-full" />
 	<div class="k8s-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
 	<div
@@ -291,12 +291,12 @@
 						aria-hidden="true"
 					>
 						<svg viewBox={MARK_VIEWBOX} class="size-full">
-							<path d={MARK_RING} fill="#fff1f3" fill-rule="evenodd" />
+							<path d={MARK_RING} fill="#eef1fb" fill-rule="evenodd" />
 						</svg>
 						{#each PETALS as petal, i (i)}
 							{@const b = petalBox(petal)}
 							<div
-								class="absolute rounded-full bg-[#fff1f3]"
+								class="absolute rounded-full bg-[#eef1fb]"
 								style:left="{b.left}%"
 								style:top="{b.top}%"
 								style:width="{b.size}%"
@@ -366,14 +366,14 @@
 		</div>
 	</div>
 
-	<WaveEdge fill="#ffdfe3" class="absolute inset-x-0 bottom-0 z-10" />
+	<WaveEdge fill="#eef1fb" class="absolute inset-x-0 bottom-0 z-10" />
 </section>
 
 <style>
 	.k8s-glow {
 		background:
 			radial-gradient(40% 30% at 75% 30%, rgb(255 255 248 / 0.16), transparent 70%),
-			radial-gradient(60% 50% at 70% 60%, rgb(195 16 38 / 0.3), transparent 75%);
+			radial-gradient(60% 50% at 70% 60%, rgb(31 111 120 / 0.3), transparent 75%);
 	}
 
 	.layout {

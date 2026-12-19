@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // DepDetail is the full GET /deployments/:id shape. It supersedes the slim
@@ -274,7 +274,7 @@ func createWebhookToken(cl *api.Client, id, label string) tea.Cmd {
 
 // ingressCNAME mirrors cmd/domain.go's expectedCNAME.
 func ingressCNAME() string {
-	if v := os.Getenv("ORCHARD_INGRESS_CNAME"); v != "" {
+	if v := os.Getenv("ESPALIER_INGRESS_CNAME"); v != "" {
 		return v
 	}
 	return "your instance's hostname"

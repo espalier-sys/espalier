@@ -17,8 +17,8 @@ func TestProviderSchemasAreValid(t *testing.T) {
 
 	var meta fwprovider.MetadataResponse
 	p.Metadata(ctx, fwprovider.MetadataRequest{}, &meta)
-	if meta.TypeName != "orchard" {
-		t.Fatalf("type name = %q, want orchard", meta.TypeName)
+	if meta.TypeName != "espalier" {
+		t.Fatalf("type name = %q, want espalier", meta.TypeName)
 	}
 
 	var ps fwprovider.SchemaResponse
@@ -31,17 +31,17 @@ func TestProviderSchemasAreValid(t *testing.T) {
 	}
 
 	want := map[string]bool{
-		"orchard_project":    true,
-		"orchard_deployment": true,
-		"orchard_database":   true,
-		"orchard_ingress":    true,
-		"orchard_env_var":    true,
-		"orchard_job":        true,
+		"espalier_project":    true,
+		"espalier_deployment": true,
+		"espalier_database":   true,
+		"espalier_ingress":    true,
+		"espalier_env_var":    true,
+		"espalier_job":        true,
 	}
 	for _, ctor := range p.Resources(ctx) {
 		r := ctor()
 		var m resource.MetadataResponse
-		r.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: "orchard"}, &m)
+		r.Metadata(ctx, resource.MetadataRequest{ProviderTypeName: "espalier"}, &m)
 		if !want[m.TypeName] {
 			t.Errorf("unexpected resource %q", m.TypeName)
 		}

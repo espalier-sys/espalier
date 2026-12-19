@@ -14,7 +14,7 @@ export interface MirroredDbPod {
   waitingReason?: string | null;
 }
 
-export const WRITE_GUARD_ANNOTATION = 'orchard.io/write-guard';
+export const WRITE_GUARD_ANNOTATION = 'espalier.io/write-guard';
 
 export interface ClusterSnapshot {
   exists: boolean;

@@ -67,7 +67,7 @@
 		toastLook.set(exp.toastShape as 'tab' | 'capsule' | 'light');
 		return () => toastLook.set('capsule');
 	});
-	const SIDE_KEY = 'orchard-dev-sidebar-collapsed';
+	const SIDE_KEY = 'espalier-dev-sidebar-collapsed';
 	let sideCollapsed = $state(
 		typeof localStorage !== 'undefined' && localStorage.getItem(SIDE_KEY) === '1'
 	);
@@ -166,7 +166,7 @@
 			<div class="flex flex-col gap-4">
 				<MetaList
 					items={[
-						{ icon: Globe, label: 'worker-arcade-leaderboard.orchard.my', href: '#' },
+						{ icon: Globe, label: 'worker-arcade-leaderboard.espalier.my', href: '#' },
 						{ icon: GitBranch, label: 'main' },
 						{ icon: GitCommitHorizontal, label: '9c41e0b', mono: true },
 						{ label: 'Deployed 12m ago' }
@@ -234,17 +234,17 @@
 				<SectionCard title="Domains" flush>
 					{#snippet actions()}<Button size="sm" variant="ghost" icon={Plus}>Add</Button>{/snippet}
 					<List inset={false}>
-						<ListRow title="worker-arcade-leaderboard.orchard.my">
+						<ListRow title="worker-arcade-leaderboard.espalier.my">
 							{#snippet leading()}<Globe size={16} class="text-muted" />{/snippet}
-							{#snippet subtitle()}Orchard domain · TLS{/snippet}
+							{#snippet subtitle()}Espalier domain · TLS{/snippet}
 							{#snippet actions()}<CopyButton
-									value="worker-arcade-leaderboard.orchard.my"
+									value="worker-arcade-leaderboard.espalier.my"
 								/>{/snippet}
 						</ListRow>
 						<ListRow title="leaderboard.hackclub.com">
 							{#snippet leading()}<Lock size={16} class="text-muted" />{/snippet}
 							{#snippet titleSuffix()}<Badge tone="warning">DNS pending</Badge>{/snippet}
-							{#snippet subtitle()}CNAME to edge.orchard.my{/snippet}
+							{#snippet subtitle()}CNAME to edge.espalier.my{/snippet}
 						</ListRow>
 					</List>
 				</SectionCard>

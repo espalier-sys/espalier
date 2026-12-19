@@ -21,7 +21,7 @@ export const PG_PARAM_BOUNDS: Record<string, PgParamBound> = {
   }
 };
 
-export const ORCHARD_PG_DEFAULTS: Readonly<Record<string, string>> = { max_connections: '100' };
+export const ESPALIER_PG_DEFAULTS: Readonly<Record<string, string>> = { max_connections: '100' };
 
 export function normalizePgParam(key: string, raw: unknown): string | null {
   const bound = PG_PARAM_BOUNDS[key];

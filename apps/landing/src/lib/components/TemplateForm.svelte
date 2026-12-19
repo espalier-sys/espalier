@@ -28,7 +28,7 @@
 <div
 	class="form"
 	role="img"
-	aria-label="The deploy form for {displayName} as it appears in Orchard, with {parameters.length} fields."
+	aria-label="The deploy form for {displayName} as it appears in Espalier, with {parameters.length} fields."
 >
 	<div class="top">
 		<p class="title">Deploy {displayName}</p>
@@ -87,7 +87,7 @@
 		color: var(--color-night-800);
 		box-shadow:
 			0 1px 2px rgb(20 13 16 / 0.05),
-			0 24px 60px -30px rgb(120 0 20 / 0.35),
+			0 24px 60px -30px rgb(27 29 34 / 0.35),
 			0 0 0 1px rgb(20 13 16 / 0.07);
 		font-family: var(--font-sans);
 	}

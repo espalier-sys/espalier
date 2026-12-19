@@ -1,108 +1,38 @@
 @import 'tailwindcss';
 
 @font-face {
-	font-family: 'Allo';
-	src: url('./lib/assets/fonts/Allo/Allo-Variable.woff2') format('woff2');
+	font-family: 'Geist';
+	src: url('./lib/assets/fonts/Geist/Geist-Variable.woff2') format('woff2');
 	font-weight: 100 900;
 	font-style: normal;
 	font-display: swap;
 }
 
 @font-face {
-	font-family: 'Allo';
-	src: url('./lib/assets/fonts/Allo/Allo-LightOblique.woff2') format('woff2');
-	font-weight: 100 399;
-	font-style: italic;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Allo';
-	src: url('./lib/assets/fonts/Allo/Allo-Oblique.woff2') format('woff2');
-	font-weight: 400 499;
-	font-style: italic;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Allo';
-	src: url('./lib/assets/fonts/Allo/Allo-MediumOblique.woff2') format('woff2');
-	font-weight: 500 599;
-	font-style: italic;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Allo';
-	src: url('./lib/assets/fonts/Allo/Allo-SemiBoldOblique.woff2') format('woff2');
-	font-weight: 600 699;
-	font-style: italic;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Allo';
-	src: url('./lib/assets/fonts/Allo/Allo-BoldOblique.woff2') format('woff2');
-	font-weight: 700 900;
-	font-style: italic;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Plus Jakarta Sans';
-	src: url('./lib/assets/fonts/Plus_Jakarta_Sans/PlusJakartaSans-VariableFont_wght.woff2')
-		format('woff2');
-	font-weight: 200 800;
+	font-family: 'Geist Mono';
+	src: url('./lib/assets/fonts/Geist/GeistMono-Variable.woff2') format('woff2');
+	font-weight: 100 900;
 	font-style: normal;
 	font-display: swap;
-	unicode-range: U+0020-007E, U+00A0-017F, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212;
-}
-
-@font-face {
-	font-family: 'Plus Jakarta Sans';
-	src: url('./lib/assets/fonts/Plus_Jakarta_Sans/PlusJakartaSans-Italic-VariableFont_wght.woff2')
-		format('woff2');
-	font-weight: 200 800;
-	font-style: italic;
-	font-display: swap;
-	unicode-range: U+0020-007E, U+00A0-017F, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212;
-}
-
-@font-face {
-	font-family: 'Space Mono';
-	src: url('./lib/assets/fonts/Space_Mono/SpaceMono-Regular.woff2') format('woff2');
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
-	unicode-range: U+0020-007E, U+00A0-017F, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212;
-}
-
-@font-face {
-	font-family: 'Space Mono';
-	src: url('./lib/assets/fonts/Space_Mono/SpaceMono-Bold.woff2') format('woff2');
-	font-weight: 700;
-	font-style: normal;
-	font-display: swap;
-	unicode-range: U+0020-007E, U+00A0-017F, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212;
 }
 
 @theme {
-	--font-sans: 'Allo', ui-sans-serif, system-ui, sans-serif;
-	--font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	--font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-	--color-crimson: #f9445a;
-	--color-crimson-deep: #c31026;
-	--color-blush: #ffdfe3;
-	--color-blush-strong: #ffadbd;
-	--color-rose: #ff919f;
-	--color-cream: #fffff8;
+	--color-crimson: #1b1d22;
+	--color-crimson-deep: #2b2e38;
+	--color-blush: #f8f8f8;
+	--color-blush-strong: #d8ecef;
+	--color-rose: #8fd4dc;
+	--color-cream: #eef1fb;
 
-	--color-night-900: #140d10;
-	--color-night-800: #1f1519;
-	--color-night-700: #2f2227;
-	--color-night-300: #ab979c;
-	--color-night-100: #f7edef;
-	--color-live: #5fe0a4;
+	--color-night-900: #0a0a0a;
+	--color-night-800: #111111;
+	--color-night-700: #1b1d22;
+	--color-night-300: #9aa3c0;
+	--color-night-100: #eef1fb;
+	--color-live: #33d6a6;
 }
 
 :root {
@@ -116,7 +46,7 @@ html {
 body {
 	font-family: var(--font-sans);
 	background: var(--color-blush);
-	color: var(--color-crimson);
+	color: var(--color-night-700);
 }
 
 ::selection {
@@ -141,7 +71,7 @@ body {
 	align-items: center;
 	justify-content: center;
 	gap: 0.625rem;
-	border-radius: 8px;
+	border-radius: 20px 8px 20px 8px;
 	background: #fff;
 	color: var(--color-crimson);
 	white-space: nowrap;
@@ -162,7 +92,7 @@ body {
 	align-items: center;
 	justify-content: center;
 	gap: 0.5rem;
-	border-radius: 8px;
+	border-radius: 20px 8px 20px 8px;
 	background: var(--color-crimson);
 	color: #fff;
 	white-space: nowrap;

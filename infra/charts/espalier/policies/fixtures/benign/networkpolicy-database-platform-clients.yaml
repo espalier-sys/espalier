@@ -1,0 +1,39 @@
+# user: system:serviceaccount:espalier:espalier-server
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-database-platform
+  namespace: espalier-policy-test
+  labels:
+    espalier.my/managed: 'true'
+    app.kubernetes.io/managed-by: espalier
+spec:
+  podSelector:
+    matchExpressions:
+      - key: cnpg.io/cluster
+        operator: Exists
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 9187
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: db-gateway
+            matchExpressions:
+              - key: espalier.my/managed
+                operator: DoesNotExist
+              - key: espalier.dev/managed
+                operator: DoesNotExist
+          podSelector:
+            matchLabels:
+              espalier.my/database-client: 'true'
+      ports:
+        - protocol: TCP
+          port: 5432

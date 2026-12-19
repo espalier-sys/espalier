@@ -21,7 +21,7 @@ import {
   type Vulnerability
 } from './security-report';
 
-export type ImageSource = 'orchard' | 'external' | 'none';
+export type ImageSource = 'espalier' | 'external' | 'none';
 
 export interface DeploymentSecurity {
   image: {
@@ -102,9 +102,9 @@ export class SecurityService {
 
   private sourceOf(dep: Loaded, ref: HarborImageRef | null): ImageSource {
     if (!dep.image) return 'none';
-    if (ref) return 'orchard';
+    if (ref) return 'espalier';
     if (!this.harbor.configured && (dep.githubRepo || dep.gitConnectionId || dep.buildContextKey))
-      return 'orchard';
+      return 'espalier';
     return 'external';
   }
 
@@ -168,7 +168,7 @@ export class SecurityService {
     ref: HarborImageRef | null
   ) {
     if (provider === 'trivy') return this.trivy.configured && !!dep.image;
-    if (provider === 'harbor') return source === 'orchard' && !!ref && this.harbor.configured;
+    if (provider === 'harbor') return source === 'espalier' && !!ref && this.harbor.configured;
     return false;
   }
 
@@ -247,7 +247,7 @@ export class SecurityService {
     if (!dep.image) throw new ScanNotPossibleError('This app has no image to scan yet');
     if (provider === 'trivy') {
       if (!this.trivy.configured) {
-        throw new ScanNotPossibleError("The Orchard scanner isn't set up on this instance");
+        throw new ScanNotPossibleError("The Espalier scanner isn't set up on this instance");
       }
       try {
         const scan = await this.trivy.start(dep.image, { deploymentId, userId });
@@ -257,8 +257,8 @@ export class SecurityService {
         throw err;
       }
     }
-    if (source !== 'orchard' || !ref) {
-      throw new ScanNotPossibleError('Harbor can only scan images Orchard builds');
+    if (source !== 'espalier' || !ref) {
+      throw new ScanNotPossibleError('Harbor can only scan images Espalier builds');
     }
     if (!this.harbor.configured) {
       throw new ScanNotPossibleError("Harbor scanning isn't set up on this instance");

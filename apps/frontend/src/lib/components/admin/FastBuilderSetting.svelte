@@ -14,7 +14,7 @@
 		flagConfigured?: boolean;
 	}
 
-	const DOCS_URL = 'https://docs.orchard.hackclub.com/operate/fast-builder/';
+	const DOCS_URL = 'https://docs.espalier.systems/operate/fast-builder/';
 
 	const ORDER: Routing[] = ['all', 'per_app', 'off', 'flag'];
 
@@ -107,7 +107,7 @@
 			{#if !state.available}
 				<Alert tone="info" title="Fast builder hosts aren't running">
 					Every build uses the standard builder until they are. Run
-					<code>orchardctl fast-builder enable</code> on the server to start them.
+					<code>espalierctl fast-builder enable</code> on the server to start them.
 					{#snippet actions()}
 						<Button
 							size="sm"

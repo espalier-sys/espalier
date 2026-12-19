@@ -1,13 +1,13 @@
 ---
 title: Builds
-description: Orchard builds images in Kubernetes jobs on your cluster with BuildKit. Learn how build steps, caching, and the queue work, and fix common build failures.
+description: Espalier builds images in Kubernetes jobs on your cluster with BuildKit. Learn how build steps, caching, and the queue work, and fix common build failures.
 sidebar:
   order: 3
 ---
 
-Orchard builds images on your own cluster, so your source code and build secrets stay on machines you control. Each build runs as a Kubernetes job that clones the repository, builds the image with BuildKit, and pushes it to the [registry configured on the instance](/operate/finishing-setup/#use-your-own-registry). This page explains how builds move through the queue and how to fix the most common failures.
+Espalier builds images on your own cluster, so your source code and build secrets stay on machines you control. Each build runs as a Kubernetes job that clones the repository, builds the image with BuildKit, and pushes it to the [registry configured on the instance](/operate/finishing-setup/#use-your-own-registry). This page explains how builds move through the queue and how to fix the most common failures.
 
-Orchard reads build status from the job. If a builder stops unexpectedly, the build shows as failed.
+Espalier reads build status from the job. If a builder stops unexpectedly, the build shows as failed.
 
 ## Build steps
 
@@ -31,9 +31,9 @@ Builders share a BuildKit cache, so a later build of the same repository reuses 
 
 `MAX_CONCURRENT_BUILDS` limits how many builds run at once. The installer sets it from the machine's memory. For the values, refer to [Sizing](/start/install/#sizing).
 
-One organization can run at most half of a pool's slots at once, so a single organization cannot keep everyone else waiting. A pool with 4 slots or fewer is not split. Set `MAX_CONCURRENT_BUILDS_PER_ORG` to change the limit, or to `0` for no limit. When builds are waiting, Orchard starts the one from the organization with the fewest running builds first, and takes the oldest request when organizations are level.
+One organization can run at most half of a pool's slots at once, so a single organization cannot keep everyone else waiting. A pool with 4 slots or fewer is not split. Set `MAX_CONCURRENT_BUILDS_PER_ORG` to change the limit, or to `0` for no limit. When builds are waiting, Espalier starts the one from the organization with the fewest running builds first, and takes the oldest request when organizations are level.
 
-When all slots are busy, Orchard queues the build and starts it when a slot opens. The API reports this in the rebuild response:
+When all slots are busy, Espalier queues the build and starts it when a slot opens. The API reports this in the rebuild response:
 
 ```json
 {
@@ -57,7 +57,7 @@ Do not retry a queued build. A new request replaces the queued one and moves it 
 
 ## Troubleshoot a failed build
 
-A failed build leaves the previous version running. To read the logs, open the app and select **Build logs** in **Activity**, or run `orchard logs <id> --build`.
+A failed build leaves the previous version running. To read the logs, open the app and select **Build logs** in **Activity**, or run `espalier logs <id> --build`.
 
 ### The image has no application in it
 
@@ -69,7 +69,7 @@ A failed build leaves the previous version running. To read the logs, open the a
 
 **Cause:** A stage needs a value at build time, such as an API key for a code generation step.
 
-**Fix:** Add the value as a variable on the app. Orchard passes app variables to the build as [build arguments](/deploy/github/#build-arguments).
+**Fix:** Add the value as a variable on the app. Espalier passes app variables to the build as [build arguments](/deploy/github/#build-arguments).
 
 ### Error: 401 Unauthorized when pulling a base image
 
@@ -80,13 +80,13 @@ A failed build leaves the previous version running. To read the logs, open the a
 - `DHI_USERNAME` and `DHI_TOKEN` for Docker Hardened Images (`dhi.io`).
 - `DOCKER_AUTH_CONFIG` for other registries. The value is a Docker config JSON whose `auths` map lists each registry.
 
-Orchard uses these keys only for `FROM` and `COPY --from` pulls. It does not pass them as build arguments, and it does not add them to the running container.
+Espalier uses these keys only for `FROM` and `COPY --from` pulls. It does not pass them as build arguments, and it does not add them to the running container.
 
 ### The build fails with I/O errors in a layer
 
 **Cause:** The builder ran out of disk or the cache is full.
 
-**Fix:** Increase the cache size. On an installer host, run `sudo orchardctl config set builders.localCache.size <size>G --apply`.
+**Fix:** Increase the cache size. On an installer host, run `sudo espalierctl config set builders.localCache.size <size>G --apply`.
 
 ### The build fails quickly with a push error
 
@@ -102,12 +102,12 @@ Orchard uses these keys only for `FROM` and `COPY --from` pulls. It does not pas
 
 ### The build also fails on your machine
 
-**Cause:** The Dockerfile has a problem of its own. Orchard runs your Dockerfile as written. It does not change your base image or your build steps.
+**Cause:** The Dockerfile has a problem of its own. Espalier runs your Dockerfile as written. It does not change your base image or your build steps.
 
 **Fix:** Reproduce the build with `docker build` and fix it in the repository.
 
 ## Related resources
 
 - [Roll back an app](/deploy/rollbacks/) - Return an app to an earlier release when a new build misbehaves.
-- [Troubleshooting Orchard](/operate/troubleshooting/) - Diagnose problems with the instance itself.
+- [Troubleshooting Espalier](/operate/troubleshooting/) - Diagnose problems with the instance itself.
 - [Deploy from an image](/deploy/image/) - Run a prebuilt image and skip the build.

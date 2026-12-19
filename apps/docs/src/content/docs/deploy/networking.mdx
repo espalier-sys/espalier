@@ -1,6 +1,6 @@
 ---
 title: Configure app networking
-description: Set how an Orchard app is reached, connect apps with internal addresses, publish raw TCP or UDP ports, and read client details from request headers.
+description: Set how an Espalier app is reached, connect apps with internal addresses, publish raw TCP or UDP ports, and read client details from request headers.
 sidebar:
   order: 4
 ---
@@ -13,12 +13,12 @@ Networking decides who can reach an app and how. Each port gets a reach, from a 
 
 Reach sets who can connect to a port. You choose it when you create an app.
 
-| Reach            | Result                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| **Private link** | An HTTPS URL behind Orchard sign-in. Only people with access to the project can open it. |
-| **Public link**  | An HTTPS URL open to anyone.                                                             |
-| **Public port**  | Raw TCP or UDP on an external address.                                                   |
-| **Internal**     | A cluster-internal address with no URL.                                                  |
+| Reach            | Result                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| **Private link** | An HTTPS URL behind Espalier sign-in. Only people with access to the project can open it. |
+| **Public link**  | An HTTPS URL open to anyone.                                                              |
+| **Public port**  | Raw TCP or UDP on an external address.                                                    |
+| **Internal**     | A cluster-internal address with no URL.                                                   |
 
 UDP ports support only **Public port** and **Internal**.
 
@@ -52,7 +52,7 @@ Use the internal address for traffic between apps. A request to a public URL lea
 <TabItem label="CLI">
 
 ```sh
-orchard service create --deployment <id> --port 8080
+espalier service create --deployment <id> --port 8080
 ```
 
 To use UDP, add `--protocol UDP`.
@@ -88,7 +88,7 @@ The public address replaces the internal address on the row. Until the load bala
 <TabItem label="CLI">
 
 ```sh
-orchard service port public enable <service-id> <port-id> --deployment <id>
+espalier service port public enable <service-id> <port-id> --deployment <id>
 ```
 
 To pick the number, add `--port <number>`.
@@ -102,21 +102,21 @@ Public TCP and UDP traffic skips the HTTP layer, so [app protection](/deploy/pro
 
 ### Port numbers
 
-Orchard picks a free public port from 30000 to 32767. Two instance settings change this. A superadmin sets them in **Instance admin** > **Networking** > **Public ports**.
+Espalier picks a free public port from 30000 to 32767. Two instance settings change this. A superadmin sets them in **Instance admin** > **Networking** > **Public ports**.
 
-| Setting                            | Default     | Effect                                                                                                                                                                                                                                                                                                                                               |
-| ---------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Keep port numbers**              | On          | A port keeps its number while **Public** is off, and gets the same number when you turn it on again. No other app on the same address gets that number in the meantime. If something else took it anyway, the port gets a new number and Orchard tells you. A private port that keeps its number counts toward the organization's public port limit. |
-| **Let people choose port numbers** | Off         | People can enter the number when they make a port public. The number must be free on the address for the port's protocol and inside **Allowed range**. A TCP port and a UDP port can use the same number.                                                                                                                                            |
-| **Allowed range**                  | 30000-32767 | The numbers people can choose from. Random ports always come from 30000 to 32767.                                                                                                                                                                                                                                                                    |
+| Setting                            | Default     | Effect                                                                                                                                                                                                                                                                                                                                                |
+| ---------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Keep port numbers**              | On          | A port keeps its number while **Public** is off, and gets the same number when you turn it on again. No other app on the same address gets that number in the meantime. If something else took it anyway, the port gets a new number and Espalier tells you. A private port that keeps its number counts toward the organization's public port limit. |
+| **Let people choose port numbers** | Off         | People can enter the number when they make a port public. The number must be free on the address for the port's protocol and inside **Allowed range**. A TCP port and a UDP port can use the same number.                                                                                                                                             |
+| **Allowed range**                  | 30000-32767 | The numbers people can choose from. Random ports always come from 30000 to 32767.                                                                                                                                                                                                                                                                     |
 
 :::caution
-On k3s, the built-in load balancer listens on the port on the server itself. A range outside 30000-32767 lets people pick ports that services on the server already use. Orchard refuses the well-known ones: 22, 53, 80, 443, 2379, 2380, 4240, 4244, 6443, 6444, 7946, 8472, 9100, 9345, 10249, 10250, 10255, 10256, 10257, 10259, 50000, 50001, 51820, 51821, and the ports set in `PUBLIC_HTTP_PORT` and `PUBLIC_HTTPS_PORT`. Anything else that listens on the server, such as a database or a monitoring agent on another port, is not protected, so keep the range away from it.
+On k3s, the built-in load balancer listens on the port on the server itself. A range outside 30000-32767 lets people pick ports that services on the server already use. Espalier refuses the well-known ones: 22, 53, 80, 443, 2379, 2380, 4240, 4244, 6443, 6444, 7946, 8472, 9100, 9345, 10249, 10250, 10255, 10256, 10257, 10259, 50000, 50001, 51820, 51821, and the ports set in `PUBLIC_HTTP_PORT` and `PUBLIC_HTTPS_PORT`. Anything else that listens on the server, such as a database or a monitoring agent on another port, is not protected, so keep the range away from it.
 :::
 
 The environment variables `PUBLIC_PORT_KEEP`, `PUBLIC_PORT_CHOICE`, and `PUBLIC_PORT_RANGE` pin these settings. For details, refer to [Configuration](/reference/configuration/).
 
-A number counts as taken when another port or database on the same address holds it, or when any Service in the cluster uses it as a node port. Kubernetes gives out node ports from the same 30000-32767 range, and on k3s a public port and a node port with the same number would send traffic to the wrong app. If Orchard can't read the cluster's Services, it refuses to pick a number until it can.
+A number counts as taken when another port or database on the same address holds it, or when any Service in the cluster uses it as a node port. Kubernetes gives out node ports from the same 30000-32767 range, and on k3s a public port and a node port with the same number would send traffic to the wrong app. If Espalier can't read the cluster's Services, it refuses to pick a number until it can.
 
 #### Give up a kept number
 
@@ -131,7 +131,7 @@ Open the port's menu and select **Release port number**. The option appears only
 <TabItem label="CLI">
 
 ```sh
-orchard service port public release <service-id> <port-id> --deployment <id>
+espalier service port public release <service-id> <port-id> --deployment <id>
 ```
 
 </TabItem>
@@ -150,7 +150,7 @@ Select **Keep client addresses** in the **Make public** dialog. For a port that 
 <TabItem label="CLI">
 
 ```sh
-orchard service port public enable <service-id> <port-id> --deployment <id> --preserve-client-ip
+espalier service port public enable <service-id> <port-id> --deployment <id> --preserve-client-ip
 ```
 
 Run the same command with `--preserve-client-ip=false` to turn it off.
@@ -162,7 +162,7 @@ The option only appears when the instance allows it, because whether it is safe 
 
 ### Troubleshoot a public address
 
-A public port or a [public database](/data/databases/#public-access) is reachable only after the cluster's load balancer assigns it an address. Orchard reads the state from Kubernetes and shows one of these states:
+A public port or a [public database](/data/databases/#public-access) is reachable only after the cluster's load balancer assigns it an address. Espalier reads the state from Kubernetes and shows one of these states:
 
 | State                      | Meaning                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------------------ |
@@ -170,13 +170,13 @@ A public port or a [public database](/data/databases/#public-access) is reachabl
 | **Waiting for an address** | The load balancer has not assigned an address yet. A cloud load balancer can take minutes. |
 | An error with a reason     | The load balancer reported a problem. The address does not accept connections.             |
 
-If Orchard cannot read the state from Kubernetes, the row shows the address without **Live**.
+If Espalier cannot read the state from Kubernetes, the row shows the address without **Live**.
 
 | Reason                                                                | Cause and fix                                                                                                                                                                                                                                                                                    |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Port _N_ is already in use on the server**                          | On k3s, the built-in load balancer (ServiceLB) listens on the port on every node, and another LoadBalancer Service or a pod with a host port already holds that port. Turn **Public** off and on to get a new port (a port that collided does not keep its number), or remove the other Service. |
 | **No address could be allocated** or **No address could be assigned** | MetalLB or Cilium has no free address in its pool, or the public IP is not in a pool. Add the organization's public IP to an address pool, or free an address.                                                                                                                                   |
-| **The load balancer could not be created**                            | The cloud provider rejected the request. The reason includes the provider's message, for example a quota limit. Fix the cause in the cloud account. Orchard picks up the address when the provider assigns it.                                                                                   |
+| **The load balancer could not be created**                            | The cloud provider rejected the request. The reason includes the provider's message, for example a quota limit. Fix the cause in the cloud account. Espalier picks up the address when the provider assigns it.                                                                                  |
 | **The load balancer assigned _X_ instead of _Y_**                     | The load balancer ignores the requested IP address. Set the organization's public IP to the assigned address, or configure the load balancer to honor `spec.loadBalancerIP`.                                                                                                                     |
 | **No load balancer assigned an address after 5 minutes**              | Nothing in the cluster handles LoadBalancer Services. Install a load balancer such as MetalLB, or use k3s with ServiceLB.                                                                                                                                                                        |
 
@@ -203,7 +203,7 @@ Clients can add entries to `X-Forwarded-For`. Trust only the entries your own pr
 
 A domain with [protection](/deploy/protection/) adds a hop. The protection proxy forwards these headers and appends the peer it saw. It removes the [bypass header](/deploy/protection/#skip-protection-from-scripts) before the request reaches your app.
 
-On an instance with [edge protection](/operate/edge-protection/), `X-Orchard-Via` says how the request arrived: `direct`, `cloudflare` or `vercel`. The ingress removes client address headers it can't verify, so `X-Real-IP` is the visitor's address through Cloudflare or Vercel too, and `CF-Connecting-IP` only reaches your app when the request really came through Cloudflare. Through Vercel, your app still sees its own domain in `Host` and `X-Forwarded-Host`, and the domain's protection applies.
+On an instance with [edge protection](/operate/edge-protection/), `X-Espalier-Via` says how the request arrived: `direct`, `cloudflare` or `vercel`. The ingress removes client address headers it can't verify, so `X-Real-IP` is the visitor's address through Cloudflare or Vercel too, and `CF-Connecting-IP` only reaches your app when the request really came through Cloudflare. Through Vercel, your app still sees its own domain in `Host` and `X-Forwarded-Host`, and the domain's protection applies.
 
 To build absolute URLs, use `X-Forwarded-Proto` and `X-Forwarded-Host`. Otherwise, a framework can generate links that point at a pod IP address.
 

@@ -7,7 +7,7 @@ import {
 } from '../src/projects/build-recovery';
 
 const NOW = 1_800_000_000_000;
-const IMAGE = 'harbor.example/orchard/app:v1';
+const IMAGE = 'harbor.example/espalier/app:v1';
 
 function facts(jobs: RecoveryFacts['jobs'], overrides: Partial<RecoveryFacts> = {}): RecoveryFacts {
   return {

@@ -27,11 +27,11 @@ import { HOME_CLUSTER } from '../kubernetes/cluster-registry.service';
 import { ClusterBinding, bindResource, namespaceName } from './cluster-binding';
 import { shardLease, shardName } from './clusters';
 
-const ORCHARD_SELECTOR = 'app.kubernetes.io/managed-by=orchard';
+const ESPALIER_SELECTOR = 'app.kubernetes.io/managed-by=espalier';
 const INGRESS_SELECTOR = 'leaf.dev/managed=true';
 const CNPG_POD_SELECTOR = 'cnpg.io/cluster';
-const CILIUM_POLICY_SELECTOR = 'orchard.my/managed=true';
-const BASIC_AUTH_SELECTOR = 'orchard.my/type=basic-auth';
+const CILIUM_POLICY_SELECTOR = 'espalier.my/managed=true';
+const BASIC_AUTH_SELECTOR = 'espalier.my/type=basic-auth';
 const OUTSIDE_BUILDERS = `metadata.namespace!=${BUILDER_NAMESPACE}`;
 const POD_EVENTS = `involvedObject.kind=Pod,${OUTSIDE_BUILDERS}`;
 
@@ -147,9 +147,9 @@ export function buildEngineShards(
           kind: 'Pod',
           apiVersion: 'v1',
           watchPath: '/api/v1/pods',
-          labelSelector: ORCHARD_SELECTOR,
+          labelSelector: ESPALIER_SELECTOR,
           fieldSelector: OUTSIDE_BUILDERS,
-          list: (kc, opts) => listPods(kc, opts, ORCHARD_SELECTOR, OUTSIDE_BUILDERS),
+          list: (kc, opts) => listPods(kc, opts, ESPALIER_SELECTOR, OUTSIDE_BUILDERS),
           mapRefs: (obj) => deps.pods.mapRefs(obj),
           onEvent: (type, obj) => deps.pods.onEvent(type, obj),
           onListComplete: (seen) => deps.pods.pruneStalePods(seen, clusterId)
@@ -227,7 +227,7 @@ export function buildEngineShards(
           kind: 'Deployment',
           apiVersion: 'apps/v1',
           watchPath: '/apis/apps/v1/deployments',
-          labelSelector: ORCHARD_SELECTOR,
+          labelSelector: ESPALIER_SELECTOR,
           list: async (kc, opts) =>
             toListResult(
               await kc
@@ -236,7 +236,7 @@ export function buildEngineShards(
                   undefined,
                   opts.continueToken,
                   undefined,
-                  ORCHARD_SELECTOR,
+                  ESPALIER_SELECTOR,
                   opts.limit
                 )
             ),
@@ -247,7 +247,7 @@ export function buildEngineShards(
           kind: 'ReplicaSet',
           apiVersion: 'apps/v1',
           watchPath: '/apis/apps/v1/replicasets',
-          labelSelector: ORCHARD_SELECTOR,
+          labelSelector: ESPALIER_SELECTOR,
           list: async (kc, opts) =>
             toListResult(
               await kc
@@ -256,7 +256,7 @@ export function buildEngineShards(
                   undefined,
                   opts.continueToken,
                   undefined,
-                  ORCHARD_SELECTOR,
+                  ESPALIER_SELECTOR,
                   opts.limit
                 )
             ),
@@ -267,7 +267,7 @@ export function buildEngineShards(
           kind: 'PodDisruptionBudget',
           apiVersion: 'policy/v1',
           watchPath: '/apis/policy/v1/poddisruptionbudgets',
-          labelSelector: ORCHARD_SELECTOR,
+          labelSelector: ESPALIER_SELECTOR,
           list: async (kc, opts) =>
             toListResult(
               await kc
@@ -276,7 +276,7 @@ export function buildEngineShards(
                   undefined,
                   opts.continueToken,
                   undefined,
-                  ORCHARD_SELECTOR,
+                  ESPALIER_SELECTOR,
                   opts.limit
                 )
             ),
@@ -360,14 +360,14 @@ export function buildEngineShards(
           kind: 'Service',
           apiVersion: 'v1',
           watchPath: '/api/v1/services',
-          labelSelector: ORCHARD_SELECTOR,
+          labelSelector: ESPALIER_SELECTOR,
           list: async (kc, opts) =>
             toListResult(
               await core(kc).listServiceForAllNamespaces(
                 undefined,
                 opts.continueToken,
                 undefined,
-                ORCHARD_SELECTOR,
+                ESPALIER_SELECTOR,
                 opts.limit
               )
             ),
@@ -487,14 +487,14 @@ export function buildEngineShards(
           kind: 'PersistentVolumeClaim',
           apiVersion: 'v1',
           watchPath: '/api/v1/persistentvolumeclaims',
-          labelSelector: ORCHARD_SELECTOR,
+          labelSelector: ESPALIER_SELECTOR,
           list: async (kc, opts) =>
             toListResult(
               await core(kc).listPersistentVolumeClaimForAllNamespaces(
                 undefined,
                 opts.continueToken,
                 undefined,
-                ORCHARD_SELECTOR,
+                ESPALIER_SELECTOR,
                 opts.limit
               )
             ),
@@ -511,7 +511,7 @@ export function buildEngineShards(
           kind: 'NetworkPolicy',
           apiVersion: 'networking.k8s.io/v1',
           watchPath: '/apis/networking.k8s.io/v1/networkpolicies',
-          labelSelector: ORCHARD_SELECTOR,
+          labelSelector: ESPALIER_SELECTOR,
           list: async (kc, opts) =>
             toListResult(
               await kc
@@ -520,7 +520,7 @@ export function buildEngineShards(
                   undefined,
                   opts.continueToken,
                   undefined,
-                  ORCHARD_SELECTOR,
+                  ESPALIER_SELECTOR,
                   opts.limit
                 )
             ),

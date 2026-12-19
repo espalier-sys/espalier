@@ -10,7 +10,7 @@ import {
 import { homeRegistry } from './support/home-registry';
 
 /**
- * Removing an env var in Orchard has to reach the pod spec. Patched with
+ * Removing an env var in Espalier has to reach the pod spec. Patched with
  * application/strategic-merge-patch+json, `containers[].env` merges by name, so
  * the apiserver keeps every key the patch leaves out. Containers go on serving
  * variables their owner has deleted, and a rebuild doesn't help because it only
@@ -264,7 +264,7 @@ test('re-asserting the same env does not roll the pods', async () => {
   assert.equal(rolls(calls), 0, 'an unchanged env must not patch the pod template');
   assert.ok(
     state.deployment.metadata?.annotations?.[ENV_HASH_ANNOTATION],
-    'the env Orchard wrote is stamped on the Deployment'
+    'the env Espalier wrote is stamped on the Deployment'
   );
 });
 
@@ -487,7 +487,7 @@ const LIVE_ENV: k8s.V1EnvVar[] = [
   { name: 'TOKEN', valueFrom: { secretKeyRef: { name: `${NAME}-env`, key: 'TOKEN' } } }
 ];
 
-test('syncing a namespace never rewrites the env of an app Orchard already owns', async () => {
+test('syncing a namespace never rewrites the env of an app Espalier already owns', async () => {
   const { service, calls } = syncFixture({ existingRecord: { id: 'd1' }, env: LIVE_ENV });
 
   await service.syncNamespaceToDatabase(NAMESPACE);
@@ -511,7 +511,7 @@ test('a secret var is never deleted just because the pod spec has no inline valu
   );
 });
 
-test('adopting a Deployment Orchard did not create seeds its inline env once', async () => {
+test('adopting a Deployment Espalier did not create seeds its inline env once', async () => {
   const { service, calls } = syncFixture({ existingRecord: null, env: LIVE_ENV });
 
   await service.syncNamespaceToDatabase(NAMESPACE);

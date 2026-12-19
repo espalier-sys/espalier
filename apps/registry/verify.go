@@ -171,7 +171,7 @@ func verifyFileManifest(files map[string][]byte) error {
 	}
 	switch {
 	case len(reserved) > 0:
-		return fmt.Errorf("graft ships files Orchard writes itself: %s", strings.Join(reserved, ", "))
+		return fmt.Errorf("graft ships files Espalier writes itself: %s", strings.Join(reserved, ", "))
 	case len(missing) > 0:
 		return fmt.Errorf("files listed in MANIFEST.json are missing: %s", strings.Join(missing, ", "))
 	case len(unlisted) > 0:

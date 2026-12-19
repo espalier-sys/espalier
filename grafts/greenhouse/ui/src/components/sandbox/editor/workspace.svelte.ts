@@ -221,7 +221,7 @@ export class EditorWorkspace {
     } catch {
       content = '';
     }
-    const uri = monaco.Uri.from({ scheme: 'orchard-ref', path: fsPath, query: ref });
+    const uri = monaco.Uri.from({ scheme: 'espalier-ref', path: fsPath, query: ref });
     const existing = monaco.editor.getModel(uri);
     const model = existing ?? monaco.editor.createModel(content, undefined, uri);
     if (existing) existing.setValue(content);

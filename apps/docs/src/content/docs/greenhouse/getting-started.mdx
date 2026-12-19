@@ -1,6 +1,6 @@
 ---
 title: Get started
-description: Create your first Greenhouse machine and start a coding agent session on it. You need an Orchard instance with the greenhouse graft installed and an SSH key.
+description: Create your first Greenhouse machine and start a coding agent session on it. You need an Espalier instance with the greenhouse graft installed and an SSH key.
 sidebar:
   order: 2
 ---
@@ -11,14 +11,14 @@ In this guide, you create a Greenhouse machine, give it a credential for a codin
 
 ## Prerequisites
 
-- An Orchard instance with the [`greenhouse` graft installed](/operate/greenhouse/#install-the-graft). If **Greenhouse** is not in the dashboard sidebar, refer to [Troubleshooting Greenhouse](/greenhouse/troubleshooting/#greenhouse-is-not-in-the-sidebar).
+- An Espalier instance with the [`greenhouse` graft installed](/operate/greenhouse/#install-the-graft). If **Greenhouse** is not in the dashboard sidebar, refer to [Troubleshooting Greenhouse](/greenhouse/troubleshooting/#greenhouse-is-not-in-the-sidebar).
 - Membership in an [organization](/teams/organizations/). Organization guests cannot create machines.
-- A GitHub account linked to Orchard, to clone private repositories and open pull requests. Link it in **Account settings** > **Connections**.
-- The [Orchard CLI](/cli/), if you use the CLI steps.
+- A GitHub account linked to Espalier, to clone private repositories and open pull requests. Link it in **Account settings** > **Connections**.
+- The [Espalier CLI](/cli/), if you use the CLI steps.
 
 ## 1. Add an SSH key
 
-Orchard requires [an SSH key](/account/ssh-identities/) to create a machine. Editors and `ssh` use the key to connect.
+Espalier requires [an SSH key](/account/ssh-identities/) to create a machine. Editors and `ssh` use the key to connect.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -33,7 +33,7 @@ Orchard requires [an SSH key](/account/ssh-identities/) to create a machine. Edi
 Run the following command. It generates a key, registers it on your account, and configures `ssh`.
 
 ```bash
-orchard sandbox ssh-config --install
+espalier sandbox ssh-config --install
 ```
 
 </TabItem>
@@ -49,7 +49,7 @@ Create a token on any computer with Claude Code installed:
 claude setup-token
 ```
 
-Store the token in Orchard:
+Store the token in Espalier:
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -64,13 +64,13 @@ Store the token in Orchard:
 Run the following command, paste the token, and press `CTRL + D`.
 
 ```bash
-orchard sandbox credentials set --claude -
+espalier sandbox credentials set --claude -
 ```
 
 </TabItem>
 </Tabs>
 
-Orchard encrypts the token and does not show it again.
+Espalier encrypts the token and does not show it again.
 
 For other agents and sign-in methods, open a running machine and go to **Settings** > **Agents**.
 
@@ -81,7 +81,7 @@ For other agents and sign-in methods, open a running machine and go to **Setting
 
 1. In the dashboard sidebar, select **Greenhouse**.
 2. Select **New machine**.
-3. (Optional) Enter a **Name**. It must be a lowercase DNS label of up to 63 characters. Orchard generates a name if you leave it empty.
+3. (Optional) Enter a **Name**. It must be a lowercase DNS label of up to 63 characters. Espalier generates a name if you leave it empty.
 4. If the instance offers more than one runner, select one under **Runs on**.
 5. If you have more than one SSH identity, select one under **SSH key**.
 6. Select **Continue**.
@@ -96,7 +96,7 @@ The machine status changes from **Creating** to **Starting** to **Running**.
 <TabItem label="CLI">
 
 ```bash
-orchard sandbox create my-machine --repo https://github.com/acme/app --wait
+espalier sandbox create my-machine --repo https://github.com/acme/app --wait
 ```
 
 `--wait` returns when the machine is ready. `--runner` selects a runner. The instance default applies if you omit it.
@@ -104,9 +104,9 @@ orchard sandbox create my-machine --repo https://github.com/acme/app --wait
 </TabItem>
 </Tabs>
 
-The first boot on an image without the required tools takes a few minutes. Orchard installs the tools during that boot.
+The first boot on an image without the required tools takes a few minutes. Espalier installs the tools during that boot.
 
-If Orchard reports `Sandbox limit reached`, ask a superadmin to [raise your limit](/operate/greenhouse/#control-who-can-use-greenhouse). The default limit is one machine.
+If Espalier reports `Sandbox limit reached`, ask a superadmin to [raise your limit](/operate/greenhouse/#control-who-can-use-greenhouse). The default limit is one machine.
 
 ## 4. Start a session
 
@@ -123,7 +123,7 @@ If Orchard reports `Sandbox limit reached`, ask a superadmin to [raise your limi
 <TabItem label="CLI">
 
 ```bash
-orchard sandbox session create my-machine app --prompt "Fix the flaky login test"
+espalier sandbox session create my-machine app --prompt "Fix the flaky login test"
 ```
 
 `--base` selects a base branch. The repository's default branch applies if you omit it.
@@ -131,7 +131,7 @@ orchard sandbox session create my-machine app --prompt "Fix the flaky login test
 </TabItem>
 </Tabs>
 
-Greenhouse creates a git worktree on a new branch named `orchard/<slug>` and sends your prompt to the agent. The session appears in the sidebar under its repository, and its row shows what the agent is doing.
+Greenhouse creates a git worktree on a new branch named `espalier/<slug>` and sends your prompt to the agent. The session appears in the sidebar under its repository, and its row shows what the agent is doing.
 
 To run another agent at the same time, start another session. Each session has its own branch and worktree.
 

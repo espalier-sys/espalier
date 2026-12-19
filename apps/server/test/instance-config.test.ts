@@ -303,12 +303,12 @@ test('fresh picks up a value another process just wrote, at most every 2 seconds
   await service.reload();
   assert.equal(service.value(STORAGE, 'bucketName'), null);
 
-  stored = JSON.stringify({ bucketName: 'written-by-orchardctl' });
+  stored = JSON.stringify({ bucketName: 'written-by-espalierctl' });
   const before = reads;
   await service.fresh();
   assert.equal(reads, before, 'a reload this recent is reused');
 
   (service as any).lastReload = 0;
   await service.fresh();
-  assert.equal(service.value(STORAGE, 'bucketName'), 'written-by-orchardctl');
+  assert.equal(service.value(STORAGE, 'bucketName'), 'written-by-espalierctl');
 });

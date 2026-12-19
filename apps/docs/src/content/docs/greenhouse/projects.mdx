@@ -1,5 +1,5 @@
 ---
-title: Attach an Orchard project
+title: Attach an Espalier project
 description: Load a project environment's variables and database URL into a Greenhouse machine as an env file. Only the host can attach a project, and the host needs edit access to it.
 sidebar:
   order: 9
@@ -7,7 +7,7 @@ sidebar:
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-An agent that runs your app needs the same configuration as your deployed app. Instead of copying variables by hand, attach a project to the machine. Orchard writes one of the project's [environments](/run/environments/) into the machine as an env file that shells load, and keeps the file up to date when the variables change.
+An agent that runs your app needs the same configuration as your deployed app. Instead of copying variables by hand, attach a project to the machine. Espalier writes one of the project's [environments](/run/environments/) into the machine as an env file that shells load, and keeps the file up to date when the variables change.
 
 ## Prerequisites
 
@@ -30,10 +30,10 @@ An agent that runs your app needs the same configuration as your deployed app. I
 <TabItem label="CLI">
 
 ```bash
-orchard sandbox link add my-machine storefront --env staging
+espalier sandbox link add my-machine storefront --env staging
 ```
 
-If you omit `--env`, Greenhouse uses the project's default environment. To list attached projects, run `orchard sandbox link list my-machine`.
+If you omit `--env`, Greenhouse uses the project's default environment. To list attached projects, run `espalier sandbox link list my-machine`.
 
 </TabItem>
 </Tabs>
@@ -45,7 +45,7 @@ A machine can have one environment per project. Attaching another environment of
 Each attached project becomes a file:
 
 ```text
-~/.config/orchard/env/<project-slug>.env
+~/.config/espalier/env/<project-slug>.env
 ```
 
 Login shells, terminals, and scripts load every file in that directory:
@@ -55,9 +55,9 @@ echo $STRIPE_PUBLISHABLE_KEY
 psql "$DATABASE_URL"
 ```
 
-The file is readable only by the `dev` user. Orchard rewrites it on each sync, so do not edit it.
+The file is readable only by the `dev` user. Espalier rewrites it on each sync, so do not edit it.
 
-When you change a variable on the environment, Orchard updates the file. Open shells keep the values they loaded. Open a new terminal to pick up changes.
+When you change a variable on the environment, Espalier updates the file. Open shells keep the values they loaded. Open a new terminal to pick up changes.
 
 ## File contents
 
@@ -68,7 +68,7 @@ The file contains:
 
 The file leaves out these values and adds a comment for each:
 
-- **Secret variables:** Orchard keeps secret values write-only. Set them on the machine yourself.
+- **Secret variables:** Espalier keeps secret values write-only. Set them on the machine yourself.
 - **Variables that change how tools run:** For example, `PATH`, `HOME`, `LD_PRELOAD`, `GIT_*`, `NODE_OPTIONS`, and `ANTHROPIC_BASE_URL`.
 
 If the environment defines its own `DATABASE_URL`, the file uses that value.
@@ -77,7 +77,7 @@ If the environment defines its own `DATABASE_URL`, the file uses that value.
 
 The host and guests can read the file, because they can open terminals on the machine. Attach only variables that you are comfortable sharing with those people.
 
-If the person who attached a project loses edit access to it, Orchard stops writing its variables to the machine.
+If the person who attached a project loses edit access to it, Espalier stops writing its variables to the machine.
 
 ## Detach a project
 
@@ -92,13 +92,13 @@ If the person who attached a project loses edit access to it, Orchard stops writ
 <TabItem label="CLI">
 
 ```bash
-orchard sandbox link remove my-machine storefront
+espalier sandbox link remove my-machine storefront
 ```
 
 </TabItem>
 </Tabs>
 
-Orchard removes the env file on the next sync.
+Espalier removes the env file on the next sync.
 
 ## Related resources
 

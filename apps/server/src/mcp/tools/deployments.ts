@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path } from '../client';
+import { EspalierClient, path } from '../client';
 import { json } from './reply';
 
-export function registerDeploymentTools(server: McpServer, client: OrchardClient) {
+export function registerDeploymentTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'create_deployment',
     {
@@ -102,21 +102,21 @@ If no port is specified, it defaults to 80. Make sure the port matches the port 
     {
       description: `List the GitHub accounts/orgs available for deploy_from_github. ALWAYS call this before deploy_from_github so the user can pick a target.
 Returns:
-- linked: whether the caller's GitHub account is linked to Orchard (required for deploy_from_github)
+- linked: whether the caller's GitHub account is linked to Espalier (required for deploy_from_github)
 - username: the linked GitHub username (null if not linked)
-- installations: GitHub accounts/orgs where the Orchard GitHub App is installed AND the caller has access (personal account + orgs)
-If linked is false, tell the user to link their GitHub account at /user/settings in the Orchard UI.
-If installations is empty, tell the user to install the Orchard GitHub App on their personal account or org. The install URL can be fetched server-side; ask the user to visit /user/settings.`,
+- installations: GitHub accounts/orgs where the Espalier GitHub App is installed AND the caller has access (personal account + orgs)
+If linked is false, tell the user to link their GitHub account at /user/settings in the Espalier UI.
+If installations is empty, tell the user to install the Espalier GitHub App on their personal account or org. The install URL can be fetched server-side; ask the user to visit /user/settings.`,
       inputSchema: {}
     },
     async () => {
       const status = await client.get('/github/status');
       let hint =
-        'GitHub account not linked. Ask the user to link it at /user/settings in the Orchard UI before deploying.';
+        'GitHub account not linked. Ask the user to link it at /user/settings in the Espalier UI before deploying.';
       if (status.linked) {
         hint = status.installations?.length
           ? 'Use deploy_from_github with githubRepo="owner/repo" where owner matches one of the installation accountLogins. Use list_github_repos to see deployable repos.'
-          : 'Account linked but no GitHub App installations visible. Ask the user to install the Orchard GitHub App on their account/org via the Orchard UI settings.';
+          : 'Account linked but no GitHub App installations visible. Ask the user to install the Espalier GitHub App on their account/org via the Espalier UI settings.';
       }
       return json({
         linked: status.linked,
@@ -133,7 +133,7 @@ If installations is empty, tell the user to install the Orchard GitHub App on th
       description: `Deploy an application from a GitHub repository using owner/repo shorthand. This will build the Docker image from the repo and deploy it.
 Before using this tool:
 - Call list_github_deploy_targets to confirm the caller's GitHub account is linked AND that the owner you are about to deploy is one of the installed accounts/orgs
-- If not linked or the owner has no Orchard GitHub App installation, tell the user to fix that via the Orchard UI (/user/settings) before retrying
+- If not linked or the owner has no Espalier GitHub App installation, tell the user to fix that via the Espalier UI (/user/settings) before retrying
 - Ask the user about environment variables their app needs
 - Ask if the app needs a database (use create_database tool)
 - Ask if the app needs a public domain (use create_ingress tool after deployment)
@@ -292,7 +292,7 @@ Accepted URL shapes:
 - https://github.com/<owner>/<repo>/blob/<branch>/<path>
 - git@github.com:<owner>/<repo>.git
 The branch is auto-derived from /tree/<branch> or /blob/<branch> segments when present; otherwise it falls back to the branch parameter (default: main).
-Before calling, you should still confirm with list_github_deploy_targets that the caller's account is linked and the repo owner has the Orchard GitHub App installed. The other guidance from deploy_from_github (env vars, databases, ingress, port detection, buildFromRoot) applies here too.`,
+Before calling, you should still confirm with list_github_deploy_targets that the caller's account is linked and the repo owner has the Espalier GitHub App installed. The other guidance from deploy_from_github (env vars, databases, ingress, port detection, buildFromRoot) applies here too.`,
       inputSchema: {
         projectId: z.guid().describe('The project UUID'),
         name: z.string().describe('Deployment name'),
@@ -524,7 +524,7 @@ Coming back re-checks quota, so a start can fail if the org filled up while the 
     {
       description: `Rename a deployment.
 
-Only the display name changes. The Kubernetes workload name, service DNS, generated \`.orchard\` URL and any ingress hosts keep pointing where they did, so nothing that talks to this app has to be updated.`,
+Only the display name changes. The Kubernetes workload name, service DNS, generated \`.espalier\` URL and any ingress hosts keep pointing where they did, so nothing that talks to this app has to be updated.`,
       inputSchema: {
         deploymentId: z.guid().describe('The deployment UUID'),
         name: z.string().describe('The new name')
@@ -541,7 +541,7 @@ Only the display name changes. The Kubernetes workload name, service DNS, genera
     {
       description: `Point a deployment at a different GitHub repository or branch without recreating it.
 
-Takes effect on the next build, so follow with \`rebuild_deployment\` to make it live. Auto-deploy survives only if the GitHub App is installed on the new repo. Otherwise it is switched off, silently, because pushes could never reach Orchard. Check \`get_auto_deploy_status\` afterwards.`,
+Takes effect on the next build, so follow with \`rebuild_deployment\` to make it live. Auto-deploy survives only if the GitHub App is installed on the new repo. Otherwise it is switched off, silently, because pushes could never reach Espalier. Check \`get_auto_deploy_status\` afterwards.`,
       inputSchema: {
         deploymentId: z.guid().describe('The deployment UUID'),
         repoUrl: z
@@ -567,7 +567,7 @@ Takes effect on the next build, so follow with \`rebuild_deployment\` to make it
   server.registerTool(
     'get_deployment_next_steps',
     {
-      description: `Ask Orchard what this deployment has not been set up with yet: auto-deploy, a custom domain, explicit resource requests, notifications, a health check.
+      description: `Ask Espalier what this deployment has not been set up with yet: auto-deploy, a custom domain, explicit resource requests, notifications, a health check.
 
 Returns a \`steps\` array of \`{ id, applicable, done }\`. Act on the ones that are applicable and not done. Cheap, and the right follow-up after creating a deployment or when a user asks "what else do I need to do". \`applicable: false\` means the step cannot apply here (no repo linked, no public port, compose-managed), not that it passed.`,
       inputSchema: {
@@ -691,7 +691,7 @@ Only meaningful above one replica: a budget equal to the replica count blocks vo
   server.registerTool(
     'create_deploy_webhook_token',
     {
-      description: `Mint a token that lets an outside system trigger a deploy over HTTP, for CI that builds elsewhere and pushes to Orchard.
+      description: `Mint a token that lets an outside system trigger a deploy over HTTP, for CI that builds elsewhere and pushes to Espalier.
 
 The holder POSTs to \`/apiv1/webhooks/deploy\` with \`Authorization: Bearer <token>\`. On an image-source deployment they may send \`{ "image": "...", "tag": "..." }\` to roll a new image; on a GitHub-built deployment that is rejected. Without those fields the POST restarts the deployment and does not rebuild it.
 
@@ -717,7 +717,7 @@ The holder POSTs to \`/apiv1/webhooks/deploy\` with \`Authorization: Bearer <tok
     {
       description: `Enable auto-deploy for a deployment. When enabled, pushes to the configured branch automatically trigger a rebuild.
 
-**The GitHub App has to be installed on the repository first.** Without it this call fails with a message naming the fix, because pushes never reach Orchard otherwise. Note that an App installed with "only select repositories" does not pick up a repository created after the install: it has to be added to the selection by hand.
+**The GitHub App has to be installed on the repository first.** Without it this call fails with a message naming the fix, because pushes never reach Espalier otherwise. Note that an App installed with "only select repositories" does not pick up a repository created after the install: it has to be added to the selection by hand.
 
 Check with \`get_auto_deploy_status\` afterwards. If it reports \`deliverable: false\`, pushes will not build anything no matter what \`enabled\` says.`,
       inputSchema: {

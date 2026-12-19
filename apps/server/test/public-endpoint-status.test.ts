@@ -89,7 +89,7 @@ test('ready on k3s servicelb, which reports node addresses instead of the reques
   assert.deepEqual(status.addresses, ['10.0.0.4']);
 });
 
-test('failed when another balancer assigned a different address than Orchard shows', () => {
+test('failed when another balancer assigned a different address than Espalier shows', () => {
   const status = publicEndpointStatus({
     service: service({ ingress: [{ hostname: 'abc.elb.amazonaws.com' }] }),
     events: [],

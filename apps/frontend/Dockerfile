@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
-# Build from the project root: docker build -f apps/frontend/Dockerfile -t orchard-frontend .
+# Build from the project root: docker build -f apps/frontend/Dockerfile -t espalier-frontend .
 # Requires BuildKit (default on Docker 23+ / Docker Desktop). Otherwise:
-#   DOCKER_BUILDKIT=1 docker build -f apps/frontend/Dockerfile -t orchard-frontend .
+#   DOCKER_BUILDKIT=1 docker build -f apps/frontend/Dockerfile -t espalier-frontend .
 
 FROM node:24.23.0-alpine AS base
 
@@ -32,7 +32,7 @@ RUN --mount=type=cache,id=vite,target=/app/apps/frontend/node_modules/.vite \
     pnpm build
 
 FROM base AS runner
-LABEL org.opencontainers.image.source="https://github.com/hackclub/orchard"
+LABEL org.opencontainers.image.source="https://github.com/espalier-sys/espalier"
 WORKDIR /app
 
 ENV NODE_ENV=production

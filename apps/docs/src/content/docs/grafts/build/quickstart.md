@@ -1,23 +1,23 @@
 ---
 title: Get started
-description: Build an Orchard graft by scaffolding it with the graft CLI, running it against a local Orchard, and packing and signing it. You need Node.js, pnpm, and a local Orchard dev stack.
+description: Build an Espalier graft by scaffolding it with the graft CLI, running it against a local Espalier, and packing and signing it. You need Node.js, pnpm, and a local Espalier dev stack.
 sidebar:
   order: 1
 ---
 
-Build a graft when Orchard is missing something your team needs. In this guide, you scaffold a graft, run it against your local Orchard, and pack it into a signed file that any instance can install.
+Build a graft when Espalier is missing something your team needs. In this guide, you scaffold a graft, run it against your local Espalier, and pack it into a signed file that any instance can install.
 
-A graft is a folder with a [`graft.json`](/grafts/build/manifest/). It can also have a NestJS module for the API, a Svelte island for the UI, SQL migrations, and MCP tools. The `graft` command in `@orchardlabs/graft-sdk` builds, packs, and signs it.
+A graft is a folder with a [`graft.json`](/grafts/build/manifest/). It can also have a NestJS module for the API, a Svelte island for the UI, SQL migrations, and MCP tools. The `graft` command in `@espalierlabs/graft-sdk` builds, packs, and signs it.
 
 ## Prerequisites
 
 - Node.js and pnpm.
-- A local Orchard dev stack. To set one up, follow [Getting set up](https://github.com/hackclub/orchard/blob/main/CONTRIBUTING.md#getting-set-up) in the repository's contributing guide.
+- A local Espalier dev stack. To set one up, follow [Getting set up](https://github.com/espalier-sys/espalier/blob/main/CONTRIBUTING.md#getting-set-up) in the repository's contributing guide.
 
 ## 1. Scaffold a graft
 
 ```sh
-npx -p @orchardlabs/graft-sdk graft init snippets
+npx -p @espalierlabs/graft-sdk graft init snippets
 cd snippets
 pnpm install
 ```
@@ -46,13 +46,13 @@ graft dev
 
 The command builds into `.graft-dev/` and rebuilds when a file changes.
 
-Start the Orchard server and frontend with these variables:
+Start the Espalier server and frontend with these variables:
 
 ```sh
-ORCHARD_GRAFTS_DIR=/path/to/snippets/.graft-dev ORCHARD_GRAFTS_DEV=1
+ESPALIER_GRAFTS_DIR=/path/to/snippets/.graft-dev ESPALIER_GRAFTS_DEV=1
 ```
 
-`ORCHARD_GRAFTS_DEV` skips signature checks for local work.
+`ESPALIER_GRAFTS_DEV` skips signature checks for local work.
 
 The graft's pages are at `http://localhost:4000/snippets`, and its API is at `/apiv1/snippets/...`. **Instance admin** > **Grafts** shows its status.
 
@@ -82,19 +82,19 @@ Keep the private key secret. To let people trust your grafts, share the public k
 
 ## Licenses
 
-`@orchardlabs/graft-sdk` is MIT licensed, so a graft that only imports it can use any license. `@orchardlabs/graft-ui` is licensed under AGPL-3.0-only. A graft that imports `@orchardlabs/graft-ui` must be released under a license compatible with AGPL-3.0-only, and the AGPL's source-sharing terms apply to it. To use another license, build the graft's UI with `@orchardlabs/graft-sdk` and your own components.
+`@espalierlabs/graft-sdk` is MIT licensed, so a graft that only imports it can use any license. `@espalierlabs/graft-ui` is licensed under AGPL-3.0-only. A graft that imports `@espalierlabs/graft-ui` must be released under a license compatible with AGPL-3.0-only, and the AGPL's source-sharing terms apply to it. To use another license, build the graft's UI with `@espalierlabs/graft-sdk` and your own components.
 
-`graft init` adds `@orchardlabs/graft-ui` to the new graft, and the starter `ui/src/Home.svelte` imports it, so a scaffolded graft is under AGPL-3.0-only as it stands. To use another license, remove the dependency from `package.json` and the import from `Home.svelte`.
+`graft init` adds `@espalierlabs/graft-ui` to the new graft, and the starter `ui/src/Home.svelte` imports it, so a scaffolded graft is under AGPL-3.0-only as it stands. To use another license, remove the dependency from `package.json` and the import from `Home.svelte`.
 
 ## Next steps
 
 - [Review each field of the manifest](/grafts/build/manifest/)
-- [Add API routes and reach Orchard through doors](/grafts/build/server/)
+- [Add API routes and reach Espalier through doors](/grafts/build/server/)
 - [Add pages, navigation, tabs, and cards](/grafts/build/ui/)
-- [Add migrations and read Orchard's tables](/grafts/build/database/)
+- [Add migrations and read Espalier's tables](/grafts/build/database/)
 - [Share your graft or list it in the Extension Marketplace](/grafts/build/publishing/)
 
-For an example, read the [announcements graft](https://github.com/hackclub/orchard/tree/main/grafts/announcements). It has a server module, UI, migrations, and settings.
+For an example, read the [announcements graft](https://github.com/espalier-sys/espalier/tree/main/grafts/announcements). It has a server module, UI, migrations, and settings.
 
 ## Related resources
 

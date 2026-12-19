@@ -1,6 +1,6 @@
 import { CLUSTER_ID_PATTERN, HOME_CLUSTER } from '../kubernetes/cluster-registry.service';
 
-export const CLUSTER_LABEL = 'orchard_cluster';
+export const CLUSTER_LABEL = 'espalier_cluster';
 
 export interface StoreScope {
   readonly clusterId: string | null;

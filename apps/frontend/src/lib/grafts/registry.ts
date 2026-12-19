@@ -16,14 +16,14 @@ export type GraftUiEntry = {
 	roots: string[];
 };
 
-type GraftGlobal = { __ORCHARD_GRAFTS__?: GraftUiEntry[] };
+type GraftGlobal = { __ESPALIER_GRAFTS__?: GraftUiEntry[] };
 
 export function graftRegistry(): GraftUiEntry[] {
-	return (globalThis as GraftGlobal).__ORCHARD_GRAFTS__ ?? [];
+	return (globalThis as GraftGlobal).__ESPALIER_GRAFTS__ ?? [];
 }
 
 export function setGraftRegistry(entries: GraftUiEntry[]): void {
-	(globalThis as GraftGlobal).__ORCHARD_GRAFTS__ = entries;
+	(globalThis as GraftGlobal).__ESPALIER_GRAFTS__ = entries;
 }
 
 export function graftRoots(): Set<string> {

@@ -131,7 +131,7 @@ func TestResolve(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("ORCHARD_JSON", tc.env)
+			t.Setenv("ESPALIER_JSON", tc.env)
 			var got Format
 			// stdout swapped for a pipe so IsTTY is deterministically false
 			captureStdout(t, func() {

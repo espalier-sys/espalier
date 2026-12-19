@@ -30,11 +30,11 @@ export function peakStep(rangeSeconds: number): number {
 }
 
 function tag(expr: string, pattern: string): string {
-  return `label_replace(${expr}, "orchard_app", "$1", "pod", "${pattern}")`;
+  return `label_replace(${expr}, "espalier_app", "$1", "pod", "${pattern}")`;
 }
 
 function keyed(expr: string): string {
-  return `label_join(${expr}, "orchard_key", "/", "namespace", "orchard_app")`;
+  return `label_join(${expr}, "espalier_key", "/", "namespace", "espalier_app")`;
 }
 
 export function peakQueries(rangeSeconds: number) {
@@ -42,10 +42,10 @@ export function peakQueries(rangeSeconds: number) {
   const podStep = Math.max(300, step);
   const range = `${Math.round(rangeSeconds)}s`;
   const cpuSum = (pattern: string) =>
-    `sum by (namespace, orchard_app) (${tag(`rate(${CPU}[${step}s])`, pattern)}) * 1000`;
-  const memSum = (pattern: string) => `sum by (namespace, orchard_app) (${tag(MEMORY, pattern)})`;
-  const cpuPodMax = `max by (namespace, orchard_app) (${tag(`sum by (namespace, pod) (rate(${CPU}[${podStep}s]))`, DEPLOYMENT_POD)}) * 1000`;
-  const memPodMax = `max by (namespace, orchard_app) (${tag(`sum by (namespace, pod) (${MEMORY})`, DEPLOYMENT_POD)})`;
+    `sum by (namespace, espalier_app) (${tag(`rate(${CPU}[${step}s])`, pattern)}) * 1000`;
+  const memSum = (pattern: string) => `sum by (namespace, espalier_app) (${tag(MEMORY, pattern)})`;
+  const cpuPodMax = `max by (namespace, espalier_app) (${tag(`sum by (namespace, pod) (rate(${CPU}[${podStep}s]))`, DEPLOYMENT_POD)}) * 1000`;
+  const memPodMax = `max by (namespace, espalier_app) (${tag(`sum by (namespace, pod) (${MEMORY})`, DEPLOYMENT_POD)})`;
   return {
     apps: {
       cpuP95: keyed(`quantile_over_time(0.95, (${cpuSum(DEPLOYMENT_POD)})[${range}:${step}s])`),

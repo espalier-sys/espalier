@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path, query } from '../client';
+import { EspalierClient, path, query } from '../client';
 import { json, paginate } from './reply';
 import { pageInput } from './inputs';
 import { NOTIFICATION_EVENTS, RULE_SCOPE_TYPES } from '../../notifications/notification-events';
@@ -10,7 +10,7 @@ import { NOTIFICATION_EVENTS, RULE_SCOPE_TYPES } from '../../notifications/notif
 const EVENT_NAMES = NOTIFICATION_EVENTS.join(', ');
 const SCOPE_VALUES = RULE_SCOPE_TYPES as unknown as [string, ...string[]];
 
-export function registerNotificationTools(server: McpServer, client: OrchardClient) {
+export function registerNotificationTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'list_notification_channels',
     {

@@ -3,7 +3,7 @@ import { browser } from '$app/environment';
 // Dismissals only. Whether a step is *done* is always derived from live
 // deployment state, so this file never needs to know about it and a step
 // finished from the CLI or MCP disappears here without anything syncing.
-const STORAGE_KEY = 'orchard:checklist';
+const STORAGE_KEY = 'espalier:checklist';
 const CURRENT_VERSION = 1;
 // Enough that nobody hits it in practice, low enough that the entry never grows
 // without bound for someone who churns through short-lived apps.

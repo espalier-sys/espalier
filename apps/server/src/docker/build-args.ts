@@ -101,7 +101,7 @@ export function localBuildArgs(
       args.push('--build-arg', `${key}=${value}`);
       continue;
     }
-    const carrier = `ORCHARD_BUILD_SECRET_${index++}`;
+    const carrier = `ESPALIER_BUILD_SECRET_${index++}`;
     env[carrier] = String(value);
     args.push('--secret', `id=${key},env=${carrier}`);
     if (!isBuilderEnvName(key)) {

@@ -1,16 +1,16 @@
 # Espalier 构建提示词
 
-这是一套供编程代理逐阶段执行的提示词。产品以 Orchard 为底座，用户可在 Web 和 iPhone 上部署、配置和运维站点，并使用现有的个人设计系统。
+这是一套供编程代理逐阶段执行的提示词。产品以 Espalier 为底座，用户可在 Web 和 iPhone 上部署、配置和运维站点，并使用现有的个人设计系统。
 
 ## 已确认的范围
 
 - 手机首发只做 iPhone，采用 SwiftUI 作为建议技术栈。Android 以后单独决定。
-- 第一次安装是全新实例，无需接管已有 Orchard 的数据、域名或工作负载。
+- 第一次安装是全新实例，无需接管已有 Espalier 的数据、域名或工作负载。
 - 手机先管理部署在本平台中的站点。外部站点及第三方部署平台作为后续范围。
 - 手机目标是能管理大部分资源的完整控制台，分批交付功能对照表中的工作。
 - Espalier 是最终产品名。GitHub 组织为 `espalier-sys`，主仓库为 `espalier-sys/espalier`。同仓使用 `apps/mobile` 作为 iPhone 源码路径。
 - Logo 母版和 GitHub 头像已完成。正式产品域名和 App Store 标识仍需单独确认。
-- 设计源位于 `~/Developer/design-system`。仓库相对路径以 Orchard 根目录为准，CI 通过固定版本的设计产物构建。
+- 设计源位于 `~/Developer/design-system`。仓库相对路径以 Espalier 根目录为准，CI 通过固定版本的设计产物构建。
 
 ## 怎么用
 

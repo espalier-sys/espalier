@@ -10,16 +10,16 @@ graphify-out/
 *.pdf
 
 # Compiled Go binaries (build outputs)
-/apps/cli/orchard
+/apps/cli/espalier
 /apps/gateway/gateway
 /apps/r2-proxy/r2-proxy
 /apps/registry/registry
-/apps/server/hostctl/hostctl
-/apps/server/hostctl/orchardctl
+/apps/server/espalierctl/espalierctl
+/apps/server/espalierctl/espalierctl
 /apps/fc-builder/fc-host
 /apps/fc-builder/fc-guest
 /apps/cli/tofu-provider/tofu-provider
-/apps/cli/tofu-provider/terraform-provider-orchard
+/apps/cli/tofu-provider/terraform-provider-espalier
 .env
 .env.*
 !.env.example

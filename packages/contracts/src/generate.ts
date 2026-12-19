@@ -66,7 +66,7 @@ const openApiRegistry = new OpenAPIRegistry();
 openApiRegistry.registerComponent('securitySchemes', 'bearerAuth', {
   type: 'http',
   scheme: 'bearer',
-  description: 'Orchard personal access token'
+  description: 'Espalier personal access token'
 });
 
 openApiRegistry.registerComponent('securitySchemes', 'cookieAuth', {
@@ -105,10 +105,10 @@ const generator = new OpenApiGeneratorV31(openApiRegistry.definitions);
 const document = generator.generateDocument({
   openapi: '3.1.0',
   info: {
-    title: 'Orchard API',
+    title: 'Espalier API',
     version: '0.1.0',
     description:
-      'Generated from @orchard/contracts route registry (bootstrap source: apps/server auth-coverage snapshot).'
+      'Generated from @espalier/contracts route registry (bootstrap source: apps/server auth-coverage snapshot).'
   }
 });
 

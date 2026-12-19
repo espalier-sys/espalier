@@ -2,7 +2,7 @@
 <html lang="en" class="h-full">
 	<head>
 		<meta charset="utf-8" />
-		%orchard.grafts%
+		%espalier.grafts%
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/x-icon" href="%sveltekit.assets%/favicon/favicon.ico" />
 		<link
@@ -23,13 +23,13 @@
 			href="%sveltekit.assets%/favicon/apple-touch-icon.png"
 		/>
 		<link rel="manifest" href="%sveltekit.assets%/favicon/site.webmanifest" />
-		<title>Orchard Dashboard</title>
+		<title>Espalier Dashboard</title>
 		<script>
 			(function () {
-				var fonts = %orchard.fonts%;
+				var fonts = %espalier.fonts%;
 				var font = 'default';
 				try {
-					var stored = JSON.parse(localStorage.getItem('orchard-theme') || 'null');
+					var stored = JSON.parse(localStorage.getItem('espalier-theme') || 'null');
 					if (stored && Object.prototype.hasOwnProperty.call(fonts, stored.font)) {
 						font = stored.font;
 					}
@@ -53,7 +53,7 @@
 						(mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 					document.documentElement.classList.toggle('dark', dark);
 					document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-					var boot = JSON.parse(localStorage.getItem('orchard-theme-boot') || 'null');
+					var boot = JSON.parse(localStorage.getItem('espalier-theme-boot') || 'null');
 					var css = boot && (dark ? boot.dark : boot.light);
 					if (css) {
 						var style = document.createElement('style');

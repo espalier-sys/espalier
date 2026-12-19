@@ -8,8 +8,8 @@ export function shardName(clusterId: string, name: string): string {
 
 export function shardLease(clusterId: string, name: string): string {
   return clusterId === HOME_CLUSTER
-    ? `orchard-mirror-${name}`
-    : `orchard-mirror-${clusterId}-${name}`;
+    ? `espalier-mirror-${name}`
+    : `espalier-mirror-${clusterId}-${name}`;
 }
 
 export function clusterOfShard(shard: string): string {

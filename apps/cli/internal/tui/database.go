@@ -12,8 +12,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/coder/websocket"
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/termsession"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/termsession"
 )
 
 var dbTabs = []string{"Connection", "Backups", "Extensions", "Metrics", "Resources", "Settings"}
@@ -620,7 +620,7 @@ func (s *databaseScreen) viewSettings(height int) string {
 }
 
 // openShell suspends the TUI and runs psql in the database pod, resolving the
-// target exactly like `orchard db psql`: pods[0], container postgres, the
+// target exactly like `espalier db psql`: pods[0], container postgres, the
 // database's namespace, exec-ing psql with the platform connection string.
 func (s *databaseScreen) openShell() tea.Cmd {
 	d := s.detail

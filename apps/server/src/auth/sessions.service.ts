@@ -110,7 +110,7 @@ export class SessionsService {
   }
 
   /**
-   * Tell the account holder that something got in. Every way into Orchard ends
+   * Tell the account holder that something got in. Every way into Espalier ends
    * up here, so this is the one place that has to know about it, and an MCP
    * session is not a person signing in, it is an app being handed the keys, so
    * it reads as its own thing.
@@ -146,7 +146,7 @@ export class SessionsService {
         event: app ? 'security.app_authorized' : 'security.signed_in',
         title: app
           ? `${input.deviceName || 'An app'} was given access to your account`
-          : 'New sign-in to your Orchard account',
+          : 'New sign-in to your Espalier account',
         body: app
           ? "It can act as you until you revoke it. If this wasn't you, revoke it and sign out everywhere."
           : "If this wasn't you, sign out everywhere and change how you sign in.",

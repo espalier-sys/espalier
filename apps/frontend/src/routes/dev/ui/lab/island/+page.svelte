@@ -5,9 +5,9 @@
 	import DevBar from '../../DevBar.svelte';
 
 	const ICONS = [
-		'https://assets.orchard.my/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
-		'https://assets.orchard.my/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png',
-		'https://assets.orchard.my/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif'
+		'https://assets.espalier.systems/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
+		'https://assets.espalier.systems/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png',
+		'https://assets.espalier.systems/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif'
 	];
 
 	const LADDER = [
@@ -20,7 +20,7 @@
 	];
 
 	const APPS = [
-		{ app: 'api', project: 'orchard', message: 'fix rate limit on build logs', detail: 'main' },
+		{ app: 'api', project: 'espalier', message: 'fix rate limit on build logs', detail: 'main' },
 		{ app: 'web', project: 'grove', message: 'swap the hero for the island', detail: 'design' },
 		{ app: 'worker', project: 'harbor', message: 'bump buildkit to 0.19', detail: 'deps' }
 	];

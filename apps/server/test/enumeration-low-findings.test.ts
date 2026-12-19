@@ -39,10 +39,10 @@ function health(isSuperAdmin: boolean) {
   const mirror: any = {
     health: async () => ({
       shards: [
-        { shard: 'pods', holder: 'orchard-7f9', stale: true, lastError: 'ns victim-shop-a1b2c3' },
-        { shard: 'jobs', holder: 'orchard-3aa', stale: false, lastError: null }
+        { shard: 'pods', holder: 'espalier-7f9', stale: true, lastError: 'ns victim-shop-a1b2c3' },
+        { shard: 'jobs', holder: 'espalier-3aa', stale: false, lastError: null }
       ],
-      replicas: ['orchard-7f9', 'orchard-3aa'],
+      replicas: ['espalier-7f9', 'espalier-3aa'],
       undelivered: 12
     })
   };

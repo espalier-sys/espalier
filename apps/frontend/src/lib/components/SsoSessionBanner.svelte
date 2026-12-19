@@ -6,7 +6,7 @@
 
 	const orgId = $derived($user?.sessionOrganizationId ?? null);
 	const isIdentity = $derived(Boolean($user?.homeOrganizationId));
-	const key = $derived(orgId ? `orchard:sso-link-hint:${orgId}` : null);
+	const key = $derived(orgId ? `espalier:sso-link-hint:${orgId}` : null);
 	let dismissed = $state(false);
 
 	$effect(() => {
@@ -25,7 +25,7 @@
 			tone="info"
 			title="Signed in with {$selectedOrganization?.name ?? 'your organization'} single sign-on"
 		>
-			Have a personal Orchard account too? Sign in to it and add this organization under Settings,
+			Have a personal Espalier account too? Sign in to it and add this organization under Settings,
 			Connections, to switch between them in one place.
 			{#snippet actions()}
 				<Button size="sm" variant="ghost" onclick={dismiss}>Got it</Button>

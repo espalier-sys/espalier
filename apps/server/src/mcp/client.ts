@@ -1,5 +1,5 @@
-const API_URL = process.env.ORCHARD_API_URL || 'http://localhost:3001';
-const API_TOKEN = process.env.ORCHARD_API_TOKEN || '';
+const API_URL = process.env.ESPALIER_API_URL || 'http://localhost:3001';
+const API_TOKEN = process.env.ESPALIER_API_TOKEN || '';
 const SERVICE_TOKEN = process.env.MCP_SERVICE_TOKEN || '';
 
 export type McpScope = 'read' | 'deploy' | 'exec';
@@ -49,16 +49,16 @@ export function query(input?: QueryInput): string {
   return qs ? `?${qs}` : '';
 }
 
-export class OrchardApiError extends Error {
+export class EspalierApiError extends Error {
   constructor(
     readonly status: number,
     readonly detail: string
   ) {
-    super(`Orchard API error (${status}): ${detail}`);
+    super(`Espalier API error (${status}): ${detail}`);
   }
 }
 
-export class OrchardClient {
+export class EspalierClient {
   private baseUrl: string;
 
   private token: string;
@@ -84,7 +84,7 @@ export class OrchardClient {
 
     if (!this.token) {
       throw new Error(
-        'No credential available: set MCP_SERVICE_TOKEN (with acting user) or ORCHARD_API_TOKEN, or pass a token to the constructor'
+        'No credential available: set MCP_SERVICE_TOKEN (with acting user) or ESPALIER_API_TOKEN, or pass a token to the constructor'
       );
     }
   }
@@ -130,7 +130,7 @@ export class OrchardClient {
       } catch {
         message = text;
       }
-      throw new OrchardApiError(res.status, String(message));
+      throw new EspalierApiError(res.status, String(message));
     }
 
     const text = await res.text();

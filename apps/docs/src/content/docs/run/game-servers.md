@@ -1,11 +1,11 @@
 ---
 title: Run game servers next to your apps
-description: Run a Minecraft, Valheim, Palworld, Satisfactory, or Enshrouded server on Orchard, on the same server as your websites and databases, with a public TCP or UDP port.
+description: Run a Minecraft, Valheim, Palworld, Satisfactory, or Enshrouded server on Espalier, on the same server as your websites and databases, with a public TCP or UDP port.
 sidebar:
   order: 4
 ---
 
-You do not need a separate machine or a game hosting service to run a game server for your friends or your community. To Orchard, a game server is an app with a public TCP or UDP port and a volume for its world, so it runs next to your websites and databases with the same logs, metrics, alerts, and quotas.
+You do not need a separate machine or a game hosting service to run a game server for your friends or your community. To Espalier, a game server is an app with a public TCP or UDP port and a volume for its world, so it runs next to your websites and databases with the same logs, metrics, alerts, and quotas.
 
 ## Game templates
 
@@ -19,7 +19,7 @@ Each template creates a game server with its port and its volume already set.
 | Satisfactory | A dedicated server with autosave, which pauses when nobody plays                                     |
 | Enshrouded   | A dedicated server                                                                                   |
 
-To browse every template, go to [orchard.hackclub.com/templates](https://orchard.hackclub.com/templates).
+To browse every template, go to [espalier.systems/templates](https://espalier.systems/templates).
 
 ## Prerequisites
 
@@ -39,16 +39,16 @@ Public game ports do not work in Cloudflare Tunnel mode, because tunnels carry H
 6. When the app is running, open it and go to **Network**. The public address is in **Ports**.
 7. Give the public address to your players.
 
-From the CLI, run `orchard template list` to find the template ID, then run the following command:
+From the CLI, run `espalier template list` to find the template ID, then run the following command:
 
 ```sh
-orchard template deploy <template-id> --param appName=minecraft
+espalier template deploy <template-id> --param appName=minecraft
 ```
 
 ## Keep the world safe
 
 - The world is on a volume, so it survives restarts and redeploys.
-- Orchard does not back up app volumes. Copy the world somewhere else from a [shell](/run/logs/#open-a-shell) in the container, or use the game's own backups, such as the Valheim template's.
+- Espalier does not back up app volumes. Copy the world somewhere else from a [shell](/run/logs/#open-a-shell) in the container, or use the game's own backups, such as the Valheim template's.
 - An app with a volume must use the **Recreate** [update strategy](/deploy/update-strategies/), which stops the app before it updates. Players disconnect for a moment during an update.
 
 ## Share the server with your apps

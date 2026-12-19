@@ -13,14 +13,14 @@ import { PREVIEW_PORTS } from '../../../grafts/greenhouse/server/src/sandboxes/p
 import { cniCheck, type DoctorInputs } from '../src/doctor/doctor.checks';
 import { toolAvailable } from './support/tools';
 
-const chart = resolve(__dirname, '../../../infra/charts/orchard');
+const chart = resolve(__dirname, '../../../infra/charts/espalier');
 
 function helmAvailable(): boolean {
   return toolAvailable('helm', ['version', '--short']);
 }
 
 function render(sets: string[]): string {
-  const args = ['template', 'orchard', chart, '--namespace', 'orchard'];
+  const args = ['template', 'espalier', chart, '--namespace', 'espalier'];
   for (const s of sets) args.push('--set', s);
   return execFileSync('helm', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
@@ -35,24 +35,24 @@ test(
   () => {
     const out = render([]);
     const serverRole = docs(out).find(
-      (d) => d.includes('kind: ClusterRole') && d.includes('name: orchard-server\n')
+      (d) => d.includes('kind: ClusterRole') && d.includes('name: espalier-server\n')
     );
     assert.ok(serverRole, 'server ClusterRole rendered');
     assert.ok(!serverRole.includes('escalate'), 'no escalate verb');
     assert.match(
       serverRole,
-      /resources: \["clusterroles"\]\s+verbs: \["bind"\]\s+resourceNames: \["orchard-tenant-secrets"\]/
+      /resources: \["clusterroles"\]\s+verbs: \["bind"\]\s+resourceNames: \["espalier-tenant-secrets"\]/
     );
     assert.match(
       serverRole,
       /resources: \["events"\]\s+verbs: \["get", "list", "watch", "create", "patch"\]/
     );
     const tenantRole = docs(out).find(
-      (d) => d.includes('kind: ClusterRole') && d.includes('name: orchard-tenant-secrets')
+      (d) => d.includes('kind: ClusterRole') && d.includes('name: espalier-tenant-secrets')
     );
     assert.ok(tenantRole, 'tenant-secrets ClusterRole rendered');
     assert.match(tenantRole, /resources: \["secrets", "configmaps"\]/);
-    assert.match(out, /TENANT_SECRETS_CLUSTER_ROLE, value: "orchard-tenant-secrets"/);
+    assert.match(out, /TENANT_SECRETS_CLUSTER_ROLE, value: "espalier-tenant-secrets"/);
   }
 );
 
@@ -68,10 +68,10 @@ test(
     ]);
     const cluster = docs(out).find((d) => /^kind: Cluster$/m.test(d));
     assert.ok(cluster, 'cnpg cluster rendered');
-    assert.match(cluster, /name: orchard_r2_proxy/);
-    assert.match(cluster, /name: orchard-r2-proxy-db/);
+    assert.match(cluster, /name: espalier_r2_proxy/);
+    assert.match(cluster, /name: espalier-r2-proxy-db/);
     const credential = docs(out).find(
-      (d) => d.includes('name: orchard-r2-proxy-db') && d.includes('kind: Secret')
+      (d) => d.includes('name: espalier-r2-proxy-db') && d.includes('kind: Secret')
     );
     assert.ok(credential, 'credential secret rendered');
     assert.match(credential, /password: "pw-for-test"/);
@@ -79,9 +79,9 @@ test(
     assert.ok(dbSecret, 'proxy db secret rendered');
     assert.match(
       dbSecret,
-      /postgresql:\/\/orchard_r2_proxy:pw-for-test@orchard-db-r\.orchard\.svc\.cluster\.local:5432\/orchard/
+      /postgresql:\/\/espalier_r2_proxy:pw-for-test@espalier-db-r\.espalier\.svc\.cluster\.local:5432\/espalier/
     );
-    assert.ok(!dbSecret.includes('orchard-db-app'), 'app owner secret is not cloned');
+    assert.ok(!dbSecret.includes('espalier-db-app'), 'app owner secret is not cloned');
   }
 );
 
@@ -90,20 +90,20 @@ test('an explicit proxy database url still wins', { skip: !helmAvailable() }, ()
     'r2Proxy.enabled=true',
     'r2Proxy.upstream.endpoint=https://r2.example.test',
     'r2Proxy.defaultBucket=platform-backups',
-    'r2Proxy.databaseUrl=postgresql://ro@elsewhere/orchard'
+    'r2Proxy.databaseUrl=postgresql://ro@elsewhere/espalier'
   ]);
   const dbSecret = docs(out).find((d) => d.includes('name: r2-proxy-db'));
-  assert.match(dbSecret ?? '', /postgresql:\/\/ro@elsewhere\/orchard/);
+  assert.match(dbSecret ?? '', /postgresql:\/\/ro@elsewhere\/espalier/);
 });
 
 test('buildkit only trusts plaintext registries from values', { skip: !helmAvailable() }, () => {
   const out = render([
     'builders.httpRegistries[0]=harbor-core.harbor.svc.cluster.local',
-    'builders.httpRegistries[1]=zot.orchard.svc.cluster.local:5000'
+    'builders.httpRegistries[1]=zot.espalier.svc.cluster.local:5000'
   ]);
   assert.doesNotMatch(out, /\[registry\."\d+\.\d+/, 'no hardcoded registry ip');
   assert.match(out, /\[registry\."harbor-core\.harbor\.svc\.cluster\.local"\]\s+http = true/);
-  assert.match(out, /\[registry\."zot\.orchard\.svc\.cluster\.local:5000"\]\s+http = true/);
+  assert.match(out, /\[registry\."zot\.espalier\.svc\.cluster\.local:5000"\]\s+http = true/);
 });
 
 test("a stock render names nobody else's domain or registry", { skip: !helmAvailable() }, () => {
@@ -131,7 +131,7 @@ test(
     const out = render(['gateway.enabled=true', 'gateway.http.appDomain=apps.example.com']);
     assert.match(out, /hostname: "\*\.apps\.example\.com"/);
     assert.match(out, /kind: Gateway\nmetadata:\n  name: db-gateway/);
-    assert.match(out, /app\.kubernetes\.io\/part-of: orchard/);
+    assert.match(out, /app\.kubernetes\.io\/part-of: espalier/);
     assert.doesNotMatch(out, /leaf\.dev/);
   }
 );
@@ -172,7 +172,7 @@ test(
       'sandbox.runners.vercel.vcpus=4',
       'sandbox.runners.vercel.timeoutMinutes=90',
       'sandbox.runners.vercel.driveGiB=120',
-      'sandbox.runners.bridgeBinaryUrl=https://example.com/orchard.tar.gz',
+      'sandbox.runners.bridgeBinaryUrl=https://example.com/espalier.tar.gz',
       `sandbox.runners.bridgeBinarySha256=${'ab'.repeat(32)}`,
       'sandbox.runners.previewDomain=preview.example.com'
     ]);
@@ -188,7 +188,7 @@ test(
     assert.match(out, /SANDBOX_VERCEL_VCPUS, value: "4"/);
     assert.match(out, /SANDBOX_VERCEL_TIMEOUT_MINUTES, value: "90"/);
     assert.match(out, /SANDBOX_VERCEL_DRIVE_GIB, value: "120"/);
-    assert.match(out, /SANDBOX_BRIDGE_BINARY_URL, value: "https:\/\/example.com\/orchard.tar.gz"/);
+    assert.match(out, /SANDBOX_BRIDGE_BINARY_URL, value: "https:\/\/example.com\/espalier.tar.gz"/);
     assert.match(out, new RegExp(`SANDBOX_BRIDGE_BINARY_SHA256, value: "${'ab'.repeat(32)}"`));
     assert.match(out, /SANDBOX_PREVIEW_DOMAIN, value: "preview.example.com"/);
     assert.doesNotMatch(out, /SANDBOX_VERCEL_TOKEN, value:/);
@@ -210,10 +210,10 @@ test(
     assert.ok(chartPolicy, 'chart renders sandbox-isolation');
     const saved = {
       ns: process.env.SANDBOX_NAMESPACE,
-      server: process.env.ORCHARD_SERVER_NAMESPACE
+      server: process.env.ESPALIER_SERVER_NAMESPACE
     };
     delete process.env.SANDBOX_NAMESPACE;
-    delete process.env.ORCHARD_SERVER_NAMESPACE;
+    delete process.env.ESPALIER_SERVER_NAMESPACE;
     try {
       const runner = Object.create(KubernetesSandboxRunner.prototype) as KubernetesSandboxRunner;
       const serverPolicy = JSON.parse(JSON.stringify(runner.networkPolicyManifest())) as any;
@@ -224,7 +224,7 @@ test(
       for (const port of PREVIEW_PORTS) assert.ok(ports.includes(port), `preview port ${port}`);
     } finally {
       if (saved.ns !== undefined) process.env.SANDBOX_NAMESPACE = saved.ns;
-      if (saved.server !== undefined) process.env.ORCHARD_SERVER_NAMESPACE = saved.server;
+      if (saved.server !== undefined) process.env.ESPALIER_SERVER_NAMESPACE = saved.server;
     }
   }
 );
@@ -238,7 +238,7 @@ test(
       ['enforce', 'audit', 'warn'].map((m) => labels[`pod-security.kubernetes.io/${m}`]);
     const chartNs = (sets: string[]) =>
       parsed(render(['sandbox.enabled=true', ...sets])).find(
-        (d) => d.kind === 'Namespace' && d.metadata?.name === 'orchard-sandboxes'
+        (d) => d.kind === 'Namespace' && d.metadata?.name === 'espalier-sandboxes'
       );
     const runner = Object.create(KubernetesSandboxRunner.prototype) as KubernetesSandboxRunner;
     try {
@@ -265,7 +265,7 @@ test(
   { skip: !helmAvailable() },
   () => {
     const out = parsed(render(['sandbox.enabled=true']));
-    assert.ok(!out.some((d) => d.metadata?.name === 'orchard-sandbox-previews'));
+    assert.ok(!out.some((d) => d.metadata?.name === 'espalier-sandbox-previews'));
   }
 );
 
@@ -281,7 +281,7 @@ test(
       ])
     );
     const route = out.find(
-      (d) => d.kind === 'IngressRoute' && d.metadata?.name === 'orchard-sandbox-previews'
+      (d) => d.kind === 'IngressRoute' && d.metadata?.name === 'espalier-sandbox-previews'
     );
     assert.ok(route, 'preview IngressRoute rendered');
     assert.deepEqual(route.spec.entryPoints, ['websecure', 'web']);
@@ -290,9 +290,9 @@ test(
       'HostRegexp(`^[0-9]{2,5}-[0-9a-f]{8}\\.preview\\.example\\.com$`)'
     );
     assert.deepEqual(route.spec.routes[0].services, [{ name: 'server', port: 3001 }]);
-    assert.equal(route.spec.tls.secretName, 'orchard-sandbox-previews-tls');
+    assert.equal(route.spec.tls.secretName, 'espalier-sandbox-previews-tls');
     const cert = out.find(
-      (d) => d.kind === 'Certificate' && d.metadata?.name === 'orchard-sandbox-previews-tls'
+      (d) => d.kind === 'Certificate' && d.metadata?.name === 'espalier-sandbox-previews-tls'
     );
     assert.ok(cert, 'preview certificate rendered');
     assert.deepEqual(cert.spec.dnsNames, ['*.preview.example.com']);
@@ -305,7 +305,7 @@ test(
     );
     assert.match('5173-3f2d7e6a.preview.example.com', pattern);
     assert.doesNotMatch('5173-3f2d7e6a.previewxexample.com', pattern);
-    assert.doesNotMatch('orchard.preview.example.com', pattern);
+    assert.doesNotMatch('espalier.preview.example.com', pattern);
   }
 );
 
@@ -318,7 +318,7 @@ test('preview tls honours an explicit issuer and secret', { skip: !helmAvailable
       'sandbox.previews.tls.issuerRef.kind=Issuer'
     ])
   );
-  const route = out.find((d) => d.metadata?.name === 'orchard-sandbox-previews');
+  const route = out.find((d) => d.metadata?.name === 'espalier-sandbox-previews');
   assert.equal(route?.spec.tls.secretName, 'my-preview-tls');
   const cert = out.find((d) => d.kind === 'Certificate' && d.metadata?.name === 'my-preview-tls');
   assert.deepEqual(cert?.spec.issuerRef, { name: 'dns-issuer', kind: 'Issuer' });
@@ -331,7 +331,7 @@ test(
     const out = parsed(
       render(['sandbox.runners.previewDomain=preview.example.com', 'certificates.enabled=false'])
     );
-    assert.ok(out.some((d) => d.metadata?.name === 'orchard-sandbox-previews'));
+    assert.ok(out.some((d) => d.metadata?.name === 'espalier-sandbox-previews'));
     assert.ok(!out.some((d) => d.kind === 'Certificate' && /preview/.test(d.metadata?.name)));
   }
 );
@@ -353,7 +353,7 @@ test('sandboxes are not installed by default', { skip: !helmAvailable() }, () =>
   assert.doesNotMatch(out, /PUBLIC_SANDBOX_ENABLED/);
   assert.doesNotMatch(out, /SANDBOX_NAMESPACE/);
   assert.ok(
-    !parsed(out).some((d) => d.kind === 'Namespace' && d.metadata?.name === 'orchard-sandboxes')
+    !parsed(out).some((d) => d.kind === 'Namespace' && d.metadata?.name === 'espalier-sandboxes')
   );
 });
 
@@ -364,15 +364,15 @@ test(
     const out = render(['sandbox.enabled=true']);
     const server = serverEnv(out);
     assert.doesNotMatch(server, /SANDBOX_ENABLED/);
-    assert.match(server, /SANDBOX_NAMESPACE, value: "orchard-sandboxes"/);
-    assert.match(server, /ORCHARD_SERVER_NAMESPACE, value: "orchard"/);
+    assert.match(server, /SANDBOX_NAMESPACE, value: "espalier-sandboxes"/);
+    assert.match(server, /ESPALIER_SERVER_NAMESPACE, value: "espalier"/);
     assert.doesNotMatch(out, /PUBLIC_SANDBOX_ENABLED/);
     const objects = parsed(out);
     assert.ok(
-      objects.some((d) => d.kind === 'Namespace' && d.metadata?.name === 'orchard-sandboxes')
+      objects.some((d) => d.kind === 'Namespace' && d.metadata?.name === 'espalier-sandboxes')
     );
     assert.ok(
-      objects.some((d) => d.kind === 'Role' && d.metadata?.name === 'orchard-sandbox-manager')
+      objects.some((d) => d.kind === 'Role' && d.metadata?.name === 'espalier-sandbox-manager')
     );
   }
 );
@@ -381,14 +381,14 @@ test('sandbox.install renders the runner plumbing', { skip: !helmAvailable() }, 
   const out = render(['sandbox.install=true']);
   const server = serverEnv(out);
   assert.doesNotMatch(server, /SANDBOX_ENABLED/);
-  assert.match(server, /SANDBOX_NAMESPACE, value: "orchard-sandboxes"/);
+  assert.match(server, /SANDBOX_NAMESPACE, value: "espalier-sandboxes"/);
   assert.doesNotMatch(out, /PUBLIC_SANDBOX_ENABLED/);
   const objects = parsed(out);
   assert.ok(
     objects.some((d) => d.kind === 'NetworkPolicy' && d.metadata?.name === 'sandbox-isolation')
   );
   assert.ok(
-    objects.some((d) => d.kind === 'RoleBinding' && d.metadata?.name === 'orchard-sandbox-manager')
+    objects.some((d) => d.kind === 'RoleBinding' && d.metadata?.name === 'espalier-sandbox-manager')
   );
 });
 
@@ -405,7 +405,7 @@ function renderValues(values: unknown): string {
     writeFileSync(file, JSON.stringify(values));
     return execFileSync(
       'helm',
-      ['template', 'orchard', chart, '--namespace', 'orchard', '-f', file],
+      ['template', 'espalier', chart, '--namespace', 'espalier', '-f', file],
       {
         encoding: 'utf8',
         maxBuffer: 64 * 1024 * 1024
@@ -417,12 +417,12 @@ function renderValues(values: unknown): string {
 }
 
 test(
-  'graft taps render as ORCHARD_GRAFT_TAPS and roll the pods',
+  'graft taps render as ESPALIER_GRAFT_TAPS and roll the pods',
   { skip: !helmAvailable() },
   () => {
     const tap = {
       name: 'acme',
-      url: 'https://acme.dev/orchard',
+      url: 'https://acme.dev/espalier',
       key: 'jH19I0aB5AuJcCBeYDFRWaFXHXJjx6kSNVg06m4PCb4='
     };
     const values = (url: string) => ({
@@ -441,20 +441,20 @@ test(
       )?.value;
 
     const out = renderValues(values(tap.url));
-    assert.deepEqual(JSON.parse(envOf(out, 'ORCHARD_GRAFT_TAPS')), [tap]);
-    assert.deepEqual(JSON.parse(initEnv(out, 'ORCHARD_GRAFT_TAPS')), [tap]);
-    assert.equal(envOf(out, 'ORCHARD_GRAFT_TRUST'), 'taps');
-    assert.deepEqual(JSON.parse(envOf(out, 'ORCHARD_GRAFTS'))[0].tap, 'acme');
+    assert.deepEqual(JSON.parse(envOf(out, 'ESPALIER_GRAFT_TAPS')), [tap]);
+    assert.deepEqual(JSON.parse(initEnv(out, 'ESPALIER_GRAFT_TAPS')), [tap]);
+    assert.equal(envOf(out, 'ESPALIER_GRAFT_TRUST'), 'taps');
+    assert.deepEqual(JSON.parse(envOf(out, 'ESPALIER_GRAFTS'))[0].tap, 'acme');
 
     const hash = (o: string) =>
-      workloads(o)[0].spec.template.metadata.annotations['orchard.my/grafts'];
-    assert.notEqual(hash(out), hash(renderValues(values('https://mirror.acme.dev/orchard'))));
+      workloads(o)[0].spec.template.metadata.annotations['espalier.my/grafts'];
+    assert.notEqual(hash(out), hash(renderValues(values('https://mirror.acme.dev/espalier'))));
 
     const plain = renderValues({
       grafts: [{ id: 'notes', version: '1.2.0', digest: 'sha256:00' }]
     });
-    assert.equal(envOf(plain, 'ORCHARD_GRAFT_TRUST'), 'listed');
-    assert.equal(envOf(plain, 'ORCHARD_GRAFT_TAPS'), undefined);
+    assert.equal(envOf(plain, 'ESPALIER_GRAFT_TRUST'), 'listed');
+    assert.equal(envOf(plain, 'ESPALIER_GRAFT_TAPS'), undefined);
   }
 );
 
@@ -506,7 +506,7 @@ test('the pooler pins pgbouncer unless the image is cleared', { skip: !helmAvail
 });
 
 test(
-  'orchard-db archives to object storage and takes a first backup at once when backups are on',
+  'espalier-db archives to object storage and takes a first backup at once when backups are on',
   { skip: !helmAvailable() },
   () => {
     const off = docs(render([]));
@@ -515,7 +515,7 @@ test(
       false
     );
     const offCluster = off.find(
-      (d) => d.includes('kind: Cluster\n') && d.includes('name: orchard-db\n')
+      (d) => d.includes('kind: Cluster\n') && d.includes('name: espalier-db\n')
     );
     assert.match(offCluster ?? '', /max_slot_wal_keep_size: "2GB"/);
     assert.ok(!(offCluster ?? '').includes('barmanObjectStore'));
@@ -523,38 +523,38 @@ test(
     const on = docs(
       render([
         'postgres.backup.enabled=true',
-        'postgres.backup.destinationPath=s3://bucket/orchard',
+        'postgres.backup.destinationPath=s3://bucket/espalier',
         'postgres.backup.endpointURL=https://acct.r2.cloudflarestorage.com'
       ])
     );
     const cluster = on.find(
-      (d) => d.includes('kind: Cluster\n') && d.includes('name: orchard-db\n')
+      (d) => d.includes('kind: Cluster\n') && d.includes('name: espalier-db\n')
     );
-    assert.match(cluster ?? '', /destinationPath: "s3:\/\/bucket\/orchard"/);
-    assert.match(cluster ?? '', /name: orchard-db-backup\s+key: ACCESS_KEY_ID/);
+    assert.match(cluster ?? '', /destinationPath: "s3:\/\/bucket\/espalier"/);
+    assert.match(cluster ?? '', /name: espalier-db-backup\s+key: ACCESS_KEY_ID/);
     const schedule = on.find((d) => d.includes('kind: ScheduledBackup'));
     assert.match(schedule ?? '', /immediate: true/);
-    assert.match(schedule ?? '', /cluster:\s+name: orchard-db/);
+    assert.match(schedule ?? '', /cluster:\s+name: espalier-db/);
 
     assert.throws(() => render(['postgres.backup.enabled=true']), /destinationPath is required/);
   }
 );
 
 test(
-  'orchard-db can archive through the barman cloud plugin instead of in-tree barman',
+  'espalier-db can archive through the barman cloud plugin instead of in-tree barman',
   { skip: !helmAvailable() },
   () => {
     const out = docs(
       render([
         'postgres.backup.enabled=true',
         'postgres.backup.method=plugin',
-        'postgres.backup.destinationPath=s3://bucket/orchard'
+        'postgres.backup.destinationPath=s3://bucket/espalier'
       ])
     );
     const cluster = out.find(
-      (d) => d.includes('kind: Cluster\n') && d.includes('name: orchard-db\n')
+      (d) => d.includes('kind: Cluster\n') && d.includes('name: espalier-db\n')
     );
-    assert.match(cluster ?? '', /barmanObjectName: orchard-db-store/);
+    assert.match(cluster ?? '', /barmanObjectName: espalier-db-store/);
     assert.ok(!(cluster ?? '').includes('barmanObjectStore'));
     assert.match(
       out.find((d) => d.includes('kind: ObjectStore')) ?? '',
@@ -628,8 +628,8 @@ test(
       (d) => d.includes('kind: Deployment') && d.includes('name: server')
     );
     assert.ok(server, 'server deployment rendered');
-    assert.match(server, /name: LOCAL_STORE_BACKUP_BUCKET, value: "orchard-backups"/);
-    assert.match(server, /name: LOCAL_STORE_UPLOADS_BUCKET, value: "orchard-uploads"/);
+    assert.match(server, /name: LOCAL_STORE_BACKUP_BUCKET, value: "espalier-backups"/);
+    assert.match(server, /name: LOCAL_STORE_UPLOADS_BUCKET, value: "espalier-uploads"/);
     assert.match(server, /name: LOCAL_STORE_ACCESS_KEY_ID/);
     for (const name of [
       'R2_ENDPOINT',
@@ -641,9 +641,9 @@ test(
     }
     assert.doesNotMatch(server, /BACKUP_PROXY_CHART_UPSTREAM/);
     const job = docs(out).find((d) => d.includes('name: object-storage-bucket-'));
-    assert.match(job!, /name: BUCKETS, value: "orchard-backups orchard-uploads"/);
+    assert.match(job!, /name: BUCKETS, value: "espalier-backups espalier-uploads"/);
     const secret = docs(out).find(
-      (d) => d.includes('name: orchard-object-storage') && d.includes('kind: Secret')
+      (d) => d.includes('name: espalier-object-storage') && d.includes('kind: Secret')
     );
     assert.match(secret!, /ACCESS_KEY_ID:/);
     assert.match(secret!, /ACCESS_SECRET_KEY:/);
@@ -770,16 +770,16 @@ test('database dumps prune old copies only when asked', { skip: !helmAvailable()
   const sets = [
     'databaseDumps.enabled=true',
     'databaseDumps.destination.bucket=b',
-    'databaseDumps.targets[0].name=orchard',
+    'databaseDumps.targets[0].name=espalier',
     'databaseDumps.targets[0].host=h',
     'databaseDumps.targets[0].database=d',
     'databaseDumps.targets[0].user=u',
     'databaseDumps.targets[0].passwordSecret.name=s'
   ];
-  const plain = docs(render(sets)).find((d) => d.includes('name: dump-orchard'));
+  const plain = docs(render(sets)).find((d) => d.includes('name: dump-espalier'));
   assert.equal(plain!.includes('aws s3 rm'), false);
   const kept = docs(render([...sets, 'databaseDumps.destination.keep=7'])).find((d) =>
-    d.includes('name: dump-orchard')
+    d.includes('name: dump-espalier')
   );
   assert.match(kept!, /tail -n \+8/);
   assert.match(kept!, /aws s3 rm/);
@@ -810,8 +810,8 @@ test(
 
 test('the dashboard source link is set at runtime', { skip: !helmAvailable() }, () => {
   assert.doesNotMatch(render([]), /PUBLIC_SOURCE_URL/);
-  const out = render(['frontend.sourceUrl=https://git.example.com/me/orchard']);
-  assert.match(out, /PUBLIC_SOURCE_URL, value: "https:\/\/git\.example\.com\/me\/orchard"/);
+  const out = render(['frontend.sourceUrl=https://git.example.com/me/espalier']);
+  assert.match(out, /PUBLIC_SOURCE_URL, value: "https:\/\/git\.example\.com\/me\/espalier"/);
 });
 
 test('per-database public db certificates are opt-in', { skip: !helmAvailable() }, () => {
@@ -826,7 +826,7 @@ test(
   'the database sandbox MutatingAdmissionPolicy renders only when databases.runtimeClassName is set',
   { skip: !helmAvailable() },
   () => {
-    assert.ok(!render([]).includes('orchard-database-runtime-class'));
+    assert.ok(!render([]).includes('espalier-database-runtime-class'));
     const out = render(['databases.runtimeClassName=gvisor']);
     assert.match(out, /kind: MutatingAdmissionPolicy\n/);
     assert.match(out, /runtimeClassName: "gvisor"/);
@@ -841,18 +841,18 @@ test(
     const out = render([]);
     const bindings = docs(out).filter((d) => d.includes('kind: ValidatingAdmissionPolicyBinding'));
     assert.ok(bindings.length >= 17, `bindings rendered: ${bindings.length}`);
-    const hardening = bindings.filter((b) => b.includes('orchard-tenant-pods-hardening'));
+    const hardening = bindings.filter((b) => b.includes('espalier-tenant-pods-hardening'));
     assert.ok(hardening.length >= 1);
     for (const b of hardening) assert.match(b, /validationActions: \["Warn","Audit"\]/);
     for (const b of bindings.filter((b) => !hardening.includes(b)))
       assert.match(b, /validationActions: \["Deny"\]/);
-    assert.ok(bindings.some((b) => b.includes('key: orchard.dev/managed')));
+    assert.ok(bindings.some((b) => b.includes('key: espalier.dev/managed')));
     assert.ok(
       bindings.every((b) => !b.includes('paramRef') || b.includes('parameterNotFoundAction: Allow'))
     );
     const warn = render(['admissionPolicies.validationActions={Warn,Audit}']);
-    assert.match(warn, /name: orchard-tenant-pods\n[\s\S]*?validationActions: \["Warn","Audit"\]/);
-    assert.ok(!render(['admissionPolicies.enabled=false']).includes('orchard-tenant-policy'));
+    assert.match(warn, /name: espalier-tenant-pods\n[\s\S]*?validationActions: \["Warn","Audit"\]/);
+    assert.ok(!render(['admissionPolicies.enabled=false']).includes('espalier-tenant-policy'));
   }
 );
 
@@ -868,21 +868,21 @@ function podSpecs(objects: any[]): { name: string; spec: any }[] {
 }
 
 test(
-  'platform pods run under the orchard-platform priority class',
+  'platform pods run under the espalier-platform priority class',
   { skip: !helmAvailable() },
   () => {
     const objects = parsed(render(['postgres.enabled=true', 'redis.enabled=true']));
     const klass = objects.find((d) => d.kind === 'PriorityClass');
-    assert.equal(klass.metadata.name, 'orchard-platform');
+    assert.equal(klass.metadata.name, 'espalier-platform');
     assert.equal(klass.value, 100000);
     assert.equal(klass.globalDefault, false);
     const pods = podSpecs(objects);
     assert.ok(pods.length >= 8, `found ${pods.length} platform pod specs`);
     for (const name of ['Deployment/server', 'Deployment/frontend', 'Deployment/redis']) {
-      assert.equal(pods.find((p) => p.name === name)?.spec.priorityClassName, 'orchard-platform');
+      assert.equal(pods.find((p) => p.name === name)?.spec.priorityClassName, 'espalier-platform');
     }
     const unclassed = pods
-      .filter((p) => p.spec.priorityClassName !== 'orchard-platform')
+      .filter((p) => p.spec.priorityClassName !== 'espalier-platform')
       .map((p) => p.name);
     assert.deepEqual(
       unclassed,
@@ -897,14 +897,14 @@ test(
   () => {
     const out = render(['priorityClasses.enabled=false', 'postgres.enabled=true']);
     assert.ok(!parsed(out).some((d) => d.kind === 'PriorityClass'));
-    assert.doesNotMatch(out, /priorityClassName: orchard-platform/);
+    assert.doesNotMatch(out, /priorityClassName: espalier-platform/);
   }
 );
 
 test('the tenant pod policy refuses system and platform priority classes', () => {
-  const policies = readFileSync(resolve(chart, 'policies/orchard-tenant-policies.yaml'), 'utf8');
+  const policies = readFileSync(resolve(chart, 'policies/espalier-tenant-policies.yaml'), 'utf8');
   assert.match(policies, /priorityClassName\.startsWith\('system-'\)/);
-  assert.match(policies, /priorityClassName\.startsWith\('orchard-'\)/);
+  assert.match(policies, /priorityClassName\.startsWith\('espalier-'\)/);
 });
 
 function vectorConfig(out: string): any {
@@ -939,10 +939,10 @@ test('the log throttle rate is a chart value and 0 removes it', { skip: !helmAva
 test('the flannel policy enforcer renders only when enabled', { skip: !helmAvailable() }, () => {
   assert.ok(!parsed(render([])).some((d) => d.metadata?.name === 'kube-router'));
   const out = parsed(render(['networkPolicy.enforcer.enabled=true']));
-  const ns = out.find((d) => d.kind === 'Namespace' && d.metadata.name === 'orchard-netpol');
+  const ns = out.find((d) => d.kind === 'Namespace' && d.metadata.name === 'espalier-netpol');
   assert.equal(ns?.metadata.labels['pod-security.kubernetes.io/enforce'], 'privileged');
   const ds = out.find((d) => d.kind === 'DaemonSet' && d.metadata.name === 'kube-router');
-  assert.equal(ds?.metadata.namespace, 'orchard-netpol');
+  assert.equal(ds?.metadata.namespace, 'espalier-netpol');
   const pod = ds.spec.template.spec;
   assert.equal(pod.hostNetwork, true);
   assert.equal(pod.priorityClassName, 'system-node-critical');
@@ -960,14 +960,14 @@ test('the flannel policy enforcer renders only when enabled', { skip: !helmAvail
     assert.ok(pod.containers[0].args.includes(flag), flag);
   }
   const role = out.find(
-    (d) => d.kind === 'ClusterRole' && d.metadata.name === 'orchard-kube-router'
+    (d) => d.kind === 'ClusterRole' && d.metadata.name === 'espalier-kube-router'
   );
   for (const rule of role.rules) assert.deepEqual(rule.verbs, ['get', 'list', 'watch']);
   const binding = out.find(
-    (d) => d.kind === 'ClusterRoleBinding' && d.metadata.name === 'orchard-kube-router'
+    (d) => d.kind === 'ClusterRoleBinding' && d.metadata.name === 'espalier-kube-router'
   );
   assert.deepEqual(binding.subjects, [
-    { kind: 'ServiceAccount', name: 'kube-router', namespace: 'orchard-netpol' }
+    { kind: 'ServiceAccount', name: 'kube-router', namespace: 'espalier-netpol' }
   ]);
   const doctor = cniCheck({
     apiGroups: { ok: true, value: [] },

@@ -112,7 +112,7 @@ export class GithubKickoffService implements OnModuleInit, OnModuleDestroy {
     });
     if (!user) {
       this.logger.log(`ignoring /greenhouse from unlinked GitHub user ${command.senderId}`);
-      return { received: true, action: 'ignored', reason: 'commenter is not linked to Orchard' };
+      return { received: true, action: 'ignored', reason: 'commenter is not linked to Espalier' };
     }
     void this.run(user.id, command).catch((e: any) =>
       this.logger.warn(`github kickoff failed for delivery ${deliveryId}: ${e?.message}`)
@@ -144,7 +144,7 @@ export class GithubKickoffService implements OnModuleInit, OnModuleDestroy {
     const text =
       result.kind === 'started'
         ? `${mention}started a Greenhouse session for this issue: ${result.url}`
-        : `${mention}I could not start a Greenhouse session for this issue. Open Greenhouse in Orchard to see why.`;
+        : `${mention}I could not start a Greenhouse session for this issue. Open Greenhouse in Espalier to see why.`;
     await this.reply(command, text);
   }
 

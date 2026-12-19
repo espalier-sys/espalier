@@ -65,7 +65,7 @@ export function enforcementVerdict(e: EnforcementEvidence): EnforcementVerdict {
   if (e.problem) return inconclusive(e.problem);
   if (!e.shape?.managed || !e.shape.denyPolicy) {
     return inconclusive(
-      'the temporary namespaces were not created with the orchard.my/managed label and default-deny-all, so the test proves nothing'
+      'the temporary namespaces were not created with the espalier.my/managed label and default-deny-all, so the test proves nothing'
     );
   }
   if (e.sameNamespace !== 'open') {

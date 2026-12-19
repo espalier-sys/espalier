@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   upload:
-    if: github.repository == 'hackclub/orchard' && github.ref == 'refs/heads/main'
+    if: github.repository == 'espalier-sys/espalier' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: registry
     permissions:
@@ -36,7 +36,7 @@ jobs:
         id: attest
         with:
           subject-path: install/install.sh
-      - name: Upload to assets.orchard.my
+      - name: Upload to assets.espalier.systems
         run: |
           aws s3 cp "${{ steps.attest.outputs.bundle-path }}" "s3://$R2_BUCKET/install.sh.sigstore.jsonl" \
             --endpoint-url "$R2_ENDPOINT" \
@@ -57,5 +57,5 @@ jobs:
       - name: Check what curl gets
         run: |
           want=$(sha256sum install/install.sh | cut -d' ' -f1)
-          got=$(curl -fsSL "https://assets.orchard.my/install.sh?v=$GITHUB_SHA" | sha256sum | cut -d' ' -f1)
+          got=$(curl -fsSL "https://assets.espalier.systems/install.sh?v=$GITHUB_SHA" | sha256sum | cut -d' ' -f1)
           test "$want" = "$got"

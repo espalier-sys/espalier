@@ -116,7 +116,7 @@
 	};
 
 	const TRUST_COPY: Record<Trust, string> = {
-		official: 'Only grafts signed by Orchard can load.',
+		official: 'Only grafts signed by Espalier can load.',
 		listed:
 			'Official grafts, community grafts listed in the Extension Marketplace and grafts signed by a publisher key you added can load.',
 		taps: 'Official, listed and publisher-key grafts can load, plus grafts from the taps you added.',
@@ -215,8 +215,8 @@
 		{#if tierOf(g.signature) === 'community'}
 			<SettingRow label="Publisher" wide>
 				<p class="value">
-					{g.signature?.publisher}, not Orchard. Orchard checked it when it was listed, but doesn't
-					review its updates.
+					{g.signature?.publisher}, not Espalier. Espalier checked it when it was listed, but
+					doesn't review its updates.
 					{#if g.signature?.repo}
 						<a
 							class="link"
@@ -248,7 +248,7 @@
 				{/each}
 				{#if g.adopts?.length}
 					<p class="value value--muted">
-						Replaced {g.adopts.join(', ')} from Orchard. The old names still work as views.
+						Replaced {g.adopts.join(', ')} from Espalier. The old names still work as views.
 					</p>
 				{/if}
 			</div>
@@ -285,14 +285,14 @@
 
 <Stack>
 	<Alert tone="warning" title="Only install grafts you trust">
-		A graft runs with the same access as Orchard, including your database and your users' data. The
+		A graft runs with the same access as Espalier, including your database and your users' data. The
 		details below show what each graft asks for, but they don't limit it.
 	</Alert>
 	{#if thirdParty.length > 0}
-		<Alert tone="error" title="Not made by Orchard: {thirdParty.map((g) => g.name).join(', ')}">
-			These run inside Orchard with no sandbox. They can read your secrets and database, sign in as
-			any user, and change the apps on this cluster. Orchard can't limit what they do, and nobody at
-			Orchard reviews their updates. Remove any you wouldn't give full control of this server.
+		<Alert tone="error" title="Not made by Espalier: {thirdParty.map((g) => g.name).join(', ')}">
+			These run inside Espalier with no sandbox. They can read your secrets and database, sign in as
+			any user, and change the apps on this cluster. Espalier can't limit what they do, and nobody
+			at Espalier reviews their updates. Remove any you wouldn't give full control of this server.
 		</Alert>
 	{/if}
 
@@ -338,7 +338,7 @@
 								: 'Database connections are getting tight'}
 						>
 							{db.summary} When the database runs out, new requests fail until connections free up. Lower
-							a graft's pool with <code>orchardctl graft pool &lt;id&gt; &lt;n&gt;</code>, or raise
+							a graft's pool with <code>espalierctl graft pool &lt;id&gt; &lt;n&gt;</code>, or raise
 							<code>max_connections</code> on the database.
 						</Alert>
 					{/if}
@@ -348,9 +348,9 @@
 					<SectionCard>
 						<EmptyState
 							title="No grafts installed"
-							description="Grafts add pages, APIs and integrations. Pick one from the Extension Marketplace, then install it on your Orchard server."
+							description="Grafts add pages, APIs and integrations. Pick one from the Extension Marketplace, then install it on your Espalier server."
 						>
-							<Snippet command="orchardctl graft add <id> --apply" />
+							<Snippet command="espalierctl graft add <id> --apply" />
 						</EmptyState>
 					</SectionCard>
 				{:else}
@@ -358,7 +358,7 @@
 						title="Installed"
 						description="{overview.grafts.length} {overview.grafts.length === 1
 							? 'graft'
-							: 'grafts'} on Orchard {overview.platform}, graft SDK {overview.sdk}. Add more with orchardctl graft add or your Helm values."
+							: 'grafts'} on Espalier {overview.platform}, graft SDK {overview.sdk}. Add more with espalierctl graft add or your Helm values."
 					>
 						<List inset={false} label="Installed grafts">
 							{#each overview.grafts as g (g.id)}
@@ -416,7 +416,7 @@
 											{#if tierOf(g.signature) === 'tap'}
 												<Alert tone="warning" title="Third-party graft">
 													From the {g.signature?.tap} tap{#if tapUrl(g.signature?.tap)}&nbsp;at
-														<code>{tapUrl(g.signature?.tap)}</code>{/if}. Orchard hasn't checked
+														<code>{tapUrl(g.signature?.tap)}</code>{/if}. Espalier hasn't checked
 													anything in this tap. Install it only if you trust {g.signature?.tap}.
 												</Alert>
 											{/if}
@@ -462,7 +462,7 @@
 				{#if overview.taps?.length}
 					<SectionCard
 						title="Taps"
-						description="Graft catalogues you added with orchardctl graft tap add. Orchard hasn't checked them. Grafts from a tap must be signed with its key{trust ===
+						description="Graft catalogues you added with espalierctl graft tap add. Espalier hasn't checked them. Grafts from a tap must be signed with its key{trust ===
 							'taps' || trust === 'any'
 							? '.'
 							: ', and only load once the trust policy allows taps.'}"

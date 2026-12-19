@@ -1,8 +1,8 @@
-import { statusMeta, type StatusMeta } from '@orchardlabs/graft-ui';
+import { statusMeta, type StatusMeta } from '@espalierlabs/graft-ui';
 import type { SandboxStatus } from './types/sandbox';
 
-export { previewStatus, statusMeta } from '@orchardlabs/graft-ui';
-export type { PreviewDeployStatus, StatusKind, StatusMeta } from '@orchardlabs/graft-ui';
+export { previewStatus, statusMeta } from '@espalierlabs/graft-ui';
+export type { PreviewDeployStatus, StatusKind, StatusMeta } from '@espalierlabs/graft-ui';
 
 export interface SandboxStatusContext {
   applying?: boolean;

@@ -20,7 +20,7 @@
 	window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
 		const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 		if (new URL(raw, location.origin).pathname.endsWith('/connect')) {
-			return Promise.resolve(json({ sshHost: 'orchard-leaf-box', user: 'dev', sshReady: false }));
+			return Promise.resolve(json({ sshHost: 'espalier-leaf-box', user: 'dev', sshReady: false }));
 		}
 		return demoFetch(input, init);
 	};
@@ -45,8 +45,8 @@
 						: entry
 				);
 			}
-			store.directory = '/persist/home/.worktrees/orchard/fix-login';
-			for (const s of store.sessions) s.directory = '/persist/home/.worktrees/orchard/fix-login';
+			store.directory = '/persist/home/.worktrees/espalier/fix-login';
+			for (const s of store.sessions) s.directory = '/persist/home/.worktrees/espalier/fix-login';
 			Object.assign(store, {
 				connect: async () => {},
 				pause: () => {},

@@ -29,8 +29,8 @@ import type { EdgePresets } from './edge.types';
 export const EDGE_SYNC_OP = 'edge.sync';
 export const EDGE_GATE_OP = 'edge.gate';
 export const DEFAULT_EDGE_PORT = 8443;
-export const DEFAULT_GATE_CONFIGMAP = 'network/orchard-edge';
-export const DEFAULT_CERT_SECRET = 'network/orchard-edge-origin-pull';
+export const DEFAULT_GATE_CONFIGMAP = 'network/espalier-edge';
+export const DEFAULT_CERT_SECRET = 'network/espalier-edge-origin-pull';
 const STATE_ID = 'edge';
 const TICK_MS = 60_000;
 const CERT_ACTIVE_POLL_MS = 3_000;
@@ -203,7 +203,7 @@ export class EdgeSyncService implements OnModuleInit {
       );
     }
     gauge(
-      'orchard.edge.cert_days_left',
+      'espalier.edge.cert_days_left',
       Math.floor((leaf.expiresAt.getTime() - Date.now()) / DAY_MS)
     );
 
@@ -361,10 +361,10 @@ export class EdgeSyncService implements OnModuleInit {
         where: { id: STATE_ID },
         data: { listId, syncedAt: now, syncError: null }
       });
-      gauge('orchard.edge.sync_ok', 1);
+      gauge('espalier.edge.sync_ok', 1);
     } catch (e) {
       const message = (e as Error).message;
-      gauge('orchard.edge.sync_ok', 0);
+      gauge('espalier.edge.sync_ok', 0);
       await this.prisma.edgeState.upsert({
         where: { id: STATE_ID },
         create: { id: STATE_ID, syncError: message },
@@ -470,7 +470,7 @@ export class EdgeSyncService implements OnModuleInit {
       reloads: state.gateReloads,
       now
     });
-    gauge('orchard.edge.gate_reloads_hour', recentReloads(state.gateReloads, now).length);
+    gauge('espalier.edge.gate_reloads_hour', recentReloads(state.gateReloads, now).length);
     if (!decision.apply) return;
 
     const { namespace, name } = this.gateRef();
@@ -482,7 +482,7 @@ export class EdgeSyncService implements OnModuleInit {
       metadata: {
         name,
         namespace,
-        labels: { 'app.kubernetes.io/managed-by': 'orchard', 'orchard.my/component': 'edge-gate' }
+        labels: { 'app.kubernetes.io/managed-by': 'espalier', 'espalier.my/component': 'edge-gate' }
       },
       data
     } as any);

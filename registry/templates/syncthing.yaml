@@ -23,7 +23,7 @@ parameters:
       message: 'Must be lowercase alphanumeric with hyphens, 3-60 chars'
   - name: domain
     displayName: 'Domain'
-    description: 'The web UI, protect it with Orchard protection'
+    description: 'The web UI, protect it with Espalier protection'
     type: string
     required: true
     placeholder: 'sync.example.com'

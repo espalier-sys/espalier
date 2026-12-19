@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path, query } from '../client';
+import { EspalierClient, path, query } from '../client';
 import { json, structured } from './reply';
 import { pageInput } from './inputs';
 import { rolloutOutput } from './outputs';
@@ -8,7 +8,7 @@ import { rolloutOutput } from './outputs';
 const MAX_HISTORY = 200;
 
 async function serverPage(
-  client: OrchardClient,
+  client: EspalierClient,
   route: string,
   limit = 20,
   cursor?: string
@@ -25,7 +25,7 @@ async function serverPage(
   };
 }
 
-export function registerRolloutTools(server: McpServer, client: OrchardClient) {
+export function registerRolloutTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'get_deployment_rollout',
     {

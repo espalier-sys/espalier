@@ -22,7 +22,7 @@
 		active
 	}: { deploymentId: string; hasDomains?: boolean; active: boolean } = $props();
 
-	const ACCESS_LOGS_DOCS = 'https://docs.orchard.hackclub.com/operate/logs/';
+	const ACCESS_LOGS_DOCS = 'https://docs.espalier.systems/operate/logs/';
 
 	const DAY = 24 * 60 * 60_000;
 	const KINDS: { id: Kind; label: string; color: string }[] = [
@@ -82,7 +82,7 @@
 		<Widget>
 			<EmptyState
 				title="Requests aren't recorded yet"
-				description="Attack attempts appear here once access logs reach Orchard's log store."
+				description="Attack attempts appear here once access logs reach Espalier's log store."
 			>
 				{#snippet icon()}<ScrollText size={18} />{/snippet}
 				<Button href={ACCESS_LOGS_DOCS} target="_blank" rel="noreferrer">Set up access logs</Button>

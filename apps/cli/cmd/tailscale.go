@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
@@ -66,18 +66,18 @@ func tailscaleLinkCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "link",
 		Short: "Link your Tailscale account with an auth key",
-		Long: "Link Orchard to your tailnet with a Tailscale auth key.\n\n" +
+		Long: "Link Espalier to your tailnet with a Tailscale auth key.\n\n" +
 			"Create one under Tailscale Admin → Settings → Keys: make it Reusable and\n" +
 			"Ephemeral, leave Tags empty. The key is sensitive; pass it with --auth-key,\n" +
-			"set ORCHARD_TS_AUTHKEY, or let the command prompt for it on stdin.\n\n" +
+			"set ESPALIER_TS_AUTHKEY, or let the command prompt for it on stdin.\n\n" +
 			"To use a self-hosted control server such as Headscale, pass its URL with\n" +
-			"--login-server or set ORCHARD_TS_LOGIN_SERVER, and use a pre-auth key from\n" +
+			"--login-server or set ESPALIER_TS_LOGIN_SERVER, and use a pre-auth key from\n" +
 			"that server.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			server := strings.TrimSpace(loginServer)
 			if server == "" {
-				server = strings.TrimSpace(os.Getenv("ORCHARD_TS_LOGIN_SERVER"))
+				server = strings.TrimSpace(os.Getenv("ESPALIER_TS_LOGIN_SERVER"))
 			}
 			key, err := tailscaleAuthKey(cmd, authKey, server != "")
 			if err != nil {
@@ -102,17 +102,17 @@ func tailscaleLinkCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().StringVar(&authKey, "auth-key", "", "Tailscale auth key (tskey-auth-…); falls back to ORCHARD_TS_AUTHKEY or a stdin prompt")
-	c.Flags().StringVar(&loginServer, "login-server", "", "URL of a self-hosted control server such as Headscale; falls back to ORCHARD_TS_LOGIN_SERVER")
+	c.Flags().StringVar(&authKey, "auth-key", "", "Tailscale auth key (tskey-auth-…); falls back to ESPALIER_TS_AUTHKEY or a stdin prompt")
+	c.Flags().StringVar(&loginServer, "login-server", "", "URL of a self-hosted control server such as Headscale; falls back to ESPALIER_TS_LOGIN_SERVER")
 	return c
 }
 
 // tailscaleAuthKey resolves the sensitive auth key: --auth-key flag, then the
-// ORCHARD_TS_AUTHKEY env var, then stdin (prompting only when interactive).
+// ESPALIER_TS_AUTHKEY env var, then stdin (prompting only when interactive).
 func tailscaleAuthKey(cmd *cobra.Command, flag string, selfHosted bool) (string, error) {
 	key := strings.TrimSpace(flag)
 	if key == "" {
-		key = strings.TrimSpace(os.Getenv("ORCHARD_TS_AUTHKEY"))
+		key = strings.TrimSpace(os.Getenv("ESPALIER_TS_AUTHKEY"))
 	}
 	if key == "" {
 		if term.IsTerminal(int(os.Stdin.Fd())) {
@@ -127,7 +127,7 @@ func tailscaleAuthKey(cmd *cobra.Command, flag string, selfHosted bool) (string,
 		key = strings.TrimSpace(line)
 	}
 	if key == "" {
-		return "", errors.New("no auth key: pass --auth-key, set ORCHARD_TS_AUTHKEY, or pipe the key on stdin")
+		return "", errors.New("no auth key: pass --auth-key, set ESPALIER_TS_AUTHKEY, or pipe the key on stdin")
 	}
 	if !selfHosted && !strings.HasPrefix(key, "tskey-") {
 		output.Warnf("auth key doesn't start with tskey- (continuing anyway)")
@@ -205,7 +205,7 @@ func tailscaleExposeCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("exposed %s on Tailscale as %s", args[0], pick(raw, "hostname"))
-			output.Warnf("sidecar is starting; run `orchard tailscale get %s` for the address", args[0])
+			output.Warnf("sidecar is starting; run `espalier tailscale get %s` for the address", args[0])
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(raw)
 			}

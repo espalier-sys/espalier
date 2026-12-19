@@ -50,7 +50,7 @@
 		{ kind: 'ok', text: 'ghost  1.0.0  registry/templates/ghost.yaml' },
 		{ kind: 'cmd', text: 'git commit -am "feat(templates): add ghost"' },
 		{ kind: 'cmd', text: 'gh pr create --fill' },
-		{ kind: 'ok', text: 'https://github.com/hackclub/orchard/pull/812' }
+		{ kind: 'ok', text: 'https://github.com/espalier-sys/espalier/pulls' }
 	] as const;
 
 	const PATHS = [
@@ -78,8 +78,8 @@
 </script>
 
 <Seo
-	title="Templates · Orchard"
-	description="One-click stacks for Orchard, built in and contributed by the community. Deploy a blog, a database, a whole app with its pieces wired together."
+	title="Templates · Espalier"
+	description="One-click stacks for Espalier, built in and contributed by the community. Deploy a blog, a database, a whole app with its pieces wired together."
 />
 
 <header class="relative isolate overflow-hidden bg-crimson text-white">
@@ -87,12 +87,12 @@
 		<nav class="flex items-center justify-between gap-4" aria-label="Main">
 			<a
 				href="/"
-				aria-label="Orchard home"
+				aria-label="Espalier home"
 				class="rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-cream"
 			>
 				<Logo />
 			</a>
-			<a href={links.install} class="pill pill-sm">Install Orchard</a>
+			<a href={links.install} class="pill pill-sm">Install Espalier</a>
 		</nav>
 
 		<div
@@ -110,7 +110,7 @@
 			</div>
 		</div>
 	</div>
-	<WaveEdge fill="#ffdfe3" class="absolute inset-x-0 bottom-0" />
+	<WaveEdge fill="#eef1fb" class="absolute inset-x-0 bottom-0" />
 </header>
 
 <main>
@@ -212,7 +212,7 @@
 				</div>
 			</div>
 			<div {@attach reveal({ index: 2, y: 24 })} class="lg:col-span-7">
-				<Terminal cwd="~/orchard" lines={SUBMIT} />
+				<Terminal cwd="~/espalier" lines={SUBMIT} />
 			</div>
 		</div>
 	</section>
@@ -326,7 +326,7 @@
 		border-radius: 12px;
 		padding: 0.7rem 1rem;
 		background: rgb(255 255 255 / 0.62);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.12);
 	}
 
 	.search:focus-within {
@@ -343,7 +343,7 @@
 	}
 
 	.search input::placeholder {
-		color: rgb(195 16 38 / 0.5);
+		color: rgb(31 111 120 / 0.5);
 	}
 
 	.chips {
@@ -358,7 +358,7 @@
 		font-family: var(--font-mono);
 		font-size: 0.8rem;
 		background: rgb(255 255 255 / 0.5);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.12);
 		transition:
 			background-color 0.18s ease,
 			color 0.18s ease;
@@ -412,7 +412,7 @@
 	}
 
 	.row {
-		border-top: 2px solid rgb(195 16 38 / 0.15);
+		border-top: 2px solid rgb(31 111 120 / 0.15);
 		padding-block: 1rem;
 	}
 
@@ -430,7 +430,7 @@
 		font-weight: 600;
 		color: var(--color-crimson-deep);
 		text-decoration: underline;
-		text-decoration-color: rgb(195 16 38 / 0.4);
+		text-decoration-color: rgb(31 111 120 / 0.4);
 		text-underline-offset: 4px;
 	}
 
@@ -441,7 +441,7 @@
 	:global(.chip-white) {
 		background: #fff;
 		color: var(--color-crimson-deep);
-		box-shadow: 0 0 0 1px rgb(249 68 90 / 0.15);
+		box-shadow: 0 0 0 1px rgb(91 192 222 / 0.15);
 	}
 
 	:global(.chip-white:hover) {

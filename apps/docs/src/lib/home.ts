@@ -1,7 +1,7 @@
 import type { IconName } from './icons';
 
 export const HERO_TEXT =
-  'Install Orchard on a Linux server or a Kubernetes cluster, then deploy your apps.';
+  'Install Espalier on a Linux server or a Kubernetes cluster, then deploy your apps.';
 
 export interface HomeStart {
   title: string;
@@ -12,14 +12,14 @@ export interface HomeStart {
 
 export const homeStarts: HomeStart[] = [
   {
-    title: 'Install Orchard',
+    title: 'Install Espalier',
     text: 'Run the installer on a Linux server, or use the Helm chart on your cluster.',
     href: '/start/install/',
     icon: 'server'
   },
   {
     title: 'Deploy your first app',
-    text: 'Connect a repository. Orchard builds it and gives it an HTTPS URL.',
+    text: 'Connect a repository. Espalier builds it and gives it an HTTPS URL.',
     href: '/start/first-deploy/',
     icon: 'rocket'
   },
@@ -128,7 +128,7 @@ export const homeSections: HomeSection[] = [
 
 export const AGENT_PANEL = {
   heading: 'Build with your agent',
-  text: 'Paste this prompt into your coding agent to install Orchard:',
-  sideHeading: 'Connect your agent to Orchard',
+  text: 'Paste this prompt into your coding agent to install Espalier:',
+  sideHeading: 'Connect your agent to Espalier',
   sideLink: 'Agent setup'
 };

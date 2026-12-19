@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
-	import { Button, StatusDot, statusMeta } from '@orchardlabs/graft-ui';
+	import { Button, StatusDot, statusMeta } from '@espalierlabs/graft-ui';
 	import ProviderIcon from '../../sandbox/chat/ProviderIcon.svelte';
 	import {
 		agentUsageQueryOptions,

@@ -1,0 +1,12 @@
+# user: system:serviceaccount:espalier-policy-test:default
+# denied-by: selector-less
+"apiVersion": "v1"
+"kind": "Service"
+"metadata":
+  "name": "evil"
+  "labels":
+    "espalier.my/type": "protection-proxy"
+  "namespace": "espalier-policy-test"
+"spec":
+  "ports":
+    - "port": 80

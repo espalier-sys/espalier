@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
 )
 
 func rolloutBody(phase string, terminal bool) string {
@@ -282,8 +282,8 @@ func TestEnvPullJSONPrintsVarsWithoutWriting(t *testing.T) {
 	if vars[1]["key"] != "PORT" || vars[1]["value"] != "3000" || vars[1]["secret"] != false {
 		t.Errorf("plain var = %v", vars[1])
 	}
-	if _, serr := os.Stat(filepath.Join(dir, ".env.orchard")); serr == nil {
-		t.Error("-o json without --out should not write .env.orchard")
+	if _, serr := os.Stat(filepath.Join(dir, ".env.espalier")); serr == nil {
+		t.Error("-o json without --out should not write .env.espalier")
 	}
 }
 

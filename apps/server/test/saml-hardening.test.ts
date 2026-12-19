@@ -17,8 +17,8 @@ const { SignedXml } = samlRequire('xml-crypto');
 const ACS_A = 'https://api.example/apiv1/sso/callback/provA';
 const ACS_B = 'https://api.example/apiv1/sso/callback/provB';
 const IDP = 'https://idp.example/metadata';
-const SP_A = 'orchard-sso-org1-provA';
-const SP_B = 'orchard-sso-org2-provB';
+const SP_A = 'espalier-sso-org1-provA';
+const SP_B = 'espalier-sso-org2-provB';
 
 const pem = (cert: string) => cert.replace(/-----[A-Z ]+-----|\s+/g, '');
 

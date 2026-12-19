@@ -35,8 +35,8 @@ type Operation struct {
 	Params      *Params         `json:"params,omitempty"`
 	RequestBody json.RawMessage `json:"requestBody,omitempty"`
 	Response    json.RawMessage `json:"response,omitempty"`
-	Sensitive   bool            `json:"x-orchard-sensitive,omitempty"`
-	Destructive bool            `json:"x-orchard-destructive,omitempty"`
+	Sensitive   bool            `json:"x-espalier-sensitive,omitempty"`
+	Destructive bool            `json:"x-espalier-destructive,omitempty"`
 }
 
 type Spec struct {
@@ -67,14 +67,14 @@ func DefaultCachePath(apiURL string) (string, error) {
 	if u, err := url.Parse(apiURL); err == nil && u.Host != "" {
 		file = "agent-spec." + strings.NewReplacer(":", "-", "/", "-").Replace(u.Host) + ".json"
 	}
-	if dir := os.Getenv("ORCHARD_SPEC_CACHE_DIR"); dir != "" {
+	if dir := os.Getenv("ESPALIER_SPEC_CACHE_DIR"); dir != "" {
 		return filepath.Join(dir, file), nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".orchard", file), nil
+	return filepath.Join(home, ".espalier", file), nil
 }
 
 func (l *Loader) now() time.Time {

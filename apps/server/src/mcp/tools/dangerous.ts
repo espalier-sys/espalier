@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path } from '../client';
+import { EspalierClient, path } from '../client';
 import { failure, json, text } from './reply';
 
-export function registerDangerousTools(server: McpServer, client: OrchardClient) {
+export function registerDangerousTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'delete_project',
     {
@@ -75,7 +75,7 @@ List what is in it with \`list_deployments\` / \`list_databases\` and confirm wi
     {
       description: `DANGEROUS: Restore a database to an earlier state. Pick at most one target: backupId (from list_database_backups), checkpointId (from list_checkpoints), or at (an ISO time inside the recovery window, or "latest"). With no target it restores the latest recoverable point.
 
-mode "in_place" (the default) replaces the current data. Orchard takes a checkpoint first and keeps the previous copy stopped for 24h, so undo_database_restore can swap it back. mode "fork" restores into a new database and leaves the original untouched; pass name and environmentId to place it.
+mode "in_place" (the default) replaces the current data. Espalier takes a checkpoint first and keeps the previous copy stopped for 24h, so undo_database_restore can swap it back. mode "fork" restores into a new database and leaves the original untouched; pass name and environmentId to place it.
 
 Check the window with get_database_recovery_window first. Returns the operation; poll it with get_database_operation (wait: true) until it succeeds or fails.`,
       inputSchema: {
@@ -119,7 +119,7 @@ Check the window with get_database_recovery_window first. Returns the operation;
     {
       description: `DANGEROUS: Restore to a checkpoint. Pass checkpointId for one database, or groupId to restore every database pinned together by a bulk create_checkpoint call.
 
-mode "in_place" (the default) replaces the current data. Orchard checkpoints first and keeps the previous copy for 24h, so undo_database_restore can swap it back. mode "fork" restores into a new database and leaves the original untouched; name and environmentId only apply to a single checkpoint.
+mode "in_place" (the default) replaces the current data. Espalier checkpoints first and keeps the previous copy for 24h, so undo_database_restore can swap it back. mode "fork" restores into a new database and leaves the original untouched; name and environmentId only apply to a single checkpoint.
 
 Only checkpoints with status "durable" can be restored. Returns the operation (an array of them for a group); poll each with get_database_operation.`,
       inputSchema: {
@@ -162,7 +162,7 @@ Only checkpoints with status "durable" can be restored. Returns the operation (a
     'undo_database_restore',
     {
       description:
-        'DANGEROUS: Undo an in-place restore by swapping the database back to the copy Orchard kept from just before it. Works within 24h of the restore. Anything written since the restore is lost. Pass the restore operation id; returns the new operation, poll it with get_database_operation.',
+        'DANGEROUS: Undo an in-place restore by swapping the database back to the copy Espalier kept from just before it. Works within 24h of the restore. Anything written since the restore is lost. Pass the restore operation id; returns the new operation, poll it with get_database_operation.',
       inputSchema: {
         operationId: z.guid().describe('The in-place restore operation UUID')
       }
@@ -329,7 +329,7 @@ Only the keys you name are touched, so this is safe to use for a targeted remova
     'upgrade_database',
     {
       description:
-        'DANGEROUS: Upgrade a database to a newer Postgres major version (choices from list_postgres_versions). By default Orchard first rehearses the upgrade on a live copy; if that fails the database is left alone. Then it takes a checkpoint and upgrades in place with CNPG: Postgres is OFFLINE while pg_upgrade runs (the rehearsal reports roughly how long), and a failed upgrade is put back on the old version. Returns an operation; follow it with get_database_operation.',
+        'DANGEROUS: Upgrade a database to a newer Postgres major version (choices from list_postgres_versions). By default Espalier first rehearses the upgrade on a live copy; if that fails the database is left alone. Then it takes a checkpoint and upgrades in place with CNPG: Postgres is OFFLINE while pg_upgrade runs (the rehearsal reports roughly how long), and a failed upgrade is put back on the old version. Returns an operation; follow it with get_database_operation.',
       inputSchema: {
         databaseId: z.guid().describe('The database UUID'),
         major: z.number().int().describe('Target Postgres major version'),

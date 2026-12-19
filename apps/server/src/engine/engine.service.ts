@@ -175,7 +175,7 @@ export class EngineService implements OnApplicationBootstrap, OnModuleDestroy {
     // down. A process that cannot coordinate stays out of the table entirely.
     if (!this.lease.canCoordinate) {
       this.logger.warn(
-        'no control namespace (set ORCHARD_CONTROL_NAMESPACE for out-of-cluster deployments); mirror disabled so this replica cannot claim shards or presence in a cluster it is not part of'
+        'no control namespace (set ESPALIER_CONTROL_NAMESPACE for out-of-cluster deployments); mirror disabled so this replica cannot claim shards or presence in a cluster it is not part of'
       );
       return;
     }

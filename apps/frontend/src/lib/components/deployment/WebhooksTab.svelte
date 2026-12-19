@@ -62,7 +62,7 @@
 		if (kind === 'image')
 			return `curl -X POST ${url} \\\n  -H "Content-Type: application/json" \\\n  -d '{"image": "ghcr.io/org/app", "tag": "sha-abc123"}'`;
 		if (kind === 'actions')
-			return `- name: Deploy to Orchard\n  run: |\n    curl -s -X POST \${{ secrets.WEBHOOK_URL }} \\\n      -H "Content-Type: application/json" \\\n      -d '{"tag": "\${{ github.sha }}"}'`;
+			return `- name: Deploy to Espalier\n  run: |\n    curl -s -X POST \${{ secrets.WEBHOOK_URL }} \\\n      -H "Content-Type: application/json" \\\n      -d '{"tag": "\${{ github.sha }}"}'`;
 		return `curl -X POST ${url}`;
 	}
 

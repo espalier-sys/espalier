@@ -6,10 +6,10 @@ import (
 	"errors"
 	"os"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -61,9 +61,9 @@ func Execute(ctx context.Context) int {
 
 func rootCmd() *cobra.Command {
 	root := &cobra.Command{
-		Use:   "orchard",
-		Short: "Deploy and manage apps on Orchard",
-		Long: "orchard is the command-line interface for Orchard.\n\n" +
+		Use:   "espalier",
+		Short: "Deploy and manage apps on Espalier",
+		Long: "espalier is the command-line interface for Espalier.\n\n" +
 			"It uses the same REST API as the dashboard and the MCP server. Output is a\n" + "table in a terminal and JSON when piped, or with --output json.",
 		Version:       Version,
 		SilenceUsage:  true,
@@ -74,7 +74,7 @@ func rootCmd() *cobra.Command {
 	root.PersistentFlags().StringVar(&orgFlag, "org", "", "organization id or slug (overrides the saved context)")
 	root.PersistentFlags().StringVar(&projectFlag, "project", "", "project id or slug (overrides the saved context)")
 	root.PersistentFlags().StringVar(&envFlag, "env", "", "environment id or name (overrides the saved context)")
-	root.PersistentFlags().StringVar(&contextFlag, "context", "", "Orchard instance context to use for this command (see `orchard context list`)")
+	root.PersistentFlags().StringVar(&contextFlag, "context", "", "Espalier instance context to use for this command (see `espalier context list`)")
 	cobra.OnInitialize(func() { config.Override = contextFlag })
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return &exitcode.UsageError{Err: err}

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 func TestLocalDeploysHintExplainsDisabledServer(t *testing.T) {
@@ -13,7 +13,7 @@ func TestLocalDeploysHintExplainsDisabledServer(t *testing.T) {
 		Status:  400,
 		Message: "Local deploys are disabled on this server (set LOCAL_DEPLOYS_ENABLED=true and configure R2_BUILD_CONTEXT_BUCKET)",
 	})
-	if !strings.Contains(err.Error(), "orchard up is off on this server") {
+	if !strings.Contains(err.Error(), "espalier up is off on this server") {
 		t.Errorf("error = %q, want the hint", err)
 	}
 	var apiErr *api.APIError
@@ -25,9 +25,9 @@ func TestLocalDeploysHintExplainsDisabledServer(t *testing.T) {
 func TestLocalDeploysHintPointsAtImportWhenS3IsMissing(t *testing.T) {
 	err := localDeploysHint(&api.APIError{
 		Status:  400,
-		Message: "Local deploys need S3 storage. Add it under Instance admin, or run: sudo orchardctl backups s3 set",
+		Message: "Local deploys need S3 storage. Add it under Instance admin, or run: sudo espalierctl backups s3 set",
 	})
-	if !strings.Contains(err.Error(), "orchard import owner/repo") {
+	if !strings.Contains(err.Error(), "espalier import owner/repo") {
 		t.Errorf("error = %q, want the import hint", err)
 	}
 	var apiErr *api.APIError

@@ -8,10 +8,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/agentspec"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/agentspec"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -27,19 +27,19 @@ func apiCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:     "api <operationId | METHOD path>",
 		GroupID: groupUtility,
-		Short:   "Call any Orchard API operation, or search the API",
+		Short:   "Call any Espalier API operation, or search the API",
 		Long: "Call any /apiv1 endpoint directly, by operationId or by method and path.\n\n" +
-			"Discover operations with `orchard api search` and read their contract with\n" +
-			"`orchard api describe`. The spec is cached per instance in ~/.orchard and\n" +
+			"Discover operations with `espalier api search` and read their contract with\n" +
+			"`espalier api describe`. The spec is cached per instance in ~/.espalier and\n" +
 			"revalidated with an ETag, so it works offline once fetched.\n\n" +
 			"Examples:\n" +
-			"  orchard api search \"deployment logs\"\n" +
-			"  orchard api describe deployments_rollout_get\n" +
-			"  orchard api deployments_get -p id=<uuid>\n" +
-			"  orchard api deployments_rollout_get -p id=<uuid> -q wait=1 -q timeout=60\n" +
-			"  orchard api deployments_env_set -p id=<uuid> -d @env.json --yes\n" +
-			"  orchard api GET /projects\n" +
-			"  echo '{\"replicas\":3}' | orchard api POST /deployments/abc/scale --data -",
+			"  espalier api search \"deployment logs\"\n" +
+			"  espalier api describe deployments_rollout_get\n" +
+			"  espalier api deployments_get -p id=<uuid>\n" +
+			"  espalier api deployments_rollout_get -p id=<uuid> -q wait=1 -q timeout=60\n" +
+			"  espalier api deployments_env_set -p id=<uuid> -d @env.json --yes\n" +
+			"  espalier api GET /projects\n" +
+			"  echo '{\"replicas\":3}' | espalier api POST /deployments/abc/scale --data -",
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			body, err := readBody(data)
@@ -53,7 +53,7 @@ func apiCmd() *cobra.Command {
 
 			if len(args) == 2 || isHTTPMethod(args[0]) {
 				if len(args) != 2 {
-					return &exitcode.UsageError{Err: fmt.Errorf("usage: orchard api METHOD /path")}
+					return &exitcode.UsageError{Err: fmt.Errorf("usage: espalier api METHOD /path")}
 				}
 				target := args[1]
 				if qs := encodeQuery(queryParams); qs != "" {
@@ -73,7 +73,7 @@ func apiCmd() *cobra.Command {
 			}
 			op, ok := agentspec.Find(spec.Operations, args[0])
 			if !ok {
-				return &exitcode.UsageError{Err: fmt.Errorf("unknown operation %q (try `orchard api search %s`)", args[0], args[0])}
+				return &exitcode.UsageError{Err: fmt.Errorf("unknown operation %q (try `espalier api search %s`)", args[0], args[0])}
 			}
 			params, err := parseKVArgs(pathParams)
 			if err != nil {
@@ -115,10 +115,10 @@ func apiSearchCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "search <query...>",
 		Short: "Find API operations by keywords",
-		Long: "Rank every Orchard API operation against a few keywords and print the best matches.\n\n" +
+		Long: "Rank every Espalier API operation against a few keywords and print the best matches.\n\n" +
 			"Examples:\n" +
-			"  orchard api search restart deployment\n" +
-			"  orchard api search \"database connection\" -o json | jq -r '.[0].operationId'",
+			"  espalier api search restart deployment\n" +
+			"  espalier api search \"database connection\" -o json | jq -r '.[0].operationId'",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := instanceConfig(cmd.Context())
@@ -168,7 +168,7 @@ func apiDescribeCmd() *cobra.Command {
 			ref := strings.Join(args, " ")
 			op, ok := agentspec.Find(spec.Operations, ref)
 			if !ok {
-				return &exitcode.UsageError{Err: fmt.Errorf("unknown operation %q (try `orchard api search`)", ref)}
+				return &exitcode.UsageError{Err: fmt.Errorf("unknown operation %q (try `espalier api search`)", ref)}
 			}
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(op)

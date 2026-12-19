@@ -3,7 +3,7 @@ WORKDIR /src
 COPY apps/cli/go.mod apps/cli/go.sum ./
 RUN go mod download
 COPY apps/cli/ ./
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/orchard .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/espalier .
 
 FROM node:24.23.0-bookworm-slim AS node
 
@@ -40,10 +40,10 @@ RUN npm install -g \
 
 RUN curl -fsSL https://fx.sh/setup.sh | FX_INSTALL_DIR=/usr/local/bin bash
 
-COPY --from=cli /out/orchard /usr/local/bin/orchard
+COPY --from=cli /out/espalier /usr/local/bin/espalier
 
 RUN userdel -r ubuntu 2>/dev/null || true
 
 EXPOSE 22 4096 4097
 
-CMD ["/bin/bash", "/orchard-init/bootstrap.sh"]
+CMD ["/bin/bash", "/espalier-init/bootstrap.sh"]

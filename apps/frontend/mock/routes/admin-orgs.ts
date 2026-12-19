@@ -404,7 +404,7 @@ export function adminOrgRoutes(r: Router, { store }: MockContext) {
 			memoryCapacity: '131804476Ki',
 			labels: {
 				...STANDARD_LABELS('barn', 'hel1-dc2'),
-				'orchard.io/pool': 'general'
+				'espalier.io/pool': 'general'
 			},
 			taints: [],
 			lastSeenAt: seen(),
@@ -421,9 +421,9 @@ export function adminOrgRoutes(r: Router, { store }: MockContext) {
 			labels: {
 				...STANDARD_LABELS('house', 'hel1-dc2'),
 				'node-role.kubernetes.io/control-plane': '',
-				'orchard.io/pool': 'builders'
+				'espalier.io/pool': 'builders'
 			},
-			taints: [{ key: 'orchard.io/pool', value: 'builders', effect: 'NoSchedule' }],
+			taints: [{ key: 'espalier.io/pool', value: 'builders', effect: 'NoSchedule' }],
 			lastSeenAt: seen(),
 			usage: { cpuMilli: 42_800, memoryBytes: 151 * GIB, pods: 112 }
 		},
@@ -441,20 +441,20 @@ export function adminOrgRoutes(r: Router, { store }: MockContext) {
 			usage: { cpuMilli: 7_100, memoryBytes: 17 * GIB, pods: 31 }
 		},
 		{
-			id: uid('node:orchard-worker-gpu-fsn1-a1b2c3'),
-			name: 'orchard-worker-gpu-fsn1-a1b2c3',
+			id: uid('node:espalier-worker-gpu-fsn1-a1b2c3'),
+			name: 'espalier-worker-gpu-fsn1-a1b2c3',
 			clusterId: HOME,
 			schedulable: false,
 			notes: 'Waiting on a drive swap',
 			cpuCapacity: '16',
 			memoryCapacity: '65901536Ki',
 			labels: {
-				...STANDARD_LABELS('orchard-worker-gpu-fsn1-a1b2c3', 'fsn1-dc14'),
-				'orchard.io/pool': 'gpu'
+				...STANDARD_LABELS('espalier-worker-gpu-fsn1-a1b2c3', 'fsn1-dc14'),
+				'espalier.io/pool': 'gpu'
 			},
 			taints: [
 				{ key: 'nvidia.com/gpu', value: null, effect: 'NoSchedule' },
-				{ key: 'orchard.io/pool', value: 'gpu', effect: 'NoExecute' }
+				{ key: 'espalier.io/pool', value: 'gpu', effect: 'NoExecute' }
 			],
 			lastSeenAt: seen(),
 			usage: { cpuMilli: 0, memoryBytes: 0, pods: 0 }
@@ -630,9 +630,9 @@ export function adminOrgRoutes(r: Router, { store }: MockContext) {
 			slug: 'builders',
 			description: 'Fast disks for image builds',
 			clusterId: HOME,
-			nodeSelector: [{ key: 'orchard.io/pool', operator: 'In', values: ['builders'] }],
+			nodeSelector: [{ key: 'espalier.io/pool', operator: 'In', values: ['builders'] }],
 			tolerations: [
-				{ key: 'orchard.io/pool', operator: 'Equal', value: 'builders', effect: 'NoSchedule' }
+				{ key: 'espalier.io/pool', operator: 'Equal', value: 'builders', effect: 'NoSchedule' }
 			],
 			affinityMode: 'required',
 			userSelectable: false,
@@ -644,7 +644,7 @@ export function adminOrgRoutes(r: Router, { store }: MockContext) {
 			slug: 'background',
 			description: null,
 			clusterId: null,
-			nodeSelector: [{ key: 'orchard.io/pool', operator: 'In', values: ['general'] }],
+			nodeSelector: [{ key: 'espalier.io/pool', operator: 'In', values: ['general'] }],
 			tolerations: [],
 			affinityMode: 'preferred',
 			userSelectable: true,
@@ -657,12 +657,12 @@ export function adminOrgRoutes(r: Router, { store }: MockContext) {
 			description: 'Nodes with an NVIDIA card',
 			clusterId: HOME,
 			nodeSelector: [
-				{ key: 'orchard.io/pool', operator: 'In', values: ['gpu'] },
+				{ key: 'espalier.io/pool', operator: 'In', values: ['gpu'] },
 				{ key: 'nvidia.com/gpu.present', operator: 'Exists' }
 			],
 			tolerations: [
 				{ key: 'nvidia.com/gpu', operator: 'Exists', effect: 'NoSchedule' },
-				{ key: 'orchard.io/pool', operator: 'Equal', value: 'gpu' }
+				{ key: 'espalier.io/pool', operator: 'Equal', value: 'gpu' }
 			],
 			affinityMode: 'required',
 			userSelectable: true,

@@ -85,7 +85,7 @@ async function store() {
       [digest, manifest.id, manifest.version, archive.length, archive]
     )
   );
-  print({ id: manifest.id, version: manifest.version, digest, source: `orchard://${digest}` });
+  print({ id: manifest.id, version: manifest.version, digest, source: `espalier://${digest}` });
 }
 
 async function info() {
@@ -111,7 +111,7 @@ async function info() {
 async function check(rawSpec: string, dryRun: boolean) {
   const [spec] = parseGraftSpecs(`[${rawSpec}]`);
   const problems: string[] = [];
-  const marketplace = process.env.ORCHARD_GRAFT_MARKETPLACE_URL || DEFAULT_MARKETPLACE_URL;
+  const marketplace = process.env.ESPALIER_GRAFT_MARKETPLACE_URL || DEFAULT_MARKETPLACE_URL;
   const trust = graftTrustFromEnv();
   const archive = await fetchArtifact(
     artifactUrl(spec, marketplace, trust.taps),
@@ -142,16 +142,16 @@ async function check(rawSpec: string, dryRun: boolean) {
     }
     const platform = platformVersion();
     if (!satisfies(platform, manifest.engines.platform)) {
-      problems.push(`needs Orchard ${manifest.engines.platform}, this is ${platform}`);
+      problems.push(`needs Espalier ${manifest.engines.platform}, this is ${platform}`);
     }
     if (!satisfies(GRAFT_SDK_VERSION, manifest.engines.sdk)) {
       problems.push(
-        `needs graft SDK ${manifest.engines.sdk}, this Orchard provides ${GRAFT_SDK_VERSION}`
+        `needs graft SDK ${manifest.engines.sdk}, this Espalier provides ${GRAFT_SDK_VERSION}`
       );
     }
     const missing = missingDoors(manifest.uses);
     if (missing.length)
-      problems.push(`uses doors this Orchard does not provide: ${missing.join(', ')}`);
+      problems.push(`uses doors this Espalier does not provide: ${missing.join(', ')}`);
     const others = installedManifests().filter((m) => m.id !== manifest.id);
     for (const [dep, range] of Object.entries(manifest.requires.grafts)) {
       const found = others.find((m) => m.id === dep);

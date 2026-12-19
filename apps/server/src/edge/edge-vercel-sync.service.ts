@@ -57,7 +57,7 @@ export function domainRecords(
   return out;
 }
 
-export const NO_ORIGIN = 'Needs an Orchard domain that skips Cloudflare.';
+export const NO_ORIGIN = 'Needs an Espalier domain that skips Cloudflare.';
 const DOMAIN_TAKEN = 'This domain is already on another Vercel project.';
 const VERCEL_FAILED = "Couldn't set up Vercel. Your instance admin can see why.";
 
@@ -244,7 +244,7 @@ export class EdgeVercelSync {
       await this.prisma.edgeVercelProject.delete({ where: { id: project.id } });
     }
 
-    gauge('orchard.edge.vercel_sync_ok', failures === 0 ? 1 : 0);
+    gauge('espalier.edge.vercel_sync_ok', failures === 0 ? 1 : 0);
     if (failures > 0) throw new Error(`${failures} Vercel project(s) failed to sync`);
     return changed;
   }

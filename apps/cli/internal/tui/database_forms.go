@@ -11,7 +11,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // dbSchedulePresets mirror the frontend SCHEDULE_PRESETS (all cron in UTC).
@@ -246,7 +246,7 @@ func newDBStorageScreen(cl *api.Client, id, current string) *formScreen {
 // dbSettingsScreen edits the full Postgres parameter map as key=value lines.
 // It is prefilled with the current parameters and the PATCH replaces the whole
 // map server-side, so saving is the same read-modify-write as
-// `orchard db settings set` (remove a line to drop a parameter).
+// `espalier db settings set` (remove a line to drop a parameter).
 type dbSettingsScreen struct {
 	cl      *api.Client
 	id      string
@@ -368,7 +368,7 @@ func dbFmtMemQty(b int64) string {
 }
 
 // dbParseMemQty accepts plain bytes or binary-suffixed quantities, the same
-// grammar as `orchard db resources set --memory`.
+// grammar as `espalier db resources set --memory`.
 func dbParseMemQty(s string) (int64, error) {
 	for suffix, mult := range map[string]int64{"Ki": 1 << 10, "Mi": 1 << 20, "Gi": 1 << 30, "Ti": 1 << 40} {
 		if v, ok := strings.CutSuffix(s, suffix); ok {

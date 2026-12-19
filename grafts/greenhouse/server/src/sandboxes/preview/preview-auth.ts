@@ -4,8 +4,8 @@ export const PREVIEW_PORTS: readonly number[] = [3000, 3001, 4173, 5173, 8000, 8
 export const RESERVED_SANDBOX_PORTS: readonly number[] = [22, 2222, 4096, 4097];
 export const MIN_DECLARED_PREVIEW_PORT = 1024;
 export const MAX_DECLARED_PREVIEW_PORTS = 10;
-export const PREVIEW_COOKIE = 'orchard_preview';
-export const PREVIEW_EXCHANGE_PATH = '/__orchard_preview';
+export const PREVIEW_COOKIE = 'espalier_preview';
+export const PREVIEW_EXCHANGE_PATH = '/__espalier_preview';
 export const PREVIEW_TOKEN_TTL_MS = 60_000;
 export const PREVIEW_COOKIE_TTL_MS = 12 * 60 * 60 * 1000;
 export const previewTokenKey = (jti: string) => `sbx-preview-token:${jti}`;
@@ -24,7 +24,7 @@ const STRIPPED_HEADERS = new Set([
   'authorization',
   'proxy-authorization',
   'cookie',
-  'x-orchard-exec-proxy',
+  'x-espalier-exec-proxy',
   'x-forwarded-for',
   'x-forwarded-host',
   'x-forwarded-proto',
@@ -69,7 +69,7 @@ export interface PreviewTokenStore {
 }
 
 export function previewKey(secret: string, purpose: 'token' | 'cookie'): Buffer {
-  return createHmac('sha256', secret).update(`orchard-preview:${purpose}`).digest();
+  return createHmac('sha256', secret).update(`espalier-preview:${purpose}`).digest();
 }
 
 function sign(key: Buffer, body: string): string {
@@ -305,7 +305,7 @@ export function previewCookieValues(header: string | string[] | undefined): stri
 
 export function forwardableCookies(header: string | string[] | undefined): string | null {
   const kept = parseCookieHeader(header).filter(
-    ([name]) => !STRIPPED_COOKIES.has(name) && !name.toLowerCase().startsWith('orchard')
+    ([name]) => !STRIPPED_COOKIES.has(name) && !name.toLowerCase().startsWith('espalier')
   );
   return kept.length ? kept.map(([n, v]) => `${n}=${v}`).join('; ') : null;
 }
@@ -326,7 +326,7 @@ export function previewUpstreamHeaders(
     if (value === undefined) continue;
     const lower = name.toLowerCase();
     if (STRIPPED_HEADERS.has(lower) || connectionTokens.has(lower)) continue;
-    if (lower.startsWith('x-orchard-')) continue;
+    if (lower.startsWith('x-espalier-')) continue;
     out[lower] = value;
   }
   const cookies = forwardableCookies(headers.cookie);
@@ -342,7 +342,7 @@ export function rewriteSetCookie(value: string): string | null {
   const parts = value.split(';');
   const first = parts[0] ?? '';
   const name = first.slice(0, Math.max(0, first.indexOf('='))).trim();
-  if (!name || STRIPPED_COOKIES.has(name) || name.toLowerCase().startsWith('orchard')) return null;
+  if (!name || STRIPPED_COOKIES.has(name) || name.toLowerCase().startsWith('espalier')) return null;
   return parts.filter((p, i) => i === 0 || !/^\s*domain\s*=/i.test(p)).join(';');
 }
 
@@ -412,7 +412,7 @@ export function previewDomainConflict(
   if (!preview) return 'previewDomain must be a bare domain name such as preview.example.com';
   const protectedHosts: Array<{ host: string; label: string }> = [];
   const cookie = (env.cookieDomain || '').trim().toLowerCase().replace(/^\./, '');
-  if (cookie) protectedHosts.push({ host: cookie, label: 'the Orchard session cookie domain' });
+  if (cookie) protectedHosts.push({ host: cookie, label: 'the Espalier session cookie domain' });
   const urls = [
     env.frontendUrl,
     env.apiUrl,
@@ -422,7 +422,7 @@ export function previewDomainConflict(
     if (!url) continue;
     try {
       const host = new URL(url).hostname.toLowerCase();
-      if (host) protectedHosts.push({ host, label: `the Orchard host ${host}` });
+      if (host) protectedHosts.push({ host, label: `the Espalier host ${host}` });
     } catch {}
   }
   for (const { host, label } of protectedHosts) {
@@ -434,7 +434,7 @@ export function previewDomainConflict(
       return `previewDomain must not be a parent of ${label}; previews could read or set its cookies`;
     }
     if (siteOf(preview) === siteOf(host)) {
-      return `previewDomain must be on a different site than ${label}; same-site previews could set cookies for Orchard and open its websockets with the session cookie`;
+      return `previewDomain must be on a different site than ${label}; same-site previews could set cookies for Espalier and open its websockets with the session cookie`;
     }
   }
   return null;

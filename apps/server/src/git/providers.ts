@@ -546,7 +546,7 @@ export class BitbucketProvider extends BaseProvider {
   async ensureWebhook(repo: string, url: string, secret: string): Promise<WebhookRegistration> {
     if (await this.hasWebhook(repo, url)) return 'exists';
     await postJson(`${this.api}/repositories/${encodePath(repo)}/hooks`, this.headers, {
-      description: 'Orchard auto-deploy',
+      description: 'Espalier auto-deploy',
       url,
       active: true,
       secret,

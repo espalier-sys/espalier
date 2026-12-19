@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ImagePlus, X, Loader2 } from 'lucide-svelte';
-	import type { HostApi } from '@orchardlabs/graft-sdk/client';
+	import type { HostApi } from '@espalierlabs/graft-sdk/client';
 	import { toastError, uploadGroveImage } from './grove';
 
 	let {

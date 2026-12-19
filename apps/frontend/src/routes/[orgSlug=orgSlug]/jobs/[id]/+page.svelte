@@ -307,7 +307,7 @@
 </script>
 
 <svelte:head>
-	<title>{job?.name ?? 'Job'} · Orchard</title>
+	<title>{job?.name ?? 'Job'} · Espalier</title>
 </svelte:head>
 
 <div class="job-page">

@@ -89,14 +89,14 @@ export class NamespaceConsumer implements OnModuleDestroy {
     const unobserved = absent.filter((namespace) => !observed.has(namespace));
     if (unobserved.length > 0) {
       this.logger.warn(
-        `${unobserved.length} Orchard namespaces were never seen in cluster ${clusterId} (${unobserved.slice(0, 5).join(', ')}${unobserved.length > 5 ? ', ...' : ''}), so their projects and environments are kept. Redeploy them, or remove them from Orchard by hand.`
+        `${unobserved.length} Espalier namespaces were never seen in cluster ${clusterId} (${unobserved.slice(0, 5).join(', ')}${unobserved.length > 5 ? ', ...' : ''}), so their projects and environments are kept. Redeploy them, or remove them from Espalier by hand.`
       );
     }
     const missing = absent.filter((namespace) => observed.has(namespace));
     if (missing.length === 0) return;
     if (missing.length > MAX_MISSING_PER_PASS) {
       this.logger.error(
-        `${missing.length} Orchard namespaces are absent from cluster ${clusterId} at once (${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', ...' : ''}). That is not what a manual delete looks like, so nothing is removed. If these were really deleted, remove the projects or environments from Orchard by hand.`
+        `${missing.length} Espalier namespaces are absent from cluster ${clusterId} at once (${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', ...' : ''}). That is not what a manual delete looks like, so nothing is removed. If these were really deleted, remove the projects or environments from Espalier by hand.`
       );
       return;
     }

@@ -163,15 +163,15 @@ export class ProjectsService {
     'kube-public',
     'kube-node-lease',
     'default',
-    'orchard',
-    'orchard-builders',
-    'orchard-r2-proxy',
-    'orchard-metrics',
-    'orchard-scans',
-    'orchard-fc-builders',
-    'orchard-object-storage',
-    'orchard-sandboxes',
-    'orchard-restore-drills',
+    'espalier',
+    'espalier-builders',
+    'espalier-r2-proxy',
+    'espalier-metrics',
+    'espalier-scans',
+    'espalier-fc-builders',
+    'espalier-object-storage',
+    'espalier-sandboxes',
+    'espalier-restore-drills',
     'cnpg-system',
     'traefik',
     'harbor',
@@ -588,7 +588,7 @@ export class ProjectsService {
     const warnings: string[] = [];
     if (failedVolumes.length > 0) {
       warnings.push(
-        `The database now asks for ${size}, but Orchard couldn't resize ${failedVolumes.join(', ')} directly. They grow later.`
+        `The database now asks for ${size}, but Espalier couldn't resize ${failedVolumes.join(', ')} directly. They grow later.`
       );
     }
     const writesPaused = (database.clusterStatus as { writeGuard?: boolean } | null)?.writeGuard;

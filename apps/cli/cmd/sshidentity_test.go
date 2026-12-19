@@ -116,7 +116,7 @@ func TestSSHIdentityRemoveConflict(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "attached to sandbox box") {
 		t.Fatalf("want the 409 conflict message, got %v", err)
 	}
-	if err != nil && strings.Contains(err.Error(), "orchard api error") {
+	if err != nil && strings.Contains(err.Error(), "espalier api error") {
 		t.Errorf("409 message should be surfaced without the api error wrapper, got %v", err)
 	}
 }

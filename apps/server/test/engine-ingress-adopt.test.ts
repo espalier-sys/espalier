@@ -27,7 +27,7 @@ function row(extra: Partial<AdoptableIngressRow> = {}): AdoptableIngressRow {
     host: 'web.example.com',
     path: '/',
     pathType: 'Prefix',
-    tlsSecretName: 'orchard-cert-1',
+    tlsSecretName: 'espalier-cert-1',
     tlsHosts: ['web.example.com'],
     ingressClass: 'haproxy',
     entrypoints: ['websecure'],
@@ -51,7 +51,7 @@ function written(
   const first = rows[0];
   const annotations: Record<string, string> = {};
   for (const [key, value] of Object.entries(first.annotations as Record<string, string>)) {
-    if (key !== 'orchard.my/protection') annotations[key] = value;
+    if (key !== 'espalier.my/protection') annotations[key] = value;
   }
   return {
     metadata: {
@@ -89,7 +89,7 @@ function edit(obj: any, fn: (obj: any) => void): any {
   return copy;
 }
 
-test('an ingress exactly as orchard wrote it adopts nothing', () => {
+test('an ingress exactly as espalier wrote it adopts nothing', () => {
   const rows = [row()];
   const plan = planIngressAdoption(written(rows), rows, SERVICES, true);
   assert.deepEqual(plan.updates, []);
@@ -152,15 +152,15 @@ test('a host already used by another project is not adopted', () => {
 test('the basic auth marker is never adopted either way', () => {
   const rows = [row()];
   const obj = edit(written(rows), (o) => {
-    o.metadata.annotations['orchard.my/basic-auth'] = 'true';
+    o.metadata.annotations['espalier.my/basic-auth'] = 'true';
   });
   assert.deepEqual(planIngressAdoption(obj, rows, SERVICES, true).updates, []);
 
   const marked = [
-    row({ annotations: { ...(row().annotations as object), 'orchard.my/basic-auth': 'true' } })
+    row({ annotations: { ...(row().annotations as object), 'espalier.my/basic-auth': 'true' } })
   ];
   const unmarked = edit(written(marked), (o) => {
-    delete o.metadata.annotations['orchard.my/basic-auth'];
+    delete o.metadata.annotations['espalier.my/basic-auth'];
   });
   assert.deepEqual(planIngressAdoption(unmarked, marked, SERVICES, true).updates, []);
 });
@@ -174,7 +174,7 @@ test('a backend repointed at a known service port is adopted, deployment include
   assert.equal(data.deploymentId, 'd2');
 });
 
-test('a backend orchard does not know is left alone', () => {
+test('a backend espalier does not know is left alone', () => {
   const rows = [row()];
   const plan = planIngressAdoption(
     written(rows, { '/': { name: 'api', port: 9999 } }),
@@ -195,13 +195,13 @@ test('a backend orchard does not know is left alone', () => {
 test('protected and redirect ingresses never adopt the proxy as their backend', () => {
   for (const extra of [{ protectionMode: 'password' }, { redirectTarget: 'https://x.dev' }]) {
     const rows = [row(extra)];
-    const proxied = written(rows, { '/': { name: 'orchard-protection-proxy', port: 3001 } });
+    const proxied = written(rows, { '/': { name: 'espalier-protection-proxy', port: 3001 } });
     assert.deepEqual(planIngressAdoption(proxied, rows, SERVICES, true).updates, []);
     const direct = written(rows, { '/': { name: 'api', port: 3000 } });
     assert.deepEqual(planIngressAdoption(direct, rows, SERVICES, true).updates, []);
   }
   const unprotected = [row()];
-  const stale = written(unprotected, { '/': { name: 'orchard-protection-proxy', port: 3001 } });
+  const stale = written(unprotected, { '/': { name: 'espalier-protection-proxy', port: 3001 } });
   assert.deepEqual(planIngressAdoption(stale, unprotected, SERVICES, true).updates, []);
 });
 
@@ -260,7 +260,7 @@ test('a path added to a shared ingress gets a row only when it maps to a known s
   assert.equal(created.deploymentId, 'd1');
   assert.equal(created.name, 'web-example-com');
   assert.equal(created.host, 'web.example.com');
-  assert.equal(created.tlsSecretName, 'orchard-cert-1');
+  assert.equal(created.tlsSecretName, 'espalier-cert-1');
   assert.equal(plan.skipped.length, 1);
 });
 
@@ -279,7 +279,7 @@ test('extra paths on a single-row ingress stay in the cluster only', () => {
   assert.equal(plan.skipped.length, 1);
 });
 
-test('paths that changed in a way orchard cannot pair up are skipped', () => {
+test('paths that changed in a way espalier cannot pair up are skipped', () => {
   const rows = [
     row(),
     row({ id: 'i2', path: '/api', serviceId: 'svc-api', deploymentId: 'd2', servicePort: 3000 })
@@ -434,7 +434,7 @@ test('a new path is created on the second sighting and audited', async () => {
   assert.equal(audits[0].action, 'ingress.created');
 });
 
-test('adoption waits while orchard itself is writing', async () => {
+test('adoption waits while espalier itself is writing', async () => {
   const obj = edit(written([row()]), (o) => {
     o.spec.rules[0].host = 'app.example.com';
   });
@@ -449,7 +449,7 @@ test('adoption waits while orchard itself is writing', async () => {
   }
 });
 
-test('an ingress orchard has no rows for is ignored', async () => {
+test('an ingress espalier has no rows for is ignored', async () => {
   const { consumer, updates } = build({ rows: [] });
   await consumer.onEvent('update', written([row()]));
   assert.deepEqual(updates, []);

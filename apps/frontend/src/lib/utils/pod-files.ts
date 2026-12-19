@@ -432,8 +432,8 @@ const ACTION_WORDS: Record<FileAction, string> = {
 
 export function missingToolMessage(tool: string | null, action: FileAction): string {
 	const what = ACTION_WORDS[action];
-	if (!tool) return `This image is missing a tool Orchard needs to ${what}.`;
-	return `This image has no ${tool}, which Orchard needs to ${what}.`;
+	if (!tool) return `This image is missing a tool Espalier needs to ${what}.`;
+	return `This image has no ${tool}, which Espalier needs to ${what}.`;
 }
 
 export function describeFileError(error: PodFileError, action: FileAction): string {

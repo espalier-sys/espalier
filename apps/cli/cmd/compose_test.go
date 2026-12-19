@@ -41,8 +41,8 @@ func composeTestServer(t *testing.T, routes map[string]string) (*httptest.Server
 func runCompose(t *testing.T, srv *httptest.Server, args ...string) error {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	// silence the JSON the commands print for non-TTY stdout
 	origStdout := os.Stdout
@@ -86,7 +86,7 @@ func TestComposeListProjectScope(t *testing.T) {
 			 "deployments":[{"id":"d1","name":"my-stack-web","status":"running","composeServiceName":"web"}]}
 		]`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runCompose(t, srv, "compose", "list"); err != nil {
 		t.Fatalf("compose list: %v", err)
 	}
@@ -136,7 +136,7 @@ func TestComposeDeployBody(t *testing.T) {
 			"deployments":[{"id":"d1","composeServiceName":"web"}]
 		}`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	err := runCompose(t, srv, "compose", "deploy",
 		"--name", "my-stack", "--github", "leafd/app#dev",
 		"--path", "deploy/compose.yml", "--auto-deploy")
@@ -170,7 +170,7 @@ func TestComposeDeployDefaults(t *testing.T) {
 		"GET /apiv1/projects/p1":                             `{"id":"p1"}`,
 		"POST /apiv1/projects/p1/compose-stacks/from-github": `{"id":"cs9","name":"my-stack","status":"active","deployments":[]}`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runCompose(t, srv, "compose", "deploy", "--name", "my-stack", "--github", "https://github.com/leafd/app"); err != nil {
 		t.Fatalf("compose deploy: %v", err)
 	}
@@ -191,7 +191,7 @@ func TestComposeDeployDefaults(t *testing.T) {
 
 func TestComposeDeployRejectsBadRepo(t *testing.T) {
 	srv, calls := composeTestServer(t, nil)
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runCompose(t, srv, "compose", "deploy", "--name", "x", "--github", "justname"); err == nil {
 		t.Fatal("expected an error for a repo without owner/")
 	}

@@ -22,7 +22,7 @@
       <mj-column>
         <mj-image
           src="{{frontendUrl}}/logo/email.svg"
-          alt="Orchard"
+          alt="Espalier"
           width="140px"
           padding="0"
         />
@@ -49,7 +49,7 @@
 
         <mj-text css-class="email-muted" align="center" font-size="15px" color="#71717a" padding-bottom="28px">
           <strong style="color: #18181b">{{ organizationName }}</strong> added this email address
-          to its organization on Orchard. Your account and your other organizations don't change.
+          to its organization on Espalier. Your account and your other organizations don't change.
         </mj-text>
 
         <mj-button
@@ -63,7 +63,7 @@
           inner-padding="12px 28px"
           font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
         >
-          Open Orchard
+          Open Espalier
         </mj-button>
 
         <mj-text css-class="email-muted" align="center" font-size="14px" color="#71717a">

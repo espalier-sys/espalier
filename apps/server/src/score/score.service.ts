@@ -32,8 +32,8 @@ export interface ScoreApplyResult extends ScoreSummary {
 }
 
 /**
- * `score.yaml` describes the workload; Orchard keeps owning the build through
- * orchard.json. Every apply is a reconcile: the file is read again at the ref
+ * `score.yaml` describes the workload; Espalier keeps owning the build through
+ * espalier.json. Every apply is a reconcile: the file is read again at the ref
  * being built and the app is brought to it. A postgres resource is a managed
  * database on the project, bound to the app, so `${resources.db.*}` arrives
  * as a live reference and never as a copied password.
@@ -228,7 +228,7 @@ export class ScoreService {
     }
 
     if (plan.healthPath) {
-      warnings.push("orchard.my/health-path is noted but health checks aren't set from Score yet");
+      warnings.push("espalier.my/health-path is noted but health checks aren't set from Score yet");
     }
 
     if (applied.length > 0) {

@@ -95,7 +95,7 @@ export class GithubAppConfigService implements OnModuleInit {
    *
    * Derived rather than required: the manifest flow registers exactly this URL
    * as the App's only callback, so reading a separate env var meant an App
-   * created through Orchard's own button sent `redirect_uri=undefined` and
+   * created through Espalier's own button sent `redirect_uri=undefined` and
    * GitHub refused it. GITHUB_REDIRECT_URI still overrides, for instances
    * behind a proxy whose public origin is not FRONTEND_URL.
    */

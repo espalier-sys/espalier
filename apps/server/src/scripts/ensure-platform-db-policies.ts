@@ -30,8 +30,8 @@ function detectNamespace(): string | null {
 
 function buildPolicies(namespace: string) {
   const operatorNamespace = process.env.CNPG_OPERATOR_NAMESPACE || 'postgresql';
-  const metricsNamespace = process.env.PLATFORM_METRICS_NAMESPACE || 'orchard-metrics';
-  const r2ProxyNamespace = process.env.PLATFORM_R2_PROXY_NAMESPACE || 'orchard-r2-proxy';
+  const metricsNamespace = process.env.PLATFORM_METRICS_NAMESPACE || 'espalier-metrics';
+  const r2ProxyNamespace = process.env.PLATFORM_R2_PROXY_NAMESPACE || 'espalier-r2-proxy';
   const dbSelector = {
     matchExpressions: [{ key: 'cnpg.io/cluster', operator: 'Exists' }]
   };
@@ -40,9 +40,9 @@ function buildPolicies(namespace: string) {
       apiVersion: 'cilium.io/v2',
       kind: 'CiliumNetworkPolicy',
       metadata: {
-        name: 'orchard-platform-db-control-plane',
+        name: 'espalier-platform-db-control-plane',
         namespace,
-        labels: { 'orchard.my/managed': 'true' }
+        labels: { 'espalier.my/managed': 'true' }
       },
       spec: {
         description:
@@ -63,9 +63,9 @@ function buildPolicies(namespace: string) {
       apiVersion: 'cilium.io/v2',
       kind: 'CiliumNetworkPolicy',
       metadata: {
-        name: 'orchard-platform-db-operator',
+        name: 'espalier-platform-db-operator',
         namespace,
-        labels: { 'orchard.my/managed': 'true' }
+        labels: { 'espalier.my/managed': 'true' }
       },
       spec: {
         description:

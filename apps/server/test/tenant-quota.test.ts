@@ -140,7 +140,7 @@ test('an app without limits gets the organization default', () => {
   const room = namespaceRoom(
     [
       deploymentWith({ requests: { cpu: '50m', memory: '64Mi' } }, 2, {
-        'orchard.my/no-limits': 'true'
+        'espalier.my/no-limits': 'true'
       }),
       deploymentWith(
         { requests: { cpu: '100m', memory: '512Mi' }, limits: { cpu: '1', memory: '512Mi' } },

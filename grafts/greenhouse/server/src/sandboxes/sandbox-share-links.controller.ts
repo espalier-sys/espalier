@@ -12,7 +12,7 @@ import {
   UseGuards
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { Auth, RequireScope } from '@orchardlabs/graft-sdk/server';
+import { Auth, RequireScope } from '@espalierlabs/graft-sdk/server';
 import { UsersService } from '../core/users.service';
 import { AnalyticsService } from '../core/analytics.service';
 import { SandboxEnabledGuard } from './sandbox-enabled.guard';
@@ -62,13 +62,13 @@ export class SandboxShareLinksController {
   }
 }
 
-export const SHARE_TOKEN_HEADER = 'x-orchard-share-token';
+export const SHARE_TOKEN_HEADER = 'x-espalier-share-token';
 
 export function shareTokenFromHeader(req: { headers?: Record<string, unknown> }): string {
   const value = req.headers?.[SHARE_TOKEN_HEADER];
   const token = Array.isArray(value) ? value[0] : value;
   if (typeof token !== 'string' || !token.trim()) {
-    throw new BadRequestException('Send the share token in the X-Orchard-Share-Token header');
+    throw new BadRequestException('Send the share token in the X-Espalier-Share-Token header');
   }
   return token.trim();
 }

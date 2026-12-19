@@ -121,7 +121,7 @@ const sandboxSession = z.object({
   title: z.string(),
   slug: z.string(),
   repo: z.string().nullable(),
-  branch: z.string().nullable().describe('orchard/<slug>'),
+  branch: z.string().nullable().describe('espalier/<slug>'),
   baseBranch: z.string().nullable(),
   baseCommit: z.string().nullable(),
   worktreePath: z.string().nullable(),
@@ -175,7 +175,7 @@ const sessionScripts = z.object({
         running: z.boolean()
       })
     )
-    .describe('Every command under "run" in .orchard/greenhouse.json, in file order')
+    .describe('Every command under "run" in .espalier/greenhouse.json, in file order')
 });
 
 const fsRequest = z.object({
@@ -291,7 +291,7 @@ const machineUsage = z.object({
         .string()
         .nullable()
         .describe(
-          'When the provider session times out unless it is extended; Orchard extends it while the machine is in use'
+          'When the provider session times out unless it is extended; Espalier extends it while the machine is in use'
         ),
       sessionTimeoutMinutes: usageCount,
       activeCpuMs: usageCount.describe(
@@ -328,7 +328,7 @@ const projectLink = z.object({
   environment: z.object({ id: z.string().uuid(), name: z.string(), slug: z.string() }),
   envFile: z
     .string()
-    .describe('Where the env file lands in the box, ~/.config/orchard/env/<slug>.env'),
+    .describe('Where the env file lands in the box, ~/.config/espalier/env/<slug>.env'),
   createdBy: sessionUser.nullable(),
   createdAt: z.string()
 });
@@ -734,7 +734,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
   },
   'PUT /sandboxes/:id/repos/:name/icon': {
     summary:
-      'Set or clear the icon of a repository on the machine: one emoji, "github" for the owner avatar, or lucide:<name> from the allowlist. Stored as orchard.icon in the repo git config',
+      'Set or clear the icon of a repository on the machine: one emoji, "github" for the owner avatar, or lucide:<name> from the allowlist. Stored as espalier.icon in the repo git config',
     request: z.object({ icon: z.string().max(64).nullable() }),
     response: z.object({ name: z.string(), icon: z.string().nullable() }),
     scope: 'deploy'
@@ -814,7 +814,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
   },
   'GET /sandboxes/:id/ssh': {
     summary:
-      'WebSocket tunnel to the sandbox sshd (binary frames carry raw TCP bytes; used by orchard sandbox ssh/proxy)',
+      'WebSocket tunnel to the sandbox sshd (binary frames carry raw TCP bytes; used by espalier sandbox ssh/proxy)',
     scope: 'exec'
   },
   'GET /sandboxes/:id/sessions': {
@@ -825,7 +825,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
   },
   'POST /sandboxes/:id/sessions': {
     summary:
-      'Start a session: git worktree on <branchPrefix>/<slug> (orchard/<slug> by default), an opencode chat in it, and the repo setup script in the background',
+      'Start a session: git worktree on <branchPrefix>/<slug> (espalier/<slug> by default), an opencode chat in it, and the repo setup script in the background',
     request: z.object({
       repo: z.string().max(120),
       baseBranch: z.string().max(200).nullable().optional().describe('Defaults to origin HEAD'),
@@ -840,7 +840,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
         .regex(/^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*(?:\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*)?$/)
         .optional()
         .describe(
-          'Branch namespace, default orchard. Empty puts the branch at the slug alone. Git ref rules: no .., no leading or trailing slash, no .lock segment'
+          'Branch namespace, default espalier. Empty puts the branch at the slug alone. Git ref rules: no .., no leading or trailing slash, no .lock segment'
         )
     }),
     response: sandboxSession,
@@ -891,7 +891,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     scope: 'exec'
   },
   'GET /sandboxes/:id/sessions/:sid/scripts': {
-    summary: 'Setup/run scripts and ports from .orchard/greenhouse.json, plus their state',
+    summary: 'Setup/run scripts and ports from .espalier/greenhouse.json, plus their state',
     response: sessionScripts,
     scope: 'exec'
   },
@@ -907,7 +907,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
   },
   'GET /sandboxes/:id/sessions/:sid/ports': {
     summary:
-      'TCP ports the dev user is listening on (agent, ssh, tmux and language server processes excluded), flagged when started from this worktree, plus ports declared in .orchard/greenhouse.json that nothing listens on yet',
+      'TCP ports the dev user is listening on (agent, ssh, tmux and language server processes excluded), flagged when started from this worktree, plus ports declared in .espalier/greenhouse.json that nothing listens on yet',
     response: z.object({
       previewPorts: z
         .array(z.number().int())
@@ -920,7 +920,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
           exposable: z.boolean().describe('The runner can route a preview to this port'),
           public: z
             .boolean()
-            .describe('Served on a public URL (Vercel), not behind the Orchard preview proxy'),
+            .describe('Served on a public URL (Vercel), not behind the Espalier preview proxy'),
           inSession: z.boolean(),
           loopbackOnly: z
             .boolean()
@@ -928,7 +928,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
           listening: z.boolean().describe('A process is listening on it right now'),
           declared: z
             .boolean()
-            .describe('Listed in .orchard/greenhouse.json ports, which also allows previewing it')
+            .describe('Listed in .espalier/greenhouse.json ports, which also allows previewing it')
         })
       )
     }),
@@ -1037,7 +1037,7 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     scope: 'read'
   },
   'GET /sandboxes/:id/links': {
-    summary: 'Orchard projects attached to the sandbox and where their env files land',
+    summary: 'Espalier projects attached to the sandbox and where their env files land',
     response: z.object({ links: z.array(projectLink) }),
     scope: 'read'
   },
@@ -1148,18 +1148,18 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
   'GET /share/sandbox': {
     ...shareRoutes['GET /share/sandbox/:token'],
     summary:
-      'Open a share link with the token in the X-Orchard-Share-Token header instead of the path, so it stays out of access logs'
+      'Open a share link with the token in the X-Espalier-Share-Token header instead of the path, so it stays out of access logs'
   },
   'GET /share/sandbox/sessions/:sid/transcript': {
     ...shareRoutes['GET /share/sandbox/:token/sessions/:sid/transcript'],
-    summary: 'Read-only transcript of a shared session (token in X-Orchard-Share-Token)'
+    summary: 'Read-only transcript of a shared session (token in X-Espalier-Share-Token)'
   },
   'GET /share/sandbox/sessions/:sid/changes': {
     ...shareRoutes['GET /share/sandbox/:token/sessions/:sid/changes'],
-    summary: 'Changed files in a shared session worktree (token in X-Orchard-Share-Token)'
+    summary: 'Changed files in a shared session worktree (token in X-Espalier-Share-Token)'
   },
   'GET /share/sandbox/sessions/:sid/diff': {
     ...shareRoutes['GET /share/sandbox/:token/sessions/:sid/diff'],
-    summary: 'Diff of a shared session worktree (token in X-Orchard-Share-Token)'
+    summary: 'Diff of a shared session worktree (token in X-Espalier-Share-Token)'
   }
 };

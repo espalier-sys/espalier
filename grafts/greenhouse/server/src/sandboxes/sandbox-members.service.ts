@@ -25,7 +25,7 @@ import {
   rotateMachineSecrets,
   type McpRotationSessions
 } from './sandbox-member-offboarding';
-import { Doors } from '@orchardlabs/graft-sdk/server';
+import { Doors } from '@espalierlabs/graft-sdk/server';
 
 export const PUBLIC_USER_SELECT = {
   id: true,

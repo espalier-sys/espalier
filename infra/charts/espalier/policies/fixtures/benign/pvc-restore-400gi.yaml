@@ -1,0 +1,16 @@
+# user: system:serviceaccount:espalier:espalier-server
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: restored-data
+  labels:
+    app.kubernetes.io/managed-by: espalier
+  namespace: espalier-policy-test
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 400Gi

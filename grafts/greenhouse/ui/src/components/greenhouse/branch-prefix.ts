@@ -1,6 +1,6 @@
 import type { BranchPrefixMode } from './prefs.svelte';
 
-export const DEFAULT_BRANCH_PREFIX = 'orchard';
+export const DEFAULT_BRANCH_PREFIX = 'espalier';
 const MAX = 40;
 
 export function cleanBranchPrefix(raw: string): string {

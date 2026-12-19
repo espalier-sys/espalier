@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { ToggleRow } from '@orchardlabs/graft-ui';
+	import { ToggleRow } from '@espalierlabs/graft-ui';
 
 	let {
 		title,

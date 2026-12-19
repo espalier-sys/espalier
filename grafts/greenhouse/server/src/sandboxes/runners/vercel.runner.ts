@@ -53,13 +53,13 @@ export const VERCEL_BRIDGE_PORT = 2222;
 export const VERCEL_AGENTD_PORT = 4097;
 export const VERCEL_PREVIEW_PORTS: readonly number[] = [3000, 3001, 4173, 5173, 8000, 8080, 8787];
 export const VERCEL_MAX_PORTS = 15;
-export const VERCEL_INIT_STAGE = '/tmp/orchard-init';
-export const VERCEL_PERSIST_ROOT = '/vercel/sandbox/orchard';
+export const VERCEL_INIT_STAGE = '/tmp/espalier-init';
+export const VERCEL_PERSIST_ROOT = '/vercel/sandbox/espalier';
 export const VERCEL_DEFAULT_IMAGE = 'vercel/sandbox/universal';
 export const VERCEL_PROVIDER_STOPPED = 'Stopped by provider timeout';
 export const VERCEL_SANDBOX_GONE = 'The Vercel sandbox no longer exists';
 export const VERCEL_SANDBOX_FAILED = 'The Vercel sandbox failed';
-export const VERCEL_DRIVE_ROOT = '/mnt/orchard-drive';
+export const VERCEL_DRIVE_ROOT = '/mnt/espalier-drive';
 export const VERCEL_DEFAULT_REGION = 'iad1';
 export const VERCEL_DEFAULT_DRIVE_GIB = 50;
 export const VERCEL_MAX_DRIVE_GIB = 16384;
@@ -67,7 +67,7 @@ export const VERCEL_KEEP_SNAPSHOTS = 3;
 export const VERCEL_DRIVE_FORK_UNAVAILABLE =
   "Forking needs Vercel drive forks, which this team's plan doesn't have";
 
-export const vercelDriveName = (sandboxId: string, prefix = 'orchard-') => `${prefix}${sandboxId}`;
+export const vercelDriveName = (sandboxId: string, prefix = 'espalier-') => `${prefix}${sandboxId}`;
 
 export function vercelRetention() {
   return {
@@ -249,14 +249,14 @@ const realSdk: VercelSdk = {
     ).Drive.getOrCreate(params as never)) as unknown as VercelDriveLike,
   driveForksAvailable: async ({ token, teamId, projectId }) => {
     const url = new URL(
-      `https://vercel.com/api/v2/sandboxes/drives/orchard-fork-probe-${randomUUID()}/fork`
+      `https://vercel.com/api/v2/sandboxes/drives/espalier-fork-probe-${randomUUID()}/fork`
     );
     url.searchParams.set('teamId', teamId);
     url.searchParams.set('projectId', projectId);
     const res = await fetch(url, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ name: `orchard-fork-probe-${randomUUID()}` }),
+      body: JSON.stringify({ name: `espalier-fork-probe-${randomUUID()}` }),
       signal: AbortSignal.timeout(API_TIMEOUT_MS)
     });
     if (res.status === 403) return false;
@@ -365,7 +365,7 @@ export function exposedPort(port: number): boolean {
   );
 }
 
-export const VERCEL_HOST_GIT_PLACEHOLDER = 'orchard-host-git-token';
+export const VERCEL_HOST_GIT_PLACEHOLDER = 'espalier-host-git-token';
 
 function basicAuth(token: string): string {
   return `Basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`;
@@ -724,7 +724,7 @@ export class VercelSandboxRunner implements SandboxRunner {
   readyWaitMs = 60_000;
   readyPollMs = 750;
 
-  drivePrefix = 'orchard-';
+  drivePrefix = 'espalier-';
 
   private drivesUnavailableUntil = 0;
 
@@ -1335,10 +1335,10 @@ export class VercelSandboxRunner implements SandboxRunner {
         region: drive?.region ?? regionOf(source),
         ...(drive ? { mounts: vercelDriveMounts(drive.name) } : {}),
         tags: {
-          orchard_instance: await this.instanceId(),
-          orchard_sandbox: row.id,
-          orchard_user: row.userId,
-          orchard_fork_of: fork.sandboxId
+          espalier_instance: await this.instanceId(),
+          espalier_sandbox: row.id,
+          espalier_user: row.userId,
+          espalier_fork_of: fork.sandboxId
         },
         networkPolicy,
         ...credentials,
@@ -1371,9 +1371,9 @@ export class VercelSandboxRunner implements SandboxRunner {
       region: drive?.region ?? VERCEL_DEFAULT_REGION,
       ...(drive ? { mounts: vercelDriveMounts(drive.name) } : {}),
       tags: {
-        orchard_instance: await this.instanceId(),
-        orchard_sandbox: row.id,
-        orchard_user: row.userId
+        espalier_instance: await this.instanceId(),
+        espalier_sandbox: row.id,
+        espalier_user: row.userId
       },
       networkPolicy,
       ...credentials,
@@ -1427,7 +1427,7 @@ export class VercelSandboxRunner implements SandboxRunner {
     arm64: { url: string; sha: string } | null = null
   ): Record<string, string> {
     return {
-      ORCHARD_INIT_STAGE: VERCEL_INIT_STAGE,
+      ESPALIER_INIT_STAGE: VERCEL_INIT_STAGE,
       SANDBOX_HOME_MODE: 'none',
       SANDBOX_PERSIST_ROOT: VERCEL_PERSIST_ROOT,
       ...(driveNameOf(row.runnerState) ? { SANDBOX_DRIVE_ROOT: VERCEL_DRIVE_ROOT } : {}),
@@ -1436,10 +1436,10 @@ export class VercelSandboxRunner implements SandboxRunner {
       OPENAI_API_KEY: secrets.openaiToken || '',
       AI_GATEWAY_API_KEY: secrets.aiGatewayToken || '',
       GIT_TOKEN: secrets.githubToken ? VERCEL_HOST_GIT_PLACEHOLDER : '',
-      ORCHARD_BRIDGE_URL: this.settings().bridgeUrl,
-      ...(bridgeSha256 ? { ORCHARD_BRIDGE_SHA256: bridgeSha256 } : {}),
+      ESPALIER_BRIDGE_URL: this.settings().bridgeUrl,
+      ...(bridgeSha256 ? { ESPALIER_BRIDGE_SHA256: bridgeSha256 } : {}),
       ...(arm64
-        ? { ORCHARD_BRIDGE_URL_ARM64: arm64.url, ORCHARD_BRIDGE_SHA256_ARM64: arm64.sha }
+        ? { ESPALIER_BRIDGE_URL_ARM64: arm64.url, ESPALIER_BRIDGE_SHA256_ARM64: arm64.sha }
         : {})
     };
   }
@@ -1641,7 +1641,7 @@ export class VercelSandboxRunner implements SandboxRunner {
   ): Promise<{ cmd: string; args: string[] }> {
     if (command.length === 0) throw new Error('empty sandbox command');
     if (!stdin) return { cmd: command[0], args: command.slice(1) };
-    const path = `/tmp/orchard-stdin-${randomUUID()}`;
+    const path = `/tmp/espalier-stdin-${randomUUID()}`;
     await session.writeFiles([{ path, content: stdin, mode: 0o600 }], {
       signal: AbortSignal.timeout(API_TIMEOUT_MS)
     });
@@ -1788,7 +1788,7 @@ export class VercelSandboxRunner implements SandboxRunner {
     }
     const timeoutMs = opts.timeoutMs ?? 30_000;
     await this.withSession(ref, async (session) => {
-      const stage = `/tmp/orchard-write-${randomUUID()}`;
+      const stage = `/tmp/espalier-write-${randomUUID()}`;
       await session.writeFiles(
         files.map((file, i) => ({ path: `${stage}/${i}`, content: file.content, mode: 0o600 })),
         { signal: AbortSignal.timeout(timeoutMs) }

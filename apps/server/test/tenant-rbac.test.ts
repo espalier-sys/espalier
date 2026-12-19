@@ -7,17 +7,17 @@ import {
 } from '../src/kubernetes/tenant-rbac';
 
 test('with the chart-provided ClusterRole the binding points at it, so no Role has to be minted', () => {
-  const binding = tenantSecretsBinding('tenant-a', 'orchard', 'orchard-tenant-secrets');
+  const binding = tenantSecretsBinding('tenant-a', 'espalier', 'espalier-tenant-secrets');
   assert.equal(binding.roleRef.kind, 'ClusterRole');
-  assert.equal(binding.roleRef.name, 'orchard-tenant-secrets');
+  assert.equal(binding.roleRef.name, 'espalier-tenant-secrets');
   assert.equal(binding.metadata?.namespace, 'tenant-a');
   assert.deepEqual(binding.subjects, [
-    { kind: 'ServiceAccount', name: 'orchard-server', namespace: 'orchard' }
+    { kind: 'ServiceAccount', name: 'espalier-server', namespace: 'espalier' }
   ]);
 });
 
 test('without the ClusterRole the old per-namespace Role shape is kept for existing installs', () => {
-  const binding = tenantSecretsBinding('tenant-a', 'orchard', undefined);
+  const binding = tenantSecretsBinding('tenant-a', 'espalier', undefined);
   assert.equal(binding.roleRef.kind, 'Role');
   assert.equal(binding.roleRef.name, TENANT_SECRETS_ROLE);
   const role = tenantSecretsRole('tenant-a');

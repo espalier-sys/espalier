@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // Resources tab: CPU/memory request editor plus the member quota budget

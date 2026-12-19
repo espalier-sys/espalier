@@ -14,7 +14,7 @@ import { delimiter, dirname, join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '../..');
 const vendored = join(import.meta.dirname, 'licenses');
-const repo = 'hackclub/orchard';
+const repo = 'espalier-sys/espalier';
 const dataFile = join(root, 'apps/landing/src/lib/credits.generated.json');
 
 const COMPONENTS = [
@@ -42,7 +42,13 @@ const COMPONENTS = [
     packages: ['./tofu-provider'],
     goos: ['linux', 'darwin', 'windows', 'freebsd']
   },
-  { id: 'orchardctl', name: 'orchardctl', dir: 'apps/server/hostctl', kind: 'go', goos: ['linux'] },
+  {
+    id: 'espalierctl',
+    name: 'espalierctl',
+    dir: 'apps/server/espalierctl',
+    kind: 'go',
+    goos: ['linux']
+  },
   { id: 'gateway', name: 'Gateway', dir: 'apps/gateway', kind: 'go', goos: ['linux'] },
   { id: 'r2-proxy', name: 'R2 proxy', dir: 'apps/r2-proxy', kind: 'go', goos: ['linux'] },
   { id: 'fc-builder', name: 'Fast builder', dir: 'apps/fc-builder', kind: 'go', goos: ['linux'] },
@@ -60,48 +66,48 @@ const COMPONENTS = [
 const NOTICES = [
   {
     file: 'apps/frontend/static/third-party-notices.txt',
-    title: 'the Orchard web app',
+    title: 'the Espalier web app',
     in: ['web']
   },
   {
     file: 'apps/server/THIRD_PARTY_NOTICES.txt',
-    title: 'the Orchard API server and its images',
-    in: ['api', 'orchardctl']
+    title: 'the Espalier API server and its images',
+    in: ['api', 'espalierctl']
   },
   {
     file: 'apps/cli/internal/notices/THIRD_PARTY_NOTICES.txt',
-    title: 'the Orchard CLI',
+    title: 'the Espalier CLI',
     in: ['cli']
   },
   {
     file: 'apps/cli/tofu-provider/THIRD_PARTY_NOTICES.txt',
-    title: 'the Orchard Terraform provider',
+    title: 'the Espalier Terraform provider',
     in: ['provider']
   },
   {
-    file: 'apps/server/hostctl/internal/notices/THIRD_PARTY_NOTICES.txt',
-    title: 'orchardctl',
-    in: ['orchardctl']
+    file: 'apps/server/espalierctl/internal/notices/THIRD_PARTY_NOTICES.txt',
+    title: 'espalierctl',
+    in: ['espalierctl']
   },
   {
     file: 'apps/r2-proxy/THIRD_PARTY_NOTICES.txt',
-    title: 'the Orchard R2 proxy',
+    title: 'the Espalier R2 proxy',
     in: ['r2-proxy']
   },
   {
     file: 'apps/fc-builder/THIRD_PARTY_NOTICES.txt',
-    title: 'the Orchard fast builder',
+    title: 'the Espalier fast builder',
     in: ['fc-builder']
   },
   {
     file: 'apps/registry/THIRD_PARTY_NOTICES.txt',
-    title: 'the Orchard template registry',
+    title: 'the Espalier template registry',
     in: ['registry']
   },
-  { file: 'apps/docs/public/third-party-notices.txt', title: 'the Orchard docs', in: ['docs'] },
+  { file: 'apps/docs/public/third-party-notices.txt', title: 'the Espalier docs', in: ['docs'] },
   {
     file: 'apps/landing/static/third-party-notices.txt',
-    title: 'every part of Orchard',
+    title: 'every part of Espalier',
     in: COMPONENTS.map((component) => component.id)
   }
 ];
@@ -722,10 +728,10 @@ function notices(entries, target, names) {
     '',
     `This file covers ${target.title}.`,
     '',
-    'Orchard is free software under the GNU Affero General Public License v3.0.',
+    'Espalier is free software under the GNU Affero General Public License v3.0.',
     `Its source code and license live at https://github.com/${repo}.`,
     '',
-    'Orchard includes the open-source software listed below. Each entry names',
+    'Espalier includes the open-source software listed below. Each entry names',
     'where its source code lives, its copyright notices, and the license text it',
     'came with. Many packages share a license word for word apart from the',
     'copyright line, so each license body is printed in full once and later',

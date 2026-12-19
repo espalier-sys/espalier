@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/coder/websocket"
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/termsession"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/termsession"
 	"github.com/spf13/cobra"
 )
 
@@ -59,9 +59,9 @@ func consoleCmd() *cobra.Command {
 				repl = replFor(lang)
 				if repl == "" {
 					if lang == "" || lang == "unknown" {
-						return errors.New("couldn't detect the app's language; pass --repl <command>, or use `orchard pod shell`")
+						return errors.New("couldn't detect the app's language; pass --repl <command>, or use `espalier pod shell`")
 					}
-					return fmt.Errorf("%s has no interactive REPL; use `orchard pod shell` instead, or pass --repl <command>", lang)
+					return fmt.Errorf("%s has no interactive REPL; use `espalier pod shell` instead, or pass --repl <command>", lang)
 				}
 			}
 			var dep map[string]any

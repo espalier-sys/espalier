@@ -130,7 +130,7 @@ redisTest('counters carry a ttl so nothing has to sweep them', async () => {
   const client = new Redis(URL, { maxRetriesPerRequest: 1 });
   try {
     await service.hit(key, WINDOW);
-    const ttl = await client.pttl(`orchard:throttle:${key}`);
+    const ttl = await client.pttl(`espalier:throttle:${key}`);
     assert.ok(ttl > 0, `expected a ttl, got ${ttl}`);
     assert.ok(ttl <= WINDOW.windowMs + 60_000, `ttl ${ttl} should not outlive the window by much`);
   } finally {

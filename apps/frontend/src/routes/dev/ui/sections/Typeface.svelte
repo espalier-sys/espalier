@@ -19,7 +19,7 @@
 			use: 'The selected tab, segment or nav item',
 			sample: 'Overview'
 		},
-		{ token: '--rond-hero', use: 'Sign in, setup, empty states', sample: 'Welcome to Orchard' }
+		{ token: '--rond-hero', use: 'Sign in, setup, empty states', sample: 'Welcome to Espalier' }
 	];
 
 	const FEATURES = [
@@ -53,7 +53,7 @@
 >
 	<div class="typeface">
 		<div class="specimen" style:--rond={rond} style:font-weight={weight}>
-			<span class="specimen-word">Orchard grows apps</span>
+			<span class="specimen-word">Espalier grows apps</span>
 			<span class="specimen-glyphs">⌘ ⌥ ⇧ ⏎ ✓ ⚠ ← → ↻ ● ▲</span>
 		</div>
 		<div class="controls">

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input } from '@orchardlabs/graft-ui';
+	import { Input } from '@espalierlabs/graft-ui';
 	import { getGreenhouseApp } from '../app.svelte';
 	import { branchPrefixFor } from '../branch-prefix';
 	import { greenhousePrefs, type BranchPrefixMode } from '../prefs.svelte';
@@ -17,7 +17,7 @@
 	}
 
 	const MODES: { value: BranchPrefixMode; label: string }[] = [
-		{ value: 'orchard', label: 'Orchard' },
+		{ value: 'espalier', label: 'Espalier' },
 		{ value: 'github', label: 'GitHub username' },
 		{ value: 'custom', label: 'Custom' },
 		{ value: 'none', label: 'None' }

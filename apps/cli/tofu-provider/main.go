@@ -1,4 +1,4 @@
-// terraform-provider-orchard serves Terraform and OpenTofu alike: both speak
+// terraform-provider-espalier serves Terraform and OpenTofu alike: both speak
 // the same plugin protocol, and terraform-plugin-framework targets it.
 package main
 
@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 
-	"github.com/hackclub/orchard/cli/tofu-provider/internal/provider"
+	"github.com/espalier-sys/espalier/cli/tofu-provider/internal/provider"
 )
 
 var version = "dev"
@@ -20,7 +20,7 @@ func main() {
 	flag.Parse()
 
 	err := providerserver.Serve(context.Background(), provider.New(version), providerserver.ServeOpts{
-		Address: "registry.terraform.io/hackclub/orchard",
+		Address: "registry.terraform.io/espalier-sys/espalier",
 		Debug:   debug,
 	})
 	if err != nil {

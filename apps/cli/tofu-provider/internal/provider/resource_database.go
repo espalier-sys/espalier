@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 var (
@@ -47,7 +47,7 @@ func (r *databaseResource) Metadata(_ context.Context, req resource.MetadataRequ
 
 func (r *databaseResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "A managed Postgres database. Credentials never enter state: bind it to an app with orchard_env_var and a `${{resource.<name>.connection_string}}` reference.",
+		Description: "A managed Postgres database. Credentials never enter state: bind it to an app with espalier_env_var and a `${{resource.<name>.connection_string}}` reference.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,
@@ -68,7 +68,7 @@ func (r *databaseResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"storage_size": schema.StringAttribute{
-				Description:   "Volume size, for example 5Gi. Only grows in Orchard, so a change here replaces the database.",
+				Description:   "Volume size, for example 5Gi. Only grows in Espalier, so a change here replaces the database.",
 				Optional:      true,
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), stringplanmodifier.RequiresReplace()},

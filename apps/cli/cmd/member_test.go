@@ -17,9 +17,9 @@ func memberTestServer(t *testing.T, handler http.Handler) *httptest.Server {
 	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_ORG", "")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_ORG", "")
 	prevOrg, prevYes := orgFlag, yesFlag
 	orgFlag, yesFlag = "", false
 	t.Cleanup(func() { orgFlag, yesFlag = prevOrg, prevYes })
@@ -60,7 +60,7 @@ func TestMemberList(t *testing.T) {
 		io.WriteString(w, `[{"id":"m1","role":"owner","addedAt":"2026-01-01T00:00:00Z","user":{"id":"u1","email":"a@b.c","firstName":"Ada","lastName":"L"}}]`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runMember(t, "list"); err != nil {
 		t.Fatalf("member list: %v", err)
@@ -88,7 +88,7 @@ func TestMemberInvitePostsBody(t *testing.T) {
 		io.WriteString(w, `{"id":"inv1","email":"new@b.c","role":"admin"}`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runMember(t, "invite", "new@b.c", "--role", "admin"); err != nil {
 		t.Fatalf("member invite: %v", err)
@@ -103,17 +103,17 @@ func TestMemberInvitePrintsTheLinkWhenReturned(t *testing.T) {
 	mux := http.NewServeMux()
 	memberServeOrgHQ(mux)
 	mux.HandleFunc("POST /apiv1/organizations/o1/members", func(w http.ResponseWriter, r *http.Request) {
-		io.WriteString(w, `{"id":"inv1","delivery":"link","inviteLink":"https://orchard.test/invite/abc"}`)
+		io.WriteString(w, `{"id":"inv1","delivery":"link","inviteLink":"https://espalier.test/invite/abc"}`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	out := captureStdout(t, func() {
 		if err := runMember(t, "invite", "new@b.c"); err != nil {
 			t.Fatalf("member invite: %v", err)
 		}
 	})
-	if !strings.Contains(out, "https://orchard.test/invite/abc") {
+	if !strings.Contains(out, "https://espalier.test/invite/abc") {
 		t.Errorf("stdout = %q, want the link", out)
 	}
 }
@@ -122,17 +122,17 @@ func TestMemberInvitesResendPrintsANewLink(t *testing.T) {
 	mux := http.NewServeMux()
 	memberServeOrgHQ(mux)
 	mux.HandleFunc("POST /apiv1/organizations/o1/invitations/inv1/resend", func(w http.ResponseWriter, r *http.Request) {
-		io.WriteString(w, `{"success":true,"delivery":"link","inviteLink":"https://orchard.test/invite/new"}`)
+		io.WriteString(w, `{"success":true,"delivery":"link","inviteLink":"https://espalier.test/invite/new"}`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	out := captureStdout(t, func() {
 		if err := runMember(t, "invites", "resend", "inv1"); err != nil {
 			t.Fatalf("member invites resend: %v", err)
 		}
 	})
-	if !strings.Contains(out, "https://orchard.test/invite/new") {
+	if !strings.Contains(out, "https://espalier.test/invite/new") {
 		t.Errorf("stdout = %q, want the new link", out)
 	}
 }
@@ -166,7 +166,7 @@ func TestMemberRemove(t *testing.T) {
 		io.WriteString(w, `{}`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	yesFlag = true
 	if err := runMember(t, "remove", "m1"); err != nil {
@@ -185,7 +185,7 @@ func TestMemberRemoveRefusesWithoutYes(t *testing.T) {
 		removed = true
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runMember(t, "remove", "m1"); err == nil {
 		t.Fatal("expected confirmation refusal, got nil")
@@ -206,7 +206,7 @@ func TestMemberSetRole(t *testing.T) {
 		io.WriteString(w, `{"id":"m1","role":"admin"}`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runMember(t, "set-role", "m1", "admin"); err != nil {
 		t.Fatalf("member set-role: %v", err)
@@ -227,7 +227,7 @@ func TestMemberSetRoleAllowsGuest(t *testing.T) {
 		io.WriteString(w, `{"id":"m1","role":"guest"}`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runMember(t, "set-role", "m1", "guest"); err != nil {
 		t.Fatalf("member set-role guest: %v", err)
@@ -253,7 +253,7 @@ func TestMemberInvitesList(t *testing.T) {
 		io.WriteString(w, `[{"id":"inv1","email":"new@b.c","role":"member","createdAt":"2026-01-01T00:00:00Z","expiresAt":"2026-01-08T00:00:00Z","inviter":{"username":"ada","email":"a@b.c"}}]`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runMember(t, "invites", "list"); err != nil {
 		t.Fatalf("member invites list: %v", err)
@@ -272,7 +272,7 @@ func TestMemberInvitesCancel(t *testing.T) {
 		io.WriteString(w, `{"success":true}`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	yesFlag = true
 	if err := runMember(t, "invites", "cancel", "inv1"); err != nil {
@@ -291,7 +291,7 @@ func TestMemberInvitesCancelRefusesWithoutYes(t *testing.T) {
 		cancelled = true
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runMember(t, "invites", "cancel", "inv1"); err == nil {
 		t.Fatal("expected confirmation refusal, got nil")
@@ -310,7 +310,7 @@ func TestMemberInvitesResend(t *testing.T) {
 		io.WriteString(w, `{"success":true,"message":"Invitation resent"}`)
 	})
 	memberTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runMember(t, "invites", "resend", "inv1"); err != nil {
 		t.Fatalf("member invites resend: %v", err)

@@ -1,11 +1,11 @@
 ---
 title: Set up SSO
-description: Add an OIDC or SAML identity provider to an Orchard organization, verify email domains, and require single sign-on.
+description: Add an OIDC or SAML identity provider to an Espalier organization, verify email domains, and require single sign-on.
 sidebar:
   order: 2
 ---
 
-To let members sign in with your identity provider, add a connection to your organization. Orchard supports OpenID Connect (OIDC) and Security Assertion Markup Language (SAML) 2.0. An organization can have more than one connection.
+To let members sign in with your identity provider, add a connection to your organization. Espalier supports OpenID Connect (OIDC) and Security Assertion Markup Language (SAML) 2.0. An organization can have more than one connection.
 
 Sessions created through an organization's SSO connection can only reach that organization.
 
@@ -18,13 +18,13 @@ Sessions created through an organization's SSO connection can only reach that or
 
 1. Go to **Organization settings** > **SSO**.
 2. In **Connections**, select **Add connection**.
-3. Select a provider. Orchard has presets for Google Workspace, Microsoft Entra ID, GitHub, GitLab, Okta, Auth0, Keycloak, Authentik, OneLogin, and JumpCloud. For another provider, select **OpenID Connect** or **SAML 2.0**.
+3. Select a provider. Espalier has presets for Google Workspace, Microsoft Entra ID, GitHub, GitLab, Okta, Auth0, Keycloak, Authentik, OneLogin, and JumpCloud. For another provider, select **OpenID Connect** or **SAML 2.0**.
 4. Enter the provider details:
    - For OIDC, enter the **Client ID** and **Client secret**, plus the **Issuer URL** or provider domain if the form asks for one.
    - For SAML, enter the **IdP metadata URL**, or the **Sign-in URL**, **IdP entity ID**, and **Signing certificate**.
 5. In **Who this lets in**, set the following options:
    - **Create accounts on first sign-in:** When this is off, only people with an account or a pending invitation can use the connection.
-   - **Require a verified email:** Orchard rejects sign-ins where the provider does not vouch for the address.
+   - **Require a verified email:** Espalier rejects sign-ins where the provider does not vouch for the address.
    - **Role for new members:** Select **Member**, **Admin**, or **Guest**.
    - **Email domains:** Leave this blank to accept any address.
    - **Show on the sign-in page:** Turn on to list the connection on the sign-in page.
@@ -34,7 +34,7 @@ Sessions created through an organization's SSO connection can only reach that or
 
 ### SAML requirements
 
-SAML sign-in is always started from Orchard. Orchard rejects responses that your provider starts on its own (IdP-initiated sign-in), responses that are not signed on both the response and the assertion, SHA-1 signatures, encrypted assertions, and responses whose issuer is not the **IdP entity ID** you saved. The entity ID is required. If you enter an **IdP metadata URL**, Orchard reads the entity ID, sign-in URL, and signing certificate from the metadata when you leave them blank. Orchard verifies signatures only against the signing certificate saved on the connection, so after your provider rotates its certificate, paste the new one into the connection. Your provider must sign with RSA or ECDSA and SHA-256 or stronger, and set the assertion's `Recipient` and the response's `Destination` to the **Redirect URL** shown on the connection.
+SAML sign-in is always started from Espalier. Espalier rejects responses that your provider starts on its own (IdP-initiated sign-in), responses that are not signed on both the response and the assertion, SHA-1 signatures, encrypted assertions, and responses whose issuer is not the **IdP entity ID** you saved. The entity ID is required. If you enter an **IdP metadata URL**, Espalier reads the entity ID, sign-in URL, and signing certificate from the metadata when you leave them blank. Espalier verifies signatures only against the signing certificate saved on the connection, so after your provider rotates its certificate, paste the new one into the connection. Your provider must sign with RSA or ECDSA and SHA-256 or stronger, and set the assertion's `Recipient` and the response's `Destination` to the **Redirect URL** shown on the connection.
 
 ## Test the connection
 
@@ -58,7 +58,7 @@ Verified domains send work email addresses to your sign-in page and let your con
 
 1. In **Email domains**, enter the domain in **Add a domain**, such as `example.com`.
 2. Select **Add**.
-3. Add the TXT record that Orchard shows at your DNS provider. The record name starts with `_orchard-challenge`.
+3. Add the TXT record that Espalier shows at your DNS provider. The record name starts with `_espalier-challenge`.
 4. Select **Check DNS**.
 
 The domain status changes from **Pending** to **Verified**.
@@ -67,10 +67,10 @@ The domain status changes from **Pending** to **Verified**.
 
 Requiring single sign-on applies at two levels, depending on who owns the member's email domain.
 
-| Member                                                           | Effect                                                                                                                                      |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Email on one of your [verified domains](#verify-an-email-domain) | Orchard blocks email codes, passkeys, passwords, and instance providers for the whole account, and signs out sessions that used them.       |
-| Any other email                                                  | The person keeps their Orchard account and their other organizations. They need your provider to open this organization. Owners are exempt. |
+| Member                                                           | Effect                                                                                                                                       |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Email on one of your [verified domains](#verify-an-email-domain) | Espalier blocks email codes, passkeys, passwords, and instance providers for the whole account, and signs out sessions that used them.       |
+| Any other email                                                  | The person keeps their Espalier account and their other organizations. They need your provider to open this organization. Owners are exempt. |
 
 Requiring single sign-on also applies to API tokens and [MCP connections](/mcp/). One made without your provider cannot reach this organization and gets a `403` with the error `org_sso_required`. It keeps working in the person's other organizations. Owners and superadmins are exempt.
 
@@ -78,12 +78,12 @@ To regain access, members sign in through your provider, then create a new [API 
 
 [Deployment webhooks](/run/webhooks/) and [SCIM](/teams/scim/) tokens are not tied to anyone's sign-in, and keep working.
 
-Your provider can only sign in as an existing account that is already a member of the organization, and only if its email is on a verified domain, or the person started the sign-in from their own Orchard session and Orchard has verified that email. An account with an unverified email is never linked from a session, so it needs a verified domain. Otherwise Orchard asks them to sign in to Orchard first. A provider can create a brand-new account only inside a verified domain.
+Your provider can only sign in as an existing account that is already a member of the organization, and only if its email is on a verified domain, or the person started the sign-in from their own Espalier session and Espalier has verified that email. An account with an unverified email is never linked from a session, so it needs a verified domain. Otherwise Espalier asks them to sign in to Espalier first. A provider can create a brand-new account only inside a verified domain.
 
 A session opened through an organization's provider is confined to that organization. It cannot browse the person's personal GitHub repositories or installations, link accounts, or manage their account.
 
 :::caution
-Test a connection before you turn this on. A provider that fails blocks members on your verified domains from Orchard, and every other member except owners from this organization. Superadmins are never blocked. Replace the API tokens your scripts and CI jobs use before you turn this on.
+Test a connection before you turn this on. A provider that fails blocks members on your verified domains from Espalier, and every other member except owners from this organization. Superadmins are never blocked. Replace the API tokens your scripts and CI jobs use before you turn this on.
 :::
 
 1. In **Single sign-on**, turn on **Require single sign-on**.
@@ -92,18 +92,18 @@ Superadmins can still sign in without SSO, so that a broken provider does not lo
 
 ## Start sign-in from your provider's app tile
 
-Orchard does not accept sign-ins that your provider starts on its own, so a SAML app tile cannot post a response straight to Orchard. Point the tile at Orchard instead, and Orchard sends the person to your provider and back with a request it can match to the response.
+Espalier does not accept sign-ins that your provider starts on its own, so a SAML app tile cannot post a response straight to Espalier. Point the tile at Espalier instead, and Espalier sends the person to your provider and back with a request it can match to the response.
 
 1. Find the connection ID in the `id` field of `GET /apiv1/organizations/<organization id>/sso/providers`.
-2. Build the start address: `https://<your Orchard host>/apiv1/sso/start/<connection id>`.
+2. Build the start address: `https://<your Espalier host>/apiv1/sso/start/<connection id>`.
 3. In your provider, set the app's start URL, bookmark URL, or sign-on URL to that address. In Okta this is the **Initiate login URI** or a bookmark app. In Microsoft Entra ID it is the application's **Home page URL**. In Google Workspace use the **Start URL**.
-4. Keep Orchard's **Redirect URL** as the assertion consumer service (ACS) URL.
+4. Keep Espalier's **Redirect URL** as the assertion consumer service (ACS) URL.
 
-The person lands on your provider, signs in if they have no session, and is returned to Orchard. Add `?returnTo=/path` to the start URL to land on a specific page.
+The person lands on your provider, signs in if they have no session, and is returned to Espalier. Add `?returnTo=/path` to the start URL to land on a specific page.
 
 ## Map provider groups to roles
 
-By default every person your connection creates gets the **Role for new members**, and nothing changes it afterward. Group rules replace that with a mapping from your provider's groups to organization roles that Orchard re-checks at every sign-in.
+By default every person your connection creates gets the **Role for new members**, and nothing changes it afterward. Group rules replace that with a mapping from your provider's groups to organization roles that Espalier re-checks at every sign-in.
 
 Group rules work with OIDC and SAML connections. OAuth 2.0 connections cannot carry groups.
 
@@ -113,7 +113,7 @@ Open **Organization settings** > **SSO** > **Group rules**. Add one rule for eac
 2. Preview a set of group names against the saved rules. The response lists the role each group set gives and whether the person would be let in:
 
    ```sh
-   curl -X POST "$ORCHARD/apiv1/organizations/$ORG/sso/providers/$CONNECTION/rules/preview" \
+   curl -X POST "$ESPALIER/apiv1/organizations/$ORG/sso/providers/$CONNECTION/rules/preview" \
      -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
      -d '{"groups":["eng","leads"]}'
    ```
@@ -121,7 +121,7 @@ Open **Organization settings** > **SSO** > **Group rules**. Add one rule for eac
 3. Replace the connection's rules and set the claim that holds the groups. `groupClaim` defaults to `groups`, and for OIDC it can be a dotted path such as `realm_access.roles`. Each rule is one exact group name and a role of `admin`, `member`, or `guest`. Only owners can do this.
 
    ```sh
-   curl -X PUT "$ORCHARD/apiv1/organizations/$ORG/sso/providers/$CONNECTION/rules" \
+   curl -X PUT "$ESPALIER/apiv1/organizations/$ORG/sso/providers/$CONNECTION/rules" \
      -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
      -d '{"groupClaim":"groups","rules":[{"value":"eng","role":"member"},{"value":"leads","role":"admin"}]}'
    ```
@@ -130,18 +130,18 @@ Open **Organization settings** > **SSO** > **Group rules**. Add one rule for eac
 
 These rules apply:
 
-- A rule can never give **Owner**. Owners are managed in Orchard, and a rule never changes or removes one.
+- A rule can never give **Owner**. Owners are managed in Espalier, and a rule never changes or removes one.
 - Group names match exactly after Unicode normalization (NFC) and trimming. Case matters: `Admins` does not match `admins`. Rule names that mix Latin, Cyrillic, or Greek letters, or that contain invisible characters, are rejected so that lookalike names cannot be confused.
 - A person in several mapped groups gets the highest role.
 - Once a connection has any rule, a person who matches none is denied at sign-in and no account is created. To stop using rules, remove all of them.
-- Roles are re-evaluated at every sign-in. When a person's role drops, or a person who rules added no longer matches, Orchard signs out their SSO sessions and deletes their API tokens for this organization.
-- Orchard removes a membership only when a rule added or last changed it. People you invited or added by hand keep their access after a denied sign-in, but they cannot use this connection.
-- If your provider sends too many groups (over 500, or more than 16 KB of names) or reports Microsoft Entra ID group overage, Orchard treats the groups as unknown, denies the sign-in, and changes no organization or project membership. On an instance provider, overage also removes a superadmin role that the [superadmin group](#route-instance-sign-ins-into-organizations) granted. Entra reports overage with the `hasgroups` or `_claim_names` claim in an OIDC token, and with a `http://schemas.microsoft.com/claims/groups.link` attribute in place of the groups attribute in a SAML assertion. Orchard does not look up the missing groups in Microsoft Graph.
+- Roles are re-evaluated at every sign-in. When a person's role drops, or a person who rules added no longer matches, Espalier signs out their SSO sessions and deletes their API tokens for this organization.
+- Espalier removes a membership only when a rule added or last changed it. People you invited or added by hand keep their access after a denied sign-in, but they cannot use this connection.
+- If your provider sends too many groups (over 500, or more than 16 KB of names) or reports Microsoft Entra ID group overage, Espalier treats the groups as unknown, denies the sign-in, and changes no organization or project membership. On an instance provider, overage also removes a superadmin role that the [superadmin group](#route-instance-sign-ins-into-organizations) granted. Entra reports overage with the `hasgroups` or `_claim_names` claim in an OIDC token, and with a `http://schemas.microsoft.com/claims/groups.link` attribute in place of the groups attribute in a SAML assertion. Espalier does not look up the missing groups in Microsoft Graph.
 - Editing or removing rules, or changing the group claim, signs out everyone the rules added.
 - An organization can have group rules on one connection at a time.
-- Groups are read only from the signed SAML assertion, or the validated OIDC ID token, of this organization's connection. For OIDC, Orchard also verifies the ID token signature against the provider's published keys. A provider that signs ID tokens with a shared secret (`HS256`) is accepted without that extra check, because the token comes straight from the provider's token endpoint over HTTPS.
+- Groups are read only from the signed SAML assertion, or the validated OIDC ID token, of this organization's connection. For OIDC, Espalier also verifies the ID token signature against the provider's published keys. A provider that signs ID tokens with a shared secret (`HS256`) is accepted without that extra check, because the token comes straight from the provider's token endpoint over HTTPS.
 
-Orchard records `sso.rules.updated`, `sso.member.provisioned`, `sso.member.role_synced`, `sso.member.removed`, and `sso.login.denied` entries in the [audit log](/teams/audit-logs/), with the connection and rule IDs.
+Espalier records `sso.rules.updated`, `sso.member.provisioned`, `sso.member.role_synced`, `sso.member.removed`, and `sso.login.denied` entries in the [audit log](/teams/audit-logs/), with the connection and rule IDs.
 
 :::caution
 A wrong `groupClaim` denies everyone except owners. Preview your rules, and sign in with a test account before you save a change to a connection that people rely on.
@@ -151,23 +151,23 @@ If you also use [SCIM](/teams/scim/) roles, group rules win at the next sign-in.
 
 ### Sign-in identity
 
-Orchard stores your provider's stable subject for each person on first sign-in. Later sign-ins match on that subject, not on the email address, so a changed or reassigned email in your provider does not move an identity to another account. If a different subject later arrives for an account that already has one, Orchard refuses the sign-in. For SAML, set the NameID format to persistent or an opaque ID. With an email NameID, the subject changes whenever the email does.
+Espalier stores your provider's stable subject for each person on first sign-in. Later sign-ins match on that subject, not on the email address, so a changed or reassigned email in your provider does not move an identity to another account. If a different subject later arrives for an account that already has one, Espalier refuses the sign-in. For SAML, set the NameID format to persistent or an opaque ID. With an email NameID, the subject changes whenever the email does.
 
 ### Provider notes
 
-| Provider                 | What to configure                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Okta                     | OIDC: add a **Groups claim** with a filter such as `Matches regex .*` limited to the groups you map, on the ID token. SAML: add a **Group Attribute Statement** named `groups`.                                                                                                                                                                                                                                                               |
-| Microsoft Entra ID       | Set the token's **groups** claim to **Groups assigned to the application**. Entra then sends only the groups assigned to Orchard, which avoids overage. Entra sends object IDs, so use the IDs as rule names. For SAML, the groups attribute is `http://schemas.microsoft.com/ws/2008/06/identity/claims/groups` unless you rename it. Over 150 groups in SAML, or 200 in an OIDC token, Entra omits the list and Orchard denies the sign-in. |
-| Google Workspace         | Use SAML and map the **Group membership** attribute to the app attribute `groups`. Google does not send a groups claim with OIDC.                                                                                                                                                                                                                                                                                                             |
-| Keycloak                 | Add a **Group Membership** mapper to the client with **Full group path** off. For SAML add a **Group list** attribute mapper named `groups`.                                                                                                                                                                                                                                                                                                  |
-| LDAP or Active Directory | Put [Dex or Keycloak in front](/operate/identity-bridge/) and treat it as an OIDC or SAML provider.                                                                                                                                                                                                                                                                                                                                           |
+| Provider                 | What to configure                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Okta                     | OIDC: add a **Groups claim** with a filter such as `Matches regex .*` limited to the groups you map, on the ID token. SAML: add a **Group Attribute Statement** named `groups`.                                                                                                                                                                                                                                                                 |
+| Microsoft Entra ID       | Set the token's **groups** claim to **Groups assigned to the application**. Entra then sends only the groups assigned to Espalier, which avoids overage. Entra sends object IDs, so use the IDs as rule names. For SAML, the groups attribute is `http://schemas.microsoft.com/ws/2008/06/identity/claims/groups` unless you rename it. Over 150 groups in SAML, or 200 in an OIDC token, Entra omits the list and Espalier denies the sign-in. |
+| Google Workspace         | Use SAML and map the **Group membership** attribute to the app attribute `groups`. Google does not send a groups claim with OIDC.                                                                                                                                                                                                                                                                                                               |
+| Keycloak                 | Add a **Group Membership** mapper to the client with **Full group path** off. For SAML add a **Group list** attribute mapper named `groups`.                                                                                                                                                                                                                                                                                                    |
+| LDAP or Active Directory | Put [Dex or Keycloak in front](/operate/identity-bridge/) and treat it as an OIDC or SAML provider.                                                                                                                                                                                                                                                                                                                                             |
 
 ## Troubleshoot sign-in
 
 | Message or symptom                                  | Cause and fix                                                                                                                                                                          |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sso_link_required`                                 | The account exists but is not linked. Verify the email domain, or have the person sign in to Orchard first and start from there.                                                       |
+| `sso_link_required`                                 | The account exists but is not linked. Verify the email domain, or have the person sign in to Espalier first and start from there.                                                      |
 | Email not verified, or domain not allowed           | The provider did not assert `email_verified`, or the address is outside **Email domains**.                                                                                             |
 | "none of your groups give access"                   | Group rules exist and none matched. Check the `groupClaim` name and the exact group names. The `sso.login.denied` audit entry says whether no rule matched or the groups were unknown. |
 | SAML fails after a certificate rotation, or by time | Paste the new signing certificate into the connection. Keep provider and server clocks within one minute.                                                                              |
@@ -187,7 +187,7 @@ A vanity address sends visitors at `<subdomain>.<base domain>` to your sign-in p
 1. In **Vanity address**, enter a **Subdomain**.
 2. Select **Save**.
 
-Orchard creates an Ingress and a certificate for the host. If the organization has no working SSO connection, visitors to the address go to the default sign-in page.
+Espalier creates an Ingress and a certificate for the host. If the organization has no working SSO connection, visitors to the address go to the default sign-in page.
 
 ## Set up instance providers
 
@@ -201,10 +201,10 @@ On **Instance admin** > **Sign in**, **Group rules** maps groups from an instanc
 
 Two settings let an instance provider do more. Only a superadmin can change them, and an organization's own provider can never use either one.
 
-- **Let providers create organizations** is off by default. When it is on, **Organizations from groups** lists groups that create an organization. The first time someone in such a group signs in, Orchard creates an organization named after the group, once, and adds an ordinary group rule for it with the role you chose. The organization has no owner until a superadmin names one. A group that later stops matching does not delete the organization. Setting the `IDP_AUTO_CREATE_ORGS` environment variable pins the switch.
-- **Superadmin group** makes people in one group on one instance provider superadmins at sign-in, and takes the role away when they leave the group. When Orchard cannot read the groups, for example during Entra group overage, it does not grant the role, and it removes a role that the group granted, because membership can no longer be proven. It only removes a role that the group granted, never one given by hand, and it never removes the last superadmin. Turning it off or changing it demotes everyone it granted.
+- **Let providers create organizations** is off by default. When it is on, **Organizations from groups** lists groups that create an organization. The first time someone in such a group signs in, Espalier creates an organization named after the group, once, and adds an ordinary group rule for it with the role you chose. The organization has no owner until a superadmin names one. A group that later stops matching does not delete the organization. Setting the `IDP_AUTO_CREATE_ORGS` environment variable pins the switch.
+- **Superadmin group** makes people in one group on one instance provider superadmins at sign-in, and takes the role away when they leave the group. When Espalier cannot read the groups, for example during Entra group overage, it does not grant the role, and it removes a role that the group granted, because membership can no longer be proven. It only removes a role that the group granted, never one given by hand, and it never removes the last superadmin. Turning it off or changing it demotes everyone it granted.
 
-Orchard records `admin.sso.auto_create_orgs_toggled`, `sso.auto_create_rules.updated`, `sso.org.auto_created`, `admin.sso.superadmin_rule_updated`, `sso.superadmin.granted`, and `sso.superadmin.revoked` entries in the [audit log](/teams/audit-logs/).
+Espalier records `admin.sso.auto_create_orgs_toggled`, `sso.auto_create_rules.updated`, `sso.org.auto_created`, `admin.sso.superadmin_rule_updated`, `sso.superadmin.granted`, and `sso.superadmin.revoked` entries in the [audit log](/teams/audit-logs/).
 
 ## Related resources
 

@@ -55,7 +55,7 @@ beforeEach(() => {
     }
     const result = [
       {
-        metric: { pod: 'web-abc12-xyz34', orchard_key: `${HOME_NS}/web`, namespace: HOME_NS },
+        metric: { pod: 'web-abc12-xyz34', espalier_key: `${HOME_NS}/web`, namespace: HOME_NS },
         value: [1, '1'],
         values: [[1, '1']]
       }
@@ -260,7 +260,7 @@ test('cluster peaks and signal presence are cached per cluster, never shared', a
   await home.metrics.getOrgActualVsProvisioned('org-a', 7200);
   const member = services(MEMBER_NS);
   await member.metrics.getOrgActualVsProvisioned('org-b', 7200);
-  const peaks = sent.filter((r) => r.query.includes('orchard_key'));
+  const peaks = sent.filter((r) => r.query.includes('espalier_key'));
   assert.ok(peaks.some((r) => r.filters[0] === HOME_METRICS));
   assert.ok(peaks.some((r) => r.filters[0] === MEMBER_METRICS));
 

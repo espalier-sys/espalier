@@ -7,6 +7,6 @@ func logsCmd() *cobra.Command {
 	c.Use = "logs <deploymentId>"
 	c.GroupID = groupCore
 	c.Short = "Fetch or follow a deployment's logs (shortcut for `deploy logs`)"
-	c.Example = "  orchard logs <deploymentId> -f\n  orchard logs <deploymentId> --build -f"
+	c.Example = "  espalier logs <deploymentId> -f\n  espalier logs <deploymentId> --build -f"
 	return c
 }

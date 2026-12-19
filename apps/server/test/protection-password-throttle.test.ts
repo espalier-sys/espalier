@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 process.env.JWT_SECRET = 'protection-password-throttle-secret';
-process.env.FRONTEND_URL = 'https://orchard.test';
+process.env.FRONTEND_URL = 'https://espalier.test';
 
 // oxlint-disable-next-line import/first
 import { ProtectionController } from '../src/auth/protection.controller';
@@ -144,5 +144,5 @@ test('the per-IP bucket is scoped to one ingress', async () => {
     returnTo: RETURN_TO
   };
   const res = await ctrl.exchangePassword(req('203.0.113.9'), other);
-  assert.match(res.redirectUrl, /__orchard_token=/);
+  assert.match(res.redirectUrl, /__espalier_token=/);
 });

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 )
 
-// Link is the per-directory scope written by `orchard link` into
-// .orchard/project.json next to the code it describes. IDs are what the API
+// Link is the per-directory scope written by `espalier link` into
+// .espalier/project.json next to the code it describes. IDs are what the API
 // wants; slugs are display-only. No token is ever stored here, so the file is
 // safe to share between machines (it is still gitignored by default because
 // teammates may link different projects).
@@ -21,7 +21,7 @@ type Link struct {
 }
 
 const (
-	linkDirName  = ".orchard"
+	linkDirName  = ".espalier"
 	linkFileName = "project.json"
 )
 
@@ -30,7 +30,7 @@ func LinkPath(dir string) string {
 	return filepath.Join(dir, linkDirName, linkFileName)
 }
 
-// FindLink walks up from start looking for .orchard/project.json. The walk
+// FindLink walks up from start looking for .espalier/project.json. The walk
 // stops after the first directory that contains .git (the repo root) so a
 // link outside the current repository is never picked up, and never ascends
 // past the user's home directory or the filesystem root.
@@ -74,7 +74,7 @@ func readLink(dir string) (*Link, bool) {
 	return l, true
 }
 
-// WriteLink writes .orchard/project.json under dir and returns the file path.
+// WriteLink writes .espalier/project.json under dir and returns the file path.
 func WriteLink(dir string, l *Link) (string, error) {
 	d := filepath.Join(dir, linkDirName)
 	if err := os.MkdirAll(d, 0o755); err != nil {
@@ -91,7 +91,7 @@ func WriteLink(dir string, l *Link) (string, error) {
 	return p, nil
 }
 
-// RemoveLink deletes .orchard/project.json under dir, pruning the .orchard
+// RemoveLink deletes .espalier/project.json under dir, pruning the .espalier
 // directory when that leaves it empty.
 func RemoveLink(dir string) error {
 	if err := os.Remove(LinkPath(dir)); err != nil {

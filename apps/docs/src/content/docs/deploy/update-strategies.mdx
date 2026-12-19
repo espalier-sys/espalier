@@ -1,13 +1,13 @@
 ---
 title: Choose an update strategy
-description: Select how Orchard replaces an app's pods during a deploy, and how many pods stay ready when a node drains.
+description: Select how Espalier replaces an app's pods during a deploy, and how many pods stay ready when a node drains.
 sidebar:
   order: 8
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-The update strategy controls how Orchard replaces an app's pods when you deploy a new version, which decides whether visitors see any downtime. Most apps keep the default, **Rolling**. Change it when an app cannot run two versions at the same time, or when you want traffic to move only after every new pod is ready.
+The update strategy controls how Espalier replaces an app's pods when you deploy a new version, which decides whether visitors see any downtime. Most apps keep the default, **Rolling**. Change it when an app cannot run two versions at the same time, or when you want traffic to move only after every new pod is ready.
 
 | Strategy       | CLI value       | Behavior                                               |
 | -------------- | --------------- | ------------------------------------------------------ |
@@ -30,13 +30,13 @@ Apps with [storage](/deploy/storage/) must use **Recreate**. The other strategie
 2. Go to **Settings** > **Deploy behavior**.
 3. In **Updates**, select a **Strategy**.
 
-Orchard saves the change immediately. The new strategy applies to the next deploy.
+Espalier saves the change immediately. The new strategy applies to the next deploy.
 
 </TabItem>
 <TabItem label="CLI">
 
 ```sh
-orchard deploy strategy set <id> --type bluegreen
+espalier deploy strategy set <id> --type bluegreen
 ```
 
 </TabItem>
@@ -50,7 +50,7 @@ orchard deploy strategy set <id> --type bluegreen
 2. Go to **Settings** > **Deploy behavior**.
 3. In **Updates**, set **Keep ready during a drain**.
 
-Orchard saves the change immediately.
+Espalier saves the change immediately.
 
 The setting takes effect when the app has more replicas than the value. If you set the value to 0, a drain can take all pods down at the same time.
 
@@ -58,4 +58,4 @@ The setting takes effect when the app has more replicas than the value. If you s
 
 - [Scale an app and set resources](/deploy/scaling/) - Run more replicas so that a rolling update keeps serving traffic.
 - [Roll back an app](/deploy/rollbacks/) - Return an app to an earlier release.
-- [`orchard deploy strategy` reference](/reference/cli/#deploy) - Every flag of the `orchard deploy strategy` commands.
+- [`espalier deploy strategy` reference](/reference/cli/#deploy) - Every flag of the `espalier deploy strategy` commands.

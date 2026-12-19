@@ -53,7 +53,7 @@ export interface SetupState {
 // own polling still sees the certificate land promptly.
 const CERT_TTL_MS = 10_000;
 
-const DASHBOARD_TLS_SECRET = 'orchard-tls';
+const DASHBOARD_TLS_SECRET = 'espalier-tls';
 
 export interface SetupCertificate {
   state:
@@ -113,7 +113,7 @@ export interface SetupOverview {
 // Shared so the setup step can tell "still the default" from "renamed".
 function orgLabelFor(email: string): string {
   const domain = email.split('@')[1] || '';
-  return domain.split('.')[0] || email.split('@')[0] || 'orchard';
+  return domain.split('.')[0] || email.split('@')[0] || 'espalier';
 }
 
 export function defaultOrgName(email: string): string {
@@ -170,7 +170,7 @@ export class SetupService implements OnModuleInit {
 
     // A claim token is only ever deleted once there is some other way to sign
     // in as the superadmin. Deleting it merely because a superadmin exists is
-    // what made `orchardctl claim` useless for recovery: the link it minted was
+    // what made `espalierctl claim` useless for recovery: the link it minted was
     // wiped by the next boot, and with two replicas that is seconds later.
     // Tying the sweep to the same rule also closes the window on its own, the
     // moment the operator adds a passkey.
@@ -187,7 +187,7 @@ export class SetupService implements OnModuleInit {
       return;
     }
 
-    // Minting is left to `orchardctl claim` once a superadmin exists. Doing it
+    // Minting is left to `espalierctl claim` once a superadmin exists. Doing it
     // here would leave a live superadmin-granting token standing on every
     // instance whose operator simply has not added a passkey yet.
     if (state.superadmins > 0) return;
@@ -214,7 +214,7 @@ export class SetupService implements OnModuleInit {
         '',
         `    ${claimUrl(token)}`,
         '',
-        '  If you lost it, run `orchard-claim` on the server to get a new one.',
+        '  If you lost it, run `espalier-claim` on the server to get a new one.',
         ''
       ].join('\n')
     );
@@ -236,7 +236,7 @@ export class SetupService implements OnModuleInit {
     if (!user) throw new BadRequestException('Unknown user');
 
     // Self-healing rather than only at claim time. Whether an account has an
-    // organization is an invariant the rest of Orchard depends on, and it has
+    // organization is an invariant the rest of Espalier depends on, and it has
     // to hold for accounts that predate the auto-creation, and for the claim
     // path taken while already signed in. Idempotent.
     if (user.isSuperAdmin && user.email) await this.ensureOrganizationFor(user.id, user.email);
@@ -335,7 +335,7 @@ export class SetupService implements OnModuleInit {
         return { state: 'external', host: null, message: null };
       }
       if (installMode === 'public') {
-        const namespace = (process.env.PLATFORM_NAMESPACE || 'orchard').trim();
+        const namespace = (process.env.PLATFORM_NAMESPACE || 'espalier').trim();
         return this.certificateStatus(
           namespace,
           DASHBOARD_TLS_SECRET,
@@ -375,7 +375,7 @@ export class SetupService implements OnModuleInit {
   async skipSetupStep(userId: string, step: string): Promise<SetupState> {
     if (!SKIPPABLE_STEPS.has(step)) {
       // Enforced here rather than only in the UI: the rule is that no skip may
-      // leave Orchard unusable, and a rule that only exists in the client is
+      // leave Espalier unusable, and a rule that only exists in the client is
       // not a rule.
       throw new BadRequestException(`The "${step}" step can't be skipped`);
     }
@@ -395,7 +395,7 @@ export class SetupService implements OnModuleInit {
    * area. Everything here is derived from live config rather than a stored
    * checklist, so it cannot disagree with the instance.
    *
-   * Nothing on this list breaks Orchard when it is missing, which is exactly
+   * Nothing on this list breaks Espalier when it is missing, which is exactly
    * why none of it is in the first-run gate.
    */
   async getChecklist(): Promise<ChecklistItem[]> {
@@ -460,7 +460,7 @@ export class SetupService implements OnModuleInit {
         id: 'ingress-cname',
         title: 'Set the custom domains target',
         detail:
-          'The hostname people point custom domains at. Without it, Orchard skips DNS checks for custom domains.',
+          'The hostname people point custom domains at. Without it, Espalier skips DNS checks for custom domains.',
         done: this.config.isConfigured(INGRESS),
         severity: 'normal',
         href: '/admin/instance'
@@ -577,7 +577,7 @@ export class SetupService implements OnModuleInit {
         title: 'Custom domains target',
         value: cname ?? 'Not set',
         state: cname ? 'configured' : skippedOr('network', 'pending'),
-        detail: cname ? null : "Orchard can't check custom domains until this is set.",
+        detail: cname ? null : "Espalier can't check custom domains until this is set.",
         href: '/admin/instance'
       },
       {
@@ -678,11 +678,11 @@ export class SetupService implements OnModuleInit {
         id: 'mcp',
         title: 'Turn on the MCP endpoint',
         detail: installMode
-          ? "AI agents can't connect to this instance. Run sudo orchardctl mcp enable --apply."
+          ? "AI agents can't connect to this instance. Run sudo espalierctl mcp enable --apply."
           : "AI agents can't connect to this instance. Set mcp.enabled and mcp.ingress.host in your Helm values.",
         done: false,
         severity: 'normal',
-        href: 'https://docs.orchard.hackclub.com/operate/finishing-setup/#turn-the-mcp-endpoint-on-or-off'
+        href: 'https://docs.espalier.systems/operate/finishing-setup/#turn-the-mcp-endpoint-on-or-off'
       });
     }
 
@@ -709,7 +709,7 @@ export class SetupService implements OnModuleInit {
           "More than one person uses this instance, and a container escape reaches every app on it. Install gVisor or Kata before you run code you don't trust.",
         done: false,
         severity: 'warning',
-        href: 'https://docs.orchard.hackclub.com/operate/security/'
+        href: 'https://docs.espalier.systems/operate/security/'
       });
     }
 
@@ -773,7 +773,7 @@ export class SetupService implements OnModuleInit {
     }
     if (SetupService.expired(claim)) {
       throw new BadRequestException(
-        'That setup token expired. Run `orchard-claim` to get a new one.'
+        'That setup token expired. Run `espalier-claim` to get a new one.'
       );
     }
 
@@ -811,7 +811,7 @@ export class SetupService implements OnModuleInit {
    * would let them sign in next time.
    *
    * Possession of the token is the credential, and it is only ever printed to
-   * the server log or handed over by `orchard-claim` on the host itself, so
+   * the server log or handed over by `espalier-claim` on the host itself, so
    * this grants nothing to anyone who didn't already have the box. The
    * single-use delete inside the transaction is what stops it being replayed.
    */
@@ -845,7 +845,7 @@ export class SetupService implements OnModuleInit {
       await tx.user.update({ where: { id: user.id }, data: { isSuperAdmin: true } });
     });
 
-    // Every other thing Orchard can create hangs off an organization, and there
+    // Every other thing Espalier can create hangs off an organization, and there
     // is no self-serve way to make one: the only endpoint is superadmin-only.
     // Leaving the operator to create it themselves is what produced instances
     // with no org, and losing your last org resets setupCompleted, so that
@@ -869,10 +869,10 @@ export class SetupService implements OnModuleInit {
       const label = orgLabelFor(email);
       const name = defaultOrgName(email);
 
-      let slug = formatSlug(label) || 'orchard';
+      let slug = formatSlug(label) || 'espalier';
       for (let attempt = 1; attempt < 50; attempt += 1) {
         if (!(await this.prisma.organization.findUnique({ where: { slug } }))) break;
-        slug = `${formatSlug(label) || 'orchard'}-${attempt}`;
+        slug = `${formatSlug(label) || 'espalier'}-${attempt}`;
       }
 
       await this.admin.createOrganization({ name, slug, primaryOwnerEmail: email }, userId, {

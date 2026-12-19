@@ -127,7 +127,7 @@ function existingNamespaceService(opts: {
   return { service: service as K8sNamespaceService, calls };
 }
 
-test('a namespace Orchard did not create is refused and left alone', async () => {
+test('a namespace Espalier did not create is refused and left alone', async () => {
   const { service, calls } = existingNamespaceService({ existing: { labels: {} } });
   await assert.rejects(
     () => service.createNamespace('acme-web', undefined, {}, { environmentId: 'env-1' }),
@@ -139,7 +139,7 @@ test('a namespace Orchard did not create is refused and left alone', async () =>
 test('a managed namespace stamped for another environment is refused', async () => {
   const { service, calls } = existingNamespaceService({
     existing: {
-      labels: { 'orchard.my/managed': 'true' },
+      labels: { 'espalier.my/managed': 'true' },
       annotations: { [NAMESPACE_ENVIRONMENT_ANNOTATION]: 'env-other' }
     }
   });
@@ -152,7 +152,7 @@ test('a managed namespace stamped for another environment is refused', async () 
 
 test('a member namespace without the environment stamp is refused', async () => {
   const { service } = existingNamespaceService({
-    existing: { labels: { 'orchard.my/managed': 'true' } },
+    existing: { labels: { 'espalier.my/managed': 'true' } },
     envs: { 'acme-web': { id: 'env-1', clusterId: 'fra' } },
     members: { fra: true }
   });
@@ -165,7 +165,7 @@ test('a member namespace without the environment stamp is refused', async () => 
 test('our own stamped namespace is accepted', async () => {
   const { service, calls } = existingNamespaceService({
     existing: {
-      labels: { 'orchard.my/managed': 'true' },
+      labels: { 'espalier.my/managed': 'true' },
       annotations: { [NAMESPACE_ENVIRONMENT_ANNOTATION]: 'env-1' }
     },
     envs: { 'acme-web': { id: 'env-1', clusterId: 'fra' } },
@@ -184,7 +184,7 @@ test('our own stamped namespace is accepted', async () => {
 
 test('a legacy home namespace recorded for this environment is accepted and stamped', async () => {
   const { service, calls } = existingNamespaceService({
-    existing: { labels: { 'orchard.my/managed': 'true' } },
+    existing: { labels: { 'espalier.my/managed': 'true' } },
     envs: { 'acme-web': { id: 'env-1', clusterId: 'home' } }
   });
   const result = await service.createNamespace('acme-web');

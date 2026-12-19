@@ -1,11 +1,11 @@
 THIRD-PARTY NOTICES
 
-This file covers the Orchard CLI.
+This file covers the Espalier CLI.
 
-Orchard is free software under the GNU Affero General Public License v3.0.
-Its source code and license live at https://github.com/hackclub/orchard.
+Espalier is free software under the GNU Affero General Public License v3.0.
+Its source code and license live at https://github.com/espalier-sys/espalier.
 
-Orchard includes the open-source software listed below. Each entry names
+Espalier includes the open-source software listed below. Each entry names
 where its source code lives, its copyright notices, and the license text it
 came with. Many packages share a license word for word apart from the
 copyright line, so each license body is printed in full once and later
@@ -929,9 +929,9 @@ Copyright (c) 2016 Anmol Sethi
 The rest of LICENSE is word for word the text printed under github.com/mattn/go-localereader v0.0.1.
 
 ================================================================================
-Go standard library 1.26.11
+Go standard library 1.27.5
 Project: https://go.dev
-Source for this version: https://go.dev/dl/go1.26.11.src.tar.gz
+Source for this version: https://go.dev/dl/go1.27.5.src.tar.gz
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
@@ -969,7 +969,7 @@ Source for this version: https://proxy.golang.org/golang.org/x/sync/@v/v0.24.0.z
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.
 
 ================================================================================
 golang.org/x/sys v0.49.0
@@ -978,7 +978,7 @@ Source for this version: https://proxy.golang.org/golang.org/x/sys/@v/v0.49.0.zi
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.
 
 ================================================================================
 golang.org/x/term v0.47.0
@@ -987,7 +987,7 @@ Source for this version: https://proxy.golang.org/golang.org/x/term/@v/v0.47.0.z
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.
 
 ================================================================================
 golang.org/x/text v0.43.0
@@ -996,4 +996,4 @@ Source for this version: https://proxy.golang.org/golang.org/x/text/@v/v0.43.0.z
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.

@@ -96,9 +96,9 @@ const cronJob = (spec: any, applied: Row | null, over: any = {}) =>
     metadata: {
       name: NAME,
       namespace: 'acme',
-      labels: { 'orchard/job-id': JOB_ID },
+      labels: { 'espalier/job-id': JOB_ID },
       annotations: applied
-        ? { 'orchard/applied-schedule': appliedScheduleAnnotation(jobScheduleState(applied)) }
+        ? { 'espalier/applied-schedule': appliedScheduleAnnotation(jobScheduleState(applied)) }
         : {},
       ...over
     },
@@ -131,7 +131,7 @@ test('time zone and concurrency policy are adopted too', async () => {
   assert.equal(state.row!.concurrencyPolicy, 'allow');
 });
 
-test('a cronjob that matches what orchard wrote changes nothing', async () => {
+test('a cronjob that matches what espalier wrote changes nothing', async () => {
   const row = baseRow();
   const { consumer, state, audits } = build({ row });
   await consumer.onEvent('update', cronJob({ schedule: '0 * * * *' }, row));
@@ -139,7 +139,7 @@ test('a cronjob that matches what orchard wrote changes nothing', async () => {
   assert.equal(audits.length, 0);
 });
 
-test('a change saved in orchard and not pushed yet is not undone by the old cronjob', async () => {
+test('a change saved in espalier and not pushed yet is not undone by the old cronjob', async () => {
   const pushed = baseRow();
   const row = baseRow({ scheduleCron: '30 * * * *', enabled: false });
   const { consumer, state, audits } = build({ row });
@@ -149,7 +149,7 @@ test('a change saved in orchard and not pushed yet is not undone by the old cron
   assert.equal(audits.length, 0);
 });
 
-test('values orchard cannot represent stay in the cluster and are not adopted', async () => {
+test('values espalier cannot represent stay in the cluster and are not adopted', async () => {
   const row = baseRow();
   const { consumer, state, audits } = build({ row });
   await consumer.onEvent(
@@ -164,7 +164,7 @@ test('values orchard cannot represent stay in the cluster and are not adopted', 
   assert.equal(state.row!.scheduleCron, '0 * * * *');
 });
 
-test('adoption waits while orchard is writing the cronjob', async () => {
+test('adoption waits while espalier is writing the cronjob', async () => {
   const row = baseRow();
   const { consumer, state } = build({ row, syncing: true });
   await assert.rejects(
@@ -174,7 +174,7 @@ test('adoption waits while orchard is writing the cronjob', async () => {
   assert.equal(state.row!.scheduleCron, '0 * * * *');
 });
 
-test('a job edited in orchard mid-adoption wins and the adoption retries', async () => {
+test('a job edited in espalier mid-adoption wins and the adoption retries', async () => {
   const row = baseRow();
   const { consumer, state, audits } = build({ row, raceWith: { enabled: false } });
   await assert.rejects(
@@ -185,7 +185,7 @@ test('a job edited in orchard mid-adoption wins and the adoption retries', async
   assert.equal(audits.length, 0);
 });
 
-test('a cronjob orchard has not stamped yet is left for the sweep to stamp', async () => {
+test('a cronjob espalier has not stamped yet is left for the sweep to stamp', async () => {
   const row = baseRow();
   const { consumer, state } = build({ row });
   await consumer.onEvent('update', cronJob({ schedule: '*/5 * * * *' }, null));
@@ -202,7 +202,7 @@ test('copies, foreign namespaces and unknown jobs are ignored', async () => {
   );
   await consumer.onEvent(
     'update',
-    cronJob({ schedule: '*/5 * * * *' }, row, { labels: { 'orchard/job-id': 'nope' } })
+    cronJob({ schedule: '*/5 * * * *' }, row, { labels: { 'espalier/job-id': 'nope' } })
   );
   assert.equal(state.row!.scheduleCron, '0 * * * *');
 
@@ -252,7 +252,7 @@ test('a deleted namespace is left to the namespace consumer', async () => {
   assert.equal(state.row!.enabled, true);
 });
 
-test('a cronjob orchard removed itself, or of a disabled job, changes nothing', async () => {
+test('a cronjob espalier removed itself, or of a disabled job, changes nothing', async () => {
   const unlinked = build({ row: baseRow({ cronJobName: null }) });
   assert.equal(await deleteEvent(unlinked.consumer, cronJob({}, baseRow())), 'done');
   assert.equal(await deleteEvent(unlinked.consumer, cronJob({}, baseRow())), 'done');
@@ -286,7 +286,7 @@ test('many deletes in a short window trip the breaker', async () => {
     (single.consumer as any).removals = removals;
     const obj = cronJob({}, row, {
       name: `ojob-1234abc${i}`,
-      labels: { 'orchard/job-id': id }
+      labels: { 'espalier/job-id': id }
     });
     await deleteEvent(single.consumer, obj);
     outcomes.push(await deleteEvent(single.consumer, obj));

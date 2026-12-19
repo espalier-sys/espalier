@@ -1,6 +1,6 @@
 import { registryAuth, type RegistryAuths } from '../docker/registry-pull-auth';
 
-export const REGISTRY_PULL_SECRET_NAME = 'orchard-registry-creds';
+export const REGISTRY_PULL_SECRET_NAME = 'espalier-registry-creds';
 
 const DOCKER_HUB_ALIASES = new Set([
   'docker.io',

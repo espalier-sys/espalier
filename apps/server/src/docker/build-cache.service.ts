@@ -193,14 +193,14 @@ export class BuildCacheService implements OnModuleInit, OnModuleDestroy {
         name,
         namespace: BUILDER_NAMESPACE,
         labels: {
-          'app.kubernetes.io/managed-by': 'orchard',
-          'orchard.my/build-cache-task': op
+          'app.kubernetes.io/managed-by': 'espalier',
+          'espalier.my/build-cache-task': op
         }
       },
       spec: {
         restartPolicy: 'Never',
         automountServiceAccountToken: false,
-        tolerations: [{ key: 'orchard-builder', operator: 'Exists', effect: 'NoSchedule' }],
+        tolerations: [{ key: 'espalier-builder', operator: 'Exists', effect: 'NoSchedule' }],
         containers: [
           {
             name: 'task',

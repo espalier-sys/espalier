@@ -21,14 +21,14 @@ pluggable sandbox runners (Kubernetes and Vercel), the apply-queue and engine
 pipeline it shares with deployments, terminals, the multiplayer live gateway,
 previews and integrations.
 
-## Orchard Engine
+## Espalier Engine
 
 Kubernetes is the source of truth. The engine (`apps/server/src/engine`) keeps a
-Postgres copy of every object Orchard manages (`k8s_objects`) and hands each
+Postgres copy of every object Espalier manages (`k8s_objects`) and hands each
 change to a consumer, which adopts what someone changed with `kubectl` into
-Orchard's own rows instead of reverting it. Security objects (default-deny
+Espalier's own rows instead of reverting it. Security objects (default-deny
 network policies, Cilium auth, the disk write-guard) are the one exception: the
-`guard` shard puts Orchard's version back and audits it.
+`guard` shard puts Espalier's version back and audits it.
 
 - **`engine/core`** is the standalone part: the list-then-watch informer,
   tombstoned deletes, lease election, health. It imports nothing from the server
@@ -36,16 +36,16 @@ network policies, Cilium auth, the disk write-guard) are the one exception: the
   through the `EngineStore` interface (`engine/prisma-store.ts` is the Postgres
   one). It stays under `apps/server` so release-please and the server image
   ship it with the server.
-- **`engine/consumers`** are Orchard-specific: one per kind, wired up in
+- **`engine/consumers`** are Espalier-specific: one per kind, wired up in
   `engine/shards.ts`. Grafts add shards through the kube door
   (`registerEngineShard`).
 - **Nothing is ever removed on an error.** Only a live read answering 404 means
   an object is gone; anything else means "unknown" and the consumer throws so the
-  engine retries. Removals that destroy Orchard state are confirmed twice, 90s
+  engine retries. Removals that destroy Espalier state are confirmed twice, 90s
   apart, and capped by a breaker.
-- **Adoption never echoes Orchard's own writes.** Consumers defer while a build
-  or a queued apply is in flight, and fields Orchard derives itself (env,
-  CronJob schedules, `shared_buffers`) carry an annotation recording what Orchard
+- **Adoption never echoes Espalier's own writes.** Consumers defer while a build
+  or a queued apply is in flight, and fields Espalier derives itself (env,
+  CronJob schedules, `shared_buffers`) carry an annotation recording what Espalier
   last wrote, so only a value that differs from it counts as an outside edit.
 
 ## Multiple clusters
@@ -54,7 +54,7 @@ One instance can run tenants on more than one Kubernetes cluster, hub and
 spoke. The home cluster (`home`) keeps the control plane: the server, its
 database and Redis, leases, builders, the registry, scans, metrics and log
 storage, and the backup proxy. Member clusters run tenant namespaces only, and
-the server reaches their API servers with a kubeconfig the `orchard-member`
+the server reaches their API servers with a kubeconfig the `espalier-member`
 chart prints. An organization lives on one cluster (`Organization.clusterId`),
 and each environment records the cluster its namespace is on
 (`Environment.clusterId`). `ClusterRegistryService` resolves a namespace to its
@@ -73,7 +73,7 @@ duplicates types and they drift.
 1. Create `packages/contracts`; move the request/response/event types there.
 2. Migrate `apps/server` and `apps/frontend` to import from it.
 3. Extracting a module → `apps/<service>` is then mechanical — it still imports
-   `@orchard/contracts`.
+   `@espalier/contracts`.
 
 **Suggested first cuts** (by blast radius / scaling profile, not alphabetically):
 

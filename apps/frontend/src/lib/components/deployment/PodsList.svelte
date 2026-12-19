@@ -283,7 +283,7 @@
 		disabled={scaling}
 		onchange={queueScale}
 	/>
-	{#if __ORCHARD_MOCK__}
+	{#if __ESPALIER_MOCK__}
 		<PodSimulator {deploymentId} {podLabel} onchange={onSimulated} />
 	{/if}
 {/snippet}

@@ -33,8 +33,8 @@ test('SCIM_BASE_URL wins and ignores request headers', () => {
 });
 
 test('falls back to FRONTEND_URL, never Host or forwarded headers', () => {
-  const url = baseUrl({ FRONTEND_URL: 'https://orchard.example.com/' });
-  assert.equal(url, 'https://orchard.example.com/apiv1/scim/v2');
+  const url = baseUrl({ FRONTEND_URL: 'https://espalier.example.com/' });
+  assert.equal(url, 'https://espalier.example.com/apiv1/scim/v2');
   assert.ok(!url.includes('evil'));
 });
 

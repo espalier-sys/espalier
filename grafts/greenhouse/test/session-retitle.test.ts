@@ -51,7 +51,7 @@ test('a prompt sent from the resolved worktree path still finds its session', as
   await h.svc.titleFromPrompt({
     sandbox,
     chatId: 'ses_abc',
-    directory: '/mnt/orchard-drive/home/.worktrees/homey/stowe-be9ba1',
+    directory: '/mnt/espalier-drive/home/.worktrees/homey/stowe-be9ba1',
     text: 'add a dark mode toggle'
   });
   assert.deepEqual(where.OR.at(-1), { repo: 'homey', slug: 'stowe-be9ba1' });

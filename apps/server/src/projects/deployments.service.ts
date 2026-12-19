@@ -165,7 +165,7 @@ import { clusterPublicIp, publicIpForNamespace } from '../kubernetes/public-addr
 
 const ROLLBACK_GATE_TIMEOUT_MS = 90_000;
 
-// Ceiling on the disruption budget. Nothing in Orchard scales anywhere near
+// Ceiling on the disruption budget. Nothing in Espalier scales anywhere near
 // this, and it keeps a fat-fingered value from being stored as a number the
 // replica count can never satisfy.
 const MAX_PDB_MIN_AVAILABLE = 100;
@@ -1040,7 +1040,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
     const podName = workerId.replace(/-\d+$/, '');
     if (!podName || podName === workerId) return null;
     const namespace =
-      process.env.ORCHARD_SERVER_NAMESPACE || process.env.POD_NAMESPACE || 'orchard';
+      process.env.ESPALIER_SERVER_NAMESPACE || process.env.POD_NAMESPACE || 'espalier';
     try {
       await this.k8sWorkload.getPod(podName, namespace);
       return true;
@@ -1092,7 +1092,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       } else {
         await this.markBuildFailed(
           deployment.id,
-          "The build succeeded, but Orchard couldn't find the app in Kubernetes. Redeploy it.",
+          "The build succeeded, but Espalier couldn't find the app in Kubernetes. Redeploy it.",
           'k8s_missing'
         );
       }
@@ -1191,7 +1191,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
           output: {
             title: ok ? 'Deployment Successful' : 'Deployment Failed',
             summary: detail,
-            text: logUrl ? `[View the full build log in Orchard](${logUrl})` : undefined
+            text: logUrl ? `[View the full build log in Espalier](${logUrl})` : undefined
           }
         }
       );
@@ -5213,7 +5213,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
             repoInfo.owner,
             repoInfo.repo,
             {
-              name: 'Orchard Deployment',
+              name: 'Espalier Deployment',
               headSha: commitSha,
               status: 'in_progress',
               detailsUrl: logUrl,
@@ -5473,7 +5473,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       if (deployment.autoDeployEnabled && hookPresent === false) {
         message = `${deployment.gitConnection.name} has no webhook for this app yet. Turn auto-deploy off and on to add it, or add it by hand.`;
       } else if (deployment.autoDeployEnabled && !canRegister) {
-        message = `Add the webhook on ${hostOf(deployment.gitConnection.baseUrl)} by hand; pushes can't reach Orchard until it exists.`;
+        message = `Add the webhook on ${hostOf(deployment.gitConnection.baseUrl)} by hand; pushes can't reach Espalier until it exists.`;
       }
       return {
         enabled: deployment.autoDeployEnabled,
@@ -5535,10 +5535,10 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         : null;
       message = repoInfo
         ? this.githubService.autoDeployUnavailableMessage(repoInfo.owner, repoInfo.repo)
-        : "The GitHub App isn't installed on this repository, so pushes can't reach Orchard.";
+        : "The GitHub App isn't installed on this repository, so pushes can't reach Espalier.";
     } else if (deployment.autoDeployEnabled && !linked) {
       message =
-        "This app isn't linked to a GitHub App installation, so Orchard drops pushes. " +
+        "This app isn't linked to a GitHub App installation, so Espalier drops pushes. " +
         'Turn auto-deploy off and on to link it.';
     }
 
@@ -8028,7 +8028,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Record-only creation for "orchard up": the deployment exists (name, build
+   * Record-only creation for "espalier up": the deployment exists (name, build
    * config, env, service/port rows) but nothing builds until a context tarball
    * is uploaded. Gated on the private build-context bucket being configured.
    */
@@ -8181,7 +8181,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
         startCommand: data.startCommand?.trim() || null,
         outputDirectory: data.outputDirectory?.trim() || null,
         createdBy: user.id,
-        buildLogs: `[INFO] Created local deployment ${name}; waiting for a build context upload (orchard up)\n`,
+        buildLogs: `[INFO] Created local deployment ${name}; waiting for a build context upload (espalier up)\n`,
         cpuRequestMilli: data.cpuRequestMilli ?? null,
         memoryRequestBytes: data.memoryRequestBytes != null ? BigInt(data.memoryRequestBytes) : null
       }
@@ -8491,7 +8491,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * Read the repo's `HEALTHCHECK`, if it has one, so the probes follow the
-   * Dockerfile instead of a second copy of the same intent kept in Orchard.
+   * Dockerfile instead of a second copy of the same intent kept in Espalier.
    *
    * Re-read on every build rather than once at create time: the instruction
    * lives in the repo, so adding, changing or deleting it is a commit, and the
@@ -8650,7 +8650,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
   ) {
     console.log(`[Projects] Starting buildAndDeployAsync for deployment ${deploymentId}`);
 
-    // One Datadog APM trace per build (service: orchard-builds): duration,
+    // One Datadog APM trace per build (service: espalier-builds): duration,
     // start time, outcome, and user-vs-system failure classification.
     const buildTrace = startBuildTrace({
       deploymentId,
@@ -8671,7 +8671,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       console.warn(`[Projects] Failed to cancel existing build jobs:`, error);
     }
 
-    // Build logs never leave Orchard: check run output only carries the
+    // Build logs never leave Espalier: check run output only carries the
     // current step and a link. On public repos the check output is visible
     // to everyone, and build logs can leak submodule URLs, file listings,
     // and whatever the build prints.
@@ -8709,8 +8709,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
                 title: stepLabel,
                 summary: `Deploying \`${data.name}\` from commit \`${data.commitSha?.substring(0, 7) || 'unknown'}\``,
                 text: data.checkLogUrl
-                  ? `[View the full build log in Orchard](${data.checkLogUrl})`
-                  : 'Open the app in Orchard to see the full build log.'
+                  ? `[View the full build log in Espalier](${data.checkLogUrl})`
+                  : 'Open the app in Espalier to see the full build log.'
               }
             }
           );
@@ -8756,7 +8756,7 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       // Read before the deploy step, which resolves the probes from the
       // deployment row: an edited HEALTHCHECK lands with the build that
       // carries it, not one build late. A Railpack build has no Dockerfile at
-      // all and a local-context build ships one Orchard never sees, so either
+      // all and a local-context build ships one Espalier never sees, so either
       // way anything read from an earlier build is dropped rather than left
       // probing an image that never had the command.
       const readsDockerfile = data.buildType !== 'railpack' && !data.localContextKey;
@@ -9373,8 +9373,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
                   ? `\`${data.name}\` is live at [${environmentUrl}](${environmentUrl}).`
                   : `\`${data.name}\` deployed successfully.`,
                 text: data.checkLogUrl
-                  ? `[View the full build log in Orchard](${data.checkLogUrl})`
-                  : 'Open the app in Orchard to see the full build log.'
+                  ? `[View the full build log in Espalier](${data.checkLogUrl})`
+                  : 'Open the app in Espalier to see the full build log.'
               }
             }
           );
@@ -9573,8 +9573,8 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
                 title: 'Deployment Failed',
                 summary: `❌ Failed to deploy \`${data.name}\`: ${error.message?.substring(0, 200) || 'Unknown error'}`,
                 text: data.checkLogUrl
-                  ? `[View the full build log in Orchard](${data.checkLogUrl})`
-                  : 'Open the app in Orchard to see the full build log.'
+                  ? `[View the full build log in Espalier](${data.checkLogUrl})`
+                  : 'Open the app in Espalier to see the full build log.'
               }
             }
           );

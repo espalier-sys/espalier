@@ -29,12 +29,12 @@ export const AVATAR_OPTIONS = { background: 'square' } as const;
  * falling back to whatever is available when a caller only has a partial user.
  */
 export function avatarSeed(user: AvatarUser | null | undefined): string {
-	return user?.id || user?.username || user?.email || 'orchard';
+	return user?.id || user?.username || user?.email || 'espalier';
 }
 
 /** The blobatar assigned to `seed`, as a `data:` URI. */
 export function defaultAvatar(seed: string | null | undefined): string {
-	return blobatarUri(seed || 'orchard', AVATAR_OPTIONS);
+	return blobatarUri(seed || 'espalier', AVATAR_OPTIONS);
 }
 
 /**

@@ -1,26 +1,26 @@
 ---
 title: Deploy your first app
-description: Deploy a GitHub repository to Orchard, get an HTTPS URL, and connect a managed Postgres database.
+description: Deploy a GitHub repository to Espalier, get an HTTPS URL, and connect a managed Postgres database.
 sidebar:
   order: 3
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-This guide takes a GitHub repository from code to a running app on your Orchard instance. You connect GitHub, deploy the repository, create a Postgres database, and connect the database to the app. At the end, your app runs on an HTTPS URL and reads its database connection string from a variable.
+This guide takes a GitHub repository from code to a running app on your Espalier instance. You connect GitHub, deploy the repository, create a Postgres database, and connect the database to the app. At the end, your app runs on an HTTPS URL and reads its database connection string from a variable.
 
-You can follow each step in the dashboard or with the `orchard` CLI.
+You can follow each step in the dashboard or with the `espalier` CLI.
 
 ## Prerequisites
 
-- A running Orchard instance that you can sign in to. To set one up, refer to [Install](/start/install/).
-- A GitHub repository that contains a Dockerfile, or an app that Orchard can detect and build without one.
+- A running Espalier instance that you can sign in to. To set one up, refer to [Install](/start/install/).
+- A GitHub repository that contains a Dockerfile, or an app that Espalier can detect and build without one.
 - For private repositories, a GitHub App on the instance. To create one, refer to [Connect a GitHub App](/operate/finishing-setup/#connect-a-github-app).
-- For the CLI steps, the `orchard` CLI. To install it, refer to [Use the CLI](/cli/).
+- For the CLI steps, the `espalier` CLI. To install it, refer to [Use the CLI](/cli/).
 
 ## 1. Connect GitHub
 
-Orchard needs access to your GitHub account to list your repositories and to deploy again on each push. For a public repository, you can skip this step.
+Espalier needs access to your GitHub account to list your repositories and to deploy again on each push. For a public repository, you can skip this step.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -38,19 +38,19 @@ Orchard needs access to your GitHub account to list your repositories and to dep
 1. Sign in to your instance:
 
    ```sh
-   orchard auth login --api-url https://orchard.example.com
+   espalier auth login --api-url https://espalier.example.com
    ```
 
 2. Link your GitHub account:
 
    ```sh
-   orchard github link --open
+   espalier github link --open
    ```
 
 3. Install the GitHub App on the account that owns your repository:
 
    ```sh
-   orchard github install --open
+   espalier github install --open
    ```
 
 </TabItem>
@@ -58,7 +58,7 @@ Orchard needs access to your GitHub account to list your repositories and to dep
 
 ## 2. Deploy the app
 
-Orchard clones the repository, builds an image on your cluster, and starts the app.
+Espalier clones the repository, builds an image on your cluster, and starts the app.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -70,27 +70,27 @@ Orchard clones the repository, builds an image on your cluster, and starts the a
 5. In **Branch**, select a branch.
 6. In **Name**, enter a name for the app.
 7. In **Networking**, confirm that the port matches the port your app listens on.
-8. In **Reach**, select **Public link** for a URL that anyone can open. The default, **Private link**, requires people to sign in to Orchard.
+8. In **Reach**, select **Public link** for a URL that anyone can open. The default, **Private link**, requires people to sign in to Espalier.
 9. Select **Deploy**.
 
-Orchard opens a progress page with these steps: **Starting the builder**, **Cloning the repo**, **Building the image**, **Pushing the image**, and **Rolling out**. The build logs stream on the same page.
+Espalier opens a progress page with these steps: **Starting the builder**, **Cloning the repo**, **Building the image**, **Pushing the image**, and **Rolling out**. The build logs stream on the same page.
 
 </TabItem>
 <TabItem label="CLI">
 
-1. In your project directory, link the directory to an Orchard project:
+1. In your project directory, link the directory to an Espalier project:
 
    ```sh
-   orchard link
+   espalier link
    ```
 
 2. Create the app and wait for the first build:
 
    ```sh
-   orchard deploy create --github owner/repo#main --name web --port 3000 --wait
+   espalier deploy create --github owner/repo#main --name web --port 3000 --wait
    ```
 
-The CLI generates a URL that requires people to sign in to Orchard. To make the URL public, refer to [Protect an app](/deploy/protection/).
+The CLI generates a URL that requires people to sign in to Espalier. To make the URL public, refer to [Protect an app](/deploy/protection/).
 
 </TabItem>
 </Tabs>
@@ -116,7 +116,7 @@ A managed database is a Postgres instance with its own backups. It has its own l
 <TabItem label="CLI">
 
 ```sh
-orchard db create --name appdb --wait
+espalier db create --name appdb --wait
 ```
 
 </TabItem>
@@ -140,7 +140,7 @@ Connect the database with [a reference](/deploy/connect-resources/) instead of a
 <TabItem label="CLI">
 
 ```sh
-orchard deploy bindings add <app-id> --database appdb
+espalier deploy bindings add <app-id> --database appdb
 ```
 
 This command adds `DATABASE_URL` to the app.
@@ -148,7 +148,7 @@ This command adds `DATABASE_URL` to the app.
 </TabItem>
 </Tabs>
 
-Orchard restarts the app with the new variable.
+Espalier restarts the app with the new variable.
 
 ## Next steps
 
@@ -158,5 +158,5 @@ At this point, your app runs on an HTTPS URL with a Postgres database behind it.
 
 - [Set variables](/run/environments/) - Set variables for one app, or share them across an environment.
 - [Roll back an app](/deploy/rollbacks/) - Go back to an earlier build, and restore bound databases with it.
-- [Deploy from your terminal](/deploy/deploy-from-terminal/) - Deploy a local folder with `orchard up`, without a repository.
+- [Deploy from your terminal](/deploy/deploy-from-terminal/) - Deploy a local folder with `espalier up`, without a repository.
 - [Read logs and open a shell](/run/logs/) - Search the logs of an app and open a shell in a running container.

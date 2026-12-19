@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // orgTestServer points client() at an httptest server and neutralizes any
@@ -22,9 +22,9 @@ func orgTestServer(t *testing.T, handler http.Handler) *httptest.Server {
 	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_ORG", "")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_ORG", "")
 	prevOrg, prevYes := orgFlag, yesFlag
 	orgFlag, yesFlag = "", false
 	t.Cleanup(func() { orgFlag, yesFlag = prevOrg, prevYes })
@@ -107,7 +107,7 @@ func TestOrgGetUsesScope(t *testing.T) {
 		io.WriteString(w, `{"id":"o1","slug":"hq","name":"HQ"}`)
 	})
 	orgTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "o1")
+	t.Setenv("ESPALIER_ORG", "o1")
 	if err := runOrg(t, "get"); err != nil {
 		t.Fatalf("org get (scoped): %v", err)
 	}
@@ -255,7 +255,7 @@ func TestOrgBackupSettingsGet(t *testing.T) {
 		io.WriteString(w, `{"endpoint":"https://x.r2.cloudflarestorage.com","bucket":"b","region":"auto","accessKeyConfigured":true,"accessKeyLast4":"1234","secretKeyConfigured":true,"databasePublicIp":null}`)
 	})
 	orgTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	if err := runOrg(t, "backup-settings", "get"); err != nil {
 		t.Fatalf("org backup-settings get: %v", err)
@@ -276,7 +276,7 @@ func TestOrgBackupSettingsSet(t *testing.T) {
 		io.WriteString(w, `{}`)
 	})
 	orgTestServer(t, mux)
-	t.Setenv("ORCHARD_ORG", "hq")
+	t.Setenv("ESPALIER_ORG", "hq")
 
 	err := runOrg(t, "backup-settings", "set",
 		"--endpoint", "https://x.r2.cloudflarestorage.com",

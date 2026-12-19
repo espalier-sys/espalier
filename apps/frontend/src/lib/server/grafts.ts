@@ -16,7 +16,7 @@ type Manifest = {
 let cache: { at: number; entries: GraftUiEntry[]; dirs: Map<string, string> } | null = null;
 
 export function graftsDir(): string {
-	return resolve(env.ORCHARD_GRAFTS_DIR ?? '/app/grafts');
+	return resolve(env.ESPALIER_GRAFTS_DIR ?? '/app/grafts');
 }
 
 function walk(root: string, dir = root, out: string[] = []): string[] {
@@ -96,7 +96,7 @@ function scan(): { entries: GraftUiEntry[]; dirs: Map<string, string> } {
 }
 
 export function loadGraftRegistry(): GraftUiEntry[] {
-	const ttl = env.ORCHARD_GRAFTS_DEV === '1' ? 2000 : Infinity;
+	const ttl = env.ESPALIER_GRAFTS_DEV === '1' ? 2000 : Infinity;
 	if (!cache || Date.now() - cache.at > ttl) cache = { at: Date.now(), ...scan() };
 	return cache.entries;
 }

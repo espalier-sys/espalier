@@ -24,7 +24,7 @@ export type AttachReason = 'new' | 'resumed' | 'expired' | 'moved' | 'denied';
 export const replicaId = hostname();
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const KEY_PREFIX = 'orchard:exec:sess:';
+const KEY_PREFIX = 'espalier:exec:sess:';
 
 export interface SizedOutput extends PassThrough {
   columns: number;

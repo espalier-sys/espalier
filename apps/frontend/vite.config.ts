@@ -13,14 +13,15 @@ function uiVersion(): string {
 	}
 }
 
-const mock = process.env.ORCHARD_MOCK === '1' ? [(await import('./mock/plugin.ts')).mockApi()] : [];
+const mock =
+	process.env.ESPALIER_MOCK === '1' ? [(await import('./mock/plugin.ts')).mockApi()] : [];
 
 export default defineConfig({
 	plugins: [...mock, tailwindcss(), sveltekit()],
 	define: {
 		__APP_VERSION__: JSON.stringify(pkg.version),
 		__UI_VERSION__: JSON.stringify(uiVersion()),
-		__ORCHARD_MOCK__: JSON.stringify(mock.length > 0)
+		__ESPALIER_MOCK__: JSON.stringify(mock.length > 0)
 	},
 	server: {
 		port: 3000,

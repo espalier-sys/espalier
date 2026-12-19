@@ -44,7 +44,7 @@ export class ApplyExecutorService {
   ): Promise<k8s.KubernetesObject> {
     const kc = this.registry.require(await this.clusterFor(manifest, clusterId));
     const api = k8s.KubernetesObjectApi.makeApiClient(kc);
-    const res = await api.patch(manifest, undefined, undefined, 'orchard', true, {
+    const res = await api.patch(manifest, undefined, undefined, 'espalier', true, {
       headers: { 'content-type': k8s.PatchUtils.PATCH_FORMAT_APPLY_YAML }
     });
     return res.body;

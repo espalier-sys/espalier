@@ -4,10 +4,10 @@ import (
 	"context"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
-// logoArt is the Orchard mark (apple + leaf).
+// logoArt is the Espalier mark (apple + leaf).
 const logoArt = `████████████████████
 ████████▓▒░░▒▓██████
 ██████▒   ░░  ░▓▓▓██
@@ -72,12 +72,12 @@ func (s *splashScreen) View() string {
 	logoStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color(colLogo))
 	logo := logoStyle.Render(logoArt)
 
-	title := stTitle.Render("Welcome to ") + stAccent.Render("Orchard")
+	title := stTitle.Render("Welcome to ") + stAccent.Render("Espalier")
 	subtitle := stMuted.Render("deploy, configure and monitor from your terminal")
 
 	greet := stMuted.Render("checking session…")
 	if s.err != nil {
-		greet = stRed.Render("not signed in · run `orchard auth login`")
+		greet = stRed.Render("not signed in · run `espalier auth login`")
 	} else if s.email != "" {
 		greet = stGreen.Render("● ") + stMuted.Render("signed in as ") + stInputOn.Render(s.email)
 	}

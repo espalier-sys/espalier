@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
 )
 
 type dbRecorded struct {

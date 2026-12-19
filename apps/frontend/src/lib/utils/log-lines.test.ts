@@ -48,7 +48,7 @@ test('build logs become one stream with the step as the source', () => {
 	].join('\n');
 	const lines = buildLogLines(raw);
 	assert.equal(lines.length, 5);
-	assert.equal(lines[0].source, 'Orchard');
+	assert.equal(lines[0].source, 'Espalier');
 	assert.equal(lines[1].source, '[builder 2/4] RUN pnpm install --frozen-lockfile');
 	assert.equal(lines[2].source, lines[1].source);
 	assert.equal(lines[3].level, 'error');

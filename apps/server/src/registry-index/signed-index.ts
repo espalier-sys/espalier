@@ -16,7 +16,7 @@ export type VerifiedRegistryIndex = {
   warnings: string[];
 };
 
-export const REGISTRY_SIGNATURE_ENV = 'ORCHARD_REGISTRY_SIGNATURE';
+export const REGISTRY_SIGNATURE_ENV = 'ESPALIER_REGISTRY_SIGNATURE';
 
 export class MissingRegistryObject extends Error {}
 
@@ -81,7 +81,7 @@ export function verifyRegistryIndex(input: {
     };
   }
   if (!signedWith(raw, signature, input.keys ?? OFFICIAL_GRAFT_KEYS)) {
-    throw new Error(`${name} signature does not verify against an Orchard key`);
+    throw new Error(`${name} signature does not verify against an Espalier key`);
   }
   const body = JSON.parse(raw.toString('utf8')) as { sequence?: unknown; expiresAt?: unknown };
   if (typeof body.sequence !== 'number' || !Number.isSafeInteger(body.sequence)) {

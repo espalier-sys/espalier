@@ -143,7 +143,7 @@ const preset = (
 });
 
 export const PALETTE_PRESETS: PalettePreset[] = [
-	preset('orchard', 'Orchard', 20, 0.864, 1, 0.14, 0),
+	preset('espalier', 'Espalier', 194, 0.72, 1, 0.25, 0),
 	preset('paper', 'Paper', 55, 0.42, 1, 0.5, 0.2),
 	preset('cream', 'Cream', 24, 0.68, 2, 0.55, 0.14),
 	preset('sunset', 'Sunset', 12, 0.82, 3, 0.6, 0.08),
@@ -156,7 +156,7 @@ export const PALETTE_PRESETS: PalettePreset[] = [
 	preset('mono', 'Mono', 20, 0, 1, 0, 0.16)
 ];
 
-export const DEFAULT_PRESET_ID = 'orchard';
+export const DEFAULT_PRESET_ID = 'espalier';
 
 export function presetById(id: string | null | undefined): PalettePreset | null {
 	if (!id) return null;

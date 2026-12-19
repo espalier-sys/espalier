@@ -102,7 +102,7 @@ test('organization credentials are inherited by builds and image pulls without c
   assert.deepEqual(await service.buildAuths(undefined, {}), {});
   await assert.rejects(service.buildAuths('missing', {}), /Deployment not found/);
   assert.deepEqual(await service.pullSecretsFor('p-a', 'dhi.io/node:24'), [
-    { name: 'orchard-registry-creds' }
+    { name: 'espalier-registry-creds' }
   ]);
   assert.deepEqual(await service.pullSecretsFor('p-b', 'dhi.io/node:24'), []);
   await service.syncNamespace('p-a', 'new-environment');
@@ -152,7 +152,7 @@ test('organization save encrypts tokens, returns metadata and synchronizes exist
   assert.equal(audits[0].action, 'org.registry_credential.set');
   assert.deepEqual(patches[0][2], [
     { name: 'unrelated-secret' },
-    { name: 'orchard-registry-creds' }
+    { name: 'espalier-registry-creds' }
   ]);
 });
 

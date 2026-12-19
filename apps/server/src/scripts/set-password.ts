@@ -7,7 +7,7 @@ import {
 } from '../auth/superadmin-password';
 import { accountEmail } from '../users/account-scope';
 
-// Backs `orchardctl password` on the host. The password arrives on stdin so it
+// Backs `espalierctl password` on the host. The password arrives on stdin so it
 // never reaches a process list or a shell history, and the command that calls
 // this already needs root on the box, which is ownership of the instance
 // either way.
@@ -40,7 +40,7 @@ async function main() {
     if (clearing) {
       const who = await clearSuperadminPassword(prisma, email);
       console.log(`password removed for ${who}`);
-      console.log('Sign in with a link instead: orchardctl login');
+      console.log('Sign in with a link instead: espalierctl login');
       return;
     }
 

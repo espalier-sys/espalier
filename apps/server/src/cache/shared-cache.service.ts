@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import Redis from 'ioredis';
 
-const PREFIX = 'orchard:cache:';
+const PREFIX = 'espalier:cache:';
 const LOCAL_LIMIT = 2_000;
 const LOCK_MS = 60_000;
 

@@ -38,7 +38,7 @@ export function shellCommand(sessionId: string): string[] {
     '-c',
     'export TERM=xterm-256color COLORTERM=truecolor; ' +
       `if [ -n "\${${PSQL_ENV_MARKER}:-}" ]; then exec psql; fi; ` +
-      `if command -v tmux >/dev/null 2>&1; then exec tmux -u new-session -A -s "orchard-${sessionId}"; fi; ` +
+      `if command -v tmux >/dev/null 2>&1; then exec tmux -u new-session -A -s "espalier-${sessionId}"; fi; ` +
       'for s in bash zsh sh ash dash; do ' +
       'if command -v "$s" >/dev/null 2>&1; then exec "$s"; fi; done; exec sh'
   ];

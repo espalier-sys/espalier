@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: espalier-tenant-policy
+  namespace: espalier
+data:
+  serverUser: "system:serviceaccount:espalier:espalier-server"
+  ingressClass: "haproxy"
+  allowedIssuers: "letsencrypt-prod,letsencrypt-dns01-wildcard"
+  storageClasses: "longhorn,longhorn-nvme,longhorn-ssd,longhorn-static,longhorn-build-scratch"
+  allowNodePort: "true"
+  allowLoadBalancer: "true"
+  runtimeClass: "gvisor"
+  databaseRuntimeClass: ""
+  deviceRuntimeClasses: "nvidia.com/gpu=nvidia"
+  protectionProxyIPs: ""
+  tenantSecretsRole: "espalier-tenant-secrets"
+  pgPreloadLibraries: "pg_stat_statements,pgvector,vector,timescaledb,pg_trgm,postgis"
+  pgImagePrefixes: "ghcr.io/cloudnative-pg/postgresql:"

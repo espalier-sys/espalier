@@ -5,9 +5,8 @@
 	import HowItWorks from '$lib/components/HowItWorks.svelte';
 	import Agents from '$lib/components/Agents.svelte';
 	import Platform from '$lib/components/Platform.svelte';
-	import Cli from '$lib/components/Cli.svelte';
 	import SelfHost from '$lib/components/SelfHost.svelte';
-	import HackClub from '$lib/components/HackClub.svelte';
+	import Remote from '$lib/components/Remote.svelte';
 	import Closing from '$lib/components/Closing.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import Seo from '$lib/components/Seo.svelte';
@@ -15,33 +14,33 @@
 	import { links } from '$lib/links';
 	import { SITE } from '$lib/site';
 
-	const title = 'Orchard · Open-source, self-hosted PaaS';
+	const title = 'Espalier · Your sites, your cluster, your terms';
 	const description =
-		'Orchard is an open-source, self-hosted platform as a service from Hack Club. One command installs it on a Linux server, then you deploy apps from Git with Postgres, HTTPS, logs and an MCP server.';
+		'Espalier is an open-source, self-hosted platform for deploying and operating sites you own. It runs on Kubernetes with Postgres, HTTPS, logs, rollbacks and an API designed for Web and iPhone clients.';
 
 	const jsonLd = {
 		'@context': 'https://schema.org',
 		'@graph': [
 			{
 				'@type': 'Organization',
-				'@id': 'https://hackclub.com/#org',
-				name: 'Hack Club',
-				url: 'https://hackclub.com',
-				sameAs: ['https://en.wikipedia.org/wiki/Hack_Club', 'https://github.com/hackclub']
+				'@id': `${SITE}/#org`,
+				name: 'Espalier',
+				url: SITE,
+				sameAs: ['https://github.com/espalier-sys']
 			},
 			{
 				'@type': 'WebSite',
 				'@id': `${SITE}/#site`,
 				url: SITE,
-				name: 'Orchard',
-				alternateName: 'Orchard',
-				publisher: { '@id': 'https://hackclub.com/#org' }
+				name: 'Espalier',
+				alternateName: 'Espalier PaaS',
+				publisher: { '@id': `${SITE}/#org` }
 			},
 			{
 				'@type': 'SoftwareApplication',
 				'@id': `${SITE}/#app`,
-				name: 'Orchard',
-				alternateName: 'Orchard',
+				name: 'Espalier',
+				alternateName: 'Espalier PaaS',
 				description,
 				applicationCategory: 'DeveloperApplication',
 				operatingSystem: 'Linux',
@@ -51,7 +50,7 @@
 				license: 'https://www.gnu.org/licenses/agpl-3.0.html',
 				isAccessibleForFree: true,
 				offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-				publisher: { '@id': 'https://hackclub.com/#org' },
+				publisher: { '@id': `${SITE}/#org` },
 				sameAs: [links.github]
 			}
 		]
@@ -68,9 +67,8 @@
 	<Kubernetes />
 	<Platform />
 	<Agents />
-	<Cli />
 	<SelfHost />
-	<HackClub />
+	<Remote />
 </main>
 
 <div class="bg-crimson pt-12">

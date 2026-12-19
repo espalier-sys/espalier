@@ -49,13 +49,13 @@ const MAX_LINKS_PER_TICK = 100;
 const SLACK_ID_RE = /^[A-Z0-9]{2,32}$/;
 const SLACK_TS_RE = /^\d{1,12}\.\d{1,8}$/;
 const USAGE =
-  'Usage: `/greenhouse <what you want done>` (mention a repo as owner/name to pick one), `/greenhouse link` to connect your Orchard account, `/greenhouse unlink` to disconnect it.';
+  'Usage: `/greenhouse <what you want done>` (mention a repo as owner/name to pick one), `/greenhouse link` to connect your Espalier account, `/greenhouse unlink` to disconnect it.';
 
 export function linkPrompt(url: string, unlinked: boolean): string {
   const lead = unlinked
-    ? 'Your Slack account is not linked to Orchard yet.'
-    : 'Connect your Slack account to Orchard.';
-  return `${lead} Open this link while signed in to Orchard and confirm (it works once and expires in 10 minutes): ${url}`;
+    ? 'Your Slack account is not linked to Espalier yet.'
+    : 'Connect your Slack account to Espalier.';
+  return `${lead} Open this link while signed in to Espalier and confirm (it works once and expires in 10 minutes): ${url}`;
 }
 
 export function slackLinkStep(input: {
@@ -150,8 +150,8 @@ export class SlackKickoffService implements OnModuleInit, OnModuleDestroy {
       return {
         response_type: 'ephemeral',
         text: removed
-          ? 'Your Slack account is no longer linked to Orchard.'
-          : 'Your Slack account was not linked to Orchard.'
+          ? 'Your Slack account is no longer linked to Espalier.'
+          : 'Your Slack account was not linked to Espalier.'
       };
     }
     const userId = await this.links.mappedUser(teamId, slackUserId);

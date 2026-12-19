@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
 )
 
 type collector struct {

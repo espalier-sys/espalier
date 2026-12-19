@@ -4,10 +4,10 @@ import { join, resolve } from 'node:path';
 import { dump } from 'js-yaml';
 
 const OUT = resolve(
-  process.argv[2] ?? join(__dirname, '../../../infra/charts/orchard/policies/fixtures/benign')
+  process.argv[2] ?? join(__dirname, '../../../infra/charts/espalier/policies/fixtures/benign')
 );
-const NS = 'orchard-policy-test';
-const SERVER = 'system:serviceaccount:orchard:orchard-server';
+const NS = 'espalier-policy-test';
+const SERVER = 'system:serviceaccount:espalier:espalier-server';
 
 process.env.TENANT_RUNTIME_CLASS = 'gvisor';
 process.env.K8S_INGRESS_CLASS = 'haproxy';
@@ -326,7 +326,7 @@ async function main() {
     });
     emit(
       'networkpolicy-default-deny',
-      wrap(sp.tenantDenyPolicy(NS, { ingressNamespaces: ['network', 'orchard'] })),
+      wrap(sp.tenantDenyPolicy(NS, { ingressNamespaces: ['network', 'espalier'] })),
       { user: SERVER }
     );
     emit(
@@ -342,7 +342,7 @@ async function main() {
       wrap(
         sp.databasePlatformPolicy(NS, {
           metricsNamespace: 'monitoring',
-          storage: { namespace: 'orchard', port: 9000 } as any,
+          storage: { namespace: 'espalier', port: 9000 } as any,
           apiserver: { ips: ['10.0.0.1'], ports: [6443] } as any,
           operatorNamespace: 'postgresql'
         })
@@ -377,7 +377,7 @@ async function main() {
         ...before,
         metadata: {
           ...before.metadata,
-          labels: { ...body.metadata.labels, 'orchard.my/current-org': 'org-1' }
+          labels: { ...body.metadata.labels, 'espalier.my/current-org': 'org-1' }
         }
       },
       { operation: 'UPDATE', user: SERVER },
@@ -470,7 +470,7 @@ async function main() {
       {
         apiVersion: 'postgresql.cnpg.io/v1',
         kind: 'Cluster',
-        metadata: { name: 'db-restore', labels: { 'app.kubernetes.io/managed-by': 'orchard' } },
+        metadata: { name: 'db-restore', labels: { 'app.kubernetes.io/managed-by': 'espalier' } },
         spec: recoveryClusterSpec({
           instances: 1,
           imageName: 'ghcr.io/cloudnative-pg/postgresql:17.5',
@@ -508,7 +508,7 @@ async function main() {
             'cnpg.io/cluster': 'db',
             'cnpg.io/podRole': 'instance',
             'cnpg.io/instanceRole': 'primary',
-            'app.kubernetes.io/managed-by': 'orchard'
+            'app.kubernetes.io/managed-by': 'espalier'
           }
         },
         spec: {
@@ -565,7 +565,7 @@ async function main() {
       r2: { endpoint: 'https://r2.example.com', bucket: 'b', accessKey: 'a', secretKey: 's' }
     });
     const deployment = calls.find((c) => c.method === 'createNamespacedDeployment')!.args[1];
-    emit('pod-legacy-postgres', podFrom(deployment), { warns: 'orchard-tenant-pods-hardening' });
+    emit('pod-legacy-postgres', podFrom(deployment), { warns: 'espalier-tenant-pods-hardening' });
   });
 
   await section('job', async () => {
@@ -686,7 +686,7 @@ async function main() {
       kind: 'Service',
       metadata: {
         name: 'myapp-protection-proxy',
-        labels: { 'orchard.my/managed': 'true', 'orchard.my/type': 'protection-proxy' }
+        labels: { 'espalier.my/managed': 'true', 'espalier.my/type': 'protection-proxy' }
       },
       spec: { clusterIP: 'None', ports: [{ port: 3001, targetPort: 3001, protocol: 'TCP' }] }
     },
@@ -697,7 +697,7 @@ async function main() {
     {
       apiVersion: 'v1',
       kind: 'PersistentVolumeClaim',
-      metadata: { name: 'restored-data', labels: { 'app.kubernetes.io/managed-by': 'orchard' } },
+      metadata: { name: 'restored-data', labels: { 'app.kubernetes.io/managed-by': 'espalier' } },
       spec: {
         accessModes: ['ReadWriteOnce'],
         volumeMode: 'Filesystem',

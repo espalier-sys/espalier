@@ -65,9 +65,9 @@
 	];
 
 	const DOMAINS = [
-		{ host: 'site.hackclub.dev', redirect: '' },
-		{ host: 'www.site.hackclub.dev', redirect: 'site.hackclub.dev' },
-		{ host: 'site.myorchardinstance.orchard.my', redirect: '' }
+		{ host: 'site.example.com', redirect: '' },
+		{ host: 'www.site.example.com', redirect: 'site.example.com' },
+		{ host: 'site.myespalierinstance.espalier.systems', redirect: '' }
 	];
 
 	const PINGS = [
@@ -131,7 +131,7 @@
 	let shellLines = $state<{ cmd: string; out: string }[]>([]);
 	let shellDraft = $state('');
 
-	let domain = $state('site.hackclub.dev');
+	let domain = $state('site.example.com');
 	let ssl = $state(true);
 	let added = $state(true);
 	let addPress = $state(false);
@@ -257,7 +257,7 @@
 			{
 				el: domainTile,
 				rest: () => {
-					domain = 'site.hackclub.dev';
+					domain = 'site.example.com';
 					ssl = true;
 					added = true;
 					addPress = false;
@@ -267,7 +267,7 @@
 					ssl = false;
 					added = false;
 					await pause(400, signal);
-					await type('site.hackclub.dev', (v) => (domain = v), signal);
+					await type('site.example.com', (v) => (domain = v), signal);
 					await pause(350, signal);
 					ssl = true;
 					await pause(550, signal);
@@ -434,7 +434,7 @@
 				)}
 				<div class="window h-[252px] p-3.5" aria-hidden="true">
 					<p class="flex items-center gap-2.5">
-						<span class="grid size-8 place-items-center rounded-lg bg-[#fbe9eb] text-[#b8323f]"
+						<span class="grid size-8 place-items-center rounded-lg bg-[#e8f5f7] text-[#1f6f78]"
 							><Database size={15} /></span
 						>
 						<span class="text-[15px] font-semibold">site-db</span>
@@ -442,13 +442,13 @@
 							class="flex items-center gap-1 rounded-full bg-[#e6f6f0] px-2 py-0.5 text-[10.5px] font-medium text-[#0e8f69]"
 							><span class="size-1.5 rounded-full bg-[#10b981]"></span>Ready</span
 						>
-						<span class="ml-auto flex gap-1 font-mono text-[10px] text-[#75696b]">
+						<span class="ml-auto flex gap-1 font-mono text-[10px] text-[#5e5e5e]">
 							<span class="rounded bg-[#f4f1f1] px-1.5 py-0.5">PG 18</span>
 							<span class="rounded bg-[#f4f1f1] px-1.5 py-0.5">10Gi</span>
 						</span>
 					</p>
-					<p class="mt-3 flex gap-3 border-b border-[#efeaea] pb-2 text-[11.5px] text-[#75696b]">
-						<span class="rounded-md bg-[#f4f1f1] px-2 py-0.5 font-medium text-[#1c1718]"
+					<p class="mt-3 flex gap-3 border-b border-[#e6e6e6] pb-2 text-[11.5px] text-[#5e5e5e]">
+						<span class="rounded-md bg-[#f4f1f1] px-2 py-0.5 font-medium text-[#111111]"
 							>Overview</span
 						>
 						<span class="py-0.5">Backups</span>
@@ -456,17 +456,17 @@
 						<span class="py-0.5">Security</span>
 						<span class="py-0.5 max-sm:hidden">Settings</span>
 					</p>
-					<div class="mt-3 rounded-lg border border-[#e8e4e4] bg-[#faf8f8]">
+					<div class="mt-3 rounded-lg border border-[#e6e6e6] bg-[#f8f8f8]">
 						<p class="flex gap-0.5 p-1 text-[11px]">
 							{#each FORMATS as f, i (f.id)}
 								<span
 									class="rounded-md px-2.5 py-1 transition-colors duration-300 {format === i
-										? 'bg-white font-semibold text-[#1c1718] shadow-sm'
-										: 'text-[#75696b]'}">{f.id}</span
+										? 'bg-white font-semibold text-[#111111] shadow-sm'
+										: 'text-[#5e5e5e]'}">{f.id}</span
 								>
 							{/each}
 						</p>
-						<div class="flex items-center gap-3 border-t border-[#efeaea] px-3 py-2.5">
+						<div class="flex items-center gap-3 border-t border-[#e6e6e6] px-3 py-2.5">
 							<p
 								class="relative h-[34px] min-w-0 flex-1 overflow-hidden font-mono text-[11px] leading-[17px]"
 							>
@@ -483,7 +483,7 @@
 							<span
 								class="flex shrink-0 items-center gap-1 rounded-md border bg-white px-2 py-1 text-[11px] font-medium transition-colors {copied
 									? 'border-[#10b981]/40 text-[#0e8f69]'
-									: 'border-[#e8e4e4]'}"
+									: 'border-[#e6e6e6]'}"
 							>
 								{#if copied}<Check size={11} strokeWidth={3} />Copied{:else}<Copy
 										size={11}
@@ -492,10 +492,10 @@
 						</div>
 					</div>
 					<p class="mt-2.5 grid grid-cols-[64px_1fr] gap-y-1 px-1 text-[11px]">
-						<span class="font-medium">Host</span><span class="truncate font-mono text-[#75696b]"
-							>site-db-rw.orchard-site-8ea1e1.svc.cluster.local</span
+						<span class="font-medium">Host</span><span class="truncate font-mono text-[#5e5e5e]"
+							>site-db-rw.espalier-site-8ea1e1.svc.cluster.local</span
 						>
-						<span class="font-medium">Port</span><span class="font-mono text-[#75696b]">5432</span>
+						<span class="font-medium">Port</span><span class="font-mono text-[#5e5e5e]">5432</span>
 					</p>
 				</div>
 			</li>
@@ -513,12 +513,12 @@
 				)}
 				<div class="window h-[252px] text-[11px]" aria-hidden="true">
 					<div
-						class="flex h-[37px] items-center justify-between gap-2 border-b border-[#efeaea] px-2"
+						class="flex h-[37px] items-center justify-between gap-2 border-b border-[#e6e6e6] px-2"
 					>
 						<span class="flex items-center gap-1">
 							<span
 								class="rounded-md px-2 py-1 transition-colors {shellOpen
-									? 'text-[#75696b]'
+									? 'text-[#5e5e5e]'
 									: 'bg-[#f1eeee] font-medium'}">Logs</span
 							>
 							{#if shellOpen}
@@ -526,11 +526,11 @@
 									class="flex items-center gap-1.5 rounded-md bg-[#f1eeee] px-2 py-1 font-medium"
 									in:fly={{ x: -6, duration: 220 }}
 								>
-									<Terminal size={10} /> 6d9f8 / site <X size={9} class="text-[#75696b]" />
+									<Terminal size={10} /> 6d9f8 / site <X size={9} class="text-[#5e5e5e]" />
 								</span>
 							{/if}
 						</span>
-						<span class="flex items-center gap-2.5 text-[#75696b]">
+						<span class="flex items-center gap-2.5 text-[#5e5e5e]">
 							{#if !shellOpen}
 								<span class="flex items-center gap-1 max-sm:hidden"
 									><Boxes size={11} /> 6d9f8 / site <ChevronDown size={9} /></span
@@ -541,7 +541,7 @@
 								>
 							{/if}
 							<span
-								class="flex items-center gap-1 rounded-md border border-[#e8e4e4] px-1.5 py-0.5 font-medium text-[#3a3233] transition {shellPress
+								class="flex items-center gap-1 rounded-md border border-[#e6e6e6] px-1.5 py-0.5 font-medium text-[#333333] transition {shellPress
 									? 'scale-90 bg-[#f1eeee]'
 									: 'bg-white'}"
 							>
@@ -551,13 +551,13 @@
 						</span>
 					</div>
 					<div
-						class="h-[calc(100%-37px)] overflow-hidden bg-[#f7f5f5] px-3 py-2 font-mono leading-[1.75] text-[#3a3233]"
+						class="h-[calc(100%-37px)] overflow-hidden bg-[#f7f5f5] px-3 py-2 font-mono leading-[1.75] text-[#333333]"
 					>
 						{#if !shellOpen}
 							<ul class="flex h-full flex-col justify-end">
 								{#each logs as line (line.n)}
 									<li class="truncate whitespace-nowrap" in:fade={{ duration: 160 }}>
-										<span class="text-[#b3a9ab]">{line.time}</span>
+										<span class="text-[#8a8a8a]">{line.time}</span>
 										{line.ip} "{line.req} HTTP/1.1"
 										<span class={line.code.startsWith('2') ? 'text-[#0e8f69]' : 'text-[#b45309]'}
 											>{line.code}</span
@@ -569,12 +569,12 @@
 						{:else}
 							<ul class="flex flex-col">
 								{#each shellLines as line (line.cmd)}
-									<li><span class="text-[#b8323f]">/app $</span> {line.cmd}</li>
-									<li class="text-[#75696b]">{line.out}</li>
+									<li><span class="text-[#1f6f78]">/app $</span> {line.cmd}</li>
+									<li class="text-[#5e5e5e]">{line.out}</li>
 								{/each}
 								<li>
-									<span class="text-[#b8323f]">/app $</span>
-									{shellDraft}<span class="caret ml-px text-[#3a3233]/60"></span>
+									<span class="text-[#1f6f78]">/app $</span>
+									{shellDraft}<span class="caret ml-px text-[#333333]/60"></span>
 								</li>
 							</ul>
 						{/if}
@@ -593,7 +593,7 @@
 					<p class="flex items-center justify-between">
 						<span class="text-[13px] font-semibold">Domains</span>
 						<span
-							class="flex items-center gap-1 rounded-md border border-[#e8e4e4] px-1.5 py-0.5 text-[10.5px] text-[#3a3233]"
+							class="flex items-center gap-1 rounded-md border border-[#e6e6e6] px-1.5 py-0.5 text-[10.5px] text-[#333333]"
 							><Plus size={10} /> Add domain</span
 						>
 					</p>
@@ -602,32 +602,33 @@
 							<div class="absolute inset-0 flex flex-col gap-2" out:fade={{ duration: 140 }}>
 								<p
 									class="rounded-md border px-2 py-1.5 font-mono text-[11px] {domain
-										? 'border-[#b8323f]/50'
-										: 'border-[#e8e4e4]'}"
+										? 'border-[#1f6f78]/50'
+										: 'border-[#e6e6e6]'}"
 								>
-									{#if domain}{domain}{:else}<span class="text-[#b3a9ab]">app.example.com</span
+									{#if domain}{domain}{:else}<span class="text-[#8a8a8a]">app.example.com</span
 										>{/if}
 								</p>
 								<div class="rounded-md bg-[#f7f4f4] px-2 py-1.5 font-mono text-[10.5px]">
-									<p class="grid grid-cols-[46px_40px_1fr] text-[#75696b]">
+									<p class="grid grid-cols-[46px_40px_1fr] text-[#5e5e5e]">
 										<span>Type</span><span>Name</span><span>Value</span>
 									</p>
 									<p class="mt-0.5 grid grid-cols-[46px_40px_1fr_auto] items-center">
-										<span>CNAME</span><span>site</span><span>myorchardinstance.orchard.my</span
-										><Copy size={10} class="text-[#75696b]" />
+										<span>CNAME</span><span>site</span><span
+											>myespalierinstance.espalier.systems</span
+										><Copy size={10} class="text-[#5e5e5e]" />
 									</p>
 								</div>
 								<div class="flex items-center justify-between gap-3">
 									<span>
 										<span class="block text-[11px] font-medium">Enable SSL</span>
-										<span class="block text-[10px] text-[#75696b]">Let's Encrypt certificate</span>
+										<span class="block text-[10px] text-[#5e5e5e]">Let's Encrypt certificate</span>
 									</span>
 									<span class="switch" class:switch-on={ssl}><span></span></span>
 								</div>
 								<p class="mt-auto flex justify-end gap-2 text-[11px]">
-									<span class="rounded-md border border-[#e8e4e4] px-2 py-1">Cancel</span>
+									<span class="rounded-md border border-[#e6e6e6] px-2 py-1">Cancel</span>
 									<span
-										class="rounded-md bg-[#b8323f] px-2 py-1 font-semibold text-white transition-transform {addPress
+										class="rounded-md bg-[#1f6f78] px-2 py-1 font-semibold text-white transition-transform {addPress
 											? 'scale-90'
 											: ''}">Add domain</span
 									>
@@ -637,18 +638,18 @@
 							<ul class="absolute inset-0 flex flex-col gap-1.5">
 								{#each DOMAINS as d, i (d.host)}
 									<li
-										class="flex items-center justify-between gap-2 rounded-xl border border-[#e8e4e4] bg-white px-2.5 py-2"
+										class="flex items-center justify-between gap-2 rounded-xl border border-[#e6e6e6] bg-white px-2.5 py-2"
 										in:fly={{ y: 8, duration: 320, delay: 170 + i * 80 }}
 									>
 										<span class="min-w-0">
 											{#if d.redirect}
-												<span class="block text-[10px] text-[#75696b]"
+												<span class="block text-[10px] text-[#5e5e5e]"
 													>301 redirect to {d.redirect}</span
 												>
 											{/if}
 											<span class="block truncate text-[12px] font-medium">https://{d.host}</span>
 										</span>
-										<span class="flex shrink-0 gap-1.5 text-[#75696b]">
+										<span class="flex shrink-0 gap-1.5 text-[#5e5e5e]">
 											{#if d.redirect}<PenLine size={13} />{:else}<Shield size={13} />{/if}
 											<Trash2 size={13} />
 										</span>
@@ -672,7 +673,7 @@
 					'Run cron jobs, migrations or pipelines.'
 				)}
 				<div class="window h-[214px] p-3" aria-hidden="true">
-					<p class="flex items-center gap-1.5 text-[10.5px] text-[#75696b]">
+					<p class="flex items-center gap-1.5 text-[10.5px] text-[#5e5e5e]">
 						<ArrowLeft size={10} /> nightly-cleanup
 					</p>
 					<p class="mt-1 flex items-center gap-2">
@@ -689,37 +690,37 @@
 							>
 						{/if}
 					</p>
-					<p class="mt-0.5 truncate text-[10.5px] text-[#75696b]">
+					<p class="mt-0.5 truncate text-[10.5px] text-[#5e5e5e]">
 						<span class="font-mono">0 3 * * *</span> · next run in
 						<span class="font-mono tabular-nums">{countdown}</span>
 					</p>
-					<div class="mt-2.5 rounded-lg border border-[#e8e4e4] bg-[#faf8f8] p-2">
+					<div class="mt-2.5 rounded-lg border border-[#e6e6e6] bg-[#f8f8f8] p-2">
 						<p
-							class="flex items-center gap-1 text-[9.5px] font-semibold tracking-wider text-[#75696b]"
+							class="flex items-center gap-1 text-[9.5px] font-semibold tracking-wider text-[#5e5e5e]"
 						>
 							<FileText size={9} /> SCRIPT
 						</p>
 						<p class="mt-1 flex items-center gap-2 text-[11.5px]">
 							{#if running}
-								<LoaderCircle size={13} class="spin text-[#b8323f]" />
+								<LoaderCircle size={13} class="spin text-[#1f6f78]" />
 							{:else}
 								<span class="grid size-3.5 place-items-center rounded-full bg-[#10b981] text-white"
 									><Check size={9} strokeWidth={3.5} /></span
 								>
 							{/if}
 							<span class="font-medium">prune old sessions</span>
-							<span class="ml-auto font-mono text-[10.5px] text-[#75696b]"
+							<span class="ml-auto font-mono text-[10.5px] text-[#5e5e5e]"
 								>{running ? '…' : '12s'}</span
 							>
 						</p>
 						<ul
-							class="mt-1.5 min-h-[44px] rounded-md border border-[#efeaea] bg-white px-2 py-1.5 font-mono text-[10px] leading-[1.6] text-[#3a3233]"
+							class="mt-1.5 min-h-[44px] rounded-md border border-[#e6e6e6] bg-white px-2 py-1.5 font-mono text-[10px] leading-[1.6] text-[#333333]"
 						>
 							{#if stdout > 0}<li in:fade={{ duration: 160 }}>
-									<span class="text-[#b3a9ab]">03:00:01</span> deleting expired sessions
+									<span class="text-[#8a8a8a]">03:00:01</span> deleting expired sessions
 								</li>{/if}
 							{#if stdout > 1}<li in:fade={{ duration: 160 }}>
-									<span class="text-[#b3a9ab]">03:00:12</span> removed 1,284 rows
+									<span class="text-[#8a8a8a]">03:00:12</span> removed 1,284 rows
 								</li>{/if}
 						</ul>
 					</div>
@@ -741,7 +742,7 @@
 					<p class="flex items-center justify-between gap-2">
 						<span class="text-[13px] font-semibold">Templates</span>
 						<span
-							class="flex w-[48%] items-center gap-1 rounded-md border border-[#e8e4e4] px-1.5 py-0.5 text-[10px] text-[#75696b]"
+							class="flex w-[48%] items-center gap-1 rounded-md border border-[#e6e6e6] px-1.5 py-0.5 text-[10px] text-[#5e5e5e]"
 							><Search size={10} class="shrink-0" /><span class="truncate">Search templates</span
 							></span
 						>
@@ -752,11 +753,11 @@
 							<li class="tpl-card" class:tpl-hot={i === 0 && tplStage !== 'idle'}>
 								<span class="flex items-center justify-between gap-1">
 									<span
-										class="grid size-6 place-items-center rounded-md bg-[#fbe9eb] text-[#b8323f]"
+										class="grid size-6 place-items-center rounded-md bg-[#e8f5f7] text-[#1f6f78]"
 										><Icon size={12} /></span
 									>
 									{#if i === 0 && tplStage === 'deploying'}
-										<span class="tpl-badge bg-[#fbe9eb] text-[#b8323f]" in:fade={{ duration: 150 }}
+										<span class="tpl-badge bg-[#e8f5f7] text-[#1f6f78]" in:fade={{ duration: 150 }}
 											><LoaderCircle size={9} class="spin" /> Deploying</span
 										>
 									{:else if i === 0 && tplStage === 'live'}
@@ -764,11 +765,11 @@
 											><span class="size-1.5 rounded-full bg-[#10b981]"></span> Running</span
 										>
 									{:else}
-										<span class="tpl-badge bg-[#f4f1f1] text-[#75696b]">{template.category}</span>
+										<span class="tpl-badge bg-[#f4f1f1] text-[#5e5e5e]">{template.category}</span>
 									{/if}
 								</span>
 								<span class="mt-1.5 block truncate text-[11px] font-semibold">{template.name}</span>
-								<span class="block truncate text-[9.5px] text-[#75696b]">{template.about}</span>
+								<span class="block truncate text-[9.5px] text-[#5e5e5e]">{template.about}</span>
 							</li>
 						{/each}
 					</ul>
@@ -787,23 +788,23 @@
 					'Hear about deploys and crashes in Slack, Discord, email, or a webhook.'
 				)}
 				<div class="window h-[150px]" aria-hidden="true">
-					<div class="h-full bg-[#faf8f8]">
+					<div class="h-full bg-[#f8f8f8]">
 						<ol class="feed flex h-full flex-col gap-2 p-3">
 							{#each feed as ping, i (ping.key)}
 								{@const Icon = ping.icon}
 								<li
 									animate:flip={{ duration: 450, easing: cubicOut }}
 									in:fly={{ y: -12, duration: 450, easing: cubicOut }}
-									class="flex shrink-0 items-center gap-3 rounded-xl bg-white px-3 py-2 shadow-[0_8px_20px_-14px_rgb(120_0_20/0.45)] ring-1 ring-[#efeaea]"
+									class="flex shrink-0 items-center gap-3 rounded-xl bg-white px-3 py-2 shadow-[0_8px_20px_-14px_rgb(120_0_20/0.45)] ring-1 ring-[#e6e6e6]"
 								>
 									<span
-										class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#fbe9eb] text-[#b8323f]"
+										class="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e8f5f7] text-[#1f6f78]"
 									>
 										<Icon size={15} strokeWidth={2} />
 									</span>
 									<span class="min-w-0 flex-1">
 										<span
-											class="flex items-baseline justify-between gap-2 text-[10.5px] text-[#75696b]"
+											class="flex items-baseline justify-between gap-2 text-[10.5px] text-[#5e5e5e]"
 										>
 											<span class="truncate font-medium">{ping.where}</span>
 											<span class="shrink-0">{AGO[i]}</span>
@@ -830,18 +831,18 @@
 					>
 						<div class="flex min-w-0 flex-col gap-0.5">
 							{#key previous.ref}
-								<span class="truncate text-[13px] font-semibold text-[#75696b]" in:fade
+								<span class="truncate text-[13px] font-semibold text-[#5e5e5e]" in:fade
 									>{previous.msg}</span
 								>
-								<span class="font-mono text-[10.5px] tracking-wide text-[#75696b]" in:fade
+								<span class="font-mono text-[10.5px] tracking-wide text-[#5e5e5e]" in:fade
 									>{previous.ref}</span
 								>
-								<span class="truncate text-[10.5px] text-[#9a8f91]" in:fade
+								<span class="truncate text-[10.5px] text-[#8a8a8a]" in:fade
 									>{previous.when} · push by leafd</span
 								>
 							{/key}
 							<span
-								class="mt-1.5 inline-flex w-fit items-center gap-1 rounded-md border border-[#e8e4e4] bg-white px-2 py-1 text-[11px] font-medium transition-transform {rollPress
+								class="mt-1.5 inline-flex w-fit items-center gap-1 rounded-md border border-[#e6e6e6] bg-white px-2 py-1 text-[11px] font-medium transition-transform {rollPress
 									? 'scale-90'
 									: ''}"
 							>
@@ -873,10 +874,10 @@
 									class="max-w-full truncate text-[14px] font-bold"
 									in:fly={{ y: 6, duration: 300 }}>{live.msg}</span
 								>
-								<span class="font-mono text-[10.5px] tracking-wide text-[#75696b]" in:fade
+								<span class="font-mono text-[10.5px] tracking-wide text-[#5e5e5e]" in:fade
 									>{live.ref}</span
 								>
-								<span class="max-w-full truncate text-[10.5px] text-[#9a8f91]" in:fade
+								<span class="max-w-full truncate text-[10.5px] text-[#8a8a8a]" in:fade
 									>{fresh ? 'just now · by leafd' : `${live.when} · push by leafd`}</span
 								>
 							{/key}
@@ -912,7 +913,7 @@
 		border-radius: 1rem;
 		padding: 1.5rem;
 		background: rgb(255 255 255 / 0.62);
-		box-shadow: inset 0 0 0 1px rgb(249 68 90 / 0.1);
+		box-shadow: inset 0 0 0 1px rgb(91 192 222 / 0.1);
 	}
 
 	.tile {
@@ -924,8 +925,8 @@
 	.tile.tile-on {
 		background: rgb(255 255 255 / 0.85);
 		box-shadow:
-			inset 0 0 0 1px rgb(249 68 90 / 0.22),
-			0 22px 48px -34px rgb(120 0 20 / 0.55);
+			inset 0 0 0 1px rgb(91 192 222 / 0.22),
+			0 22px 48px -34px rgb(27 29 34 / 0.55);
 	}
 
 	.window {
@@ -935,15 +936,15 @@
 		overflow: hidden;
 		border-radius: 0.9rem;
 		background: #fff;
-		color: #1c1718;
+		color: #111111;
 		box-shadow:
-			0 0 0 1px #ece6e6,
-			0 20px 40px -30px rgb(120 0 20 / 0.5);
+			0 0 0 1px #e6e6e6,
+			0 20px 40px -30px rgb(27 29 34 / 0.5);
 	}
 
 	.tpl-card {
 		border-radius: 0.5rem;
-		border: 1px solid #ece8e8;
+		border: 1px solid #e6e6e6;
 		background: #fff;
 		padding: 0.5rem;
 		transition:
@@ -976,7 +977,7 @@
 		width: 26px;
 		height: 15px;
 		border-radius: 999px;
-		background: #e2dcdc;
+		background: #d6d6d6;
 		transition: background-color 0.25s ease;
 	}
 
@@ -993,7 +994,7 @@
 	}
 
 	.switch-on {
-		background: #b8323f;
+		background: #1f6f78;
 	}
 
 	.switch-on span {
@@ -1038,7 +1039,7 @@
 		border-radius: 999px;
 		background: #fff;
 		box-shadow: inset 0 0 0 1px #efdddf;
-		color: #75696b;
+		color: #5e5e5e;
 		font-family: var(--font-mono);
 		font-size: 10px;
 		font-weight: 500;

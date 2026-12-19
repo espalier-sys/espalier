@@ -9,8 +9,8 @@ const none: string[] = [];
 
 test('DB-backed tests refuse localhost:5432 and a missing database', () => {
   for (const url of [
-    'postgresql://orchard:orchard@localhost:5432/orchard',
-    'postgresql://orchard@127.0.0.1/orchard',
+    'postgresql://espalier:espalier@localhost:5432/espalier',
+    'postgresql://espalier@127.0.0.1/espalier',
     'postgres://u:p@[::1]:5432/db'
   ]) {
     assert.equal(isDefaultLocalDatabase(url), true, url);
@@ -26,7 +26,7 @@ test('DB-backed tests accept TEST_DATABASE_URL or a non-default DATABASE_URL', (
     resolveTestDatabase(
       {
         TEST_DATABASE_URL: 'postgresql://t@localhost:5432/scratch',
-        DATABASE_URL: 'postgresql://orchard@localhost:5432/orchard'
+        DATABASE_URL: 'postgresql://espalier@localhost:5432/espalier'
       },
       none
     ),
@@ -37,11 +37,11 @@ test('DB-backed tests accept TEST_DATABASE_URL or a non-default DATABASE_URL', (
 });
 
 test('the guard reads DATABASE_URL from .env the way Prisma would', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-envguard-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-envguard-'));
   const file = join(dir, '.env');
   writeFileSync(
     file,
-    'FOO=1\nDATABASE_URL="postgresql://orchard:orchard@localhost:5432/orchard"\n'
+    'FOO=1\nDATABASE_URL="postgresql://espalier:espalier@localhost:5432/espalier"\n'
   );
   const db = resolveTestDatabase({}, [file]);
   assert.ok('refused' in db && db.refused.includes(file));
@@ -54,8 +54,8 @@ test('DATABASE_URL only counts as a test database when it is loopback on another
     'postgresql://u@localhost.:5432/db',
     'postgresql://u@[::ffff:7f00:1]:5432/db',
     'postgresql://u@[::ffff:127.0.0.1]/db',
-    'postgresql://u@db.orchard.svc.cluster.local:5432/orchard',
-    'postgresql://u@prod.example.com:15432/orchard',
+    'postgresql://u@db.espalier.svc.cluster.local:5432/espalier',
+    'postgresql://u@prod.example.com:15432/espalier',
     'not a url'
   ]) {
     const db = resolveTestDatabase({ DATABASE_URL: url }, none);

@@ -1,4 +1,4 @@
-# Contributing to Orchard
+# Contributing to Espalier
 
 ## Getting set up
 
@@ -21,7 +21,7 @@ pnpm dev                                          # frontend + server + gateway
 Then open <http://localhost:4000>. The gateway proxies `/apiv1/*` to the API on 3001 and everything
 else to Vite on 3000, so always use `:4000` or logins break in confusing ways.
 
-The seed gives you `admin@orchard.dev` in the `orchard-demo` org. Sign in with an email OTP; codes
+The seed gives you `admin@espalier.dev` in the `espalier-demo` org. Sign in with an email OTP; codes
 print to the server console when SMTP is not configured.
 
 You do not need a Kubernetes cluster for UI or API work. The server boots without one, and deploy and
@@ -43,9 +43,9 @@ cd apps/cli && go run .
 ```
 apps/                  deployable units
   frontend             SvelteKit web app
-  server               NestJS API + Prisma, plus orchardctl in hostctl/
+  server               NestJS API + Prisma, plus espalierctl in espalierctl/
   gateway              Go edge gateway
-  cli                  Go CLI (`orchard`) and OpenTofu provider
+  cli                  Go CLI (`espalier`) and OpenTofu provider
   r2-proxy             Go storage proxy for database backups
   registry             Go template and graft registry
   fc-builder           Firecracker image builder
@@ -88,7 +88,7 @@ subject line still carries everything and no footer is needed.
 
 ## License of contributions
 
-Orchard is licensed under [AGPL-3.0](LICENSE). By opening a pull request, you agree that your
+Espalier is licensed under [AGPL-3.0](LICENSE). By opening a pull request, you agree that your
 contribution is licensed under the same terms, and that you wrote it or otherwise have the right to
 submit it.
 
@@ -132,7 +132,7 @@ A few server suites write real rows and refuse to run against `localhost:5432`. 
 
 These run on GitHub Actions against a real k3s cluster, not on your machine:
 
-- `installer-e2e` installs Orchard with `install/install.sh` on amd64 and arm64 and deploys a
+- `installer-e2e` installs Espalier with `install/install.sh` on amd64 and arm64 and deploys a
   Dockerfile app and a Railpack app. It runs on pull requests that touch the installer, the chart,
   the Dockerfiles or the build code, and every night.
 - `netpol-e2e` checks that tenant NetworkPolicies hold and managed Postgres survives a restart. It
@@ -152,10 +152,10 @@ change. [AGENTS.md](AGENTS.md) has the full table.
 ```bash
 UPDATE_SNAPSHOT=1 pnpm --filter server test:auth-coverage    # after adding or changing a route
 UPDATE_ISOLATION_MATRIX=1 pnpm --filter server test:isolation:matrix
-pnpm --filter @orchard/contracts bootstrap
-pnpm --filter @orchard/contracts generate
+pnpm --filter @espalier/contracts bootstrap
+pnpm --filter @espalier/contracts generate
 pnpm --filter docs generate
-pnpm --filter @orchard/health sync                           # after changing packages/health
+pnpm --filter @espalier/health sync                           # after changing packages/health
 pnpm credits                                                 # after adding or upgrading a dependency
 ```
 
@@ -165,11 +165,11 @@ version from the `go.mod` files, or every Go notice file changes.
 
 ## Third-party pins and advisories
 
-Orchard ships pinned versions of its third-party components: the images in
-`infra/charts/orchard/values.yaml`, the zot and cloudflared images and any add-on chart versions in
+Espalier ships pinned versions of its third-party components: the images in
+`infra/charts/espalier/values.yaml`, the zot and cloudflared images and any add-on chart versions in
 `install/install.sh`. The component list, the OSV.dev package for each one and its update class live
-in `apps/server/hostctl/internal/commands` (`addons.go` and `images.go`), the same list that
-`orchardctl update` uses on a host.
+in `apps/server/espalierctl/internal/commands` (`addons.go` and `images.go`), the same list that
+`espalierctl update` uses on a host.
 
 The `dependency-advisories` workflow checks those pins against OSV.dev every day, and on pull requests
 that change them. It fails when a pinned version has a known advisory, because new installs start on
@@ -177,7 +177,7 @@ that version, and it tells you which pin to bump and whether hosts fix themselve
 locally:
 
 ```bash
-cd apps/server/hostctl && go run ./cmd/advisorycheck
+cd apps/server/espalierctl && go run ./cmd/advisorycheck
 ```
 
 It exits `1` when a pin needs you and `3` when OSV.dev, a registry or a chart repository did not

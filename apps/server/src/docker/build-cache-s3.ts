@@ -4,8 +4,8 @@ export const PROXIED_CACHE_PREFIX = '_build-cache/';
 export const BUILD_CACHE_KEY_TTL_MS = 2 * 60 * 60 * 1000;
 export const BUILD_CACHE_PURPOSE = 'build-cache';
 export const S3_TOUCH_REFRESH = '2000000h';
-export const S3_CACHE_KEY_ENV = 'ORCHARD_S3_CACHE_KEY_ID';
-export const S3_CACHE_SECRET_ENV = 'ORCHARD_S3_CACHE_SECRET';
+export const S3_CACHE_KEY_ENV = 'ESPALIER_S3_CACHE_KEY_ID';
+export const S3_CACHE_SECRET_ENV = 'ESPALIER_S3_CACHE_SECRET';
 export const BUILDKITD_ENV_WRAPPER = 'BUILDKITD_ENV';
 
 export interface S3CacheEnv {
@@ -95,9 +95,9 @@ export function buildkitdEnvPreamble(): string {
   const wrapper = BUILDKITD_ENV_WRAPPER;
   return `if [ -z "\${${wrapper}:-}" ]; then
 ${wrapper}=$(mktemp /tmp/buildkitd-env.XXXXXX)
-cat > "$${wrapper}" <<'ORCHARD_BUILDKITD_ENV'
+cat > "$${wrapper}" <<'ESPALIER_BUILDKITD_ENV'
 ${BUILDKITD_ENV_SCRIPT}
-ORCHARD_BUILDKITD_ENV
+ESPALIER_BUILDKITD_ENV
 chmod 755 "$${wrapper}"
 export ${wrapper} BUILDKITD="$${wrapper} buildkitd"
 fi

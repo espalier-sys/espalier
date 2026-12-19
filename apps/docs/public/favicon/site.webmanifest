@@ -1,6 +1,6 @@
 {
-  "name": "Orchard Dashboard",
-  "short_name": "Orchard",
+  "name": "Espalier",
+  "short_name": "Espalier",
   "icons": [
     {
       "src": "/favicon/android-chrome-192x192.png",
@@ -13,7 +13,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#1b1d22",
+  "background_color": "#1b1d22",
   "display": "standalone"
 }

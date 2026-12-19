@@ -45,7 +45,9 @@ test('the proxy role only reaches its state secret by name', () => {
 });
 
 test('ownership labels gate legacy object handling', () => {
-  const owned = { labels: { 'orchard.my/tailscale': 'true', 'orchard.my/target-deployment': 'a' } };
+  const owned = {
+    labels: { 'espalier.my/tailscale': 'true', 'espalier.my/target-deployment': 'a' }
+  };
   assert.equal(isTailscaleOwned(owned, 'a'), true);
   assert.equal(isTailscaleOwned(owned, 'b'), false);
   assert.equal(isTailscaleOwned({ labels: { 'app.kubernetes.io/name': 'a' } }, 'a'), false);

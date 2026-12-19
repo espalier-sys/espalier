@@ -22,7 +22,7 @@
 	function expose(handle: TerminalHandle, predictor: PredictiveEcho) {
 		const { core } = handle;
 		const w = window as unknown as Record<string, unknown>;
-		w.__orchardTerminal = {
+		w.__espalierTerminal = {
 			get cols() {
 				return handle.cols;
 			},
@@ -45,8 +45,8 @@
 			},
 			focus: () => handle.focus()
 		};
-		w.__orchardTerminalHandle = handle;
-		w.__orchardPredictor = predictor;
+		w.__espalierTerminalHandle = handle;
+		w.__espalierPredictor = predictor;
 	}
 </script>
 

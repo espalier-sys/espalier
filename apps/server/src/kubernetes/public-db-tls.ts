@@ -24,7 +24,7 @@ export function publicDbCertificate(options: {
       name: names.certificate,
       namespace: options.namespace,
       labels: {
-        'app.kubernetes.io/managed-by': 'orchard',
+        'app.kubernetes.io/managed-by': 'espalier',
         'cnpg.io/cluster': options.clusterName
       }
     },

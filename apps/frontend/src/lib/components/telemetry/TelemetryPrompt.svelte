@@ -69,7 +69,7 @@
 <Modal bind:open size="md" align="viewport" closable={false} dismissable={false} {footer}>
 	<div class="tp">
 		<div class="tp-head">
-			<h2 class="tp-title">Help improve Orchard</h2>
+			<h2 class="tp-title">Help improve Espalier</h2>
 			<p class="tp-summary">{TELEMETRY_PITCH}</p>
 		</div>
 

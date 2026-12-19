@@ -236,7 +236,7 @@ test('the engine leaves upgrades on preview hosts to the preview proxy', async (
     await new Promise((r) => setTimeout(r, 30));
     assert.deepEqual(resolved, [], 'the terminal engine never touched the preview request');
     assert.equal(previewHandled.length, 1);
-    await upgrade('orchard.test');
+    await upgrade('espalier.test');
     await new Promise((r) => setTimeout(r, 30));
     assert.ok(resolved.includes('auth'), 'normal hosts still reach the engine');
   } finally {

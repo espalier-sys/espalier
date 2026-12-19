@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Doors, type ProjectsDoor } from '@orchardlabs/graft-sdk/server';
+import { Doors, type ProjectsDoor } from '@espalierlabs/graft-sdk/server';
 
 type UserData = Record<string, unknown> | undefined;
 
@@ -59,7 +59,7 @@ export class ProjectsService {
       const door = this.projects as ProjectsDoor & AutoIngress;
       if (typeof door.createAutoIngressForDeployment !== 'function') {
         this.logger.warn(
-          `this Orchard cannot generate a preview URL for ${deploymentId}: the projects door has no createAutoIngressForDeployment`
+          `this Espalier cannot generate a preview URL for ${deploymentId}: the projects door has no createAutoIngressForDeployment`
         );
         return null;
       }

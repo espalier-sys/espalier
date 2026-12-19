@@ -12,7 +12,7 @@ test('usage peaks ask the whole cluster once per metric, keyed by namespace and 
   const q = peakQueries(86_400);
   for (const query of [...Object.values(q.apps), ...Object.values(q.databases)]) {
     assert.match(query, /^label_join\(/);
-    assert.match(query, /"orchard_key", "\/", "namespace", "orchard_app"/);
+    assert.match(query, /"espalier_key", "\/", "namespace", "espalier_app"/);
     assert.match(query, /\[86400s:\d+s\]/);
   }
   assert.ok(q.apps.cpuP95.includes(DEPLOYMENT_POD));

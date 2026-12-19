@@ -73,7 +73,7 @@ export class LinearClient {
       headers: {
         authorization: apiKey,
         'content-type': 'application/json',
-        'user-agent': 'orchard-greenhouse'
+        'user-agent': 'espalier-greenhouse'
       },
       body: JSON.stringify({ query, variables }),
       signal: AbortSignal.timeout(TIMEOUT_MS)
@@ -261,7 +261,7 @@ export class GithubIssuesClient {
         authorization: `Bearer ${token}`,
         accept: 'application/vnd.github+json',
         'x-github-api-version': '2022-11-28',
-        'user-agent': 'orchard-greenhouse',
+        'user-agent': 'espalier-greenhouse',
         ...(init.body !== undefined ? { 'content-type': 'application/json' } : {})
       },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),

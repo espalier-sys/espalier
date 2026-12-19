@@ -1,6 +1,6 @@
 ---
 title: Review app security
-description: Read configuration findings, image scan results, and attack attempts for an Orchard app on the Security tab.
+description: Read configuration findings, image scan results, and attack attempts for an Espalier app on the Security tab.
 sidebar:
   order: 9
 ---
@@ -27,21 +27,21 @@ The **Image scan** card lists known vulnerabilities in the app's container image
 
 To run a scan, select **Scan now** or **Scan again**.
 
-| Message                                   | Meaning                                                                       |
-| ----------------------------------------- | ----------------------------------------------------------------------------- |
-| `No known vulnerabilities`                | The scan found no known vulnerabilities.                                      |
-| `Not scanned yet`                         | No scan has run for this image.                                               |
-| `The last scan failed`                    | The scan did not finish. The card shows the error.                            |
-| `Image scanning is off`                   | No scanner is selected on this instance.                                      |
-| `Scanning isn't set up on this instance`  | A scanner is selected, but its credentials or server are missing.             |
-| `Harbor only scans images Orchard builds` | The app uses an external image, and the instance uses Harbor.                 |
-| `This image is no longer in the registry` | The image was removed from the registry. Redeploy to build and scan it again. |
-| `The scanner refused Orchard`             | The scanner rejected the credentials.                                         |
-| `Can't reach the scanner`                 | Orchard cannot connect to the scanner.                                        |
+| Message                                    | Meaning                                                                       |
+| ------------------------------------------ | ----------------------------------------------------------------------------- |
+| `No known vulnerabilities`                 | The scan found no known vulnerabilities.                                      |
+| `Not scanned yet`                          | No scan has run for this image.                                               |
+| `The last scan failed`                     | The scan did not finish. The card shows the error.                            |
+| `Image scanning is off`                    | No scanner is selected on this instance.                                      |
+| `Scanning isn't set up on this instance`   | A scanner is selected, but its credentials or server are missing.             |
+| `Harbor only scans images Espalier builds` | The app uses an external image, and the instance uses Harbor.                 |
+| `This image is no longer in the registry`  | The image was removed from the registry. Redeploy to build and scan it again. |
+| `The scanner refused Espalier`             | The scanner rejected the credentials.                                         |
+| `Can't reach the scanner`                  | Espalier cannot connect to the scanner.                                       |
 
 ## Attack attempts
 
-The **Attack attempts** chart and the **Top sources** list show suspicious requests from the last 24 hours. Orchard finds these requests in the ingress access logs. Orchard records them, but does not block them.
+The **Attack attempts** chart and the **Top sources** list show suspicious requests from the last 24 hours. Espalier finds these requests in the ingress access logs. Espalier records them, but does not block them.
 
 | Category              | Condition                                                                                                                                       |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |

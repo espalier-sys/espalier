@@ -110,8 +110,8 @@ test('optional domains are used verbatim when set, and normalised', () => {
 });
 
 // The vanity domain is its own fact. On the Hack Club cluster the UI is served
-// from orchard.infra.hackclub.com, apps land on k.hackclub.dev, and org vanity
-// hosts sit under orchard.my, so it can be derived from neither FRONTEND_URL
+// from espalier.infra.hackclub.com, apps land on k.hackclub.dev, and org vanity
+// hosts sit under espalier.my, so it can be derived from neither FRONTEND_URL
 // nor APP_DOMAIN, and an unset BASE_DOMAIN has to mean "off".
 function vanityFor(env: Record<string, string>) {
   const script = `
@@ -126,14 +126,17 @@ function vanityFor(env: Record<string, string>) {
 
 test('vanity domain is never guessed from the platform host or the app domain', () => {
   assert.equal(
-    vanityFor({ FRONTEND_URL: 'https://orchard.infra.hackclub.com', APP_DOMAIN: 'k.hackclub.dev' }),
+    vanityFor({
+      FRONTEND_URL: 'https://espalier.infra.hackclub.com',
+      APP_DOMAIN: 'k.hackclub.dev'
+    }),
     ''
   );
 });
 
 test('vanity domain is used verbatim when set, and normalised', () => {
   assert.equal(
-    vanityFor({ BASE_DOMAIN: 'Orchard.My.', FRONTEND_URL: 'https://orchard.infra.hackclub.com' }),
-    'orchard.my'
+    vanityFor({ BASE_DOMAIN: 'Espalier.My.', FRONTEND_URL: 'https://espalier.infra.hackclub.com' }),
+    'espalier.my'
   );
 });

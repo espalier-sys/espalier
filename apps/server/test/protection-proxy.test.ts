@@ -9,7 +9,7 @@ import { fakeClusterRegistryFor } from './support/cluster-registry-fake';
 // Ingress still pointed straight at the app. These exercise the three outcomes
 // against a stubbed API server.
 
-const PROXY = 'orchard-protection-proxy';
+const PROXY = 'espalier-protection-proxy';
 
 function ingressWithBackends(names: string[]) {
   return {
@@ -78,7 +78,7 @@ function buildService(opts: {
       }
     }
   };
-  svc.ensureOrchardIngressAllowed = async () => {};
+  svc.ensureEspalierIngressAllowed = async () => {};
   return svc as K8sNetworkService;
 }
 
@@ -222,7 +222,7 @@ const unprotectedRow = {
 
 test('restore leaves a PROTECTED domain behind the proxy', async () => {
   const { svc, writes } = buildRestoreService({
-    rows: [{ ...unprotectedRow, protectionMode: 'orchard' }],
+    rows: [{ ...unprotectedRow, protectionMode: 'espalier' }],
     proxyServiceExists: false
   });
   await svc.restoreOrphanedProtectionBackends('home', new Set<string>());

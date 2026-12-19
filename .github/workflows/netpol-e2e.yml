@@ -38,7 +38,7 @@ defaults:
 
 jobs:
   cnpg-restart:
-    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
     name: managed postgres restarts under tenant policies (k3s, ${{ matrix.node }} node ip)
     strategy:
       fail-fast: false
@@ -65,12 +65,12 @@ jobs:
           sudo iptables -P FORWARD ACCEPT
           extra=()
           if [ "${{ matrix.node }}" = public ]; then
-            sudo ip link add orchard0 type dummy
-            sudo ip addr add 203.0.113.10/32 dev orchard0
-            sudo ip link set orchard0 up
+            sudo ip link add espalier0 type dummy
+            sudo ip addr add 203.0.113.10/32 dev espalier0
+            sudo ip link set espalier0 up
             extra=(--node-ip=203.0.113.10 --advertise-address=203.0.113.10)
           fi
-          sudo env ORCHARD_LIB_ONLY=1 bash -c 'source install/install.sh; allow_container_signals'
+          sudo env ESPALIER_LIB_ONLY=1 bash -c 'source install/install.sh; allow_container_signals'
           curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL=stable sh -s - server \
             --disable=traefik \
             --write-kubeconfig-mode=644 "${extra[@]}"
@@ -113,7 +113,7 @@ jobs:
             kubectl -n "$ns" wait cluster/db --for=condition=Ready --timeout=10m
           done
 
-      - name: Apply Orchard's tenant policies
+      - name: Apply Espalier's tenant policies
         run: |
           cd apps/server
           pnpm exec tsx scripts/netpol-e2e-policies.ts tenant full > "$RUNNER_TEMP/tenant.json"
@@ -136,7 +136,7 @@ jobs:
           control=$(probe control)
           tenant=$(probe tenant)
           echo "control (default-deny-all only): $control"
-          echo "tenant (Orchard's policies): $tenant"
+          echo "tenant (Espalier's policies): $tenant"
           test "$control" = Failed
           test "$tenant" = Succeeded
 
@@ -157,7 +157,7 @@ jobs:
           open=$(scan open)
           tenant=$(scan tenant)
           echo "open (no policy):"; echo "$open"
-          echo "tenant (Orchard's policies):"; echo "$tenant"
+          echo "tenant (Espalier's policies):"; echo "$tenant"
           test "$(grep -c '^reach ' <<<"$open")" = 3
           test "$(grep -c '^blocked ' <<<"$tenant")" = 3
 

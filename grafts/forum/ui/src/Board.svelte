@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ArrowLeft, ArrowUp, ImageIcon, MessageSquare, Pin, Plus } from 'lucide-svelte';
-	import type { HostApi } from '@orchardlabs/graft-sdk/client';
+	import type { HostApi } from '@espalierlabs/graft-sdk/client';
 	import {
 		Avatar,
 		Button,
@@ -10,8 +10,8 @@
 		StatusBadge,
 		EmptyState,
 		Skeleton
-	} from '@orchardlabs/graft-ui';
-	import { springHover, motionStagger } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	} from '@espalierlabs/graft-ui';
+	import { springHover, motionStagger } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import {
 		failure,
 		groveStatus,
@@ -129,7 +129,7 @@
 
 <div class="gv-page">
 	<div class="gv-shell">
-		<a href="/" class="gv-back"><ArrowLeft size={14} /> Orchard</a>
+		<a href="/" class="gv-back"><ArrowLeft size={14} /> Espalier</a>
 
 		<header class="gv-hero" {@attach motionStagger({ index: 0, from: { y: 10 } })}>
 			<div class="gv-hero-text">

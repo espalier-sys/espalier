@@ -11,7 +11,7 @@
 
 	let port = $derived($page.url.searchParams.get('port') || '');
 	let state = $derived($page.url.searchParams.get('state') || '');
-	let label = $derived($page.url.searchParams.get('label') || 'Orchard CLI');
+	let label = $derived($page.url.searchParams.get('label') || 'Espalier CLI');
 
 	let error = $state<string | null>(null);
 	let authorizing = $state(false);
@@ -78,7 +78,7 @@
 
 	onMount(() => {
 		if (!port || !state) {
-			error = 'Invalid request: missing port or state. Re-run `orchard auth login`.';
+			error = 'Invalid request: missing port or state. Re-run `espalier auth login`.';
 			return;
 		}
 		if (!validPort()) {
@@ -88,14 +88,14 @@
 </script>
 
 <svelte:head>
-	<title>Authorize CLI · Orchard</title>
+	<title>Authorize CLI · Espalier</title>
 </svelte:head>
 
 <div class="consent-page">
 	<div class="consent-stack">
 		<div class="consent-brand" {@attach motionStagger({ index: 0 })}>
-			<img src="/logo/logofull.svg" alt="Orchard" class="consent-logo logo-light" />
-			<img src="/logo/logofulldm.svg" alt="Orchard" class="consent-logo logo-dark" />
+			<img src="/logo/logofull.svg" alt="Espalier" class="consent-logo logo-light" />
+			<img src="/logo/logofulldm.svg" alt="Espalier" class="consent-logo logo-dark" />
 		</div>
 
 		{#if error}
@@ -109,15 +109,15 @@
 		{:else}
 			<h1 class="consent-title" {@attach motionStagger({ index: 1 })}>Authorize CLI access</h1>
 			<p class="consent-subtitle" {@attach motionStagger({ index: 2 })}>
-				The <strong>Orchard CLI</strong> on this computer is requesting access to your account.
+				The <strong>Espalier CLI</strong> on this computer is requesting access to your account.
 			</p>
 
 			<div class="cli-details" {@attach motionStagger({ index: 3 })}>
-				<p class="cli-label">Orchard creates a personal API token and sends it to:</p>
+				<p class="cli-label">Espalier creates a personal API token and sends it to:</p>
 				<p class="cli-host"><Terminal class="h-4 w-4" /> 127.0.0.1:{port}</p>
 				<p class="cli-name">{label}</p>
 				<p class="cli-warning">
-					Only approve if you just ran <code>orchard auth login</code> on this machine.
+					Only approve if you just ran <code>espalier auth login</code> on this machine.
 				</p>
 			</div>
 

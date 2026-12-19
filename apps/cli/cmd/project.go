@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -413,7 +413,7 @@ func projectDeleteCmd() *cobra.Command {
 func projectSyncCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "sync <project>",
-		Short: "Pull live Kubernetes state for the project into Orchard",
+		Short: "Pull live Kubernetes state for the project into Espalier",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
@@ -612,7 +612,7 @@ func projectMemberAddCmd() *cobra.Command {
 			if str(invitation["inviteLink"]) != "" {
 				printInviteLink(invitation)
 			} else if invited && str(invitation["delivery"]) == "link" {
-				output.Warnf("this instance can't send email. An organization admin can create the link: orchard member invites resend %s", str(invitation["id"]))
+				output.Warnf("this instance can't send email. An organization admin can create the link: espalier member invites resend %s", str(invitation["id"]))
 			}
 			return nil
 		},

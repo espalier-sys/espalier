@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/hackclub/orchard/cli/cmd"
+	"github.com/espalier-sys/espalier/cli/cmd"
 )
 
 func main() {

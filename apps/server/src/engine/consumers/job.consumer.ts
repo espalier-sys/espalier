@@ -246,7 +246,7 @@ export class JobConsumer {
       ctx,
       step.runId,
       'failed',
-      'The Kubernetes job was deleted outside Orchard',
+      'The Kubernetes job was deleted outside Espalier',
       step.stepOrder
     );
   }

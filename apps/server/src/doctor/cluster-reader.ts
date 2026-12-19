@@ -12,7 +12,7 @@ import {
 } from './doctor.checks';
 import { isNotFound } from './doctor.types';
 
-export const SELFTEST_LABEL = 'orchard.my/selftest';
+export const SELFTEST_LABEL = 'espalier.my/selftest';
 
 export interface ClusterReader {
   apiGroups(): Promise<string[]>;
@@ -91,7 +91,7 @@ export class KubeClusterReader implements ClusterReader {
         undefined,
         undefined,
         undefined,
-        'app.kubernetes.io/managed-by=orchard'
+        'app.kubernetes.io/managed-by=espalier'
       );
     const out: Record<string, string[]> = {};
     for (const q of body.items) {

@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackclub/orchard/fc-builder/internal/auth"
-	"github.com/hackclub/orchard/fc-builder/internal/builds"
-	"github.com/hackclub/orchard/fc-builder/internal/netsetup"
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
-	"github.com/hackclub/orchard/fc-builder/internal/vm"
+	"github.com/espalier-sys/espalier/fc-builder/internal/auth"
+	"github.com/espalier-sys/espalier/fc-builder/internal/builds"
+	"github.com/espalier-sys/espalier/fc-builder/internal/netsetup"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/vm"
 )
 
 type vms struct{ err error }
@@ -75,7 +75,7 @@ func call(t *testing.T, method, url string, body any, authed bool) *http.Respons
 
 func buildReq(id string) proto.BuildRequest {
 	return proto.BuildRequest{
-		ID: id, DeploymentID: "d", Tenant: "t", Repository: "orchard/app",
+		ID: id, DeploymentID: "d", Tenant: "t", Repository: "espalier/app",
 		Source: proto.Source{Kind: proto.SourceGit, CloneURL: "https://github.com/x/y", Branch: "main"},
 		Steps:  []proto.Step{{Name: "build", Script: "true"}},
 	}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	let {
-		fill = '#ffdfe3',
+		fill = '#eef1fb',
 		flip = false,
 		scale = 1,
 		drift = true,

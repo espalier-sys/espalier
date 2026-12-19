@@ -1,6 +1,6 @@
 ---
 title: Turn resource limits on or off
-description: Choose whether Orchard holds apps and databases to a CPU and memory limit on your instance, and apply the change with a restart.
+description: Choose whether Espalier holds apps and databases to a CPU and memory limit on your instance, and apply the change with a restart.
 sidebar:
   order: 7
 ---
@@ -19,7 +19,7 @@ This setting applies to the whole instance. Only a superadmin can change it. Lim
 | Member allowances                                                | Checked when you create, scale, or resize             | Not checked                         |
 | The resource picker                                              | Shows the size controls                               | Shows that limits are off           |
 
-With limits off, Orchard still reserves a small amount for each app so that it can place the app on a node: 50 millicores of CPU and 64 MB of memory. A database reserves at least 100 millicores and 256 MB.
+With limits off, Espalier still reserves a small amount for each app so that it can place the app on a node: 50 millicores of CPU and 64 MB of memory. A database reserves at least 100 millicores and 256 MB.
 
 ## When a change applies
 
@@ -40,7 +40,7 @@ The cluster can replace a pod at any time, for example when it drains a node or 
 
 A new pod gets more than the default if it already reserves more. A database gets at least 512 MB, and enough for its [`shared_buffers`](/data/parameters/#shared-buffers) setting.
 
-While apps and databases run without limits, Orchard raises the quota in the cluster so that their new pods fit, even if they need more than the cap. New apps and databases still count against the cap.
+While apps and databases run without limits, Espalier raises the quota in the cluster so that their new pods fit, even if they need more than the cap. New apps and databases still count against the cap.
 
 After you turn limits off, a pod that the cluster replaces keeps its limits until the next restart.
 
@@ -51,7 +51,7 @@ After you turn limits off, a pod that the cluster replaces keeps its limits unti
 3. Select **Turn off limits**.
 4. To apply the change now, select **Restart** on each app and database.
 
-Your apps and databases then run without limits. Orchard keeps the sizes that you set, and uses them again if you turn limits back on.
+Your apps and databases then run without limits. Espalier keeps the sizes that you set, and uses them again if you turn limits back on.
 
 ## Turn limits on
 
@@ -78,7 +78,7 @@ To choose during a non-interactive install, pass `--limits` to the installer. Th
 install.sh --limits off
 ```
 
-You can also set `ORCHARD_LIMITS` instead of the flag. Orchard stores your answer as the current choice, so you can still change it in **Instance admin**.
+You can also set `ESPALIER_LIMITS` instead of the flag. Espalier stores your answer as the current choice, so you can still change it in **Instance admin**.
 
 ## Lock the setting
 
@@ -87,18 +87,18 @@ To lock the setting, set `INSTANCE_RESOURCE_LIMITS` to `on` or `off` on the serv
 On an installer host, run the following command:
 
 ```bash
-sudo orchardctl env set INSTANCE_RESOURCE_LIMITS off --apply
+sudo espalierctl env set INSTANCE_RESOURCE_LIMITS off --apply
 ```
 
-This restarts the Orchard server, but not your apps or databases. They pick up the setting at their next restart.
+This restarts the Espalier server, but not your apps or databases. They pick up the setting at their next restart.
 
 To unlock the setting, run the following command:
 
 ```bash
-sudo orchardctl env unset INSTANCE_RESOURCE_LIMITS --apply
+sudo espalierctl env unset INSTANCE_RESOURCE_LIMITS --apply
 ```
 
-Orchard keeps the value that was locked. You can then change it in **Instance admin**.
+Espalier keeps the value that was locked. You can then change it in **Instance admin**.
 
 ## Change the default limits
 

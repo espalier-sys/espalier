@@ -95,7 +95,7 @@
 </script>
 
 <svelte:head>
-	<title>{run ? `${run.jobName ?? 'Run'} #${run.number}` : 'Run'} · Orchard</title>
+	<title>{run ? `${run.jobName ?? 'Run'} #${run.number}` : 'Run'} · Espalier</title>
 </svelte:head>
 
 <div class="job-page">

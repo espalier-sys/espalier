@@ -36,7 +36,7 @@ const getRpConfig = () => {
   }
 
   return {
-    rpName: process.env.WEBAUTHN_RP_NAME || 'Orchard',
+    rpName: process.env.WEBAUTHN_RP_NAME || 'Espalier',
     rpID,
     origin
   };

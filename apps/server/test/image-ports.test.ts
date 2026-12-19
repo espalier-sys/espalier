@@ -452,13 +452,13 @@ test('plain http is only reachable for the configured hosts, port included', asy
     ' harbor-core.harbor.svc.cluster.local , 192.0.2.10:5000 '
   );
   const routes = {
-    'http://harbor-core.harbor.svc.cluster.local/v2/orchard/app/manifests/latest': () =>
+    'http://harbor-core.harbor.svc.cluster.local/v2/espalier/app/manifests/latest': () =>
       imageManifest(),
-    'http://harbor-core.harbor.svc.cluster.local/v2/orchard/app/blobs/sha256:cfg': () =>
+    'http://harbor-core.harbor.svc.cluster.local/v2/espalier/app/blobs/sha256:cfg': () =>
       imageConfig('3000/tcp')
   };
   const listed = fakeNet(routes);
-  const ok = await inspect('harbor-core.harbor.svc.cluster.local/orchard/app', listed.net, {
+  const ok = await inspect('harbor-core.harbor.svc.cluster.local/espalier/app', listed.net, {
     plainHttpHosts
   });
   assert.equal(ok.result.port, 3000);
@@ -467,7 +467,7 @@ test('plain http is only reachable for the configured hosts, port included', asy
 
   const otherPort = fakeNet(routes);
   const refused = await inspect(
-    'harbor-core.harbor.svc.cluster.local:8080/orchard/app',
+    'harbor-core.harbor.svc.cluster.local:8080/espalier/app',
     otherPort.net,
     {
       plainHttpHosts
@@ -477,11 +477,11 @@ test('plain http is only reachable for the configured hosts, port included', asy
   assert.equal(otherPort.calls.length, 0);
 
   const redirecting = fakeNet({
-    'http://harbor-core.harbor.svc.cluster.local/v2/orchard/app/manifests/latest': () =>
+    'http://harbor-core.harbor.svc.cluster.local/v2/espalier/app/manifests/latest': () =>
       redirect('http://10.0.0.9/v2/x')
   });
   const bounced = await inspect(
-    'harbor-core.harbor.svc.cluster.local/orchard/app',
+    'harbor-core.harbor.svc.cluster.local/espalier/app',
     redirecting.net,
     {
       plainHttpHosts

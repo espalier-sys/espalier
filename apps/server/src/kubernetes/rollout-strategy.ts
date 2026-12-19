@@ -130,9 +130,9 @@ export function greenName(name: string): string {
   return `${name}--green`;
 }
 
-export const APP_LABEL = 'orchard.my/app';
+export const APP_LABEL = 'espalier.my/app';
 
-export const SLOT_LABEL = 'orchard.my/slot';
+export const SLOT_LABEL = 'espalier.my/slot';
 
 const NAME_LABEL = 'app.kubernetes.io/name';
 

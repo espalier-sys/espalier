@@ -59,7 +59,7 @@
 				<div class="row">
 					<span class="label-wrap">
 						<span class="label">Tempo</span>
-						<span class="hint">Scales every Orchard curve at once</span>
+						<span class="hint">Scales every Espalier curve at once</span>
 					</span>
 					<span class="tempo">
 						<input

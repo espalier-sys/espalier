@@ -6,7 +6,7 @@ import starlightOpenAPI, { openAPISidebarGroups } from 'starlight-openapi';
 import rehypeWrapTables from './src/lib/rehype-wrap-tables.mjs';
 
 export default defineConfig({
-  site: 'https://docs.orchard.hackclub.com',
+  site: 'https://docs.espalier.systems',
   redirects: {
     '/run/sandboxes': '/greenhouse/',
     '/operate/node-pools': '/operate/nodes/',
@@ -18,14 +18,14 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [
     starlight({
-      title: 'Hack Club Orchard Docs',
+      title: 'Espalier Docs',
       description:
-        'Install Orchard on a Linux server or a Kubernetes cluster, then deploy your apps.',
+        'Install Espalier on a Linux server or a Kubernetes cluster, then deploy and operate your sites.',
       favicon: '/favicon/favicon.ico',
       customCss: [
         './src/styles/palette.css',
         '../frontend/src/lib/design/tokens.css',
-        './src/styles/orchard.css'
+        './src/styles/espalier.css'
       ],
       lastUpdated: true,
       credits: false,
@@ -45,11 +45,11 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/hackclub/orchard'
+          href: 'https://github.com/espalier-sys/espalier'
         }
       ],
       editLink: {
-        baseUrl: 'https://github.com/hackclub/orchard/edit/main/apps/docs/'
+        baseUrl: 'https://github.com/espalier-sys/espalier/edit/main/apps/docs/'
       },
       plugins: [
         starlightOpenAPI([
@@ -66,7 +66,7 @@ export default defineConfig({
           label: 'Get started',
           items: [
             { label: 'Overview', link: '/' },
-            { label: 'What is Orchard', slug: 'start/what-is-orchard' },
+            { label: 'What is Espalier', slug: 'start/what-is-espalier' },
             { label: 'Features', slug: 'start/features' },
             { label: 'Install', slug: 'start/install' },
             { label: 'First deploy', slug: 'start/first-deploy' },
@@ -206,7 +206,7 @@ export default defineConfig({
               collapsed: true,
               items: [
                 { label: 'Pull requests and checks', slug: 'greenhouse/pull-requests' },
-                { label: 'Attach an Orchard project', slug: 'greenhouse/projects' },
+                { label: 'Attach an Espalier project', slug: 'greenhouse/projects' },
                 { label: 'Sharing and multiplayer', slug: 'greenhouse/sharing' },
                 { label: 'GitHub, Linear and Slack', slug: 'greenhouse/integrations' },
                 { label: 'Automating Greenhouse', slug: 'greenhouse/automation' }

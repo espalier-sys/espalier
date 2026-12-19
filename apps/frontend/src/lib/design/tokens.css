@@ -176,17 +176,17 @@
 	--page-default: 64rem;
 	--page-wide: 84rem;
 
-	--setup-field: #f4f1ea;
-	--setup-paper: #fdfbf7;
-	--setup-paper-deep: #f8f2e7;
-	--setup-ink: #2a2320;
-	--setup-ink-soft: #8a7f76;
-	--setup-ink-faint: #b5aba2;
-	--setup-line: rgba(42, 35, 32, 0.13);
-	--setup-crimson: #bf3747;
-	--setup-crimson-deep: #96222f;
-	--setup-glow-warm: rgba(250, 178, 96, 0.62);
-	--setup-glow-rose: rgba(233, 120, 140, 0.62);
+	--setup-field: #f4f7f7;
+	--setup-paper: #fcfcfc;
+	--setup-paper-deep: #f1f6f6;
+	--setup-ink: #1b1d22;
+	--setup-ink-soft: #5e5e5e;
+	--setup-ink-faint: #8a8a8a;
+	--setup-line: rgba(27, 29, 34, 0.13);
+	--setup-crimson: #1f6f78;
+	--setup-crimson-deep: #155962;
+	--setup-glow-warm: rgba(91, 192, 222, 0.52);
+	--setup-glow-rose: rgba(51, 214, 166, 0.48);
 
 	--hue-gray: #6b7280;
 	--hue-slate: #64748b;

@@ -15,13 +15,13 @@ import {
 } from './status-page';
 
 test('the page reads its data from the apex api when served on a status host', () => {
-	assert.equal(statusApiUrl('acme', 'orchard.my', 'orchard.my'), '/apiv1/status/acme');
+	assert.equal(statusApiUrl('acme', 'espalier.my', 'espalier.my'), '/apiv1/status/acme');
 	assert.equal(statusApiUrl('acme', 'localhost', ''), '/apiv1/status/acme');
 	assert.equal(
-		statusApiUrl('acme', 'acme-status.orchard.my', 'orchard.my'),
-		'https://orchard.my/apiv1/status/acme'
+		statusApiUrl('acme', 'acme-status.espalier.my', 'espalier.my'),
+		'https://espalier.my/apiv1/status/acme'
 	);
-	assert.equal(statusApiUrl('a b', 'orchard.my', 'orchard.my'), '/apiv1/status/a%20b');
+	assert.equal(statusApiUrl('a b', 'espalier.my', 'espalier.my'), '/apiv1/status/a%20b');
 });
 
 test('a status host reads from the platform origin when the api is not on the apex', () => {
@@ -30,12 +30,17 @@ test('a status host reads from the platform origin when the api is not on the ap
 			'acme',
 			'acme-status.apps.example.com',
 			'apps.example.com',
-			'https://orchard.example.com'
+			'https://espalier.example.com'
 		),
-		'https://orchard.example.com/apiv1/status/acme'
+		'https://espalier.example.com/apiv1/status/acme'
 	);
 	assert.equal(
-		statusApiUrl('acme', 'orchard.example.com', 'apps.example.com', 'https://orchard.example.com'),
+		statusApiUrl(
+			'acme',
+			'espalier.example.com',
+			'apps.example.com',
+			'https://espalier.example.com'
+		),
 		'/apiv1/status/acme'
 	);
 });

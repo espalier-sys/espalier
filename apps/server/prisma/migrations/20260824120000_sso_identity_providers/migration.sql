@@ -98,7 +98,7 @@ SELECT
     -- Materialise it so the value the IdP already trusts survives the move.
     CASE
       WHEN c."provider" = 'saml'
-      THEN COALESCE(c."saml_issuer", 'orchard-sso-' || c."organization_id"::text)
+      THEN COALESCE(c."saml_issuer", 'espalier-sso-' || c."organization_id"::text)
       ELSE c."saml_issuer"
     END,
     c."saml_certificate",

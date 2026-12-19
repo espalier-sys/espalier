@@ -1,7 +1,7 @@
 import { isPlainHost, normalizeHost } from './detect';
 import type { EdgePresets, RateLimitTier } from './edge.types';
 
-export const ORCHARD_RULE_PREFIX = 'orchard_';
+export const ESPALIER_RULE_PREFIX = 'espalier_';
 export const CUSTOM_PHASE = 'http_request_firewall_custom';
 export const RATELIMIT_PHASE = 'http_ratelimit';
 
@@ -40,11 +40,11 @@ function quote(value: string): string {
 }
 
 export function ruleRef(deploymentId: string, kind: string): string {
-  return `${ORCHARD_RULE_PREFIX}${deploymentId.replace(/-/g, '')}_${kind}`;
+  return `${ESPALIER_RULE_PREFIX}${deploymentId.replace(/-/g, '')}_${kind}`;
 }
 
-export function isOrchardRef(ref: string | undefined | null): boolean {
-  return typeof ref === 'string' && ref.startsWith(ORCHARD_RULE_PREFIX);
+export function isEspalierRef(ref: string | undefined | null): boolean {
+  return typeof ref === 'string' && ref.startsWith(ESPALIER_RULE_PREFIX);
 }
 
 function scope(hosts: string[], allow: string[]): string {
@@ -62,7 +62,7 @@ export function buildCloudflareRules(apps: AppRules[], killSwitch: boolean): Bui
     const p = app.presets;
     const where = scope(hosts, p.ipAllow);
     const enabled = !killSwitch;
-    const label = `Orchard ${app.deploymentId}`;
+    const label = `Espalier ${app.deploymentId}`;
     if (p.ipDeny.length > 0) {
       custom.push({
         ref: ruleRef(app.deploymentId, 'ip_deny'),
@@ -155,7 +155,7 @@ function same(existing: ExistingRule, spec: RuleSpec): boolean {
 }
 
 export function planRules(existing: ExistingRule[], desired: RuleSpec[]): RulePlan {
-  const mine = existing.filter((r) => isOrchardRef(r.ref));
+  const mine = existing.filter((r) => isEspalierRef(r.ref));
   const byRef = new Map(mine.map((r) => [r.ref as string, r]));
   const wanted = new Set(desired.map((d) => d.ref));
   const plan: RulePlan = { add: [], update: [], remove: [] };

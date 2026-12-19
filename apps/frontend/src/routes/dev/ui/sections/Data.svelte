@@ -187,7 +187,7 @@
 	const ENV = [
 		{
 			name: 'DATABASE_URL',
-			value: 'postgres://orchard:example-password@postgres.hackclub-site:5432/app',
+			value: 'postgres://espalier:example-password@postgres.hackclub-site:5432/app',
 			secret: true
 		},
 		{ name: 'REDIS_URL', value: 'redis://redis.hackclub-site:6379/0', secret: true, shared: true },
@@ -221,7 +221,7 @@ health_check = "/healthz"`;
 	const ts = (s: string) => `<span class="log-ts">${s}</span>`;
 	const RAW: [string, LogLine['level'], string][] = [
 		['14:02:09.880', 'info', 'Starting container web-7d9f4c6b8-x2kqp'],
-		['14:02:10.114', 'debug', 'Loaded 14 environment variables from orchard'],
+		['14:02:10.114', 'debug', 'Loaded 14 environment variables from espalier'],
 		['14:02:10.402', 'info', 'Prisma schema loaded from prisma/schema.prisma'],
 		['14:02:10.951', 'info', 'Connected to postgres at postgres.hackclub-site:5432'],
 		['14:02:11.204', 'info', 'Listening on http://0.0.0.0:3000'],
@@ -321,7 +321,7 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 					{ id: 'value', label: 'Certificate', align: 'end' }
 				]}
 				rows={[
-					{ key: 'hackclub-site.orchard.my', value: 'Issued' },
+					{ key: 'hackclub-site.espalier.my', value: 'Issued' },
 					{ key: 'hackclub.com', value: 'Issued' },
 					{ key: 'www.hackclub.com', value: 'Pending DNS' }
 				]}
@@ -353,11 +353,11 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 			<CodeBlock code={TOML} language="TOML" syntax="toml" />
 			<CodeEditor bind:value={editing} syntax="typescript" label="server.ts" minHeight="8rem" />
 			<CodeBlock code={'{ "status": "ok", "uptime": 86412 }'} />
-			<CommandSnippet command="orchard deploy" />
+			<CommandSnippet command="espalier deploy" />
 			<CommandSnippet
-				command="curl -fsSL https://assets.orchard.my/install.sh | sh -s -- --channel stable"
+				command="curl -fsSL https://assets.espalier.systems/install.sh | sh -s -- --channel stable"
 			/>
-			<CommandSnippet prompt="" command="orchard env pull --environment production > .env.local" />
+			<CommandSnippet prompt="" command="espalier env pull --environment production > .env.local" />
 		</div>
 	</div>
 

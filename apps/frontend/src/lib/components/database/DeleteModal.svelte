@@ -31,7 +31,7 @@
 		{#if recoverable}
 			Apps using it lose their connection now. You can bring it back from <strong
 				>Recently deleted</strong
-			> on the project for 30 days. After that, Orchard removes it and its backups.
+			> on the project for 30 days. After that, Espalier removes it and its backups.
 		{:else}
 			Apps using it lose their connection now. It has no backups, so <strong
 				>you can't bring it back</strong

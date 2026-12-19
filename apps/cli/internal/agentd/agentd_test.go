@@ -45,7 +45,7 @@ func newHarness(t *testing.T, agents ...AgentSpec) *harness {
 	if err := os.WriteFile(tokenFile, []byte("secret-token\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	agentsFile := filepath.Join(home, ".config", "orchard", "agents.json")
+	agentsFile := filepath.Join(home, ".config", "espalier", "agents.json")
 	_ = os.MkdirAll(filepath.Dir(agentsFile), 0o755)
 	if len(agents) == 0 {
 		agents = []AgentSpec{fakeSpec("fake", nil)}
@@ -507,7 +507,7 @@ func TestRevertRestoresTheWorktreeToACheckpoint(t *testing.T) {
 		t.Fatal("a malformed checkpoint should be refused")
 	}
 	c.must("chat.delete", map[string]any{"chatId": st.ID}, nil)
-	refs, _ := exec.Command("git", "-C", repo, "for-each-ref", "refs/orchard/").Output()
+	refs, _ := exec.Command("git", "-C", repo, "for-each-ref", "refs/espalier/").Output()
 	if strings.TrimSpace(string(refs)) != "" {
 		t.Fatalf("deleting the chat left checkpoint refs: %s", refs)
 	}
@@ -604,7 +604,7 @@ func TestThePoolHandsOutAPreparedWorktreeWithAWarmAgent(t *testing.T) {
 	start := time.Now()
 	var res poolClaimResult
 	c.must("pool.claim", map[string]any{
-		"repo": "app", "branch": "orchard/fix-a1b2", "agent": "fake", "chatId": "acp_claimed", "title": "Fix",
+		"repo": "app", "branch": "espalier/fix-a1b2", "agent": "fake", "chatId": "acp_claimed", "title": "Fix",
 		"script": "echo hooked > .git-hook-ran",
 		"prompt": map[string]any{"text": "hello", "author": map[string]string{"id": "u1"}},
 	}, &res)
@@ -619,7 +619,7 @@ func TestThePoolHandsOutAPreparedWorktreeWithAWarmAgent(t *testing.T) {
 		t.Fatalf("path = %s", res.Path)
 	}
 	branch, _ := exec.Command("git", "-C", res.Path, "branch", "--show-current").Output()
-	if strings.TrimSpace(string(branch)) != "orchard/fix-a1b2" {
+	if strings.TrimSpace(string(branch)) != "espalier/fix-a1b2" {
 		t.Fatalf("branch = %q", branch)
 	}
 	if _, err := os.Stat(filepath.Join(res.Path, ".git-hook-ran")); err != nil {
@@ -630,23 +630,23 @@ func TestThePoolHandsOutAPreparedWorktreeWithAWarmAgent(t *testing.T) {
 		return countKind(ev, "acp_claimed", "turn.end") == 1
 	})
 	var again poolClaimResult
-	c.must("pool.claim", map[string]any{"repo": "app", "branch": "orchard/other"}, &again)
+	c.must("pool.claim", map[string]any{"repo": "app", "branch": "espalier/other"}, &again)
 	if again.Claimed {
 		deadline = time.Now().Add(20 * time.Second)
 	}
 	for !again.Claimed && time.Now().Before(deadline) {
 		time.Sleep(100 * time.Millisecond)
-		c.must("pool.claim", map[string]any{"repo": "app", "branch": "orchard/other"}, &again)
+		c.must("pool.claim", map[string]any{"repo": "app", "branch": "espalier/other"}, &again)
 	}
 	if !again.Claimed || again.Path == res.Path {
 		t.Fatalf("the pool did not replenish: %+v", again)
 	}
 	var none poolClaimResult
-	c.must("pool.claim", map[string]any{"repo": "missing", "branch": "orchard/x"}, &none)
+	c.must("pool.claim", map[string]any{"repo": "missing", "branch": "espalier/x"}, &none)
 	if none.Claimed {
 		t.Fatal("claimed a spare for a repo nobody asked for")
 	}
-	if err := c.call("pool.claim", map[string]any{"repo": "../x", "branch": "orchard/x"}, nil); err == nil {
+	if err := c.call("pool.claim", map[string]any{"repo": "../x", "branch": "espalier/x"}, nil); err == nil {
 		t.Fatal("a hostile repo name should be refused")
 	}
 }
@@ -657,7 +657,7 @@ func TestRefValidationRejectsInjection(t *testing.T) {
 			t.Fatalf("%q should be invalid", bad)
 		}
 	}
-	for _, good := range []string{"main", "orchard/fix-a1b2", "seb/wip/x_1"} {
+	for _, good := range []string{"main", "espalier/fix-a1b2", "seb/wip/x_1"} {
 		if !validRef(good) {
 			t.Fatalf("%q should be valid", good)
 		}
@@ -667,10 +667,10 @@ func TestRefValidationRejectsInjection(t *testing.T) {
 	}
 }
 
-func TestTheOrchardMCPServerFromTheMachineConfigIsHandedToAgents(t *testing.T) {
+func TestTheEspalierMCPServerFromTheMachineConfigIsHandedToAgents(t *testing.T) {
 	h := newHarness(t)
 	_ = os.MkdirAll(filepath.Join(h.home, "init"), 0o755)
-	_ = os.WriteFile(filepath.Join(h.home, "init", "opencode-config.json"), []byte(`{"plugin":["x"],"mcp":{"orchard":{"type":"remote","url":"https://orchard.example/mcp","headers":{"Authorization":"Bearer abc"},"enabled":true},"off":{"type":"remote","url":"https://x","enabled":false}}}`), 0o644)
+	_ = os.WriteFile(filepath.Join(h.home, "init", "opencode-config.json"), []byte(`{"plugin":["x"],"mcp":{"espalier":{"type":"remote","url":"https://espalier.example/mcp","headers":{"Authorization":"Bearer abc"},"enabled":true},"off":{"type":"remote","url":"https://x","enabled":false}}}`), 0o644)
 	got := h.d.mcpFor(nil)
 	if len(got) != 1 || !strings.Contains(string(got[0]), `"type":"http"`) || !strings.Contains(string(got[0]), `"Bearer abc"`) {
 		t.Fatalf("mcp = %s", got)

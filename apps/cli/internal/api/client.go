@@ -19,11 +19,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
 // Client mirrors server/src/mcp/client.ts: a thin Bearer-authenticated wrapper
-// over the Orchard REST API mounted under /apiv1.
+// over the Espalier REST API mounted under /apiv1.
 type Client struct {
 	BaseURL string
 	Token   string
@@ -39,7 +39,7 @@ type APIError struct {
 }
 
 func (e *APIError) Error() string {
-	return fmt.Sprintf("orchard api error (%d): %s", e.Status, e.Message)
+	return fmt.Sprintf("espalier api error (%d): %s", e.Status, e.Message)
 }
 
 func New(baseURL, token string) *Client {
@@ -56,7 +56,7 @@ func New(baseURL, token string) *Client {
 const maxRetries = 3
 
 // Do performs a request against /apiv1<path> and returns the raw response body.
-// body may be nil. It is used directly by the `orchard api` escape hatch.
+// body may be nil. It is used directly by the `espalier api` escape hatch.
 // GETs retry on 429 (honoring Retry-After), 5xx and dropped connections;
 // mutations never retry.
 func (c *Client) Do(ctx context.Context, method, path string, body []byte) ([]byte, error) {
@@ -131,7 +131,7 @@ func (c *Client) newRequest(ctx context.Context, method, path string, body io.Re
 }
 
 func idempotencyKey() string {
-	if k := strings.TrimSpace(os.Getenv("ORCHARD_IDEMPOTENCY_KEY")); k != "" {
+	if k := strings.TrimSpace(os.Getenv("ESPALIER_IDEMPOTENCY_KEY")); k != "" {
 		return k
 	}
 	b := make([]byte, 16)

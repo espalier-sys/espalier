@@ -174,7 +174,7 @@ export class ProjectAccessService {
     const found = (await this.lookupProof(host)).includes(value);
     return {
       found,
-      fullName: `_orchard-challenge.${host}`,
+      fullName: `_espalier-challenge.${host}`,
       record: { type: 'TXT', name: domainProofRecordName(host), value }
     };
   }

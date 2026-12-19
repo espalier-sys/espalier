@@ -1,9 +1,9 @@
 - name: area/server
   color: '1d76db'
   description: apps/server
-- name: area/hostctl
+- name: area/espalierctl
   color: '1d76db'
-  description: apps/server/hostctl
+  description: apps/server/espalierctl
 - name: area/frontend
   color: '1d76db'
   description: apps/frontend
@@ -98,3 +98,9 @@
 - name: wontfix
   color: 'ffffff'
   description: This will not be worked on
+- name: area/brand
+  color: '008672'
+  description: Brand identity and product prompts
+- name: area/mobile
+  color: '1d76db'
+  description: iPhone application

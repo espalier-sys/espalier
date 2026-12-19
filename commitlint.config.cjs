@@ -9,7 +9,7 @@
 //
 // feat, fix and chore are the only types allowed.
 //
-// The umbrella (`orchard`) version always tracks the highest bump seen.
+// The umbrella (`espalier`) version always tracks the highest bump seen.
 module.exports = {
   extends: ['@commitlint/config-conventional'],
   rules: {
@@ -40,7 +40,7 @@ module.exports = {
         'grafts',
         'builder',
         'install',
-        'hostctl',
+        'espalierctl',
         'ui',
         'mcp',
         'forum',

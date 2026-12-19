@@ -165,8 +165,8 @@ const RULES: Rule[] = [
 	{
 		test: /Repository not found|could not read Username|Authentication failed for|Permission denied \(publickey\)/i,
 		phase: 'clone',
-		title: () => "Orchard can't read the repository",
-		fix: () => 'Check that the Orchard GitHub App still has access to it.'
+		title: () => "Espalier can't read the repository",
+		fix: () => 'Check that the Espalier GitHub App still has access to it.'
 	},
 	{
 		test: /exceeded the maximum runtime/i,
@@ -176,7 +176,7 @@ const RULES: Rule[] = [
 	{
 		test: /did not start within|could not be resumed or requeued|Recovery failed/i,
 		phase: 'queue',
-		title: () => "Orchard couldn't start a builder",
+		title: () => "Espalier couldn't start a builder",
 		fix: () => "Your code didn't cause this. Redeploy to try again."
 	}
 ];

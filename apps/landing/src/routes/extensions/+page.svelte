@@ -28,26 +28,26 @@
 	const INSTALL_STEPS = [
 		{
 			title: 'Pick one you trust',
-			body: 'A graft runs inside Orchard with the same access Orchard has, including your database and cluster. Install what you would be happy to run as Orchard itself.'
+			body: 'A graft runs inside Espalier with the same access Espalier has, including your database and cluster. Install what you would be happy to run as Espalier itself.'
 		},
 		{
 			title: 'Add it',
-			body: 'Run <code>orchardctl graft add &lt;id&gt;</code> on your Orchard host. It checks the signature, the Orchard version and the database changes before anything moves.'
+			body: 'Run <code>espalierctl graft add &lt;id&gt;</code> on your Espalier host. It checks the signature, the Espalier version and the database changes before anything moves.'
 		},
 		{
 			title: 'Roll it out',
-			body: 'Pass <code>--apply</code> and Orchard restarts the same way an upgrade does, with no downtime. GitOps setups put the same entry in their Helm values.'
+			body: 'Pass <code>--apply</code> and Espalier restarts the same way an upgrade does, with no downtime. GitOps setups put the same entry in their Helm values.'
 		}
 	];
 
 	const installLines = $derived([
-		{ kind: 'cmd', text: `sudo orchardctl graft add ${example} --apply` },
+		{ kind: 'cmd', text: `sudo espalierctl graft add ${example} --apply` },
 		{
 			kind: 'dim',
 			text: `Install ${data.grafts[0]?.name ?? 'Announcements'} ${data.grafts[0]?.latest ?? '0.1.0'}`
 		},
 		{ kind: 'dim', text: '  Only install grafts you trust.' },
-		{ kind: 'dim', text: '  Signed by Orchard.' },
+		{ kind: 'dim', text: '  Signed by Espalier.' },
 		{ kind: 'dim', text: '  asks for:  db, audit' },
 		{ kind: 'dim', text: '  database:  1 migrations rehearsed (ok)' },
 		{ kind: 'cmd', text: 'Install? [y/N] y' },
@@ -60,8 +60,8 @@
 			body: 'A graft is a NestJS module for the API, a Svelte island for the UI and plain SQL for its own database schema.'
 		},
 		{
-			title: 'Run it against your Orchard',
-			body: '<code>graft dev</code> rebuilds on save into a folder your local Orchard loads.'
+			title: 'Run it against your Espalier',
+			body: '<code>graft dev</code> rebuilds on save into a folder your local Espalier loads.'
 		},
 		{
 			title: 'Pack and sign it',
@@ -81,8 +81,8 @@
 </script>
 
 <Seo
-	title="Extension Marketplace · Orchard"
-	description="Grafts are Orchard's extensions. Add pages, APIs and integrations to your Orchard instance, installed with one command and rolled out like an upgrade."
+	title="Extension Marketplace · Espalier"
+	description="Grafts are Espalier's extensions. Add pages, APIs and integrations to your Espalier instance, installed with one command and rolled out like an upgrade."
 />
 
 <header class="relative isolate overflow-hidden bg-crimson text-white">
@@ -90,19 +90,19 @@
 		<nav class="flex items-center justify-between gap-4" aria-label="Main">
 			<a
 				href="/"
-				aria-label="Orchard home"
+				aria-label="Espalier home"
 				class="rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-cream"
 			>
 				<Logo />
 			</a>
-			<a href={links.install} class="pill pill-sm">Install Orchard</a>
+			<a href={links.install} class="pill pill-sm">Install Espalier</a>
 		</nav>
 
 		<div
 			class="mx-auto flex max-w-[860px] flex-col items-center pt-[clamp(4rem,11vh,7rem)] pb-[clamp(7rem,15vh,9.5rem)] text-center"
 		>
 			<p class="title-in eyebrow">
-				Grafts are Orchard's extensions · {data.grafts.length}
+				Grafts are Espalier's extensions · {data.grafts.length}
 				{data.grafts.length === 1 ? 'graft' : 'grafts'}
 			</p>
 			<h1 class="title-in title mt-6">extensions</h1>
@@ -114,7 +114,7 @@
 			</div>
 		</div>
 	</div>
-	<WaveEdge fill="#ffdfe3" class="absolute inset-x-0 bottom-0" />
+	<WaveEdge fill="#eef1fb" class="absolute inset-x-0 bottom-0" />
 </header>
 
 <main>
@@ -192,7 +192,7 @@
 				</div>
 			</div>
 			<div {@attach reveal({ index: 2, y: 24 })} class="lg:col-span-7">
-				<Terminal cwd="orchard-host" lines={installLines} />
+				<Terminal cwd="espalier-host" lines={installLines} />
 			</div>
 		</div>
 	</section>
@@ -306,7 +306,7 @@
 		border-radius: 12px;
 		padding: 0.7rem 1rem;
 		background: rgb(255 255 255 / 0.62);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.12);
 	}
 
 	.search:focus-within {
@@ -323,7 +323,7 @@
 	}
 
 	.search input::placeholder {
-		color: rgb(195 16 38 / 0.5);
+		color: rgb(31 111 120 / 0.5);
 	}
 
 	.empty {
@@ -360,7 +360,7 @@
 	}
 
 	.row {
-		border-top: 2px solid rgb(195 16 38 / 0.15);
+		border-top: 2px solid rgb(31 111 120 / 0.15);
 		padding-block: 1rem;
 	}
 
@@ -378,7 +378,7 @@
 		font-weight: 600;
 		color: var(--color-crimson-deep);
 		text-decoration: underline;
-		text-decoration-color: rgb(195 16 38 / 0.4);
+		text-decoration-color: rgb(31 111 120 / 0.4);
 		text-underline-offset: 4px;
 	}
 

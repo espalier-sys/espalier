@@ -3,8 +3,8 @@ package cmd
 import (
 	"strconv"
 
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -21,7 +21,7 @@ var exitCodeDocs = []exitCodeDoc{
 	{exitcode.OK, "ok", "success"},
 	{exitcode.Generic, "generic", "unexpected failure without a more specific code"},
 	{exitcode.Usage, "usage", "bad invocation: unknown flag or argument, or a confirmation prompt was refused (pass --yes)"},
-	{exitcode.Auth, "auth", "authentication rejected (HTTP 401): run `orchard auth login`"},
+	{exitcode.Auth, "auth", "authentication rejected (HTTP 401): run `espalier auth login`"},
 	{exitcode.NotFound, "not-found", "resource not found (HTTP 404)"},
 	{exitcode.Invalid, "invalid", "the API rejected the request (other HTTP 4xx)"},
 	{exitcode.RateLimited, "rate-limited", "rate limited (HTTP 429): retry with backoff"},
@@ -29,15 +29,15 @@ var exitCodeDocs = []exitCodeDoc{
 	{exitcode.Deadline, "deadline", "timed out: request deadline exceeded or --wait ran out of --timeout"},
 	{exitcode.DeployFailed, "deploy-failed", "the build failed while waiting for a deploy (build error and log tail on stderr)"},
 	{exitcode.DeployCrashing, "deploy-crashing", "the deploy built but its pods are crashing or unhealthy (pod reason and log tail on stderr), or `db diagnose` found the database down"},
-	{exitcode.ChecksFailed, "checks-failed", "`orchard doctor` found at least one failing check"},
+	{exitcode.ChecksFailed, "checks-failed", "`espalier doctor` found at least one failing check"},
 	{exitcode.Interrupted, "interrupted", "interrupted by Ctrl-C (SIGINT)"},
 }
 
-// exitCodesCmd is a hidden reference command: `orchard exit-codes` prints the
-// table, and `orchard help exit-codes` renders this help text, so both
+// exitCodesCmd is a hidden reference command: `espalier exit-codes` prints the
+// table, and `espalier help exit-codes` renders this help text, so both
 // spellings work. Hidden keeps the top-level help focused.
 func exitCodesCmd() *cobra.Command {
-	long := "orchard exits with a stable, script-friendly code so CI jobs and agents\n" +
+	long := "espalier exits with a stable, script-friendly code so CI jobs and agents\n" +
 		"can branch on failure class instead of parsing error text:\n\n"
 	for _, ec := range exitCodeDocs {
 		long += "  " + pad3(ec.Code) + "  " + ec.Name + ": " + ec.Description + "\n"

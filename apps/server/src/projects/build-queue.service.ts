@@ -388,7 +388,7 @@ export class BuildQueueService implements OnModuleInit, OnModuleDestroy {
       announced.add(sha);
       await github
         .createCheckRun(deployment.githubInstallationId, repoInfo.owner, repoInfo.repo, {
-          name: 'Orchard Deployment',
+          name: 'Espalier Deployment',
           headSha: sha,
           status: 'completed',
           conclusion: 'skipped',

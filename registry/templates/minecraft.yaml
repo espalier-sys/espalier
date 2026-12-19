@@ -80,7 +80,7 @@ parameters:
   - name: motd
     displayName: 'Server message'
     type: string
-    default: 'An Orchard server'
+    default: 'An Espalier server'
   - name: serverIcon
     displayName: 'Server icon URL'
     description: '64x64 PNG shown in the server list'

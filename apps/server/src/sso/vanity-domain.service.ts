@@ -11,8 +11,8 @@ import {
 
 /**
  * An org's vanity host. Login lives at /<org-slug> on the main domain, so this
- * is purely a nicer URL: acme.orchard.my resolves and the frontend redirects it
- * to orchard.my/acme/login.
+ * is purely a nicer URL: acme.espalier.my resolves and the frontend redirects it
+ * to espalier.my/acme/login.
  */
 @Injectable()
 export class VanityDomainService {

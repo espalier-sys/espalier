@@ -1,6 +1,6 @@
-# @orchard/contracts
+# @espalier/contracts
 
-The shared API contract for Orchard. This is the package `docs/ARCHITECTURE.md`
+The shared API contract for Espalier. This is the package `docs/ARCHITECTURE.md`
 calls the prerequisite for any service split: the shapes that cross the wire
 live here, and both `apps/server` and `apps/frontend` import them instead of
 duplicating and drifting.
@@ -49,7 +49,7 @@ path segment.
 ## Commands
 
 ```sh
-pnpm --filter @orchard/contracts generate
+pnpm --filter @espalier/contracts generate
 ```
 
 Regenerates `openapi.json` deterministically (recursively sorted keys), so a
@@ -63,8 +63,8 @@ by the server's auth-coverage test), and the route list here is re-derived
 from the snapshot:
 
 ```sh
-pnpm --filter @orchard/contracts bootstrap
-pnpm --filter @orchard/contracts generate
+pnpm --filter @espalier/contracts bootstrap
+pnpm --filter @espalier/contracts generate
 ```
 
 `bootstrap` rewrites `src/routes.generated.ts` from
@@ -74,9 +74,9 @@ pnpm --filter @orchard/contracts generate
 
 `generate` also writes `agent-spec.json`: the operations an API token can call
 (admin, setup, SCIM and sign-in routes dropped), each with its `operationId`,
-params, request and response schemas, scope, and the `x-orchard-sensitive` /
-`x-orchard-destructive` flags from `src/agent-flags.ts`. The server serves it
-at `GET /apiv1/agent-spec.json`, the CLI caches it for `orchard api search`,
+params, request and response schemas, scope, and the `x-espalier-sensitive` /
+`x-espalier-destructive` flags from `src/agent-flags.ts`. The server serves it
+at `GET /apiv1/agent-spec.json`, the CLI caches it for `espalier api search`,
 and the compact MCP searches it.
 
 Operation ids come from `src/operation-ids.ts`: the static path words, then a
@@ -86,5 +86,5 @@ verb (`deployments_rollout_get`, `deployments_restart`, `deployments_env_set`).
 `apps/server/src/agent-spec/agent-search.ts` because it is CommonJS and this
 package is ESM; `generate` resyncs it and a server test fails if they differ.
 The Go port in `apps/cli/internal/agentspec` is checked against
-`test/fixtures/search-parity.json`; rerun `pnpm --filter @orchard/contracts
+`test/fixtures/search-parity.json`; rerun `pnpm --filter @espalier/contracts
 search-fixture` after changing the ranking.

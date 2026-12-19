@@ -250,7 +250,7 @@ export interface GhIssue {
   updatedAt: string | null;
 }
 
-export interface GhOrchardProject {
+export interface GhEspalierProject {
   id: string;
   name: string;
   slug: string;

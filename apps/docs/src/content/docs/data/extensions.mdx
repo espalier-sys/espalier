@@ -1,13 +1,13 @@
 ---
 title: Install Postgres extensions
-description: Install and remove Postgres extensions on an Orchard managed database from the dashboard or the CLI.
+description: Install and remove Postgres extensions on an Espalier managed database from the dashboard or the CLI.
 sidebar:
   order: 4
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Extensions add features to Postgres, such as vector search with `pgvector` or geospatial types with PostGIS. When you install one, Orchard runs `CREATE EXTENSION` against the database for you. Only extensions on an allowlist are available, because some extensions can run code or reach the network from the database pod.
+Extensions add features to Postgres, such as vector search with `pgvector` or geospatial types with PostGIS. When you install one, Espalier runs `CREATE EXTENSION` against the database for you. Only extensions on an allowlist are available, because some extensions can run code or reach the network from the database pod.
 
 ## Install an extension
 
@@ -25,8 +25,8 @@ An extension that loads at startup shows **Loads at startup, restarts the databa
 <TabItem label="CLI">
 
 ```sh
-orchard db extension list <id>
-orchard db extension install <id> vector
+espalier db extension list <id>
+espalier db extension install <id> vector
 ```
 
 For an extension that loads at startup, add `--preload`. This option restarts the database.
@@ -48,7 +48,7 @@ For an extension that loads at startup, add `--preload`. This option restarts th
 <TabItem label="CLI">
 
 ```sh
-orchard db extension uninstall <id> vector
+espalier db extension uninstall <id> vector
 ```
 
 For an extension that loads at startup, add `--remove-preload`. This option restarts the database.
@@ -57,12 +57,12 @@ For an extension that loads at startup, add `--remove-preload`. This option rest
 </Tabs>
 
 :::caution
-Orchard runs `DROP EXTENSION ... CASCADE`, so columns, indexes, and functions that use the extension are dropped with it. When backup storage is set, Orchard tries to take a [checkpoint](/data/backups/#take-a-checkpoint) first. Restore that checkpoint to bring the dropped objects back.
+Espalier runs `DROP EXTENSION ... CASCADE`, so columns, indexes, and functions that use the extension are dropped with it. When backup storage is set, Espalier tries to take a [checkpoint](/data/backups/#take-a-checkpoint) first. Restore that checkpoint to bring the dropped objects back.
 :::
 
 ## Allowed extensions
 
-Orchard allows the following extensions. It refuses others, because untrusted languages and foreign data wrappers can run code or reach the network from the database pod.
+Espalier allows the following extensions. It refuses others, because untrusted languages and foreign data wrappers can run code or reach the network from the database pod.
 
 | Purpose           | Extensions                                                               |
 | ----------------- | ------------------------------------------------------------------------ |
@@ -80,4 +80,4 @@ An extension must also exist in the Postgres image. If you need one that is miss
 ## Related resources
 
 - [Monitor a database](/data/monitoring/) - Turn on `pg_stat_statements` from the **Queries** view to find slow queries.
-- [`orchard db extension` reference](/reference/cli/#db) - Review the extension commands and their flags.
+- [`espalier db extension` reference](/reference/cli/#db) - Review the extension commands and their flags.

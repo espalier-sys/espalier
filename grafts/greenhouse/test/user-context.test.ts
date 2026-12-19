@@ -34,7 +34,7 @@ test('context items validate their kind, name, files and mcp shape', () => {
     /needs a SKILL.md/
   );
   assert.throws(
-    () => validateContextItem({ kind: 'mcp', name: 'orchard', mcp: { url: 'https://x' } }),
+    () => validateContextItem({ kind: 'mcp', name: 'espalier', mcp: { url: 'https://x' } }),
     /reserved/
   );
   assert.throws(
@@ -182,7 +182,7 @@ function syncHarness(opts: { busy?: boolean } = {}) {
       const script = command[command.length - 1];
       execs.push(script);
       if (script.startsWith('cat ')) {
-        const manifest = disk.get('/persist/home/.orchard/context-manifest.json');
+        const manifest = disk.get('/persist/home/.espalier/context-manifest.json');
         return { ok: !!manifest, exitCode: manifest ? 0 : 1, stdout: manifest ?? '', stderr: '' };
       }
       for (const path of script.match(/'[^']+'/g) ?? []) disk.delete(path.slice(1, -1));
@@ -261,7 +261,7 @@ test('a manifest pointing outside the managed folders never deletes those paths'
   const h = syncHarness();
   h.put('instructions', 'CLAUDE.md', { files: { 'CLAUDE.md': 'rules' } });
   h.disk.set(
-    '/persist/home/.orchard/context-manifest.json',
+    '/persist/home/.espalier/context-manifest.json',
     JSON.stringify({
       hash: 'old',
       paths: ['/persist/home/.ssh/authorized_keys', '/persist/home/.claude/agents/../../.bashrc']

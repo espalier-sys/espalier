@@ -22,7 +22,7 @@
 <div class="org-sso-required">
 	<EmptyState
 		title={`${organization.name} requires single sign-on`}
-		description="Sign in with its identity provider to open this organization. Your other organizations stay available from your Orchard account."
+		description="Sign in with its identity provider to open this organization. Your other organizations stay available from your Espalier account."
 	>
 		<div class="org-sso-actions">
 			{#each providers as provider (provider.id)}

@@ -76,7 +76,7 @@ async function issueCode(svc: McpOAuthService, clientId: string) {
     redirectUri: 'https://client.example/cb',
     codeChallenge: challenge,
     codeChallengeMethod: 'S256',
-    orchardToken: token,
+    espalierToken: token,
     expiresAt: Date.now() + 60_000
   });
   return token;
@@ -204,12 +204,12 @@ test('auth codes store the minted token sealed, and old plaintext rows still red
   const svc = new McpOAuthService(sessions as any, prisma as any, crypto);
   const token = await issueCode(svc, 'c4');
   const row = prisma.codes.get(oauthCodeKey('the-code'));
-  assert.ok(crypto.isEncrypted(row.orchardToken));
-  assert.ok(!row.orchardToken.includes(token));
+  assert.ok(crypto.isEncrypted(row.espalierToken));
+  assert.ok(!row.espalierToken.includes(token));
   assert.ok((await exchange(svc, 'c4')).token_response);
 
   const plainRow = await issueCode(new McpOAuthService(sessions as any, prisma as any), 'c4');
-  assert.equal(prisma.codes.get(oauthCodeKey('the-code')).orchardToken, plainRow);
+  assert.equal(prisma.codes.get(oauthCodeKey('the-code')).espalierToken, plainRow);
   const redeemed = await exchange(svc, 'c4');
   assert.equal(redeemed.token_response.access_token, plainRow);
   delete process.env.SECRETS_ENCRYPTION_KEY;

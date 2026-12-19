@@ -182,7 +182,7 @@ function sh(script: string, ...args: string[]): string[] {
 }
 
 function tempName(): string {
-  return `.orchard-upload-${randomBytes(12).toString('hex')}`;
+  return `.espalier-upload-${randomBytes(12).toString('hex')}`;
 }
 
 @Injectable()

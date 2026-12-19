@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path } from '../client';
+import { EspalierClient, path } from '../client';
 import { json, paginate } from './reply';
 import { pageInput } from './inputs';
 
-export function registerComposeTools(server: McpServer, client: OrchardClient) {
+export function registerComposeTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'list_compose_stacks',
     {

@@ -30,29 +30,29 @@
 		not_scanned: 'Not scanned yet',
 		failed: 'The last scan failed',
 		off: 'Image scanning is off',
-		external_image: 'Harbor only scans images Orchard builds',
+		external_image: 'Harbor only scans images Espalier builds',
 		no_image: 'No image to scan yet',
 		not_scannable: "This image can't be scanned",
 		not_configured: "Scanning isn't set up on this instance",
-		unauthorized: 'The scanner refused Orchard',
+		unauthorized: 'The scanner refused Espalier',
 		not_found: 'This image is no longer in the registry',
 		unreachable: "Can't reach the scanner"
 	};
 
 	const DETAILS: Record<string, string> = {
-		off: 'A superadmin can turn on Harbor or the Orchard scanner in Instance admin, under Configuration.',
-		external_image: 'Build from a repository, or switch the instance to the Orchard scanner.',
+		off: 'A superadmin can turn on Harbor or the Espalier scanner in Instance admin, under Configuration.',
+		external_image: 'Build from a repository, or switch the instance to the Espalier scanner.',
 		not_found: 'Redeploy to build and scan it again.'
 	};
 
 	const NOT_CONFIGURED: Record<string, string> = {
 		harbor: 'Harbor is the chosen scanner, but its API credentials are missing.',
-		trivy: "The Orchard scanner is chosen, but its Trivy server isn't deployed."
+		trivy: "The Espalier scanner is chosen, but its Trivy server isn't deployed."
 	};
 
 	const PROVIDERS: Record<string, string> = {
 		harbor: 'Harbor',
-		trivy: 'Orchard scanner'
+		trivy: 'Espalier scanner'
 	};
 
 	const scan = $derived(data?.scan ?? null);
@@ -92,7 +92,7 @@
 		if (!data) return [];
 		const img = data.image;
 		const out: { icon: typeof Box; label: string; mono?: boolean }[] = [];
-		if (img.source !== 'orchard') {
+		if (img.source !== 'espalier') {
 			if (img.ref) out.push({ icon: Box, label: img.ref, mono: true });
 		} else if (img.commitSha) {
 			out.push({ icon: GitCommit, label: img.commitSha.slice(0, 7), mono: true });

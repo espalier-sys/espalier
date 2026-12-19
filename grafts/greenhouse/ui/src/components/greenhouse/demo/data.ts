@@ -31,10 +31,10 @@ function machine(over: Partial<Sandbox>): Sandbox {
     applyError: null,
     diskObserved: '20Gi',
     myRole: 'owner',
-    repoUrl: 'https://github.com/hackclub/orchard',
+    repoUrl: 'https://github.com/espalier-sys/espalier',
     sshIdentity: { id: 'id1', name: 'laptop' },
     setupScript: 'pnpm install',
-    image: 'orchard/sandbox:latest',
+    image: 'espalier/sandbox:latest',
     organizationId: 'org-1',
     owner: { id: SEB.id, username: 'seb', email: 'seb@example.com' },
     createdAt: iso(60 * 24 * 6),
@@ -86,7 +86,7 @@ export function list(): SandboxListResponse {
   };
 }
 
-const WT = '/persist/home/.worktrees/orchard';
+const WT = '/persist/home/.worktrees/espalier';
 
 function session(over: Partial<GhSession>): GhSession {
   return {
@@ -94,8 +94,8 @@ function session(over: Partial<GhSession>): GhSession {
     sandboxId: 'sbx-leaf',
     title: 'Fix the login redirect loop',
     slug: 'fix-login',
-    repo: 'orchard',
-    branch: 'orchard/fix-login',
+    repo: 'espalier',
+    branch: 'espalier/fix-login',
     baseBranch: 'main',
     baseCommit: 'a1b2c3d',
     worktreePath: `${WT}/fix-login`,
@@ -126,7 +126,7 @@ export function sessions(): GhSession[] {
       id: '22222222-2222-4222-8222-222222222222',
       title: 'Rate limit the preview token route',
       slug: 'rate-limit',
-      branch: 'orchard/rate-limit',
+      branch: 'espalier/rate-limit',
       worktreePath: `${WT}/rate-limit`,
       opencodeSessionId: 'ses_rate',
       activity: 'needs_input',
@@ -138,12 +138,12 @@ export function sessions(): GhSession[] {
       id: '33333333-3333-4333-8333-333333333333',
       title: 'Readme install section',
       slug: 'readme',
-      branch: 'orchard/readme',
+      branch: 'espalier/readme',
       worktreePath: `${WT}/readme`,
       opencodeSessionId: 'ses_readme',
       activity: 'done',
       diffstat: { files: 1, additions: 3, deletions: 0 },
-      prUrl: 'https://github.com/hackclub/orchard/pull/412',
+      prUrl: 'https://github.com/espalier-sys/espalier/pull/412',
       prNumber: 412,
       prState: 'merged',
       updatedAt: iso(180)
@@ -153,7 +153,7 @@ export function sessions(): GhSession[] {
       title: 'Fix typos in the CLI guide',
       slug: 'typos',
       repo: 'docs',
-      branch: 'orchard/typos',
+      branch: 'espalier/typos',
       worktreePath: '/persist/home/.worktrees/docs/typos',
       opencodeSessionId: 'ses_typos',
       activity: 'idle',
@@ -164,7 +164,7 @@ export function sessions(): GhSession[] {
       id: '55555555-5555-4555-8555-555555555555',
       title: 'Old spike on websockets',
       slug: 'ws-spike',
-      branch: 'orchard/ws-spike',
+      branch: 'espalier/ws-spike',
       worktreePath: `${WT}/ws-spike`,
       status: 'archived',
       archivedAt: iso(60 * 30),
@@ -184,10 +184,10 @@ export const repos: {
 }[] = [
   { name: 'docs', branch: 'main', dirtyFiles: 0, github: null, icon: 'lucide:book' },
   {
-    name: 'orchard',
+    name: 'espalier',
     branch: 'main',
     dirtyFiles: 0,
-    github: { owner: 'hackclub', name: 'orchard' },
+    github: { owner: 'hackclub', name: 'espalier' },
     icon: 'github'
   }
 ];
@@ -201,7 +201,7 @@ const MACHINE_TREE: Record<string, Array<[string, boolean]>> = {
   '/persist': [['home', false]],
   '/persist/home': [
     ['docs', true],
-    ['orchard', true],
+    ['espalier', true],
     ['projects', false],
     ['scratch', false]
   ],
@@ -246,7 +246,7 @@ export function machineDirs(raw: string) {
 
 export const changes: GhChanges = {
   isRepo: true,
-  branch: 'orchard/fix-login',
+  branch: 'espalier/fix-login',
   ahead: 2,
   behind: 1,
   files: [
@@ -369,7 +369,7 @@ export const checks: GhChecks = {
   pr: {
     number: 418,
     title: 'Fix the login redirect loop',
-    url: 'https://github.com/hackclub/orchard/pull/418',
+    url: 'https://github.com/espalier-sys/espalier/pull/418',
     state: 'open',
     draft: false
   },
@@ -406,8 +406,8 @@ export const members: GhMembers = {
 };
 
 export const projects = [
-  { id: 'prj-web', name: 'orchard-web', slug: 'orchard-web' },
-  { id: 'prj-api', name: 'orchard-api', slug: 'orchard-api' },
+  { id: 'prj-web', name: 'espalier-web', slug: 'espalier-web' },
+  { id: 'prj-api', name: 'espalier-api', slug: 'espalier-api' },
   { id: 'prj-docs', name: 'docs', slug: 'docs' }
 ];
 
@@ -432,9 +432,9 @@ export const projectLinks = [
   {
     id: 'lnk-1',
     projectId: 'prj-api',
-    project: { id: 'prj-api', name: 'orchard-api', slug: 'orchard-api' },
+    project: { id: 'prj-api', name: 'espalier-api', slug: 'espalier-api' },
     environment: { id: 'env-staging', name: 'staging', slug: 'staging' },
-    envFile: '~/.config/orchard/env/orchard-api.env',
+    envFile: '~/.config/espalier/env/espalier-api.env',
     createdBy: SEB,
     createdAt: iso(600)
   }
@@ -485,13 +485,15 @@ const issue = (
 export const githubIssues = [
   issue(
     'github',
-    'hackclub/orchard#431',
-    'Login bounces back to the login page on app.orchard.my',
+    'espalier-sys/espalier#431',
+    'Login bounces back to the login page on app.espalier.my',
     ['bug']
   ),
-  issue('github', 'hackclub/orchard#428', 'Preview tokens are not rate limited'),
-  issue('github', 'hackclub/orchard#419', 'CLI guide has typos in the sandbox section', ['docs']),
-  issue('github', 'hackclub/orchard#402', 'Show build cache hits in the build log')
+  issue('github', 'espalier-sys/espalier#428', 'Preview tokens are not rate limited'),
+  issue('github', 'espalier-sys/espalier#419', 'CLI guide has typos in the sandbox section', [
+    'docs'
+  ]),
+  issue('github', 'espalier-sys/espalier#402', 'Show build cache hits in the build log')
 ];
 
 export const linearIssues = [
@@ -512,8 +514,8 @@ export const shareView = {
     {
       id: '11111111-1111-4111-8111-111111111111',
       title: 'Fix the login redirect loop',
-      repo: 'orchard',
-      branch: 'orchard/fix-login',
+      repo: 'espalier',
+      branch: 'espalier/fix-login',
       baseBranch: 'main',
       status: 'active' as const,
       prUrl: null,
@@ -522,8 +524,8 @@ export const shareView = {
     {
       id: '22222222-2222-4222-8222-222222222222',
       title: 'Rate limit the preview token route',
-      repo: 'orchard',
-      branch: 'orchard/rate-limit',
+      repo: 'espalier',
+      branch: 'espalier/rate-limit',
       baseBranch: 'main',
       status: 'active' as const,
       prUrl: null,
@@ -540,7 +542,7 @@ export const shareTranscript = {
     {
       id: 'msg_u1',
       role: 'user' as const,
-      text: 'Logging in on app.orchard.my bounces me back to the login page forever. Can you find out why and fix it?',
+      text: 'Logging in on app.espalier.my bounces me back to the login page forever. Can you find out why and fix it?',
       truncated: false,
       createdAt: iso(40),
       author: { id: SEB.id, name: 'Seb', avatarUrl: null }
@@ -548,7 +550,7 @@ export const shareTranscript = {
     {
       id: 'msg_a1',
       role: 'assistant' as const,
-      text: 'The redirect loop comes from the session cookie being scoped to `app.orchard.my` while the login callback lands on `orchard.my`. I scoped it to the parent domain and added a regression test.\n\nTwo things changed:\n\n1. `auth.controller.ts` now sets `domain` from `COOKIE_DOMAIN` instead of the request host\n2. the callback keeps `returnTo` through the OAuth state, so you land where you started',
+      text: 'The redirect loop comes from the session cookie being scoped to `app.espalier.my` while the login callback lands on `espalier.my`. I scoped it to the parent domain and added a regression test.\n\nTwo things changed:\n\n1. `auth.controller.ts` now sets `domain` from `COOKIE_DOMAIN` instead of the request host\n2. the callback keeps `returnTo` through the OAuth state, so you land where you started',
       truncated: false,
       createdAt: iso(38),
       author: null

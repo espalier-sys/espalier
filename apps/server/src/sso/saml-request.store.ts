@@ -3,7 +3,7 @@ import Redis from 'ioredis';
 import type { CacheItem, CacheProvider } from '@node-saml/node-saml';
 
 const TTL_MS = 15 * 60 * 1000;
-const KEY_PREFIX = 'orchard:saml:request:';
+const KEY_PREFIX = 'espalier:saml:request:';
 
 interface Entry {
   item: CacheItem;

@@ -1,11 +1,11 @@
 ---
 title: Manage nodes and pools
-description: Add and remove cluster nodes, group them into pools, assign nodes to organizations, and resolve Orchard pods that do not schedule.
+description: Add and remove cluster nodes, group them into pools, assign nodes to organizations, and resolve Espalier pods that do not schedule.
 sidebar:
   order: 3
 ---
 
-Orchard runs on the nodes of your Kubernetes cluster. It does not create or join nodes itself: your Kubernetes distribution does that, and Orchard picks up the change. Once the nodes exist, you control where workloads run with node pools and organization assignments. You must be a superadmin.
+Espalier runs on the nodes of your Kubernetes cluster. It does not create or join nodes itself: your Kubernetes distribution does that, and Espalier picks up the change. Once the nodes exist, you control where workloads run with node pools and organization assignments. You must be a superadmin.
 
 Pools use Kubernetes node selectors, affinity, and tolerations, so `kubectl describe node` and `kubectl get events` explain every placement decision.
 
@@ -13,23 +13,23 @@ Pools use Kubernetes node selectors, affinity, and tolerations, so `kubectl desc
 
 ### On an installer host
 
-An installer host is single-node. Adding nodes to it is not supported for now, because the node pulls tenant images through a registry mirror at `127.0.0.1` that reaches the bundled zot registry only on the install host. The host setup that Orchard needs, such as the AppArmor profiles, the kernel setting for rootless builds, and `orchardctl harden`, also runs only on that machine. Support for more nodes is planned for a later release.
+An installer host is single-node. Adding nodes to it is not supported for now, because the node pulls tenant images through a registry mirror at `127.0.0.1` that reaches the bundled zot registry only on the install host. The host setup that Espalier needs, such as the AppArmor profiles, the kernel setting for rootless builds, and `espalierctl harden`, also runs only on that machine. Support for more nodes is planned for a later release.
 
-To run Orchard on more than one machine, use the Helm chart on a multi-node cluster, such as one running [Talos Linux](https://docs.siderolabs.com/talos). For the differences, refer to [Choose a layout](/operate/production/#choose-a-layout).
+To run Espalier on more than one machine, use the Helm chart on a multi-node cluster, such as one running [Talos Linux](https://docs.siderolabs.com/talos). For the differences, refer to [Choose a layout](/operate/production/#choose-a-layout).
 
 ### Add a node to a Helm cluster
 
 1. Join the node with your distribution's tooling. On Talos, refer to [Scale up a Talos cluster](https://docs.siderolabs.com/talos/v1.14/deploy-and-manage-workloads/scaling-up).
 2. Prepare the node like the others:
-   - Give it credentials for your image registry. Orchard does not add a pull secret to app pods, so a node without credentials cannot run tenant images.
+   - Give it credentials for your image registry. Espalier does not add a pull secret to app pods, so a node without credentials cannot run tenant images.
    - If you use `tenantSandbox` or `builderSandbox`, install the same runtimes. A pod that lands on a node without its RuntimeClass handler fails to start.
 3. If the node belongs to a [node pool](#create-a-node-pool), give it the labels and taints that the pool selects and tolerates:
    1. Go to **Instance admin** > **Nodes**, and select the node.
    2. In **Labels**, enter the key and value, and select **Add label**.
    3. In **Taints**, select **Add taint**, enter the taint, and select **Save taints**.
-4. Confirm that the node appears at **Instance admin** > **Nodes**. Orchard watches the cluster, so a new node appears on its own. If it does not, select **Sync nodes**.
+4. Confirm that the node appears at **Instance admin** > **Nodes**. Espalier watches the cluster, so a new node appears on its own. If it does not, select **Sync nodes**.
 
-Orchard also adds the addresses of the new node to the egress deny list of every tenant namespace, so tenant pods cannot reach it. For more information, refer to [Network isolation](/operate/security/#network-isolation).
+Espalier also adds the addresses of the new node to the egress deny list of every tenant namespace, so tenant pods cannot reach it. For more information, refer to [Network isolation](/operate/security/#network-isolation).
 
 ### Remove a node from a Helm cluster
 
@@ -37,7 +37,7 @@ Orchard also adds the addresses of the new node to the egress deny list of every
    1. Go to **Instance admin** > **Nodes**, and select the node.
    2. Select **Cordon**.
 
-   Orchard marks the node unschedulable in Kubernetes, the same as `kubectl cordon <NODE_NAME>`. Pods that already run on the node keep running. To undo this, select **Uncordon**.
+   Espalier marks the node unschedulable in Kubernetes, the same as `kubectl cordon <NODE_NAME>`. Pods that already run on the node keep running. To undo this, select **Uncordon**.
 
 2. Move its pods to other nodes:
 
@@ -53,14 +53,14 @@ Orchard also adds the addresses of the new node to the egress deny list of every
    kubectl delete node <NODE_NAME>
    ```
 
-When a node leaves the cluster, Orchard keeps its row and its organization assignments for 30 minutes, in case the node registers again. After that, Orchard removes the node from **Instance admin** > **Nodes**, together with its organization assignments.
+When a node leaves the cluster, Espalier keeps its row and its organization assignments for 30 minutes, in case the node registers again. After that, Espalier removes the node from **Instance admin** > **Nodes**, together with its organization assignments.
 
 - **Node pools do not change**, because a pool selects nodes by label, not by name.
 - **Organization assignments go away.** If the node held the only `allow` assignment of an organization, that organization can then run on any node. Review its assignments before you remove the node.
 
 ## Sync nodes
 
-Orchard keeps the node list current on its own. To force a refresh:
+Espalier keeps the node list current on its own. To force a refresh:
 
 1. Go to **Instance admin** > **Nodes**.
 2. Select **Sync nodes**.
@@ -128,11 +128,11 @@ A tainted node repels workloads that do not tolerate the taint. Create a node po
 5. Select the effect: `NoSchedule`, `PreferNoSchedule`, or `NoExecute`.
 6. Select **Save taints**.
 
-Orchard writes the taint to the node in Kubernetes.
+Espalier writes the taint to the node in Kubernetes.
 
 ## Resolve a pod that does not schedule
 
-Orchard shows the scheduling reason on the app. The usual causes are:
+Espalier shows the scheduling reason on the app. The usual causes are:
 
 - **Not enough resources:** No node has enough allocatable CPU or memory for the request. Allocatable capacity is smaller than the node's total, because the system reserves a share.
 - **A taint with no matching toleration:** Add a toleration to the pool, or remove the taint.
@@ -151,17 +151,17 @@ Build failed: could not schedule build pod after 300s - 0/1 nodes are available:
 To reserve a node for builds on a multi-node cluster, label it and set `builders.dedicatedNode.enabled` to `true` in the chart:
 
 ```bash
-kubectl label node <NODE_NAME> orchard-builder=true
-kubectl taint node <NODE_NAME> orchard-builder=true:NoSchedule
+kubectl label node <NODE_NAME> espalier-builder=true
+kubectl taint node <NODE_NAME> espalier-builder=true:NoSchedule
 ```
 
 The taint is optional. To limit how many builds run at once, set `MAX_CONCURRENT_BUILDS` on the server.
 
-On a cluster with both amd64 and arm64 nodes, set `builders.platform` to `linux/amd64` or `linux/arm64`. Builds then run on nodes of that architecture, and apps that Orchard builds are placed on them too.
+On a cluster with both amd64 and arm64 nodes, set `builders.platform` to `linux/amd64` or `linux/arm64`. Builds then run on nodes of that architecture, and apps that Espalier builds are placed on them too.
 
 ## Related resources
 
 - [Go to production](/operate/production/) - Choose between the installer and a multi-node Helm cluster.
-- [Security and isolation](/operate/security/) - Review how Orchard keeps tenants away from nodes and from each other.
+- [Security and isolation](/operate/security/) - Review how Espalier keeps tenants away from nodes and from each other.
 - [Set quotas](/teams/quotas/) - Cap the CPU and memory that each organization can use.
 - [Scale an app and set resources](/deploy/scaling/) - Set the requests that decide where an app fits.

@@ -20,8 +20,8 @@ import (
 const MaxContextBytes = 100 * 1024 * 1024
 
 // alwaysExcluded are stripped regardless of ignore files: VCS state, the
-// orchard link dir, and local env files that must never ride into a build.
-var alwaysExcluded = []string{".git", ".orchard", ".env.orchard"}
+// espalier link dir, and local env files that must never ride into a build.
+var alwaysExcluded = []string{".git", ".espalier", ".env.espalier"}
 
 var secretPatterns = []string{
 	"**/.env",

@@ -12,7 +12,7 @@
 </script>
 
 <Seo
-	title="Compare self-hosted PaaS platforms (2026) · Orchard"
+	title="Compare self-hosted PaaS platforms (2026) · Espalier"
 	description="Compare open-source, self-hosted platforms as a service (PaaS) feature by feature: Postgres backups and failover, network isolation, single sign-on, quotas and more, with a source for every answer."
 />
 
@@ -21,12 +21,12 @@
 		<nav class="flex items-center justify-between gap-4" aria-label="Main">
 			<a
 				href="/"
-				aria-label="Orchard home"
+				aria-label="Espalier home"
 				class="rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-cream"
 			>
 				<Logo />
 			</a>
-			<a href={links.install} class="pill pill-sm">Install Orchard</a>
+			<a href={links.install} class="pill pill-sm">Install Espalier</a>
 		</nav>
 
 		<div
@@ -35,16 +35,16 @@
 			<h1 class="title">compare</h1>
 		</div>
 	</div>
-	<WaveEdge fill="#ffdfe3" class="absolute inset-x-0 bottom-0" />
+	<WaveEdge fill="#eef1fb" class="absolute inset-x-0 bottom-0" />
 </header>
 
 <main>
 	<section class="shell pt-[clamp(3rem,6vw,80px)]" aria-labelledby="start">
 		<h2 id="start" class="heading">Start from a repo</h2>
 		<p class="lead">
-			Point Orchard at a repository. It finds each app inside, works out the framework, the commands
-			and the port, and gives the app an HTTPS URL. The dashboard is simple enough for your first
-			deploy, or you can ask an AI agent to do the whole thing.
+			Point Espalier at a repository. It finds each app inside, works out the framework, the
+			commands and the port, and gives the app an HTTPS URL. The dashboard is simple enough for your
+			first deploy, or you can ask an AI agent to do the whole thing.
 		</p>
 	</section>
 
@@ -68,7 +68,7 @@
 			</p>
 			<p>
 				Something out of date? <a class="link" href={links.issues}>Open an issue</a> and we will fix
-				it. Or <a class="link" href={links.install}>install Orchard</a> and try it.
+				it. Or <a class="link" href={links.install}>install Espalier</a> and try it.
 			</p>
 		</div>
 	</section>
@@ -112,13 +112,13 @@
 		max-width: 760px;
 		font-size: 0.9rem;
 		line-height: 1.5;
-		color: rgb(195 16 38 / 0.75);
+		color: rgb(31 111 120 / 0.75);
 	}
 
 	.link {
 		font-weight: 600;
 		text-decoration: underline;
-		text-decoration-color: rgb(195 16 38 / 0.35);
+		text-decoration-color: rgb(31 111 120 / 0.35);
 		text-underline-offset: 3px;
 	}
 

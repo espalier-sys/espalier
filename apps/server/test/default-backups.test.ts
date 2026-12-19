@@ -7,7 +7,7 @@ import { fakeClusterRegistry } from './support/cnpg-cluster-registry';
 
 function withPlatformBucket<T>(fn: () => Promise<T>): Promise<T> {
   const prev = { ...process.env };
-  process.env.R2_BACKUP_BUCKET = 'orchard-backups';
+  process.env.R2_BACKUP_BUCKET = 'espalier-backups';
   process.env.R2_ENDPOINT = 'https://acct.r2.cloudflarestorage.com';
   process.env.R2_ACCESS_KEY_ID = 'ak';
   process.env.R2_SECRET_ACCESS_KEY = 'sk';
@@ -61,7 +61,7 @@ test('an organization with its own backup storage keeps it', async () => {
 test('an organization without backup storage lands on the instance bucket, and nothing at all without one', async () => {
   await withPlatformBucket(async () => {
     const out = await svc().buildBackupR2Config({}, 'ns', 'pg-x');
-    assert.equal(out.r2.bucket, 'orchard-backups');
+    assert.equal(out.r2.bucket, 'espalier-backups');
     assert.equal(out.r2.endpoint, 'https://acct.r2.cloudflarestorage.com');
   });
   const none = await svc().buildBackupR2Config({}, 'ns', 'pg-x');
@@ -105,7 +105,7 @@ test('the pass archives only clusters with no backup and creates the missing sch
             ? {
                 configured: true,
                 endpointURL: 'https://acct.r2.cloudflarestorage.com',
-                destinationPath: 's3://orchard-backups/ns/pg-b',
+                destinationPath: 's3://espalier-backups/ns/pg-b',
                 secretAccessKeyId: 'ak'
               }
             : {
@@ -133,7 +133,7 @@ test('the pass archives only clusters with no backup and creates the missing sch
       scheduled: 1,
       failed: 0
     });
-    assert.deepEqual(enabled, ['pg-a@orchard-backups']);
+    assert.deepEqual(enabled, ['pg-a@espalier-backups']);
     assert.equal(schedules.length, 1);
     assert.match(schedules[0], /^pg-a:/);
     member = false;
@@ -158,7 +158,7 @@ test('an organization pointing at the instance bucket still goes through the pro
     const shared = await s.buildBackupR2Config(
       {
         backupR2Endpoint: 'https://acct.r2.cloudflarestorage.com',
-        backupR2Bucket: 'orchard-backups',
+        backupR2Bucket: 'espalier-backups',
         backupR2AccessKey: 'real',
         backupR2SecretKey: 's'
       },
@@ -167,7 +167,7 @@ test('an organization pointing at the instance bucket still goes through the pro
     );
     assert.equal(shared.r2.endpoint, 'http://r2-proxy:9000');
     assert.equal(shared.r2.accessKey, 'orch-a');
-    assert.deepEqual(bindings, ['orchard-backups:ns/pg-x/']);
+    assert.deepEqual(bindings, ['espalier-backups:ns/pg-x/']);
 
     const elsewhere = await s.buildBackupR2Config(
       {
@@ -209,7 +209,7 @@ test('a cluster archiving to a stale endpoint is re-pointed by the pass', async 
         getCnpgBackupState: async () => ({
           configured: true,
           endpointURL: 'https://65928e7e7265894b499567219490de12',
-          destinationPath: 's3://orchard-backups/ns/pg-a',
+          destinationPath: 's3://espalier-backups/ns/pg-a',
           secretAccessKeyId: 'stale'
         }),
         enableCnpgBackup: async (_ns: string, name: string, r2: any) => {
@@ -264,7 +264,7 @@ function backupFleet(opts: {
           ? {
               configured: true,
               endpointURL: 'https://acct.r2.cloudflarestorage.com',
-              destinationPath: `s3://orchard-backups/ns/${name}`,
+              destinationPath: `s3://espalier-backups/ns/${name}`,
               secretAccessKeyId: 'ak'
             }
           : {
@@ -299,7 +299,7 @@ const dbRow = (name: string, extra: Record<string, unknown> = {}) => ({
   ...extra
 });
 
-test('backups turned off in orchard stay off: the pass neither re-archives nor re-schedules', async () => {
+test('backups turned off in espalier stay off: the pass neither re-archives nor re-schedules', async () => {
   await withPlatformBucket(async () => {
     const { s, calls, updates } = backupFleet({
       rows: [dbRow('pg-off', { backupScheduleDisabled: true })],

@@ -1,11 +1,11 @@
 ---
 title: Metrics and alerts
-description: Orchard shows CPU, memory, and traffic metrics for apps and lists current problems with apps and databases. Learn where each signal appears.
+description: Espalier shows CPU, memory, and traffic metrics for apps and lists current problems with apps and databases. Learn where each signal appears.
 sidebar:
   order: 6
 ---
 
-Orchard tells you how your apps and databases are doing in three ways. Metrics show how a resource behaved over time, the list of current problems shows what is wrong now, and alert rules notify you when you are not looking at the dashboard.
+Espalier tells you how your apps and databases are doing in three ways. Metrics show how a resource behaved over time, the list of current problems shows what is wrong now, and alert rules notify you when you are not looking at the dashboard.
 
 ## Metrics
 

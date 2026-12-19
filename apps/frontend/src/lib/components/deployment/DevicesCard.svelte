@@ -93,7 +93,7 @@
 				{:else}
 					<SettingRow
 						label={row.label}
-						hint={row.offered ? row.resource : 'Attached outside Orchard'}
+						hint={row.offered ? row.resource : 'Attached outside Espalier'}
 						for="{uid}-{row.resource}"
 					>
 						<div class="dc-count">

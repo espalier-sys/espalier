@@ -23,7 +23,7 @@ export interface Fact<T> {
 }
 
 export const DOCTOR_DOCS_BASE = (
-  process.env.ORCHARD_DOCS_URL || 'https://docs.orchard.hackclub.com'
+  process.env.ESPALIER_DOCS_URL || 'https://docs.espalier.systems'
 ).replace(/\/$/, '');
 
 export function docsLink(id: string): string {

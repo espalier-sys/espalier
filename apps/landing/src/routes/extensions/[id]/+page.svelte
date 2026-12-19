@@ -20,7 +20,7 @@
 	const v = $derived(data.latest);
 	const caps = $derived(new Set(v.capabilities ?? m.capabilities ?? []));
 	const schema = $derived(`ext_${m.id.replaceAll('-', '_')}`);
-	const install = $derived(`sudo orchardctl graft add ${m.id}`);
+	const install = $derived(`sudo espalierctl graft add ${m.id}`);
 	const helm = $derived(
 		`grafts:\n  - id: ${m.id}\n    version: ${v.version}\n    digest: ${v.digest}`
 	);
@@ -35,7 +35,7 @@
 		const screens = m.ui?.screens ?? [];
 		if (screens.length) {
 			rows.push({
-				title: screens.length === 1 ? 'A page in Orchard' : `${screens.length} pages in Orchard`,
+				title: screens.length === 1 ? 'A page in Espalier' : `${screens.length} pages in Espalier`,
 				body: `At ${list(screens.map((s) => s.path))}.`
 			});
 		}
@@ -43,7 +43,7 @@
 		if (caps.has('db')) {
 			rows.push({
 				title: 'Its own database tables',
-				body: `Kept in the ${schema} schema.${reads.length ? ` Reads ${list(reads.map(([t, c]) => `${t} (${c.join(', ')})`))} from Orchard.` : ''}${m.database?.adopts?.length ? ` Takes over ${list(m.database.adopts)}, which older Orchard versions kept in their own schema.` : ''}`
+				body: `Kept in the ${schema} schema.${reads.length ? ` Reads ${list(reads.map(([t, c]) => `${t} (${c.join(', ')})`))} from Espalier.` : ''}${m.database?.adopts?.length ? ` Takes over ${list(m.database.adopts)}, which older Espalier versions kept in their own schema.` : ''}`
 			});
 		}
 		const kube = [
@@ -74,7 +74,7 @@
 			['storage', 'file uploads']
 		];
 		const used = features.filter(([cap]) => caps.has(cap)).map(([, label]) => label);
-		if (used.length) rows.push({ title: 'Orchard features', body: `Uses ${list(used)}.` });
+		if (used.length) rows.push({ title: 'Espalier features', body: `Uses ${list(used)}.` });
 		const open = m.public?.routes ?? [];
 		rows.push({
 			title: open.length ? 'Open to anyone' : 'Behind sign-in',
@@ -95,8 +95,8 @@
 </script>
 
 <Seo
-	title="{m.name} · Extensions · Orchard"
-	description={m.description ?? `${m.name}, a graft for Orchard.`}
+	title="{m.name} · Extensions · Espalier"
+	description={m.description ?? `${m.name}, a graft for Espalier.`}
 />
 
 <header class="relative isolate overflow-hidden bg-crimson text-white">
@@ -104,12 +104,12 @@
 		<nav class="flex items-center justify-between gap-4" aria-label="Main">
 			<a
 				href="/"
-				aria-label="Orchard home"
+				aria-label="Espalier home"
 				class="rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-cream"
 			>
 				<Logo />
 			</a>
-			<a href={links.install} class="pill pill-sm">Install Orchard</a>
+			<a href={links.install} class="pill pill-sm">Install Espalier</a>
 		</nav>
 
 		<div class="mx-auto max-w-[1100px] pt-[clamp(3rem,8vh,5.5rem)] pb-[clamp(6rem,13vh,8.5rem)]">
@@ -129,14 +129,14 @@
 				{/if}
 				<span class="fact">v{v.version}</span>
 				{#if m.engines?.platform}
-					<span class="fact">Orchard {m.engines.platform}</span>
+					<span class="fact">Espalier {m.engines.platform}</span>
 				{/if}
 			</div>
 			{#if community}
 				<p class="title-in note mt-6" style:animation-delay="0.28s">
-					<strong>Not made by Orchard.</strong> Published by {data.publisher}{#if data.repo}&nbsp;(github.com/{data.repo}){/if}.
-					It runs inside your Orchard with no sandbox. It can read your secrets and database, sign
-					in as any user, and change the apps on your cluster. Orchard checked it when it was
+					<strong>Not made by Espalier.</strong> Published by {data.publisher}{#if data.repo}&nbsp;(github.com/{data.repo}){/if}.
+					It runs inside your Espalier with no sandbox. It can read your secrets and database, sign
+					in as any user, and change the apps on your cluster. Espalier checked it when it was
 					listed, but does not review its updates. Only install it if you would give {data.publisher}
 					full control of your server.
 				</p>
@@ -157,7 +157,7 @@
 			{/if}
 		</div>
 	</div>
-	<WaveEdge fill="#ffdfe3" class="absolute inset-x-0 bottom-0" />
+	<WaveEdge fill="#eef1fb" class="absolute inset-x-0 bottom-0" />
 </header>
 
 <main class="shell pt-[clamp(3rem,6vw,80px)] pb-[clamp(5rem,9vw,140px)]">
@@ -173,9 +173,9 @@
 						</li>
 					{/each}
 					<li class="row">
-						<h3 class="font-semibold text-crimson-deep">Everything Orchard can reach</h3>
+						<h3 class="font-semibold text-crimson-deep">Everything Espalier can reach</h3>
 						<p class="mt-1 text-pretty text-crimson-deep">
-							A graft runs inside Orchard with the same access Orchard has. The list above is what
+							A graft runs inside Espalier with the same access Espalier has. The list above is what
 							it says it needs, not a sandbox. Install it if you trust {community
 								? data.publisher
 								: m.publisher}.
@@ -195,7 +195,7 @@
 		<aside class="column">
 			<section {@attach reveal({ index: 1 })} class="sec" aria-labelledby="install-title">
 				<h2 id="install-title" class="h2">Install</h2>
-				<p class="text-crimson-deep">On your Orchard host:</p>
+				<p class="text-crimson-deep">On your Espalier host:</p>
 				<CopyChip text={install} label="Copy the install command" class="chip-white" />
 				<p class="text-crimson-deep">Or in your Helm values:</p>
 				<div class="term">
@@ -344,7 +344,7 @@
 		border-radius: 1.25rem;
 		padding: 1.25rem;
 		background: rgb(255 255 255 / 0.62);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.12);
 	}
 
 	.h2 {
@@ -360,7 +360,7 @@
 	}
 
 	.row + .row {
-		border-top: 1px solid rgb(195 16 38 / 0.12);
+		border-top: 1px solid rgb(31 111 120 / 0.12);
 	}
 
 	.mono {
@@ -375,7 +375,7 @@
 		font-weight: 700;
 		color: var(--color-crimson-deep);
 		text-decoration: underline;
-		text-decoration-color: rgb(195 16 38 / 0.4);
+		text-decoration-color: rgb(31 111 120 / 0.4);
 		text-underline-offset: 4px;
 	}
 
@@ -387,7 +387,7 @@
 		max-width: 100%;
 		background: #fff;
 		color: var(--color-crimson-deep);
-		box-shadow: 0 0 0 1px rgb(249 68 90 / 0.15);
+		box-shadow: 0 0 0 1px rgb(91 192 222 / 0.15);
 	}
 
 	:global(.chip-white:hover) {
@@ -399,7 +399,7 @@
 		border: 4px solid var(--color-crimson);
 		border-radius: 1rem;
 		background: var(--color-night-900);
-		box-shadow: 0 40px 80px -40px rgb(120 0 20 / 0.55);
+		box-shadow: 0 40px 80px -40px rgb(27 29 34 / 0.55);
 	}
 
 	.term-body {
@@ -505,7 +505,7 @@
 	.prose :global(td) {
 		padding: 0.4rem 0.6rem;
 		text-align: left;
-		border-bottom: 2px solid rgb(249 68 90 / 0.15);
+		border-bottom: 2px solid rgb(91 192 222 / 0.15);
 	}
 
 	.textlink {
@@ -515,13 +515,13 @@
 		font-weight: 600;
 		color: var(--color-crimson-deep);
 		text-decoration: underline;
-		text-decoration-color: rgb(195 16 38 / 0.4);
+		text-decoration-color: rgb(31 111 120 / 0.4);
 		text-underline-offset: 4px;
 	}
 
 	:global(.chip-white) {
 		background: #fff;
 		color: var(--color-crimson-deep);
-		box-shadow: 0 0 0 1px rgb(249 68 90 / 0.15);
+		box-shadow: 0 0 0 1px rgb(91 192 222 / 0.15);
 	}
 </style>

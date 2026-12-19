@@ -57,7 +57,7 @@ export function buildVercelFirewall(
     mitigate: VercelRule['action']['mitigate']
   ): VercelRule => ({
     name,
-    description: 'Managed by Orchard',
+    description: 'Managed by Espalier',
     active: on,
     conditionGroup: [{ conditions: [...base, ...extra] }],
     action: { mitigate }
@@ -66,7 +66,7 @@ export function buildVercelFirewall(
   if (live.length > 0) {
     if (presets.ipDeny.length > 0) {
       rules.push(
-        rule('Orchard: blocked IPs', [{ type: 'ip_address', op: 'inc', value: presets.ipDeny }], {
+        rule('Espalier: blocked IPs', [{ type: 'ip_address', op: 'inc', value: presets.ipDeny }], {
           action: 'deny'
         })
       );
@@ -74,7 +74,7 @@ export function buildVercelFirewall(
     if (presets.blockCountries.length > 0) {
       rules.push(
         rule(
-          'Orchard: blocked countries',
+          'Espalier: blocked countries',
           [{ type: 'geo_country', op: 'inc', value: presets.blockCountries }],
           {
             action: 'deny'
@@ -83,11 +83,11 @@ export function buildVercelFirewall(
       );
     }
     if (presets.attackMode) {
-      rules.push(rule('Orchard: attack mode', [], { action: 'challenge' }));
+      rules.push(rule('Espalier: attack mode', [], { action: 'challenge' }));
     }
     if (presets.rateLimit !== 'off') {
       rules.push(
-        rule('Orchard: rate limit', [], {
+        rule('Espalier: rate limit', [], {
           action: 'rate_limit',
           rateLimit: {
             algo: 'fixed_window',

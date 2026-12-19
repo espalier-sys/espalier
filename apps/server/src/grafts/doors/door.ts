@@ -11,7 +11,7 @@ export type DoorMeta = {
 };
 
 export function doorToken(name: string, version: number): symbol {
-  return Symbol.for(`orchard.graft.door.${name}@${version}`);
+  return Symbol.for(`espalier.graft.door.${name}@${version}`);
 }
 
 export function bindGraft(parent: unknown, meta: DoorMeta): GraftRecord {

@@ -208,7 +208,7 @@ test('the reconciler links a row from the installation mirror without asking git
 });
 
 test('the reconciler recovers a row whose repo was renamed before anyone was watching', async () => {
-  // Exactly the reported failure: nothing in Orchard knows the new name, the
+  // Exactly the reported failure: nothing in Espalier knows the new name, the
   // mirror only holds it under the new one, and the row is still on the old.
   const dep = await makeDeployment({
     name: 'drifted',

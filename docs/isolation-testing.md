@@ -48,7 +48,7 @@ Superadmin routes are replayed as tenants and must refuse. A control phase repla
 Run it against a throwaway Postgres:
 
 ```bash
-export TEST_DATABASE_URL=postgresql://orchard@127.0.0.1:54329/orchard
+export TEST_DATABASE_URL=postgresql://espalier@127.0.0.1:54329/espalier
 cd apps/server && pnpm exec prisma migrate deploy
 pnpm test:isolation
 ISOLATION_ONLY='^GET /deployments' pnpm test:isolation

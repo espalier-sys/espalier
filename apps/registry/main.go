@@ -67,7 +67,7 @@ func keyPrefix() string {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, `registry serves an Orchard template registry out of an R2 bucket.
+	fmt.Fprintf(os.Stderr, `registry serves an Espalier template registry out of an R2 bucket.
 
   registry serve                       serve the bucket over http (default)
   registry publish [flags]             validate templates and sync them to the bucket
@@ -81,7 +81,7 @@ func usage() {
 publish and validate flags:
   -templates DIR   directory of <name>.yaml templates (repeatable)
   -files DIR       directory of extra files synced verbatim to the bucket root
-  -source URL      prefix for linking templates back to git, e.g. https://github.com/hackclub/orchard/blob/main
+  -source URL      prefix for linking templates back to git, e.g. https://github.com/espalier-sys/espalier/blob/main
   -version VER     catalogue version written to templates/index.json
   -git             record who added each template from git history (needs full history)
   -authors FILE    map git emails to GitHub logins, one "email login" per line
@@ -90,12 +90,12 @@ publish and validate flags:
 sync-community and validate-community flags:
   -listings DIR    directory of <id>.json community listings (default registry/community)
   -official DIR    graft sources whose ids listings may not use, read from DIR/*/graft.json (validate only)
-  -public URL      public url the bucket is served from (default https://assets.orchard.my/registry)
+  -public URL      public url the bucket is served from (default https://assets.espalier.systems/registry)
   -revoked FILE    revoked artifact digests merged into grafts/index.json
   -github URL      GitHub API base url (default https://api.github.com)
 
 environment:
-  GRAFT_SIGNING_KEY  base64 of the Orchard PEM private key that signs listings (sync-community)
+  GRAFT_SIGNING_KEY  base64 of the Espalier PEM private key that signs listings (sync-community)
   GITHUB_TOKEN       read-only token for the GitHub API rate limit (sync-community)
   REGISTRY_LISTEN  address for serve (default :8080)
   REGISTRY_PUBLIC_BASE_PATH  path the registry is mounted at behind a proxy, e.g. /registry (default none); used for latest redirects
@@ -174,7 +174,7 @@ func main() {
 			log.Fatal(err)
 		}
 		if !isOfficialKey(key.Public().(ed25519.PublicKey)) {
-			log.Fatal("GRAFT_SIGNING_KEY is not one of the Orchard keys servers trust")
+			log.Fatal("GRAFT_SIGNING_KEY is not one of the Espalier keys servers trust")
 		}
 		if err := signGrafts(dirs, key, log.Printf); err != nil {
 			log.Fatal(err)
@@ -183,7 +183,7 @@ func main() {
 		fs := flag.NewFlagSet(command, flag.ExitOnError)
 		var dirs multiFlag
 		fs.Var(&dirs, "grafts", "directory of packed <id>-<version>.graft files (repeatable)")
-		publicBase := fs.String("public", "https://assets.orchard.my/registry", "public url the bucket is served from, recorded in each version's url")
+		publicBase := fs.String("public", "https://assets.espalier.systems/registry", "public url the bucket is served from, recorded in each version's url")
 		revoked := fs.String("revoked", "", "file of revoked artifact digests, one per line")
 		requireSigned := fs.Bool("require-signed", true, "refuse to publish unsigned grafts")
 		fs.Parse(args)
@@ -223,7 +223,7 @@ func main() {
 		fs := flag.NewFlagSet(command, flag.ExitOnError)
 		listings := fs.String("listings", "registry/community", "directory of <id>.json community listings")
 		official := fs.String("official", "", "directory of official graft sources whose ids listings may not use")
-		publicBase := fs.String("public", "https://assets.orchard.my/registry", "public url the bucket is served from, recorded in each version's url")
+		publicBase := fs.String("public", "https://assets.espalier.systems/registry", "public url the bucket is served from, recorded in each version's url")
 		revoked := fs.String("revoked", "", "file of revoked artifact digests, one per line")
 		githubAPI := fs.String("github", env("GITHUB_API_URL", "https://api.github.com"), "GitHub API base url")
 		fs.Parse(args)
@@ -238,7 +238,7 @@ func main() {
 			log.Fatal(err)
 		}
 		if !isOfficialKey(key.Public().(ed25519.PublicKey)) {
-			log.Printf("warning: GRAFT_SIGNING_KEY is not one of the Orchard keys servers trust, so they will reject these listings")
+			log.Printf("warning: GRAFT_SIGNING_KEY is not one of the Espalier keys servers trust, so they will reject these listings")
 		}
 		bucket, err := bucketFromEnv()
 		if err != nil {

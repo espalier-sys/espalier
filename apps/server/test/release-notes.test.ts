@@ -19,7 +19,7 @@ test('anything that is not a plain version or a plain note file is ignored', () 
 });
 
 test('self-hosted instances can point elsewhere or turn it off', () => {
-  assert.equal(updatesBase({}), 'https://assets.orchard.my/updates/ui');
+  assert.equal(updatesBase({}), 'https://assets.espalier.systems/updates/ui');
   assert.equal(
     updatesBase({ UPDATES_URL: 'https://notes.example.com/ui/' }),
     'https://notes.example.com/ui'

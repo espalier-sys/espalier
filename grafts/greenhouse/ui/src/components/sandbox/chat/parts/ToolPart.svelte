@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { greenhousePrefs } from '../../../greenhouse/prefs.svelte';
 	import { ExternalLink, FileText } from 'lucide-svelte';
-	import { Modal } from '@orchardlabs/graft-ui';
+	import { Modal } from '@espalierlabs/graft-ui';
 	import type { FileOpener, ToolEntry, ToolFile } from '../session-store.svelte';
 	import { pretty, toolIcon } from '../format';
 	import { isRunning, stepLabel } from '../steps';

@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/buildctx"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/buildctx"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -73,7 +73,7 @@ func upCmd() *cobra.Command {
 				return err
 			}
 
-			// orchard.json supplies defaults; an explicit flag always wins.
+			// espalier.json supplies defaults; an explicit flag always wins.
 			buildCfg, _, _ := config.FindBuildConfig(abs)
 			if buildCfg != nil {
 				if !cmd.Flags().Changed("root") {
@@ -224,7 +224,7 @@ func upCmd() *cobra.Command {
 			pin := api.PinFrom(uploadRaw)
 
 			if detach {
-				output.Warnf("follow the build with: orchard logs %s --build -f", deploymentID)
+				output.Warnf("follow the build with: espalier logs %s --build -f", deploymentID)
 				if jsonMode {
 					return output.JSON(map[string]any{"deploymentId": deploymentID, "releaseId": nil, "phase": "building", "url": nil})
 				}
@@ -303,12 +303,12 @@ func localDeploysHint(err error) error {
 		return err
 	}
 	if strings.Contains(apiErr.Message, "Local deploys need S3") {
-		return fmt.Errorf("%w\nOr deploy from a repository: orchard import owner/repo", err)
+		return fmt.Errorf("%w\nOr deploy from a repository: espalier import owner/repo", err)
 	}
 	if !strings.Contains(apiErr.Message, "Local deploys are disabled") {
 		return err
 	}
-	return fmt.Errorf("%w\norchard up is off on this server. An instance admin can turn it on: https://docs.orchard.hackclub.com/deploy/deploy-from-terminal/#turn-on-local-deploys\nOr deploy from a repository: orchard import owner/repo", err)
+	return fmt.Errorf("%w\nespalier up is off on this server. An instance admin can turn it on: https://docs.espalier.systems/deploy/deploy-from-terminal/#turn-on-local-deploys\nOr deploy from a repository: espalier import owner/repo", err)
 }
 
 func slugify(v string) string {

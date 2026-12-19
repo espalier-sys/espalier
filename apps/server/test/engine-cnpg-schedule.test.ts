@@ -67,7 +67,7 @@ const row = (extra: Partial<Row> = {}): Row => ({
   ...extra
 });
 
-test('a quartz schedule is stored the way orchard stores a cron, and an unchanged one is left alone', () => {
+test('a quartz schedule is stored the way espalier stores a cron, and an unchanged one is left alone', () => {
   assert.equal(cronFromSchedule('0 0 4 * * *'), '0 4 * * *');
   assert.equal(cronFromSchedule('30 0 4 * * *'), '30 0 4 * * *');
   const on = { backupScheduleCron: '0 3 * * *', backupScheduleDisabled: false };
@@ -93,7 +93,7 @@ test('a schedule edited with kubectl lands on the row', async () => {
   assert.deepEqual(again.updates, []);
 });
 
-test('a schedule that orchard never recorded is adopted, a stale one after orchard turned it off is not', async () => {
+test('a schedule that espalier never recorded is adopted, a stale one after espalier turned it off is not', async () => {
   const legacy = build(row({ backupScheduleCron: null }));
   await legacy.svc.onScheduledBackupEvent('add', scheduled('0 0 3 * * *'));
   assert.deepEqual(legacy.updates, [
@@ -120,7 +120,7 @@ test('a schedule that orchard never recorded is adopted, a stale one after orcha
   await assert.rejects(unreadable.svc.onScheduledBackupEvent('add', scheduled('0 0 2 * * *')));
 });
 
-test('schedules orchard did not name and ones being deleted are ignored', async () => {
+test('schedules espalier did not name and ones being deleted are ignored', async () => {
   const { svc, updates } = build(row());
   await svc.onScheduledBackupEvent('update', scheduled('0 0 5 * * *', 'pg-a-hourly'));
   await svc.onScheduledBackupEvent(
@@ -146,7 +146,7 @@ test('a schedule deleted with kubectl turns scheduled backups off once confirmed
   assert.equal(audits[0].metadata.previousCron, '0 3 * * *');
 });
 
-test('a delete is dropped when the schedule is back, the cluster is gone, or orchard already turned it off', async () => {
+test('a delete is dropped when the schedule is back, the cluster is gone, or espalier already turned it off', async () => {
   const back = build(row(), { schedule: 'present' });
   await back.svc.onScheduledBackupEvent('delete', scheduled('0 0 3 * * *'));
   assert.deepEqual(back.updates, []);

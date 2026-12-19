@@ -16,10 +16,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hackclub/orchard/fc-builder/internal/eventlog"
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
-	"github.com/hackclub/orchard/fc-builder/internal/proxy"
-	"github.com/hackclub/orchard/fc-builder/internal/vm"
+	"github.com/espalier-sys/espalier/fc-builder/internal/eventlog"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proxy"
+	"github.com/espalier-sys/espalier/fc-builder/internal/vm"
 )
 
 var (

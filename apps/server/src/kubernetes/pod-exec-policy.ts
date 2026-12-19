@@ -1,18 +1,18 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
 export const POD_EXEC_DENIED_MESSAGE =
-  'database and platform pods are not accessible by exec; use the database connection string / psql from your app or `orchard db` instead';
+  'database and platform pods are not accessible by exec; use the database connection string / psql from your app or `espalier db` instead';
 
 const MANAGED_BY = 'app.kubernetes.io/managed-by';
 const APP_NAME = 'app.kubernetes.io/name';
 
-const PLATFORM_LABEL_KEYS = ['orchard.my/tailscale', 'orchard/job-id', 'orchard/run-id'];
+const PLATFORM_LABEL_KEYS = ['espalier.my/tailscale', 'espalier/job-id', 'espalier/run-id'];
 
 export type PodLabels = Record<string, string> | null | undefined;
 
 export function isExecableAppPod(labels: PodLabels): boolean {
   if (!labels) return false;
-  if (labels[MANAGED_BY] !== 'orchard') return false;
+  if (labels[MANAGED_BY] !== 'espalier') return false;
   const name = labels[APP_NAME];
   if (!name) return false;
   for (const key of Object.keys(labels)) {

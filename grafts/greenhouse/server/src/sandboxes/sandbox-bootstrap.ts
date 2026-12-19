@@ -1,7 +1,7 @@
 import {
-  ORCHARD_ENV_INIT_FILE,
-  ORCHARD_ENV_PROFILE,
-  ORCHARD_ENV_SYNC_FUNCTION
+  ESPALIER_ENV_INIT_FILE,
+  ESPALIER_ENV_PROFILE,
+  ESPALIER_ENV_SYNC_FUNCTION
 } from './links/sandbox-env-files';
 
 export const SANDBOX_PHASES = [
@@ -15,17 +15,17 @@ export const SANDBOX_PHASES = [
   'ready'
 ] as const;
 
-export const SANDBOX_PHASE_FILE = '/tmp/orchard-boot-phase';
+export const SANDBOX_PHASE_FILE = '/tmp/espalier-boot-phase';
 
 export const SANDBOX_AGENTD_PORT = 4097;
 
-export const SANDBOX_AGENTD_LOG = '/var/log/orchard-agentd.log';
+export const SANDBOX_AGENTD_LOG = '/var/log/espalier-agentd.log';
 
-export const SANDBOX_DRIVE_MARKER = '.orchard-drive';
+export const SANDBOX_DRIVE_MARKER = '.espalier-drive';
 
 export const SANDBOX_BRIDGE_CLI_VERSION = '0.29.0';
 
-const BRIDGE_RELEASES = 'https://github.com/LeafdTK/orchard-releases/releases/download';
+const BRIDGE_RELEASES = 'https://github.com/LeafdTK/espalier-releases/releases/download';
 
 export type BridgeArch = 'amd64' | 'arm64';
 
@@ -33,7 +33,7 @@ export function bridgeArchiveName(
   version: string = SANDBOX_BRIDGE_CLI_VERSION,
   arch: BridgeArch = 'amd64'
 ): string {
-  return `orchard_${version}_linux_${arch}.tar.gz`;
+  return `espalier_${version}_linux_${arch}.tar.gz`;
 }
 
 export function defaultBridgeBinaryUrl(
@@ -103,19 +103,19 @@ log() { printf '[bootstrap] %s\\n' "$*" >&2; }
 have() { command -v "$1" >/dev/null 2>&1 || [ -x "/usr/sbin/$1" ] || [ -x "/sbin/$1" ]; }
 phase starting
 
-if [ -n "\${ORCHARD_INIT_STAGE:-}" ] && [ -d "$ORCHARD_INIT_STAGE" ]; then
-  mkdir -p /orchard-init
-  chmod 755 /orchard-init
-  for staged in "$ORCHARD_INIT_STAGE"/*; do
+if [ -n "\${ESPALIER_INIT_STAGE:-}" ] && [ -d "$ESPALIER_INIT_STAGE" ]; then
+  mkdir -p /espalier-init
+  chmod 755 /espalier-init
+  for staged in "$ESPALIER_INIT_STAGE"/*; do
     [ -f "$staged" ] || continue
     name=$(basename "$staged")
     case "$name" in
-      opencode-password|bridge-token|agentd-token|${ORCHARD_ENV_INIT_FILE}) mode=600 ;;
+      opencode-password|bridge-token|agentd-token|${ESPALIER_ENV_INIT_FILE}) mode=600 ;;
       *) mode=644 ;;
     esac
-    install -m "$mode" "$staged" "/orchard-init/.$name.tmp" && mv -f "/orchard-init/.$name.tmp" "/orchard-init/$name"
+    install -m "$mode" "$staged" "/espalier-init/.$name.tmp" && mv -f "/espalier-init/.$name.tmp" "/espalier-init/$name"
   done
-  rm -rf "$ORCHARD_INIT_STAGE"
+  rm -rf "$ESPALIER_INIT_STAGE"
 fi
 
 if have apt-get; then PKG=apt
@@ -220,7 +220,7 @@ if ! have fx && have curl; then
   curl -fsSL https://fx.sh/setup.sh | FX_INSTALL_DIR=/usr/local/bin bash >/dev/null 2>&1 || log "could not install fx"
 fi
 if have npm && have claude && ! pgrep -f '[o]rchard-claude-update' >/dev/null 2>&1; then
-  nohup sh -c 'while :; do npm install -g @anthropic-ai/claude-code@latest; sleep 21600; done' orchard-claude-update >> /var/log/orchard-claude-update.log 2>&1 &
+  nohup sh -c 'while :; do npm install -g @anthropic-ai/claude-code@latest; sleep 21600; done' espalier-claude-update >> /var/log/espalier-claude-update.log 2>&1 &
 fi
 
 tmux_term=tmux-256color
@@ -312,8 +312,8 @@ fi
 chmod 644 /persist/hostkeys/*.pub 2>/dev/null || true
 
 mkdir -p /etc/ssh/sshd_config.d
-rm -f /etc/ssh/sshd_config.d/zz-orchard.conf
-cat > /etc/ssh/sshd_config.d/00-orchard.conf <<'SSHDCONF'
+rm -f /etc/ssh/sshd_config.d/zz-espalier.conf
+cat > /etc/ssh/sshd_config.d/00-espalier.conf <<'SSHDCONF'
 Port 22
 HostKey /persist/hostkeys/ssh_host_ed25519_key
 HostKey /persist/hostkeys/ssh_host_rsa_key
@@ -333,10 +333,10 @@ elif ! grep -qE '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\\.d/' /etc
   sed -i '1i Include /etc/ssh/sshd_config.d/*.conf' /etc/ssh/sshd_config
 fi
 
-if ! mountpoint -q /etc/ssh/authorized_keys.d 2>/dev/null && [ -f /orchard-init/authorized_keys ]; then
+if ! mountpoint -q /etc/ssh/authorized_keys.d 2>/dev/null && [ -f /espalier-init/authorized_keys ]; then
   mkdir -p /etc/ssh/authorized_keys.d
   chmod 755 /etc/ssh/authorized_keys.d
-  install -m 644 /orchard-init/authorized_keys /etc/ssh/authorized_keys.d/authorized_keys
+  install -m 644 /espalier-init/authorized_keys /etc/ssh/authorized_keys.d/authorized_keys
 fi
 
 if [ -n "\${GIT_TOKEN:-}" ]; then
@@ -346,10 +346,10 @@ if [ -n "\${GIT_TOKEN:-}" ]; then
   su dev -c 'git config --global credential.helper store'
 fi
 
-if [ -s /orchard-init/git-identity ] && have git; then
-  git_name=$(sed -n 1p /orchard-init/git-identity)
-  git_email=$(sed -n 2p /orchard-init/git-identity)
-  git_marker=/persist/home/.config/orchard/git-identity
+if [ -s /espalier-init/git-identity ] && have git; then
+  git_name=$(sed -n 1p /espalier-init/git-identity)
+  git_email=$(sed -n 2p /espalier-init/git-identity)
+  git_marker=/persist/home/.config/espalier/git-identity
   git_current=$(git config --file /persist/home/.gitconfig user.email 2>/dev/null || true)
   git_previous=$(sed -n 2p "$git_marker" 2>/dev/null || true)
   if [ -n "$git_name" ] && [ -n "$git_email" ] && { [ -z "$git_current" ] || [ "$git_current" = "$git_previous" ]; }; then
@@ -358,7 +358,7 @@ if [ -s /orchard-init/git-identity ] && have git; then
     chown dev:dev /persist/home/.gitconfig
     mkdir -p "$(dirname "$git_marker")"
     printf '%s\\n%s\\n' "$git_name" "$git_email" > "$git_marker"
-    chown -R dev:dev /persist/home/.config/orchard
+    chown -R dev:dev /persist/home/.config/espalier
   fi
 fi
 
@@ -381,9 +381,9 @@ if [ -n "\${SANDBOX_REPO_URL:-}" ]; then
   fi
 fi
 
-if [ -s /orchard-init/setup.sh ] && [ ! -f /persist/.setup-done ]; then
+if [ -s /espalier-init/setup.sh ] && [ ! -f /persist/.setup-done ]; then
   (
-    su dev -c 'bash /orchard-init/setup.sh' > /persist/home/.setup.log 2>&1
+    su dev -c 'bash /espalier-init/setup.sh' > /persist/home/.setup.log 2>&1
     status=$?
     if [ "$status" -eq 0 ]; then
       touch /persist/.setup-done
@@ -394,28 +394,28 @@ if [ -s /orchard-init/setup.sh ] && [ ! -f /persist/.setup-done ]; then
   ) &
 fi
 
-${ORCHARD_ENV_SYNC_FUNCTION}
-if [ -f /orchard-init/${ORCHARD_ENV_INIT_FILE} ]; then
-  orchard_env_sync < /orchard-init/${ORCHARD_ENV_INIT_FILE}
+${ESPALIER_ENV_SYNC_FUNCTION}
+if [ -f /espalier-init/${ESPALIER_ENV_INIT_FILE} ]; then
+  espalier_env_sync < /espalier-init/${ESPALIER_ENV_INIT_FILE}
 fi
-cat > /etc/profile.d/orchard-env.sh <<'ORCHARDENV'
-${ORCHARD_ENV_PROFILE}ORCHARDENV
-chmod 644 /etc/profile.d/orchard-env.sh
-if [ -f /persist/home/.bashrc ] && ! grep -q 'orchard-env.sh' /persist/home/.bashrc; then
-  printf '[ -r /etc/profile.d/orchard-env.sh ] && . /etc/profile.d/orchard-env.sh\\n' >> /persist/home/.bashrc
+cat > /etc/profile.d/espalier-env.sh <<'ESPALIERENV'
+${ESPALIER_ENV_PROFILE}ESPALIERENV
+chmod 644 /etc/profile.d/espalier-env.sh
+if [ -f /persist/home/.bashrc ] && ! grep -q 'espalier-env.sh' /persist/home/.bashrc; then
+  printf '[ -r /etc/profile.d/espalier-env.sh ] && . /etc/profile.d/espalier-env.sh\\n' >> /persist/home/.bashrc
 fi
 
 mkdir -p /persist/home/.config/opencode /persist/home/.local/share/opencode
-ln -sfn /orchard-init/opencode-config.json /persist/home/.config/opencode/opencode.json
-ln -sfn /orchard-init/opencode-auth.json /persist/home/.local/share/opencode/auth.json
+ln -sfn /espalier-init/opencode-config.json /persist/home/.config/opencode/opencode.json
+ln -sfn /espalier-init/opencode-auth.json /persist/home/.local/share/opencode/auth.json
 [ -e /persist/home/.config/opencode/anthropic-auth.json ] || echo '{}' > /persist/home/.config/opencode/anthropic-auth.json
 chown dev:dev /persist/home/.config /persist/home/.local /persist/home/.local/share
 chown -R dev:dev /persist/home/.config/opencode /persist/home/.local/share/opencode
 
 phase services
 ${OPENCODE_PASSWORD_SYNC_FUNCTION}
-if [ -f /orchard-init/opencode-password ]; then
-  opencode_password_sync < /orchard-init/opencode-password
+if [ -f /espalier-init/opencode-password ]; then
+  opencode_password_sync < /espalier-init/opencode-password
 else
   opencode_password_sync < /dev/null
 fi
@@ -423,50 +423,50 @@ if have opencode && ! pgrep -f '[o]pencode serve' >/dev/null 2>&1; then
   su - dev -c '[ -f ~/.config/opencode/server.env ] && . ~/.config/opencode/server.env; OPENCODE_EXPERIMENTAL_PLAN_MODE=1 nohup opencode serve --hostname 0.0.0.0 --port 4096 >> /persist/home/.opencode-serve.log 2>&1 &'
 fi
 
-bridge_bin=/usr/local/bin/orchard
-bridge_marker=/usr/local/share/orchard/bridge-source
-if [ -n "\${ORCHARD_BRIDGE_URL:-}\${ORCHARD_BRIDGE_URL_ARM64:-}" ] || [ -x "$bridge_bin" ]; then
+bridge_bin=/usr/local/bin/espalier
+bridge_marker=/usr/local/share/espalier/bridge-source
+if [ -n "\${ESPALIER_BRIDGE_URL:-}\${ESPALIER_BRIDGE_URL_ARM64:-}" ] || [ -x "$bridge_bin" ]; then
   case "$(uname -m)" in
     aarch64|arm64)
-      bridge_source="\${ORCHARD_BRIDGE_URL_ARM64:-}"
-      bridge_sha="\${ORCHARD_BRIDGE_SHA256_ARM64:-}"
+      bridge_source="\${ESPALIER_BRIDGE_URL_ARM64:-}"
+      bridge_sha="\${ESPALIER_BRIDGE_SHA256_ARM64:-}"
       ;;
     *)
-      bridge_source="\${ORCHARD_BRIDGE_URL:-}"
-      bridge_sha="\${ORCHARD_BRIDGE_SHA256:-}"
+      bridge_source="\${ESPALIER_BRIDGE_URL:-}"
+      bridge_sha="\${ESPALIER_BRIDGE_SHA256:-}"
       ;;
   esac
   installed_source=$(cat "$bridge_marker" 2>/dev/null || true)
   if [ -n "$bridge_source" ] && [ -z "$bridge_sha" ]; then
-    log "no ORCHARD_BRIDGE_SHA256 for $bridge_source; not installing an unverified bridge"
+    log "no ESPALIER_BRIDGE_SHA256 for $bridge_source; not installing an unverified bridge"
   elif [ -n "$bridge_source" ] && { [ ! -x "$bridge_bin" ] || [ "$installed_source" != "$bridge_source $bridge_sha" ]; }; then
     bridge_tmp=$(mktemp -d)
-    if curl -fsSL --retry 3 --connect-timeout 10 -o "$bridge_tmp/orchard.tar.gz" "$bridge_source"; then
-      if ! printf '%s  %s\\n' "$bridge_sha" "$bridge_tmp/orchard.tar.gz" | sha256sum -c - >/dev/null 2>&1; then
-        log "the bridge download did not match ORCHARD_BRIDGE_SHA256"
-      elif tar -xzf "$bridge_tmp/orchard.tar.gz" -C "$bridge_tmp" orchard 2>/dev/null; then
-        install -m 755 "$bridge_tmp/orchard" "$bridge_bin.new" && mv -f "$bridge_bin.new" "$bridge_bin"
+    if curl -fsSL --retry 3 --connect-timeout 10 -o "$bridge_tmp/espalier.tar.gz" "$bridge_source"; then
+      if ! printf '%s  %s\\n' "$bridge_sha" "$bridge_tmp/espalier.tar.gz" | sha256sum -c - >/dev/null 2>&1; then
+        log "the bridge download did not match ESPALIER_BRIDGE_SHA256"
+      elif tar -xzf "$bridge_tmp/espalier.tar.gz" -C "$bridge_tmp" espalier 2>/dev/null; then
+        install -m 755 "$bridge_tmp/espalier" "$bridge_bin.new" && mv -f "$bridge_bin.new" "$bridge_bin"
         mkdir -p "$(dirname "$bridge_marker")"
         printf '%s' "$bridge_source $bridge_sha" > "$bridge_marker"
-        pkill -f 'orchard sandbox bridge' >/dev/null 2>&1 || true
-        pkill -f 'orchard sandbox agentd' >/dev/null 2>&1 || true
+        pkill -f 'espalier sandbox bridge' >/dev/null 2>&1 || true
+        pkill -f 'espalier sandbox agentd' >/dev/null 2>&1 || true
       else
-        log "the bridge archive has no orchard binary"
+        log "the bridge archive has no espalier binary"
       fi
     else
       log "could not download the bridge from $bridge_source"
     fi
     rm -rf "$bridge_tmp"
   fi
-  if [ -s /orchard-init/bridge-token ] && [ -x "$bridge_bin" ] && ! pgrep -f 'orchard sandbox bridge' >/dev/null 2>&1; then
-    nohup "$bridge_bin" sandbox bridge --listen 0.0.0.0:2222 --target 127.0.0.1:22 --token-file /orchard-init/bridge-token >> /var/log/orchard-bridge.log 2>&1 &
+  if [ -s /espalier-init/bridge-token ] && [ -x "$bridge_bin" ] && ! pgrep -f 'espalier sandbox bridge' >/dev/null 2>&1; then
+    nohup "$bridge_bin" sandbox bridge --listen 0.0.0.0:2222 --target 127.0.0.1:22 --token-file /espalier-init/bridge-token >> /var/log/espalier-bridge.log 2>&1 &
   fi
 fi
 
 agentd_up=
-if [ -s /orchard-init/agentd-token ] && [ -x "$bridge_bin" ] && "$bridge_bin" sandbox agentd --help >/dev/null 2>&1; then
-  if ! pgrep -f 'orchard sandbox agentd' >/dev/null 2>&1; then
-    nohup "$bridge_bin" sandbox agentd --listen 0.0.0.0:${SANDBOX_AGENTD_PORT} --token-file /orchard-init/agentd-token --user dev --phase-file ${SANDBOX_PHASE_FILE} >> ${SANDBOX_AGENTD_LOG} 2>&1 &
+if [ -s /espalier-init/agentd-token ] && [ -x "$bridge_bin" ] && "$bridge_bin" sandbox agentd --help >/dev/null 2>&1; then
+  if ! pgrep -f 'espalier sandbox agentd' >/dev/null 2>&1; then
+    nohup "$bridge_bin" sandbox agentd --listen 0.0.0.0:${SANDBOX_AGENTD_PORT} --token-file /espalier-init/agentd-token --user dev --phase-file ${SANDBOX_PHASE_FILE} >> ${SANDBOX_AGENTD_LOG} 2>&1 &
   fi
   agentd_up=1
 fi

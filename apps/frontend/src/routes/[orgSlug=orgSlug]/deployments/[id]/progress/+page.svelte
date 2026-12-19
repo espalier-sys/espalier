@@ -297,7 +297,7 @@
 
 			{#if canCancel}
 				<div class="mt-6 text-center text-sm text-muted">
-					<p>Orchard redirects you when the app is ready.</p>
+					<p>Espalier redirects you when the app is ready.</p>
 				</div>
 			{/if}
 		{/if}

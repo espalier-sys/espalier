@@ -7,12 +7,12 @@ on:
   pull_request:
     paths:
       - install/install.sh
-      - infra/charts/orchard/values.yaml
-      - apps/server/hostctl/cmd/advisorycheck/**
-      - apps/server/hostctl/internal/commands/addons.go
-      - apps/server/hostctl/internal/commands/images.go
-      - apps/server/hostctl/internal/commands/shipped.go
-      - apps/server/hostctl/internal/commands/thirdparty.go
+      - infra/charts/espalier/values.yaml
+      - apps/server/espalierctl/cmd/advisorycheck/**
+      - apps/server/espalierctl/internal/commands/addons.go
+      - apps/server/espalierctl/internal/commands/images.go
+      - apps/server/espalierctl/internal/commands/shipped.go
+      - apps/server/espalierctl/internal/commands/thirdparty.go
       - .github/workflows/dependency-advisories.yml
 
 permissions:
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   check:
-    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -33,11 +33,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version-file: apps/server/hostctl/go.mod
-          cache-dependency-path: apps/server/hostctl/go.sum
+          go-version-file: apps/server/espalierctl/go.mod
+          cache-dependency-path: apps/server/espalierctl/go.sum
       - name: Check the shipped versions against OSV.dev
         id: check
-        working-directory: apps/server/hostctl
+        working-directory: apps/server/espalierctl
         env:
           EVENT: ${{ github.event_name }}
         run: |

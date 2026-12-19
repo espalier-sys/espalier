@@ -83,7 +83,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
   }
 
   // A ReplicaSet belongs to the app named by its pod template; blue/green
-  // copies carry `orchard.my/app`, so the green side's sets land on the app
+  // copies carry `espalier.my/app`, so the green side's sets land on the app
   // too. Mirroring them is what lets the overview tell old pods from new
   // without asking the apiserver.
   async mapReplicaSetRefs(rs: k8s.V1ReplicaSet): Promise<EngineRefs> {
@@ -123,7 +123,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
 
   private resolveReplicaSet(rs: k8s.V1ReplicaSet): Promise<Ctx | null> {
     const labels = rs.metadata?.labels;
-    const app = labels?.['orchard.my/app'] ?? labels?.['app.kubernetes.io/name'];
+    const app = labels?.['espalier.my/app'] ?? labels?.['app.kubernetes.io/name'];
     if (!app) return Promise.resolve(null);
     return this.resolveCtx({
       metadata: {
@@ -145,7 +145,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
    * Kubernetes is truth for the budget too: a `kubectl edit` of minAvailable
    * lands back in the deployments row.
    *
-   * A delete is deliberately NOT adopted as 0. Orchard deletes the object
+   * A delete is deliberately NOT adopted as 0. Espalier deletes the object
    * itself whenever the budget cannot be satisfied (scaling to one replica,
    * say), and treating that as intent would erase the setting the user picked
    * and never restore it on the way back up.
@@ -255,9 +255,9 @@ export class WorkloadConsumer implements OnModuleDestroy {
     await this.adoptWorkloadSpec(ctx.deploymentId, dep);
   }
 
-  // Kubernetes is truth: unambiguous spec fields edited outside Orchard
+  // Kubernetes is truth: unambiguous spec fields edited outside Espalier
   // (kubectl scale / set image / resources patch) are adopted into the
-  // deployments row. Env is deliberately excluded: Orchard env carries
+  // deployments row. Env is deliberately excluded: Espalier env carries
   // ${{shared.*}} references and encrypted secrets that a raw k8s env list
   // cannot round-trip.
   private async adoptWorkloadSpec(deploymentId: string, dep: k8s.V1Deployment): Promise<void> {
@@ -285,7 +285,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
     // leaves it `underived` and runs again on the repair pass. Returning
     // quietly instead drops the adoption for good: the Deployment does not
     // change again, so the next list sees a matching derived_version and skips
-    // it. That is how a deployment scaled to zero outside Orchard kept
+    // it. That is how a deployment scaled to zero outside Espalier kept
     // reporting one replica for eleven days.
     if (row.buildStatus === 'building') {
       throw new Error(`adoption deferred for ${deploymentId}: build in flight`);
@@ -324,7 +324,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
       adopted.push(`image=${image}`);
     }
 
-    // Requests are not a size the user picked when Orchard removed the limits
+    // Requests are not a size the user picked when Espalier removed the limits
     // on purpose. Reading them back would pin the small no-limits requests and
     // hand them back as real limits the day limits are turned on again.
     if (!runsWithoutLimitsOnPurpose(dep.metadata?.annotations, container?.resources)) {
@@ -421,7 +421,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
     });
     if (recent > 0) {
       throw new Error(
-        `env adoption deferred for ${deploymentId}: env changed in Orchard moments ago`
+        `env adoption deferred for ${deploymentId}: env changed in Espalier moments ago`
       );
     }
 
@@ -460,7 +460,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
     if ((created && deletedAt - created < CREATION_GRACE_MS) || neverServed) {
       this.absentSince.delete(ctx.deploymentId);
       this.logger.log(
-        `deployment ${namespace}/${name} was removed right after it was created; treating it as an Orchard rollback, not a delete`
+        `deployment ${namespace}/${name} was removed right after it was created; treating it as an Espalier rollback, not a delete`
       );
       return;
     }
@@ -507,7 +507,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
     if (first === undefined) {
       this.absentSince.set(ctx.deploymentId, now);
       this.logger.warn(
-        `deployment ${namespace}/${name} is gone from the cluster; Orchard deployment ${ctx.deploymentId} will be removed if it is still gone in ${Math.round(this.confirmAfterMs / 1000)}s`
+        `deployment ${namespace}/${name} is gone from the cluster; Espalier deployment ${ctx.deploymentId} will be removed if it is still gone in ${Math.round(this.confirmAfterMs / 1000)}s`
       );
       throw new RemovalPending(`removal of ${namespace}/${name} awaiting confirmation`);
     }
@@ -526,7 +526,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
     this.absentSince.delete(ctx.deploymentId);
     this.removals.push(now);
     this.logger.warn(
-      `deployment ${namespace}/${name} confirmed deleted in the cluster; removing Orchard deployment ${ctx.deploymentId}`
+      `deployment ${namespace}/${name} confirmed deleted in the cluster; removing Espalier deployment ${ctx.deploymentId}`
     );
     const deployments = this.moduleRef.get(DeploymentsService, { strict: false });
     await deployments.deleteDeploymentFromCluster(ctx.deploymentId, {

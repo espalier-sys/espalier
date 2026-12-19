@@ -24,7 +24,7 @@ function inject(
   dockerfile: string,
   opts: { keys?: string[]; dockerfilePath?: string } = {}
 ): string {
-  const workspace = mkdtempSync(join(tmpdir(), 'orchard-buildargs-'));
+  const workspace = mkdtempSync(join(tmpdir(), 'espalier-buildargs-'));
   const dockerfilePath = opts.dockerfilePath ?? 'Dockerfile';
   try {
     const target = join(workspace, dockerfilePath);
@@ -125,7 +125,7 @@ test('a Dockerfile in a subdirectory is found', () => {
 });
 
 test('a missing Dockerfile fails the build instead of silently continuing', () => {
-  const workspace = mkdtempSync(join(tmpdir(), 'orchard-buildargs-'));
+  const workspace = mkdtempSync(join(tmpdir(), 'espalier-buildargs-'));
   try {
     assert.throws(() =>
       execFileSync(

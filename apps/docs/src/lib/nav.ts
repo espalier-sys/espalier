@@ -1,17 +1,17 @@
 import type { IconName } from './icons';
 
-export const SITE_URL = 'https://docs.orchard.hackclub.com';
-export const REPO_URL = 'https://github.com/hackclub/orchard';
-export const MCP_URL = 'https://mcp.your-orchard-domain';
+export const SITE_URL = 'https://docs.espalier.systems';
+export const REPO_URL = 'https://github.com/espalier-sys/espalier';
+export const MCP_URL = 'https://mcp.your-espalier-domain';
 
 export const DOCS_PROMPT =
-  'Read the Orchard docs at https://docs.orchard.hackclub.com/llms.txt and use them to help me. Fetch the pages you need before you answer, and link the pages you used.';
+  'Read the Espalier docs at https://docs.espalier.systems/llms.txt and use them to help me. Fetch the pages you need before you answer, and link the pages you used.';
 
 export const INSTALL_PROMPT =
-  'Install Orchard on my server following https://docs.orchard.hackclub.com/start/install.md. Ask me before anything that is not reversible.';
+  'Install Espalier on my server following https://docs.espalier.systems/start/install.md. Ask me before anything that is not reversible.';
 
 export const SETUP_PROMPT =
-  'Connect to my Orchard instance over MCP. Follow https://docs.orchard.hackclub.com/agent-setup.md. Ask me for my Orchard domain first.';
+  'Connect to my Espalier instance over MCP. Follow https://docs.espalier.systems/agent-setup.md. Ask me for my Espalier domain first.';
 
 export const groupIcons: Record<string, IconName> = {
   Deploy: 'rocket',
@@ -46,7 +46,7 @@ export const footerColumns = [
   {
     title: 'Get started',
     links: [
-      { label: 'What is Orchard', href: '/start/what-is-orchard/' },
+      { label: 'What is Espalier', href: '/start/what-is-espalier/' },
       { label: 'Install', href: '/start/install/' },
       { label: 'First deploy', href: '/start/first-deploy/' },
       { label: 'Concepts', href: '/start/concepts/' }
@@ -72,7 +72,7 @@ export const footerColumns = [
   {
     title: 'Project',
     links: [
-      { label: 'orchard.hackclub.com', href: 'https://orchard.hackclub.com' },
+      { label: 'espalier.systems', href: 'https://espalier.systems' },
       { label: 'GitHub', href: REPO_URL },
       { label: 'Report an issue', href: `${REPO_URL}/issues/new` },
       { label: 'Licenses', href: '/operate/licenses/' }

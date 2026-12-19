@@ -19,7 +19,7 @@ ln -sf buildkit-runc "$R/usr/local/bin/runc"
 tar -xzf "$RAILPACK_TGZ" -C "$R/usr/local/bin" railpack
 install -m 0755 "$GUEST_BIN" "$R/usr/local/bin/fc-guest"
 install -m 0755 "$INIT" "$R/init"
-for d in proc sys dev run tmp cache workspace orchard-build root; do mkdir -p "$R/$d"; done
+for d in proc sys dev run tmp cache workspace espalier-build root; do mkdir -p "$R/$d"; done
 ln -sf /run/resolv.conf "$R/etc/resolv.conf"
 ln -sf /run/hosts "$R/etc/hosts"
 echo buildvm > "$R/etc/hostname"

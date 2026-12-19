@@ -20,7 +20,7 @@ import {
   ssoStartCookie
 } from '../src/auth/cookies';
 
-const FRONTEND = 'https://app.orchard.test';
+const FRONTEND = 'https://app.espalier.test';
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const TEN_MIN_MS = 10 * 60 * 1000;
 const ENV_KEYS = [
@@ -90,7 +90,7 @@ async function setCookieHeader(write: (res: express.Response) => void): Promise<
 
 test('in production the session cookie goes out HttpOnly, Secure, SameSite=Lax under COOKIE_DOMAIN', async () => {
   await withEnv(
-    { NODE_ENV: 'production', SESSION_COOKIE_SECURE: undefined, COOKIE_DOMAIN: '.orchard.test' },
+    { NODE_ENV: 'production', SESSION_COOKIE_SECURE: undefined, COOKIE_DOMAIN: '.espalier.test' },
     async () => {
       const [header] = await setCookieHeader((res) => setSessionCookie(res, 'jwt'));
       const parts = header.split('; ');
@@ -100,7 +100,7 @@ test('in production the session cookie goes out HttpOnly, Secure, SameSite=Lax u
         'Secure',
         'SameSite=Lax',
         'Path=/',
-        'Domain=.orchard.test',
+        'Domain=.espalier.test',
         `Max-Age=${WEEK_MS / 1000}`
       ]) {
         assert.ok(parts.includes(flag), `${flag} missing from ${header}`);
@@ -144,7 +144,7 @@ test('SESSION_COOKIE_SECURE overrides the environment either way, and anything e
 
 test('clearing the session cookie uses the same attributes it was set with, so browsers drop it', async () => {
   for (const env of [
-    { NODE_ENV: 'production', COOKIE_DOMAIN: '.orchard.test' },
+    { NODE_ENV: 'production', COOKIE_DOMAIN: '.espalier.test' },
     { NODE_ENV: 'production', COOKIE_DOMAIN: undefined },
     { NODE_ENV: 'development', COOKIE_DOMAIN: undefined }
   ]) {
@@ -163,7 +163,7 @@ test('clearing the session cookie uses the same attributes it was set with, so b
 test('a secure host-only instance names the session cookie __Host- and reads nothing else', async () => {
   const cases: [Record<string, string | undefined>, string][] = [
     [{ NODE_ENV: 'production', COOKIE_DOMAIN: undefined }, '__Host-session_token'],
-    [{ NODE_ENV: 'production', COOKIE_DOMAIN: '.orchard.test' }, 'session_token'],
+    [{ NODE_ENV: 'production', COOKIE_DOMAIN: '.espalier.test' }, 'session_token'],
     [{ NODE_ENV: 'development', COOKIE_DOMAIN: undefined }, 'session_token'],
     [{ NODE_ENV: 'development', SESSION_COOKIE_SECURE: 'true' }, '__Host-session_token']
   ];
@@ -191,7 +191,7 @@ test('logging out of a __Host- instance also drops a leftover legacy cookie', as
 });
 
 test('OAuth state cookies are HttpOnly, short-lived, scoped to their callback path and never shared across subdomains', async () => {
-  await withEnv({ NODE_ENV: 'production', COOKIE_DOMAIN: '.orchard.test' }, () => {
+  await withEnv({ NODE_ENV: 'production', COOKIE_DOMAIN: '.espalier.test' }, () => {
     const { res, out } = response();
     setGithubOauthStateCookie(res, 's1');
     setGitOauthStateCookie(res, 's2');
@@ -228,7 +228,7 @@ test('the SSO start cookie is HttpOnly and host-only, and only drops SameSite to
     ['production', true, 'none'],
     ['development', false, 'lax']
   ] as const) {
-    await withEnv({ NODE_ENV: nodeEnv, COOKIE_DOMAIN: '.orchard.test' }, () => {
+    await withEnv({ NODE_ENV: nodeEnv, COOKIE_DOMAIN: '.espalier.test' }, () => {
       const { res, out } = response();
       setSsoStartCookie(res, 'start');
       clearSsoStartCookie(res);
@@ -618,7 +618,7 @@ test('a failed code exchange signs nobody in', async () => {
 });
 
 test('logout revokes the presented session and clears the cookie with its set attributes', async () => {
-  await withEnv({ NODE_ENV: 'production', COOKIE_DOMAIN: '.orchard.test' }, async () => {
+  await withEnv({ NODE_ENV: 'production', COOKIE_DOMAIN: '.espalier.test' }, async () => {
     const { controller, calls } = oauthWorld();
     const { res, out } = response();
     await controller.logout({ cookies: { session_token: 'valid-session' } } as any, res);
@@ -632,7 +632,7 @@ test('logout revokes the presented session and clears the cookie with its set at
           secure: true,
           sameSite: 'lax',
           path: '/',
-          domain: '.orchard.test'
+          domain: '.espalier.test'
         }
       }
     ]);

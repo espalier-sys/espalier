@@ -5,7 +5,6 @@
 	import { fly } from 'svelte/transition';
 	import { Menu, X } from 'lucide-svelte';
 	import { links } from '$lib/links';
-	import HackClubFlag from './HackClubFlag.svelte';
 	import { prefersReduced, transition } from '$lib/motion.svelte';
 
 	const SECTIONS = [
@@ -13,7 +12,6 @@
 		{ id: 'kubernetes', label: 'Kubernetes' },
 		{ id: 'features', label: 'Features' },
 		{ id: 'agents', label: 'Agents' },
-		{ id: 'cli', label: 'CLI' },
 		{ id: 'self-host', label: 'Self-host' }
 	];
 
@@ -99,13 +97,6 @@
 			<img src={logoTile} alt="" width="32" height="32" class="size-8 rounded-md" />
 		</a>
 		<span class="h-7 w-px shrink-0 bg-white/30" aria-hidden="true"></span>
-		<a
-			href="#hackclub"
-			aria-label="What is Hack Club?"
-			class="shrink-0 rounded-md p-1 text-white transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-rotate-6 hover:scale-105 focus-visible:outline-3 focus-visible:outline-cream"
-		>
-			<HackClubFlag class="h-[30px] w-auto" />
-		</a>
 
 		<div
 			bind:this={rail}
@@ -151,7 +142,7 @@
 		</div>
 
 		<div class="ml-auto flex items-center gap-2">
-			<a href={links.install} class="pill pill-sm py-2 font-medium">Install Orchard</a>
+			<a href={links.install} class="pill pill-sm py-2 font-medium">Install Espalier</a>
 			<button
 				type="button"
 				onclick={() => (open = !open)}

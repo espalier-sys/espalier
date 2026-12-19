@@ -2,7 +2,7 @@ import type * as Monaco from 'monaco-editor';
 import { readRgba, type Rgba } from '../../../lib/terminal/theme';
 import type { MonacoApi } from './load';
 
-export const MONACO_THEME = 'orchard';
+export const MONACO_THEME = 'espalier';
 
 const CLEAR = '#00000000';
 

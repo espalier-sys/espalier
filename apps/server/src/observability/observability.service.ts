@@ -143,7 +143,7 @@ export interface ErrorGroup {
   trend: 'rising' | 'stable' | 'falling';
 }
 
-const PROTECTION_PROXY_SERVICE = 'orchard-protection-proxy';
+const PROTECTION_PROXY_SERVICE = 'espalier-protection-proxy';
 
 export interface Capabilities {
   logs: boolean;

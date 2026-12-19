@@ -578,7 +578,7 @@ export class SsoLoginService {
     const headers = {
       Authorization: `Bearer ${accessToken}`,
       Accept: 'application/json',
-      'User-Agent': 'Orchard'
+      'User-Agent': 'Espalier'
     };
 
     const res = await this.sso.fetchIdp(

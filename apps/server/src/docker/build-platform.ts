@@ -56,7 +56,7 @@ function platformRegistryHosts(): string[] {
 
 export function isPlatformBuiltImage(
   image: string,
-  registryProject: string | null = process.env.REGISTRY_PROJECT || 'orchard'
+  registryProject: string | null = process.env.REGISTRY_PROJECT || 'espalier'
 ): boolean {
   const [host, project, repo] = image.trim().toLowerCase().split('/');
   if (!repo || registryProject === null) return false;

@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
 )
 
 const chunkSize = 64 * 1024

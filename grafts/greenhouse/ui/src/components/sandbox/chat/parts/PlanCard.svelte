@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ListChecks } from 'lucide-svelte';
-	import { Button } from '@orchardlabs/graft-ui';
+	import { Button } from '@espalierlabs/graft-ui';
 	import { relativePath, type PlanHandoff, type QuestionRequest } from '../pending';
 	import type { ChatSessionStore } from '../session-store.svelte';
 	import RequestCard from './RequestCard.svelte';

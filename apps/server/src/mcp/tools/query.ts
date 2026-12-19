@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path, query as toQuery } from '../client';
+import { EspalierClient, path, query as toQuery } from '../client';
 import { capText, failure, fitLogPage, json, paginate, structured, text } from './reply';
 import { pageInput } from './inputs';
 import { deploymentOutput, findOutput, pageOutput } from './outputs';
@@ -205,7 +205,7 @@ resources:
 \`\`\`
 `;
 
-export function registerQueryTools(server: McpServer, client: OrchardClient) {
+export function registerQueryTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'get_current_user',
     {
@@ -549,7 +549,7 @@ Secret vars come back with \`secret: true\` and a null value. The value is write
     'validate_dns',
     {
       description:
-        "Validate that a domain's DNS is correctly pointed to the Orchard cluster. Run this before creating an ingress.",
+        "Validate that a domain's DNS is correctly pointed to the Espalier cluster. Run this before creating an ingress.",
       inputSchema: {
         projectId: z
           .guid()
@@ -1118,7 +1118,7 @@ The response also surfaces \`deployStrategy\` and a \`pvcCount\` so callers can 
     'get_github_status',
     {
       description:
-        "Check if the user's GitHub account is linked to Orchard. Required before deploying from GitHub repos.",
+        "Check if the user's GitHub account is linked to Espalier. Required before deploying from GitHub repos.",
       inputSchema: {}
     },
     async () => {
@@ -1130,7 +1130,7 @@ The response also surfaces \`deployStrategy\` and a \`pvcCount\` so callers can 
   server.registerTool(
     'list_github_repos',
     {
-      description: `Autocomplete source for deploy_from_github. Lists repos that are BOTH (a) covered by an Orchard GitHub App installation the user has access to AND (b) accessible to the user's own GitHub account, which is the intersection. These are safe to suggest because the deploy will succeed for them. The user should never be shown repos they cannot access on GitHub.`,
+      description: `Autocomplete source for deploy_from_github. Lists repos that are BOTH (a) covered by an Espalier GitHub App installation the user has access to AND (b) accessible to the user's own GitHub account, which is the intersection. These are safe to suggest because the deploy will succeed for them. The user should never be shown repos they cannot access on GitHub.`,
       inputSchema: { ...pageInput }
     },
     async ({ limit, cursor }) => {
@@ -1175,7 +1175,7 @@ The response also surfaces \`deployStrategy\` and a \`pvcCount\` so callers can 
     {
       description: `Work out how a GitHub repository should be built, before deploying it.
 
-Returns the build type Orchard would pick, plus, for repos with no Dockerfile, an "apps" array describing every deployable app found: its directory, framework, install/build/start commands and output directory. An app with an outputDirectory is a static site. "workspace" reports whether the repo is a pnpm/npm/yarn workspace.
+Returns the build type Espalier would pick, plus, for repos with no Dockerfile, an "apps" array describing every deployable app found: its directory, framework, install/build/start commands and output directory. An app with an outputDirectory is a static site. "workspace" reports whether the repo is a pnpm/npm/yarn workspace.
 
 Use this to answer "can I deploy this repo" and "which app in this monorepo did the user mean" before calling deploy_from_github. Everything it returns is a suggestion the deploy call can override.`,
       inputSchema: {
@@ -1270,7 +1270,7 @@ Use this to answer "can I deploy this repo" and "which app in this monorepo did 
     'get_template_yaml_guide',
     {
       description:
-        'Get the full YAML format guide for creating Leaf templates, including all resource types, parameter types, interpolation syntax, and a complete example. Also published as the orchard://docs/template-yaml-guide resource.',
+        'Get the full YAML format guide for creating Leaf templates, including all resource types, parameter types, interpolation syntax, and a complete example. Also published as the espalier://docs/template-yaml-guide resource.',
       inputSchema: {}
     },
     async () => ({ content: [{ type: 'text', text: YAML_FORMAT_GUIDE }] })

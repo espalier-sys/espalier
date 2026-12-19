@@ -1,5 +1,0 @@
-{
-  "setup": "./.orchard/dev.sh setup",
-  "run": "./.orchard/dev.sh run",
-  "ports": [8080, 3000, 3001]
-}

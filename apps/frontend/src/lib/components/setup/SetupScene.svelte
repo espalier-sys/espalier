@@ -11,7 +11,7 @@
 	let crestWidth = $state(0);
 	let done = false;
 
-	const LETTERS = 'orchard'.split('');
+	const LETTERS = 'espalier'.split('');
 	const LOBES = 6;
 	const CREST_HEIGHT = 124;
 	const RESTING_BAND = 0.2;

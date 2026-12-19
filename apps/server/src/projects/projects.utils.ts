@@ -15,7 +15,7 @@ export function wildcardSecretNameFor(suffix: string): string {
     .toLowerCase()}-tls`;
 }
 
-// Suffixes Orchard hands out automatically at create time. A host under one of
+// Suffixes Espalier hands out automatically at create time. A host under one of
 // these is the generated URL, not a domain anybody chose, which is how we tell
 // "has a URL" from "has a custom domain". Explicit PLATFORM_WILDCARD_DOMAINS
 // wins; otherwise a single entry is derived from APP_DOMAIN. There is no

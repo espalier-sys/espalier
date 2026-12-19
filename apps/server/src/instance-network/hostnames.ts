@@ -13,7 +13,7 @@ export interface ExpectedHostname {
 // A label no generated app URL can produce, so resolving it proves the wildcard
 // record exists rather than proving one app happens to be deployed. Generated
 // hosts are always `<name>-<project>-<6 hex>`, three hyphenated parts.
-export const WILDCARD_PROBE_LABEL = 'orchard-dns-probe';
+export const WILDCARD_PROBE_LABEL = 'espalier-dns-probe';
 
 export function hostOf(url: string | null | undefined): string | null {
   if (!url) return null;

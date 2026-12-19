@@ -11,7 +11,7 @@ import (
 
 const (
 	greenhouseGraft     = "greenhouse"
-	skipGreenhouseCheck = "orchard.skip-greenhouse-check"
+	skipGreenhouseCheck = "espalier.skip-greenhouse-check"
 )
 
 var errGreenhouseMissing = errors.New("Greenhouse isn't installed on this instance")

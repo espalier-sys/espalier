@@ -30,7 +30,7 @@
 		bind:open={edge.directOpen}
 		title={direct ? `Stop using ${PROVIDER_NAMES[direct.provider]}?` : ''}
 		description={direct?.provider === 'vercel'
-			? 'Orchard removes it from Vercel. Point its DNS back at Orchard.'
+			? 'Espalier removes it from Vercel. Point its DNS back at Espalier.'
 			: 'Its rules and lock stop.'}
 		confirmLabel="Go direct"
 		danger={false}

@@ -19,11 +19,11 @@ import { parseRepoUrl, withoutRepoCredentials } from './sandbox-repo-url';
 import { SandboxRunnerId, refOf } from './runners/sandbox-runner';
 import { SandboxAccessService, SandboxRole } from './sandbox-access.service';
 import { ApplyQueueService } from '../core/apply.service';
-import { Doors } from '@orchardlabs/graft-sdk/server';
+import { Doors } from '@espalierlabs/graft-sdk/server';
 import { sandboxMcpDevice } from './sandbox-mcp-scope';
 import type { McpRotationSessions } from './sandbox-member-offboarding';
 
-const DEFAULT_SANDBOX_IMAGE = 'ghcr.io/hackclub/orchard/sandbox:latest';
+const DEFAULT_SANDBOX_IMAGE = 'ghcr.io/espalier-sys/espalier/sandbox:latest';
 const NAME_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 const MAX_SETUP_SCRIPT_LENGTH = 65536;
 

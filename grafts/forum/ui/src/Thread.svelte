@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ArrowLeft, ArrowUp, Lock, Pin, Trash2 } from 'lucide-svelte';
-	import type { HostApi } from '@orchardlabs/graft-sdk/client';
+	import type { HostApi } from '@espalierlabs/graft-sdk/client';
 	import {
 		Avatar,
 		Button,
@@ -9,8 +9,8 @@
 		Dropdown,
 		StatusBadge,
 		Skeleton
-	} from '@orchardlabs/graft-ui';
-	import { motionStagger } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	} from '@espalierlabs/graft-ui';
+	import { motionStagger } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import {
 		failure,
 		groveStatus,

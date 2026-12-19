@@ -7,7 +7,7 @@ ARG VERSION=dev
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.Version=${VERSION}" -o /out/registry .
 
 FROM gcr.io/distroless/static-debian12:nonroot
-LABEL org.opencontainers.image.source="https://github.com/hackclub/orchard"
+LABEL org.opencontainers.image.source="https://github.com/espalier-sys/espalier"
 COPY --from=build /out/registry /registry
 COPY THIRD_PARTY_NOTICES.txt /THIRD_PARTY_NOTICES.txt
 EXPOSE 8080

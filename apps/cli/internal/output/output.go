@@ -29,7 +29,7 @@ var (
 )
 
 // Resolve picks the effective format. Explicit flag wins; otherwise pretty for a
-// TTY, json when piped or when an agent sets ORCHARD_JSON=1.
+// TTY, json when piped or when an agent sets ESPALIER_JSON=1.
 func Resolve(flag string) Format {
 	switch strings.ToLower(flag) {
 	case "json":
@@ -37,7 +37,7 @@ func Resolve(flag string) Format {
 	case "table", "pretty":
 		return FormatTable
 	}
-	if os.Getenv("ORCHARD_JSON") == "1" {
+	if os.Getenv("ESPALIER_JSON") == "1" {
 		return FormatJSON
 	}
 	if IsTTY() {

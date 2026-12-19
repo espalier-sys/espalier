@@ -289,7 +289,7 @@ export class ServiceConsumer {
 
   private keptUnlabeled(row: ServiceRow): void {
     this.logger.warn(
-      `service ${row.deployment.namespace}/${row.name} left the watch but still exists in the cluster; its app.kubernetes.io/managed-by label was probably removed, so the orchard row is kept`
+      `service ${row.deployment.namespace}/${row.name} left the watch but still exists in the cluster; its app.kubernetes.io/managed-by label was probably removed, so the espalier row is kept`
     );
   }
 

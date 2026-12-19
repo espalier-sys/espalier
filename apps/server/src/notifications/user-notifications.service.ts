@@ -349,7 +349,7 @@ export class UserNotificationsService {
     if (!dest) throw new NotFoundException('Destination not found');
     const message: NotificationMessage = {
       event: 'deploy.succeeded',
-      title: 'Test notification from Orchard',
+      title: 'Test notification from Espalier',
       body: 'Your personal notifications work.',
       url: this.frontendUrl
     };

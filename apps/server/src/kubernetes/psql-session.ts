@@ -2,12 +2,12 @@ import { randomBytes } from 'crypto';
 import type * as k8s from '@kubernetes/client-node';
 import { hardenedSecurityContext } from './trusted-images';
 
-export const PSQL_APP_NAME = 'orchard-psql';
+export const PSQL_APP_NAME = 'espalier-psql';
 export const PSQL_CONTAINER = 'psql';
-export const PSQL_SESSION_LABEL = 'orchard.my/psql-session';
-export const PSQL_DATABASE_LABEL = 'orchard.my/database-id';
-export const PSQL_USER_LABEL = 'orchard.my/session-user';
-export const PSQL_ENV_MARKER = 'ORCHARD_PSQL_SESSION';
+export const PSQL_SESSION_LABEL = 'espalier.my/psql-session';
+export const PSQL_DATABASE_LABEL = 'espalier.my/database-id';
+export const PSQL_USER_LABEL = 'espalier.my/session-user';
+export const PSQL_ENV_MARKER = 'ESPALIER_PSQL_SESSION';
 export const PSQL_SELECTOR = `${PSQL_SESSION_LABEL}=true`;
 
 const POSTGRES_UID = 26;
@@ -50,7 +50,7 @@ export function psqlSessionName(): string {
 
 export function psqlSessionLabels(databaseId: string, userId: string): Record<string, string> {
   return {
-    'app.kubernetes.io/managed-by': 'orchard',
+    'app.kubernetes.io/managed-by': 'espalier',
     'app.kubernetes.io/name': PSQL_APP_NAME,
     [PSQL_SESSION_LABEL]: 'true',
     [PSQL_DATABASE_LABEL]: databaseId,
@@ -136,7 +136,7 @@ export function psqlSessionPod(input: {
           env: [
             { name: PSQL_ENV_MARKER, value: '1' },
             { name: 'HOME', value: HOME_DIR },
-            { name: 'PGAPPNAME', value: 'orchard-psql' },
+            { name: 'PGAPPNAME', value: 'espalier-psql' },
             { name: 'PGCONNECT_TIMEOUT', value: '10' }
           ],
           securityContext: {

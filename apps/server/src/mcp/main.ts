@@ -22,7 +22,7 @@ async function bootstrap() {
   const host = process.env.MCP_HOST || '0.0.0.0';
   await app.listen(port, host);
 
-  console.error(`Orchard MCP Server (NestJS) listening on http://${host}:${port}/`);
+  console.error(`Espalier MCP Server (NestJS) listening on http://${host}:${port}/`);
 }
 
 bootstrap();

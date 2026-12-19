@@ -1,4 +1,4 @@
--- HTTP Basic auth as a protection mode, enforced by the Orchard protection
+-- HTTP Basic auth as a protection mode, enforced by the Espalier protection
 -- proxy rather than a CiliumEnvoyConfig, so it works on any CNI. `basic` is
 -- appended after `none` in declaration order only for readability; nothing
 -- compares these values by ordinal.

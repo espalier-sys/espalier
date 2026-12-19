@@ -52,7 +52,7 @@ func (f *IconFetcher) get(ctx context.Context, target string, limit int64) ([]by
 	if err != nil {
 		return nil, "", err
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; orchard-registry)")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; espalier-registry)")
 	req.Header.Set("Accept", "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,text/html;q=0.5,application/json;q=0.5,*/*;q=0.1")
 	resp, err := f.client().Do(req)
 	if err != nil {

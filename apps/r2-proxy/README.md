@@ -8,8 +8,8 @@ Despite the name it works with any S3-compatible store, not only Cloudflare R2.
 
 ## Who runs it
 
-Every Orchard instance. The Helm chart deploys it by default (`r2Proxy.enabled`)
-in the `orchard-r2-proxy` namespace, and the one-command installer runs it in
+Every Espalier instance. The Helm chart deploys it by default (`r2Proxy.enabled`)
+in the `espalier-r2-proxy` namespace, and the one-command installer runs it in
 front of the bundled object store.
 
 ## How it works
@@ -18,7 +18,7 @@ Each database (a CloudNativePG cluster) gets its own access key and secret.
 Those are fake: they only mean something to this proxy. When barman sends a
 request, the proxy:
 
-1. Looks up the access key in Orchard's Postgres (`databases` and
+1. Looks up the access key in Espalier's Postgres (`databases` and
    `storage_access_keys`). Lookups are cached for 60s, misses for 5s.
 2. Verifies the SigV4 signature against that key's secret.
 3. Checks the request against the key's buckets and prefix
@@ -50,12 +50,12 @@ With no default bucket known, from `DEFAULT_BACKUP_BUCKET` or the stored file,
 database keys fall back to every bucket in `ALLOWED_BUCKETS` and the proxy logs
 a warning at startup.
 
-The proxy connects to Postgres as the read-only `orchard_r2_proxy` role.
+The proxy connects to Postgres as the read-only `espalier_r2_proxy` role.
 
 ## Configuration
 
 - `PROXY_LISTEN`: listen address (default `:9000`)
-- `DATABASE_URL`: Orchard's Postgres. Required.
+- `DATABASE_URL`: Espalier's Postgres. Required.
 - `R2_ENDPOINT`: upstream S3 endpoint. Optional when storage is set in the UI.
 - `R2_REGION`: signing region (default `auto`)
 - `R2_PATH_STYLE`: `false` sends `<bucket>.<host>` instead of `<host>/<bucket>`
@@ -71,11 +71,11 @@ The proxy connects to Postgres as the read-only `orchard_r2_proxy` role.
   server's `BUILDKIT_S3_BUCKET` (the chart does, from `r2Proxy.buildCacheBucket`
   or `server.env`).
 - `STORED_UPSTREAMS_FILE`: JSON the server writes when storage is set under
-  Instance admin or with `orchardctl backups s3` (default
+  Instance admin or with `espalierctl backups s3` (default
   `/etc/r2-proxy/stored/upstreams.json`). Re-read every 15 seconds.
 
 In the chart these come from `r2Proxy.*` in
-[`values.yaml`](../../infra/charts/orchard/values.yaml).
+[`values.yaml`](../../infra/charts/espalier/values.yaml).
 
 `GET /healthz` returns `ok`.
 
@@ -94,11 +94,11 @@ change to `authorizeOperation` or the request checks around it.
 
 release-please versions it as `r2-proxy/vX.Y.Z` from `fix(r2-proxy):` and
 `feat(r2-proxy):` commits. A release builds the `Dockerfile` and publishes
-`ghcr.io/hackclub/orchard/r2-proxy`. The chart pins the tag in
+`ghcr.io/espalier-sys/espalier/r2-proxy`. The chart pins the tag in
 `r2Proxy.image.tag`.
 
 ## Docs
 
-- [Backups](https://docs.orchard.hackclub.com/data/backups/)
-- [Add S3 storage](https://docs.orchard.hackclub.com/operate/storage/)
-- [Security and isolation](https://docs.orchard.hackclub.com/operate/security/)
+- [Backups](https://docs.espalier.systems/data/backups/)
+- [Add S3 storage](https://docs.espalier.systems/operate/storage/)
+- [Security and isolation](https://docs.espalier.systems/operate/security/)

@@ -114,7 +114,7 @@ test('opencode paths with characters the policy and upstream could read differen
   assert.equal(opencodeMinRole('GET', 'session/ses_a/message?x={y}'), 'viewer');
 });
 
-test('proxied opencode responses can never render as a page on the Orchard origin', () => {
+test('proxied opencode responses can never render as a page on the Espalier origin', () => {
   assert.equal(opencodeContentType('text/html; charset=utf-8'), 'application/octet-stream');
   assert.equal(opencodeContentType('image/svg+xml'), 'application/octet-stream');
   assert.equal(opencodeContentType('application/xhtml+xml'), 'application/octet-stream');
@@ -257,7 +257,7 @@ test('an opencode folder listing that fails on a missing folder answers 404, oth
   }
 });
 
-test('a preview domain on the same site as Orchard is refused', () => {
+test('a preview domain on the same site as Espalier is refused', () => {
   assert.ok(
     previewDomainConflict('preview.example.com', { frontendUrl: 'https://app.example.com' })
   );
@@ -302,7 +302,7 @@ test('project variables that would hijack git, the shell, the agent or TLS never
     'CLAUDE_CONFIG_DIR',
     'OPENAI_BASE_URL',
     'OPENCODE_CONFIG',
-    'ORCHARD_GIT_TOKEN',
+    'ESPALIER_GIT_TOKEN',
     'npm_config_script_shell',
     'XDG_CONFIG_HOME'
   ];
@@ -567,18 +567,18 @@ test('a removed or downgraded guest loses the shells that hold their GitHub toke
   const script = guestShellKillScript(guest);
   assert.match(script, /-u33333333333343338333333333333333\)/);
   assert.throws(() => guestShellKillScript('not-a-user'));
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-tmux-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-tmux-'));
   const fake = join(dir, 'tmux');
   writeFileSync(
     fake,
-    `#!/bin/sh\nif [ "$1" = ls ]; then printf 'orchard-3f2d7e6a-0\\norchard-3f2d7e6a-0-u33333333333343338333333333333333\\norchard-3f2d7e6a-1-u44444444444444448444444444444444\\n'; exit 0; fi\necho "$@" >> ${dir}/killed\n`,
+    `#!/bin/sh\nif [ "$1" = ls ]; then printf 'espalier-3f2d7e6a-0\\nespalier-3f2d7e6a-0-u33333333333343338333333333333333\\nespalier-3f2d7e6a-1-u44444444444444448444444444444444\\n'; exit 0; fi\necho "$@" >> ${dir}/killed\n`,
     { mode: 0o755 }
   );
   const run = spawnSync('/bin/sh', ['-c', script], { env: { PATH: `${dir}:/usr/bin:/bin` } });
   assert.equal(run.status, 0);
   assert.equal(
     readFileSync(join(dir, 'killed'), 'utf8').trim(),
-    'kill-session -t =orchard-3f2d7e6a-0-u33333333333343338333333333333333'
+    'kill-session -t =espalier-3f2d7e6a-0-u33333333333343338333333333333333'
   );
   const execs: string[][] = [];
   const registry = {

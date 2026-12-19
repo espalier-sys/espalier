@@ -25,7 +25,7 @@ const sha256 = (value: string) => createHash('sha256').update(value).digest('hex
 const REGISTRY = 'registry.example.com';
 process.env.DOCKER_REGISTRY_PULL = REGISTRY;
 process.env.DOCKER_REGISTRY_PUSH = REGISTRY;
-process.env.REGISTRY_PROJECT = 'orchard';
+process.env.REGISTRY_PROJECT = 'espalier';
 
 type TokenRow = {
   id: string;
@@ -54,7 +54,7 @@ function world(opts: { audit?: (prisma: any) => any } = {}) {
       projectId: 'pA',
       status: 'running',
       githubRepo: null,
-      image: `${REGISTRY}/orchard/acme-web:v1`,
+      image: `${REGISTRY}/espalier/acme-web:v1`,
       project: projects.pA
     },
     depB: {
@@ -64,7 +64,7 @@ function world(opts: { audit?: (prisma: any) => any } = {}) {
       projectId: 'pB',
       status: 'running',
       githubRepo: null,
-      image: `${REGISTRY}/orchard/rival-api:v1`,
+      image: `${REGISTRY}/espalier/rival-api:v1`,
       project: projects.pB
     }
   };
@@ -344,7 +344,7 @@ test('an unknown, malformed, revoked or rotated token gets the same not-found an
 
   assert.deepEqual(w.restarts, []);
   assert.deepEqual(w.imageUpdates, []);
-  assert.equal(w.deployments.depA.image, `${REGISTRY}/orchard/acme-web:v1`);
+  assert.equal(w.deployments.depA.image, `${REGISTRY}/espalier/acme-web:v1`);
 
   const ok = await w.service.triggerWebhookDeploy(rotatedNew.token);
   assert.equal(ok.deploymentId, 'depA');
@@ -413,7 +413,7 @@ test('token A only ever deploys the deployment it belongs to', async () => {
     { name: 'web', namespace: 'acme' },
     { name: 'web', namespace: 'acme' }
   ]);
-  assert.equal(w.deployments.depB.image, `${REGISTRY}/orchard/rival-api:v1`);
+  assert.equal(w.deployments.depB.image, `${REGISTRY}/espalier/rival-api:v1`);
 });
 
 test('a token cannot point its deployment at another project registry image', async () => {
@@ -421,9 +421,9 @@ test('a token cannot point its deployment at another project registry image', as
   const a = await w.mint('depA', 'alice');
 
   for (const image of [
-    `${REGISTRY}/orchard/rival-api`,
+    `${REGISTRY}/espalier/rival-api`,
     `${REGISTRY}/other/acme-web`,
-    `${REGISTRY}/orchard/acme`,
+    `${REGISTRY}/espalier/acme`,
     'localhost:5000/acme-web',
     '127.0.0.1:5000/acme-web'
   ]) {
@@ -432,13 +432,13 @@ test('a token cannot point its deployment at another project registry image', as
   }
   assert.deepEqual(w.imageUpdates, []);
   assert.deepEqual(w.restarts, []);
-  assert.equal(w.deployments.depA.image, `${REGISTRY}/orchard/acme-web:v1`);
+  assert.equal(w.deployments.depA.image, `${REGISTRY}/espalier/acme-web:v1`);
 
-  await w.service.triggerWebhookDeploy(a.token, `${REGISTRY}/orchard/acme-web`, 'v2');
+  await w.service.triggerWebhookDeploy(a.token, `${REGISTRY}/espalier/acme-web`, 'v2');
   assert.deepEqual(w.imageUpdates, [
-    { name: 'web', namespace: 'acme', image: `${REGISTRY}/orchard/acme-web:v2` }
+    { name: 'web', namespace: 'acme', image: `${REGISTRY}/espalier/acme-web:v2` }
   ]);
-  assert.equal(w.deployments.depB.image, `${REGISTRY}/orchard/rival-api:v1`);
+  assert.equal(w.deployments.depB.image, `${REGISTRY}/espalier/rival-api:v1`);
 });
 
 test('hostile image and tag payloads are refused before anything is deployed', async () => {
@@ -462,7 +462,7 @@ test('hostile image and tag payloads are refused before anything is deployed', a
   }
   assert.deepEqual(w.imageUpdates, []);
   assert.deepEqual(w.restarts, []);
-  assert.equal(w.deployments.depA.image, `${REGISTRY}/orchard/acme-web:v1`);
+  assert.equal(w.deployments.depA.image, `${REGISTRY}/espalier/acme-web:v1`);
 });
 
 test('an image update is refused for apps that deploy from a repository', async () => {
@@ -569,7 +569,9 @@ test('responses, errors and audit entries from a trigger never carry the raw tok
   const outputs: unknown[] = [];
 
   outputs.push(await w.service.triggerWebhookDeploy(a.token));
-  outputs.push(await w.service.triggerWebhookDeploy(a.token, `${REGISTRY}/orchard/acme-web`, 'v2'));
+  outputs.push(
+    await w.service.triggerWebhookDeploy(a.token, `${REGISTRY}/espalier/acme-web`, 'v2')
+  );
   outputs.push(await caught(w.service.triggerWebhookDeploy(a.token, 'x'.repeat(100_000), 'v3')));
   w.deployments.depA.status = 'building';
   outputs.push(await caught(w.service.triggerWebhookDeploy(a.token)));
@@ -599,7 +601,7 @@ test('webhook tokens in the deploy URL path are redacted from Datadog span URLs'
   const token = 'a'.repeat(64);
   for (const url of [
     `/apiv1/webhooks/deploy/${token}`,
-    `https://orchard.example/apiv1/webhooks/deploy/${token}?x=1`,
+    `https://espalier.example/apiv1/webhooks/deploy/${token}?x=1`,
     `/apiv1/webhooks/deploy/${token}#frag`
   ]) {
     const redacted = redactSensitivePath(url);
@@ -625,13 +627,13 @@ test('a tag-only webhook keeps the registry host and repository of the current i
   try {
     const w = world();
     const a = await w.mint('depA', 'alice');
-    w.deployments.depA.image = `${ported}/orchard/acme-web:v1`;
+    w.deployments.depA.image = `${ported}/espalier/acme-web:v1`;
     await w.service.triggerWebhookDeploy(a.token, undefined as any, 'v2');
-    w.deployments.depA.image = `${ported}/orchard/acme-web@sha256:${'b'.repeat(64)}`;
+    w.deployments.depA.image = `${ported}/espalier/acme-web@sha256:${'b'.repeat(64)}`;
     await w.service.triggerWebhookDeploy(a.token, undefined as any, 'v3');
     assert.deepEqual(
       w.imageUpdates.map((u: any) => u.image),
-      [`${ported}/orchard/acme-web:v2`, `${ported}/orchard/acme-web:v3`]
+      [`${ported}/espalier/acme-web:v2`, `${ported}/espalier/acme-web:v3`]
     );
   } finally {
     process.env.DOCKER_REGISTRY_PULL = pull;

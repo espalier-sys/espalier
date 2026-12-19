@@ -155,7 +155,7 @@
 	<SectionCard
 		title="Repository access"
 		description={githubInstallations.length === 0
-			? 'Pick the accounts and organizations Orchard can deploy from'
+			? 'Pick the accounts and organizations Espalier can deploy from'
 			: undefined}
 	>
 		{#snippet actions()}

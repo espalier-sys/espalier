@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -123,7 +123,7 @@ func printDeployDetails(ctx context.Context, cl *api.Client, apiURL, id string, 
 	if slug := orgSlugOf(raw); slug != "" {
 		output.Fprintln(os.Stderr, "  "+output.Dim("dashboard")+"  "+strings.TrimRight(apiURL, "/")+"/"+slug+"/deployments/"+output.SanitizeLine(str(raw["id"])))
 	}
-	output.Fprintln(os.Stderr, "  "+output.Dim("logs")+"       orchard deploy logs "+output.SanitizeLine(str(raw["id"]))+" -f")
+	output.Fprintln(os.Stderr, "  "+output.Dim("logs")+"       espalier deploy logs "+output.SanitizeLine(str(raw["id"]))+" -f")
 }
 
 // addPageFlags wires cursor pagination onto list commands that support it.

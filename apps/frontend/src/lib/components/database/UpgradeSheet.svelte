@@ -131,7 +131,7 @@
 			{#if rehearse}
 				<li>A copy of {database.name} is upgraded to check it works.</li>
 			{/if}
-			<li>Orchard takes a checkpoint.</li>
+			<li>Espalier takes a checkpoint.</li>
 			<li>
 				<strong>{database.name} is offline while it upgrades</strong>, {offline}.
 			</li>

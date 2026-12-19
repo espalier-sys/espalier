@@ -100,7 +100,7 @@
 		{
 			value: 'link',
 			label: 'Private link',
-			description: 'HTTPS, behind Orchard sign-in',
+			description: 'HTTPS, behind Espalier sign-in',
 			icon: ShieldCheck
 		},
 		{
@@ -1793,7 +1793,7 @@
 								<Stepper bind:value={replicas} min={1} max={20} label="Replicas" />
 							</Field>
 							{#if $isSuperAdmin && isRepoSource && $instanceFeatures.superBuilds}
-								<ToggleRow bind:checked={buildWithDepot} label="Orchard's super builds" />
+								<ToggleRow bind:checked={buildWithDepot} label="Espalier's super builds" />
 							{/if}
 						</Disclosure>
 					</DisclosureGroup>

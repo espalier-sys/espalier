@@ -30,7 +30,7 @@ const fixture: AgentOperation[] = [
   op('deployments_restart', 'POST', '/deployments/:id/restart', 'Restart a deployment'),
   op('deployments_logs_list', 'GET', '/deployments/:id/logs', 'Recent logs for a deployment'),
   op('deployments_env_set', 'PUT', '/deployments/:id/env', 'Replace environment variables', {
-    'x-orchard-destructive': true
+    'x-espalier-destructive': true
   }),
   op(
     'deployments_rollout_get',
@@ -41,10 +41,10 @@ const fixture: AgentOperation[] = [
   op('deployments_recent_builds_list', 'GET', '/deployments/recent-builds', 'Recent builds'),
   op('databases_get', 'GET', '/databases/:id', 'Get a database'),
   op('databases_connection_get', 'GET', '/databases/:id/connection', 'Database credentials', {
-    'x-orchard-sensitive': true
+    'x-espalier-sensitive': true
   }),
   op('databases_delete', 'DELETE', '/databases/:id', 'Delete a database', {
-    'x-orchard-destructive': true
+    'x-espalier-destructive': true
   }),
   op('pods_logs_list', 'GET', '/pods/:podName/logs', 'Logs for one pod')
 ];

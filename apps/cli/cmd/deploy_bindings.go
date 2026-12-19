@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -62,7 +62,7 @@ func deployBindingsListCmd() *cobra.Command {
 				})
 			}
 			if len(rows) == 0 {
-				output.Println(output.Dim("Nothing connected. Add one with: orchard deploy bindings add <id> --database <name> | --app <name>"))
+				output.Println(output.Dim("Nothing connected. Add one with: espalier deploy bindings add <id> --database <name> | --app <name>"))
 				return nil
 			}
 			output.Table([]string{"name", "type", "resource", "status", "endpoint", "used by"}, rows)
@@ -132,7 +132,7 @@ func deployBindCmd() *cobra.Command {
 				}
 			}
 			if match == nil {
-				return fmt.Errorf("no unconnected %s %q on this app's project (see: orchard deploy bindings options %s)", kind, want, args[0])
+				return fmt.Errorf("no unconnected %s %q on this app's project (see: espalier deploy bindings options %s)", kind, want, args[0])
 			}
 			body := map[string]any{
 				"resourceType": kind,

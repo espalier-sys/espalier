@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path, query } from '../client';
+import { EspalierClient, path, query } from '../client';
 import { failure, json, paginate } from './reply';
 import { pageInput } from './inputs';
 
-export function registerDatabaseRecoveryTools(server: McpServer, client: OrchardClient) {
+export function registerDatabaseRecoveryTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'diagnose_database',
     {
@@ -405,7 +405,7 @@ Apps only go through the pooler if they connect to its host and port (see get_da
     'list_database_users',
     {
       description:
-        'List the extra login users created on a database through Orchard (name and read or write access). The owner user is not listed.',
+        'List the extra login users created on a database through Espalier (name and read or write access). The owner user is not listed.',
       inputSchema: { databaseId: z.guid().describe('The database UUID') }
     },
     async ({ databaseId }) => json(await client.get(path`/databases/${databaseId}/users`))
@@ -446,7 +446,7 @@ Apps only go through the pooler if they connect to its host and port (see get_da
     'list_postgres_versions',
     {
       description:
-        'List the Postgres major versions new databases and upgrades can use, straight from the CNPG image catalog (so new majors appear without an Orchard release), with the minor each one rolls to, whether the Postgres project still supports it, its end of life date, and the default for new databases.',
+        'List the Postgres major versions new databases and upgrades can use, straight from the CNPG image catalog (so new majors appear without an Espalier release), with the minor each one rolls to, whether the Postgres project still supports it, its end of life date, and the default for new databases.',
       inputSchema: {}
     },
     async () => json(await client.get('/database-versions'))
@@ -456,7 +456,7 @@ Apps only go through the pooler if they connect to its host and port (see get_da
     'get_database_security',
     {
       description:
-        "Show which known Postgres vulnerabilities (CVEs from postgresql.org) affect a database's running version, with CVSS score, component and the version that fixes each, plus end of life status. action says what to do: none, minor_update (use update_database_minor; minorUpdate.automatic says whether Orchard rolls it on its own, which only happens when an org admin opted the organization in, and minorUpdate.blocked explains why it can't be applied in place), or major_upgrade (the major is unsupported or a fix only exists on a newer major; use upgrade_database).",
+        "Show which known Postgres vulnerabilities (CVEs from postgresql.org) affect a database's running version, with CVSS score, component and the version that fixes each, plus end of life status. action says what to do: none, minor_update (use update_database_minor; minorUpdate.automatic says whether Espalier rolls it on its own, which only happens when an org admin opted the organization in, and minorUpdate.blocked explains why it can't be applied in place), or major_upgrade (the major is unsupported or a fix only exists on a newer major; use upgrade_database).",
       inputSchema: { databaseId: z.guid().describe('The database UUID') }
     },
     async ({ databaseId }) => json(await client.get(path`/databases/${databaseId}/security`))

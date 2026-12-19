@@ -22,7 +22,7 @@ test('the emoji field takes exactly one emoji', () => {
 });
 
 test('stored icons resolve to what the tile draws', () => {
-  const gh = { owner: 'LeafdTK', name: 'orchard' };
+  const gh = { owner: 'LeafdTK', name: 'espalier' };
   assert.deepEqual(repoIconOf('lucide:rocket', null), { kind: 'lucide', name: 'rocket' });
   assert.deepEqual(repoIconOf('lucide:skull', null), { kind: 'initial' });
   assert.deepEqual(repoIconOf('🌱', null), { kind: 'emoji', value: '🌱' });

@@ -98,8 +98,8 @@ for (const route of registry) {
     operation.requestBody = isGeneric(requestBody) ? { type: 'object' } : requestBody;
   }
   if (!isGeneric(response)) operation.response = response;
-  if (isSensitiveOperation(route.method, route.path)) operation['x-orchard-sensitive'] = true;
-  if (isDestructiveOperation(route.method, route.path)) operation['x-orchard-destructive'] = true;
+  if (isSensitiveOperation(route.method, route.path)) operation['x-espalier-sensitive'] = true;
+  if (isDestructiveOperation(route.method, route.path)) operation['x-espalier-destructive'] = true;
   operations.push(operation);
 }
 

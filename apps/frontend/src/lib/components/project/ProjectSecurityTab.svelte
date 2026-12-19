@@ -74,7 +74,7 @@
 		if (!a) return '';
 		if (!a.instance) return 'Turned off for this whole instance by its operator.';
 		if (a.enabled)
-			return 'On for this organization. Orchard applies minor releases a few databases at a time each morning (UTC).';
+			return 'On for this organization. Espalier applies minor releases a few databases at a time each morning (UTC).';
 		return 'Off for this organization. Databases stay on their release until someone updates them here.';
 	});
 
@@ -149,7 +149,7 @@
 {:else if rows.length === 0}
 	<EmptyState
 		title="No dedicated databases in this project"
-		description="Security reports cover the Postgres databases Orchard runs for this project."
+		description="Security reports cover the Postgres databases Espalier runs for this project."
 	>
 		{#snippet icon()}<Database size={20} />{/snippet}
 	</EmptyState>

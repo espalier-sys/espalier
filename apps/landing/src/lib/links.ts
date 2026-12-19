@@ -1,39 +1,34 @@
+const docsBase = import.meta.env.PUBLIC_DOCS_URL || 'https://docs.espalier.systems';
+
 export const links = {
-	install: 'https://docs.orchard.hackclub.com/start/install/',
-	docs: 'https://docs.orchard.hackclub.com',
-	mcp: 'https://docs.orchard.hackclub.com/mcp/',
-	cli: 'https://docs.orchard.hackclub.com/reference/cli/',
-	status: 'https://status.orchard.my',
-	github: 'https://github.com/hackclub/orchard',
-	readme: 'https://github.com/hackclub/orchard#readme',
-	license: 'https://github.com/hackclub/orchard/blob/main/LICENSE',
+	install: `${docsBase}/start/install/`,
+	docs: docsBase,
+	mcp: `${docsBase}/mcp/`,
+	cli: `${docsBase}/reference/cli/`,
+	status: 'https://status.espalier.systems',
+	github: 'https://github.com/espalier-sys/espalier',
+	readme: 'https://github.com/espalier-sys/espalier#readme',
+	license: 'https://github.com/espalier-sys/espalier/blob/main/LICENSE',
 	credits: '/credits',
 	compare: '/compare',
 	selfHostedPaas: '/self-hosted-paas',
 	templates: '/templates',
-	submitTemplate: 'https://github.com/hackclub/orchard/tree/main/registry',
-	templateReference: 'https://docs.orchard.hackclub.com/run/templates/',
+	submitTemplate: 'https://github.com/espalier-sys/espalier/tree/main/registry',
+	templateReference: `${docsBase}/run/templates/`,
 	extensions: '/extensions',
-	graftsOverview: 'https://docs.orchard.hackclub.com/grafts/overview/',
-	graftsInstall: 'https://docs.orchard.hackclub.com/grafts/install/',
-	graftsBuild: 'https://docs.orchard.hackclub.com/grafts/build/quickstart/',
+	graftsOverview: `${docsBase}/grafts/overview/`,
+	graftsInstall: `${docsBase}/grafts/install/`,
+	graftsBuild: `${docsBase}/grafts/build/quickstart/`,
 	notices: '/third-party-notices.txt',
-	changelog: 'https://github.com/hackclub/orchard/blob/main/CHANGELOG.md',
-	security: 'https://docs.orchard.hackclub.com/operate/security/',
-	telemetry: 'https://docs.orchard.hackclub.com/operate/telemetry/',
-	issues: 'https://github.com/hackclub/orchard/issues/new',
-	hackclub: 'https://hackclub.com',
-	joinHackClub: 'https://slack.hackclub.com',
-	conduct: 'https://hackclub.com/conduct/',
-	privacy: 'https://hackclub.com/privacy-and-terms/',
-	imprint: 'https://hackclub.com/imprint/',
-	author: 'https://github.com/LeafdTK'
+	changelog: 'https://github.com/espalier-sys/espalier/blob/main/CHANGELOG.md',
+	security: `${docsBase}/operate/security/`,
+	telemetry: `${docsBase}/operate/telemetry/`,
+	issues: 'https://github.com/espalier-sys/espalier/issues/new',
+	conduct: 'https://github.com/espalier-sys/espalier/blob/main/CODE_OF_CONDUCT.md',
+	upstream: 'https://github.com/espalier-sys/espalier'
 };
 
-export const installPrompt =
-	'Install Orchard on my server following https://docs.orchard.hackclub.com/start/install.md. Ask me before anything that is not reversible.';
+export const installPrompt = `Install Espalier on my server following ${docsBase}/start/install.md. Ask me before anything that is not reversible.`;
 
 export const installScript =
-	'curl -fsSL https://assets.orchard.my/install.sh -o orchard-install.sh && sudo bash orchard-install.sh';
-
-export const brewInstall = 'brew install --cask leafdtk/tap/orchard-cli';
+	'curl -fsSL https://assets.espalier.systems/install.sh -o espalier-install.sh && sudo bash espalier-install.sh';

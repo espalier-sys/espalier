@@ -43,8 +43,8 @@ func githubTestServer(t *testing.T, routes map[string]string) (*httptest.Server,
 func runGithub(t *testing.T, srv *httptest.Server, args ...string) error {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	// silence the JSON the commands print for non-TTY stdout
 	origStdout := os.Stdout
@@ -107,7 +107,7 @@ func TestGithubInstallations(t *testing.T) {
 
 func TestGithubInstall(t *testing.T) {
 	srv, calls := githubTestServer(t, map[string]string{
-		"GET /apiv1/github/app/install": `{"url":"https://github.com/apps/orchard/installations/new"}`,
+		"GET /apiv1/github/app/install": `{"url":"https://github.com/apps/espalier/installations/new"}`,
 	})
 	if err := runGithub(t, srv, "github", "install"); err != nil {
 		t.Fatalf("github install: %v", err)
@@ -244,7 +244,7 @@ func TestGithubLinkMakesNoAPICall(t *testing.T) {
 }
 
 func TestGithubLinkURL(t *testing.T) {
-	if got := githubLinkURL("https://orchard.example.com/"); got != "https://orchard.example.com/apiv1/github/link" {
+	if got := githubLinkURL("https://espalier.example.com/"); got != "https://espalier.example.com/apiv1/github/link" {
 		t.Errorf("githubLinkURL = %q", got)
 	}
 }

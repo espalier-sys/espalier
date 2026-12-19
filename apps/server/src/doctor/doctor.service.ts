@@ -42,8 +42,8 @@ const MISSING_CLUSTER = 'Kubernetes API not available (no kubeconfig loaded)';
 
 const MEMBER_SKIPPED = 'Not checked on member clusters';
 
-const METRICS_DEFAULT = 'http://victoriametrics.orchard-metrics.svc.cluster.local:8428';
-const LOGS_DEFAULT = 'http://victorialogs.orchard-metrics.svc.cluster.local:9428';
+const METRICS_DEFAULT = 'http://victoriametrics.espalier-metrics.svc.cluster.local:8428';
+const LOGS_DEFAULT = 'http://victorialogs.espalier-metrics.svc.cluster.local:9428';
 
 export async function httpProbe(url: string, fetcher: typeof fetch = fetch): Promise<ProbeFact> {
   try {

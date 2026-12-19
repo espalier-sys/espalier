@@ -47,7 +47,7 @@ func signingKeyFromEnv(logf func(format string, args ...any)) ed25519.PrivateKey
 		os.Exit(1)
 	}
 	if !isOfficialKey(key.Public().(ed25519.PublicKey)) {
-		logf("warning: GRAFT_SIGNING_KEY is not one of the Orchard keys servers trust, so they will reject the signed index")
+		logf("warning: GRAFT_SIGNING_KEY is not one of the Espalier keys servers trust, so they will reject the signed index")
 	}
 	return key
 }

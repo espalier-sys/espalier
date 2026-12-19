@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button, Field, Input, Modal } from '@orchardlabs/graft-ui';
-	import SegmentedControl from '@orchardlabs/graft-ui/components/ui/SegmentedControl.svelte';
+	import { Button, Field, Input, Modal } from '@espalierlabs/graft-ui';
+	import SegmentedControl from '@espalierlabs/graft-ui/components/ui/SegmentedControl.svelte';
 	import GitHubRepoPicker, {
 		type PickedRepo
 	} from '../deployment/GitHubRepoPicker.svelte';

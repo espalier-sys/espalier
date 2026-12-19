@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { HostApi } from '@orchardlabs/graft-sdk/client';
-	import { Alert } from '@orchardlabs/graft-ui';
+	import type { HostApi } from '@espalierlabs/graft-sdk/client';
+	import { Alert } from '@espalierlabs/graft-ui';
 	import { listAnnouncements, type Announcement } from './api';
 
 	let { host }: { host: HostApi } = $props();

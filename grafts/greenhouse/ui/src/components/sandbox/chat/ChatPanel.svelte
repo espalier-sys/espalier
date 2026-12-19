@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Unplug } from 'lucide-svelte';
-	import { Button, EmptyState } from '@orchardlabs/graft-ui';
+	import { Button, EmptyState } from '@espalierlabs/graft-ui';
 	import { sandboxCredentialsQueryOptions } from '../../../lib/queries/sandboxes';
 	import type { ChatSessionStore, RemoteDraft } from './session-store.svelte';
 	import type { SlashCommand, SlashNotice, SlashOption } from './slash-commands';
@@ -48,7 +48,7 @@
 	<div class="chat-unreachable">
 		<EmptyState
 			title="The agent isn't answering yet"
-			description="opencode usually starts a few seconds after the sandbox boots. Orchard keeps checking."
+			description="opencode usually starts a few seconds after the sandbox boots. Espalier keeps checking."
 		>
 			{#snippet icon()}<Unplug class="h-5 w-5" />{/snippet}
 			<Button onclick={() => store.retry()}>Try again</Button>

@@ -5,9 +5,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -37,7 +37,7 @@ listed. Pass --dash to open the deployment's dashboard page instead.`,
 			} else {
 				scope := scopedProject(cfg)
 				if scope == "" {
-					return &exitcode.UsageError{Err: errors.New("pass a deployment id or set a project first: orchard use project <slug>")}
+					return &exitcode.UsageError{Err: errors.New("pass a deployment id or set a project first: espalier use project <slug>")}
 				}
 				proj, rerr := resolveProject(cmd.Context(), cl, scope)
 				if rerr != nil {

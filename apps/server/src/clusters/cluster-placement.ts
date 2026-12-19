@@ -44,7 +44,7 @@ export function assertClusterUsable(registry: ClusterRegistryService, clusterId:
     error: 'Cluster unavailable',
     message:
       clusterId === HOME_CLUSTER
-        ? "Orchard can't reach its cluster right now, so nothing new can be created. Try again shortly."
+        ? "Espalier can't reach its cluster right now, so nothing new can be created. Try again shortly."
         : `This organization runs on the ${name} cluster, which isn't available right now. Nothing was created; try again once it's back.`
   });
 }
@@ -74,7 +74,7 @@ export function placeabilityError(
 ): string {
   if (row.status === 'disabled') return `${row.name} is disabled.`;
   if (row.status === 'mismatch') return `${row.name} has credentials for a different cluster.`;
-  if (row.status === 'unreachable') return `Orchard can't reach ${row.name} right now.`;
+  if (row.status === 'unreachable') return `Espalier can't reach ${row.name} right now.`;
   if (row.status === 'ready' && !rowHasRegistryProject(row)) {
     return `${row.name} has no registry project. Set a registry project for this cluster.`;
   }

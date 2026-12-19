@@ -46,8 +46,8 @@ test('a percentage budget is not adopted into the integer column', () => {
 
 test('the manifest carries the label the mirror informer selects on', () => {
   const pdb = disruptionBudgetManifest({ name: 'web', namespace: 'ysws-thing', minAvailable: 1 });
-  // Drop this label and the budget still works, but Orchard stops seeing it.
-  assert.equal(pdb.metadata?.labels?.['app.kubernetes.io/managed-by'], 'orchard');
+  // Drop this label and the budget still works, but Espalier stops seeing it.
+  assert.equal(pdb.metadata?.labels?.['app.kubernetes.io/managed-by'], 'espalier');
   assert.deepEqual(pdb.spec?.selector?.matchLabels, { 'app.kubernetes.io/name': 'web' });
   assert.equal(pdb.spec?.minAvailable, 1);
   // A pod that never went ready must stay evictable, or one crash-looping

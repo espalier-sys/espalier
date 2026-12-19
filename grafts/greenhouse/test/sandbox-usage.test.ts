@@ -19,7 +19,7 @@ delete process.env.MIRROR_DISABLED;
 delete process.env.ENGINE_DISABLED;
 
 const ID = '11111111-1111-4111-8111-111111111111';
-const NS = 'orchard-sandboxes';
+const NS = 'espalier-sandboxes';
 const POD = `sbx-${ID}`;
 const NOW = Date.parse('2026-10-08T12:00:00Z');
 const GIB = 1024 ** 3;
@@ -123,7 +123,7 @@ const CR = {
 
 function pod() {
   return {
-    metadata: { name: POD, labels: { 'orchard.my/sandbox-id': ID } },
+    metadata: { name: POD, labels: { 'espalier.my/sandbox-id': ID } },
     spec: {
       nodeName: 'house',
       containers: [

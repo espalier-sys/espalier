@@ -40,11 +40,11 @@ test('secret keys become buildkit secret mounts read from the indexed env name',
   const flags = buildSecretFlags(
     Object.keys(ENV),
     SECRET_KEYS,
-    (_k, i) => `ORCHARD_BUILD_ARG_${i}`
+    (_k, i) => `ESPALIER_BUILD_ARG_${i}`
   );
   assert.deepEqual(flags, [
-    'id=STRIPE_SECRET_KEY,env=ORCHARD_BUILD_ARG_1',
-    'id=SHORT,env=ORCHARD_BUILD_ARG_2'
+    'id=STRIPE_SECRET_KEY,env=ESPALIER_BUILD_ARG_1',
+    'id=SHORT,env=ESPALIER_BUILD_ARG_2'
   ]);
 });
 
@@ -55,18 +55,18 @@ test('local builds keep secret values off argv and out of builder env names', ()
     '--build-arg',
     'API_URL=https://api.example.com',
     '--secret',
-    'id=STRIPE_SECRET_KEY,env=ORCHARD_BUILD_SECRET_0',
+    'id=STRIPE_SECRET_KEY,env=ESPALIER_BUILD_SECRET_0',
     '--build-arg',
     'STRIPE_SECRET_KEY',
     '--secret',
-    'id=SHORT,env=ORCHARD_BUILD_SECRET_1',
+    'id=SHORT,env=ESPALIER_BUILD_SECRET_1',
     '--build-arg',
     'SHORT'
   ]);
   assert.deepEqual(env, {
-    ORCHARD_BUILD_SECRET_0: ENV.STRIPE_SECRET_KEY,
+    ESPALIER_BUILD_SECRET_0: ENV.STRIPE_SECRET_KEY,
     STRIPE_SECRET_KEY: ENV.STRIPE_SECRET_KEY,
-    ORCHARD_BUILD_SECRET_1: ENV.SHORT,
+    ESPALIER_BUILD_SECRET_1: ENV.SHORT,
     SHORT: ENV.SHORT
   });
   assert.ok(!('API_URL' in env), 'plain values must not be exported to the builder process');
@@ -78,9 +78,9 @@ test('secrets named like builder settings are only handed over as secret mounts'
     ['DOCKER_HOST', 'https_proxy', 'DEPOT_ORG']
   );
   assert.deepEqual(Object.keys(env).sort(), [
-    'ORCHARD_BUILD_SECRET_0',
-    'ORCHARD_BUILD_SECRET_1',
-    'ORCHARD_BUILD_SECRET_2'
+    'ESPALIER_BUILD_SECRET_0',
+    'ESPALIER_BUILD_SECRET_1',
+    'ESPALIER_BUILD_SECRET_2'
   ]);
   assert.ok(!args.includes('--build-arg'));
 });
@@ -118,10 +118,10 @@ test('masking leaves text alone when nothing is known', () => {
 });
 
 test('build log sanitizing hides tokens and registry hosts', () => {
-  const hosts = registryHostsOf(['https://harbor.internal/orchard', null, 'harbor.internal']);
+  const hosts = registryHostsOf(['https://harbor.internal/espalier', null, 'harbor.internal']);
   assert.deepEqual(hosts, ['harbor.internal']);
   const out = sanitizeBuildLogMessage(
-    'pushing harbor.internal/orchard/app with ghp_abcdef123 and password=hunter2',
+    'pushing harbor.internal/espalier/app with ghp_abcdef123 and password=hunter2',
     hosts
   );
   assert.ok(!out.includes('harbor.internal'));
@@ -146,7 +146,7 @@ async function createJob(
     BUILDER_SIDECAR_PUSH: 'false',
     DOCKER_REGISTRY_PUSH: 'registry.example.invalid',
     DOCKER_REGISTRY_PULL: 'registry.example.invalid',
-    REGISTRY_PROJECT: 'orchard'
+    REGISTRY_PROJECT: 'espalier'
   };
   for (const [key, value] of Object.entries(env)) {
     const previous = process.env[key];
@@ -194,7 +194,7 @@ test('a k8s dockerfile build injects ARG only for non-secret keys and mounts sec
   const buildkit = spec.containers.find((c) => c.name === 'buildkit')!;
   const script = buildkit.args![0];
   assert.ok(script.includes('build-arg:STRIPE_SECRET_KEY='), 'secret still passed as build-arg');
-  assert.ok(script.includes('id=STRIPE_SECRET_KEY,env=ORCHARD_BUILD_ARG_1'));
+  assert.ok(script.includes('id=STRIPE_SECRET_KEY,env=ESPALIER_BUILD_ARG_1'));
   assert.ok(!script.includes('sk_live_abcdefghijk'), 'secret value reached the pod spec');
 });
 

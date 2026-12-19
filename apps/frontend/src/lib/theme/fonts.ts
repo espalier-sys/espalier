@@ -46,7 +46,7 @@ export const FONT_OPTIONS: FontOption[] = [
 	{
 		id: 'default',
 		name: 'Allo',
-		hint: 'Orchard default',
+		hint: 'Espalier default',
 		stack: `'Allo', ${SYSTEM}`,
 		preview: "'Allo', sans-serif",
 		preload: alloFont

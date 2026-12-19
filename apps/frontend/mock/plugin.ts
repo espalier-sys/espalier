@@ -91,7 +91,7 @@ export function mockApi(): Plugin {
 	process.env.PUBLIC_API_BASE = '';
 	process.env.PUBLIC_POSTHOG_KEY = '';
 	return {
-		name: 'orchard-mock-api',
+		name: 'espalier-mock-api',
 		apply: 'serve',
 		config: () => ({ cacheDir: 'node_modules/.vite-mock' }),
 		configureServer(server: ViteDevServer) {
@@ -102,7 +102,7 @@ export function mockApi(): Plugin {
 			const router = new Router();
 			registerRoutes(router, { store, hub, log });
 			const warned = new Set<string>();
-			const latency = Number(process.env.ORCHARD_MOCK_LATENCY ?? 0);
+			const latency = Number(process.env.ESPALIER_MOCK_LATENCY ?? 0);
 
 			server.httpServer?.once('close', () => store.dispose());
 			const terminal = terminalServer(store);

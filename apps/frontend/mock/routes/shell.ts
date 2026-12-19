@@ -61,7 +61,7 @@ export const configSections = () => [
 
 const mockCertificate = {
 	state: 'failed',
-	host: 'orchard.example.com',
+	host: 'espalier.example.com',
 	message: 'Timeout during connect (likely firewall problem)'
 };
 
@@ -238,8 +238,8 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 		rows: [
 			{
 				role: 'platform',
-				record: 'orchard.example.com',
-				probe: 'orchard.example.com',
+				record: 'espalier.example.com',
+				probe: 'espalier.example.com',
 				label: 'Dashboard',
 				detail: 'Where people sign in.',
 				verdict: 'ok',
@@ -257,7 +257,7 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 		return {
 			installer: mockSetup.installer,
 			mode: mockSetup.installer ? 'public' : null,
-			dashboardUrl: 'https://orchard.example.com',
+			dashboardUrl: 'https://espalier.example.com',
 			appDomain: mockSetup.appDomain,
 			publicIp: mockSetup.publicIp,
 			cname: mockSetup.cname,
@@ -302,7 +302,7 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 				{
 					id: 'dashboard',
 					title: 'Dashboard domain',
-					value: 'orchard.example.com',
+					value: 'espalier.example.com',
 					state: 'configured',
 					detail: null,
 					href: '/admin/networking'
@@ -414,14 +414,14 @@ export function shellRoutes(r: Router, { store, hub, log }: MockContext) {
 		consent: 'denied',
 		envOverride: null,
 		needsAnswer: false,
-		destination: 'https://telemetry.orchard.my'
+		destination: 'https://telemetry.espalier.my'
 	}));
 	r.put('/admin/telemetry', ({ body }) => ({
 		enabled: Boolean(body?.enabled),
 		consent: body?.enabled ? 'granted' : 'denied',
 		envOverride: null,
 		needsAnswer: false,
-		destination: 'https://telemetry.orchard.my'
+		destination: 'https://telemetry.espalier.my'
 	}));
 	r.get('/admin/stats', () => ({
 		userCount: store.state.users.length,

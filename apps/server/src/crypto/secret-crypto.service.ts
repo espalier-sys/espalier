@@ -22,7 +22,7 @@ export class SecretCryptoService {
 
   constructor() {
     const secret = process.env.SECRETS_ENCRYPTION_KEY || process.env.SSO_ENCRYPTION_KEY;
-    this.key = secret ? scryptSync(secret, 'orchard-env-secret', 32) : null;
+    this.key = secret ? scryptSync(secret, 'espalier-env-secret', 32) : null;
     if (!this.key) {
       this.logger.error(
         [
@@ -114,7 +114,7 @@ export class SecretCryptoService {
       throw new Error("SECRETS_ENCRYPTION_KEY isn't configured; refusing to store user context");
     }
     return Buffer.from(
-      hkdfSync('sha256', this.key, Buffer.from(userId, 'utf8'), 'orchard-user-context', 32)
+      hkdfSync('sha256', this.key, Buffer.from(userId, 'utf8'), 'espalier-user-context', 32)
     );
   }
 

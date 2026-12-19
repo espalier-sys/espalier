@@ -87,15 +87,15 @@ test('a notification to a mixed list is split by each address', async () => {
     title: 'Build failed',
     body: 'web failed to build.',
     contextLine: 'Project: telescreen',
-    ctaUrl: 'https://orchard.example.com/x'
+    ctaUrl: 'https://espalier.example.com/x'
   });
   assert.equal(sent.length, 2);
   const html = sent.find((m) => m.html)!;
   const text = sent.find((m) => !m.html)!;
-  assert.match(html.text!, /View in Orchard/);
+  assert.match(html.text!, /View in Espalier/);
   assert.equal(html.to, 'fancy@example.com, other@example.com');
   assert.equal(text.to, 'plain@example.com');
-  assert.match(text.text!, /View in Orchard: https:\/\/orchard\.example\.com\/x/);
+  assert.match(text.text!, /View in Espalier: https:\/\/espalier\.example\.com\/x/);
 });
 
 test('a failed preference lookup falls back to html instead of dropping the email', async () => {
@@ -125,31 +125,31 @@ test('plain text bodies carry the values without html escaping or markers', () =
     projectName: 'telescreen',
     inviterName: "O'Brien",
     role: 'Developer',
-    loginUrl: 'https://orchard.example.com/login'
+    loginUrl: 'https://espalier.example.com/login'
   });
-  assert.match(text, /O'Brien invited you to collaborate on telescreen in R&D <Lab> on Orchard\./);
-  assert.match(text, /Sign in: https:\/\/orchard\.example\.com\/login/);
+  assert.match(text, /O'Brien invited you to collaborate on telescreen in R&D <Lab> on Espalier\./);
+  assert.match(text, /Sign in: https:\/\/espalier\.example\.com\/login/);
   assert.doesNotMatch(text, /&amp;|&lt;|\{\{/);
 });
 
 test('the sign-in code leads the plain text so mail apps can find it', () => {
   const text = otpText({ recipientEmail: 'a@b.c', otpCode: '042424', expiryMinutes: 10 });
-  assert.equal(text.split('\n')[0], 'Your Orchard sign-in code is 042424');
+  assert.equal(text.split('\n')[0], 'Your Espalier sign-in code is 042424');
   assert.match(text, /expires in 10 minutes/);
 });
 
 test('sign-in emails carry an OTP-Token header bound to the dashboard origin', async () => {
   const { svc, sent } = service([]);
-  (svc as any).frontendUrl = 'https://Orchard.Example.com:443/app/';
+  (svc as any).frontendUrl = 'https://Espalier.Example.com:443/app/';
   await svc.sendOtpEmail({ recipientEmail: 'a@example.com', otpCode: '042424', expiryMinutes: 10 });
   assert.deepEqual((sent[0] as any).headers, {
-    'OTP-Token': '"042424"; origin="https://orchard.example.com"'
+    'OTP-Token': '"042424"; origin="https://espalier.example.com"'
   });
 });
 
 test('other emails carry no OTP-Token header', async () => {
   const { svc, sent } = service([]);
-  (svc as any).frontendUrl = 'https://orchard.example.com';
+  (svc as any).frontendUrl = 'https://espalier.example.com';
   await svc.sendOrganizationAddedEmail({
     recipientEmail: 'a@example.com',
     recipientName: 'A',
@@ -160,17 +160,17 @@ test('other emails carry no OTP-Token header', async () => {
 
 test('the OTP-Token header is only bound to a trustworthy origin', () => {
   assert.equal(
-    otpTokenHeader('123456', 'https://orchard.example.com'),
-    '"123456"; origin="https://orchard.example.com"'
+    otpTokenHeader('123456', 'https://espalier.example.com'),
+    '"123456"; origin="https://espalier.example.com"'
   );
   assert.equal(
     otpTokenHeader('123456', 'http://localhost:4000'),
     '"123456"; origin="http://localhost:4000"'
   );
-  assert.equal(otpTokenHeader('123456', 'http://orchard.example.com'), null);
-  assert.equal(otpTokenHeader('123456', 'https://user:pass@orchard.example.com'), null);
+  assert.equal(otpTokenHeader('123456', 'http://espalier.example.com'), null);
+  assert.equal(otpTokenHeader('123456', 'https://user:pass@espalier.example.com'), null);
   assert.equal(otpTokenHeader('123456', 'not a url'), null);
-  assert.equal(otpTokenHeader('12"34', 'https://orchard.example.com'), null);
+  assert.equal(otpTokenHeader('12"34', 'https://espalier.example.com'), null);
 });
 
 test('a tampered role or a line break in an address cannot break the email or the log', async (t) => {
@@ -183,7 +183,7 @@ test('a tampered role or a line break in an address cannot break the email or th
     organizationName: 'Hack Club',
     inviterName: 'Echo',
     role: ['admin'] as unknown as string,
-    loginUrl: 'https://orchard.example.com/login'
+    loginUrl: 'https://espalier.example.com/login'
   });
   assert.equal(ok, true);
   assert.equal(sent.length, 1);
@@ -196,7 +196,7 @@ const NOTIFICATION = {
   title: 'Build failed',
   body: 'web failed to build.',
   contextLine: '',
-  ctaUrl: 'https://orchard.example.com/x'
+  ctaUrl: 'https://espalier.example.com/x'
 };
 
 test('an org identity that chose plain text does not switch the account with that address', async () => {

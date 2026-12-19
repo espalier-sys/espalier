@@ -1,6 +1,6 @@
 ---
 title: Set up wildcard certificates
-description: Issue one certificate for every generated Orchard app URL with a cert-manager DNS-01 issuer and the Helm chart.
+description: Issue one certificate for every generated Espalier app URL with a cert-manager DNS-01 issuer and the Helm chart.
 sidebar:
   order: 6
 ---
@@ -11,7 +11,7 @@ Let's Encrypt only issues wildcards over a DNS-01 challenge, so you need API acc
 
 You do not need this guide in these cases:
 
-- **`tunnel` mode:** Cloudflare serves the certificate for your names. For what it covers, refer to [Install Orchard](/start/install/).
+- **`tunnel` mode:** Cloudflare serves the certificate for your names. For what it covers, refer to [Install Espalier](/start/install/).
 - **An `sslip.io` name:** You cannot create the DNS records that DNS-01 needs. Use your own domain.
 
 ## When you need a wildcard
@@ -25,7 +25,7 @@ Without a wildcard, each URL uses one certificate from Let's Encrypt's limits:
 | New orders per account                    | 300 per 3 hours                            |
 | Failed validations                        | 5 per name per hour                        |
 
-The first limit is shared by every name under the registered domain, so `apps.example.com`, `orchard.example.com`, and every generated URL all count against `example.com`. Past about 50 new URLs a week, use a wildcard.
+The first limit is shared by every name under the registered domain, so `apps.example.com`, `espalier.example.com`, and every generated URL all count against `example.com`. Past about 50 new URLs a week, use a wildcard.
 
 ## Prerequisites
 
@@ -43,7 +43,7 @@ The first limit is shared by every name under the registered domain, so `apps.ex
 
 The chart does not create the issuer.
 
-Orchard routes each app through an `Ingress`. It does not support Gateway API yet, so `gateway.enabled` is off by default and the chart renders no `Gateway`.
+Espalier routes each app through an `Ingress`. It does not support Gateway API yet, so `gateway.enabled` is off by default and the chart renders no `Gateway`.
 
 ## 1. Point DNS at the cluster
 
@@ -134,7 +134,7 @@ cert-manager renews the certificate 15 days before it expires. With `copyToTenan
 The installer turns off `certificates.enabled` and `gateway.http.enabled`. To use a wildcard on an installer host:
 
 1. Create the issuer as described in step 2. Run each `kubectl` command with `sudo`.
-2. In `/etc/orchard/values.yaml`, change the values that exist and add the others:
+2. In `/etc/espalier/values.yaml`, change the values that exist and add the others:
 
    ```yaml
    gateway:
@@ -149,7 +149,7 @@ The installer turns off `certificates.enabled` and `gateway.http.enabled`. To us
 3. Apply the change:
 
    ```bash
-   sudo orchardctl update
+   sudo espalierctl update
    ```
 
 ### Dashboard settings
@@ -215,7 +215,7 @@ Each public database then gets its own cert-manager `Certificate` for its own ho
 2. Check that the server has the mapping:
 
    ```bash
-   kubectl -n orchard exec deploy/server -- printenv PLATFORM_WILDCARD_DOMAINS
+   kubectl -n espalier exec deploy/server -- printenv PLATFORM_WILDCARD_DOMAINS
    ```
 
    The output should be as follows:

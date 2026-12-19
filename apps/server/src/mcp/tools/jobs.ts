@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path, query } from '../client';
+import { EspalierClient, path, query } from '../client';
 import { capText, json, paginate, text } from './reply';
 import { pageInput } from './inputs';
 
@@ -61,7 +61,7 @@ const stepSchema = z.object({
   memoryRequestBytes: z.string().optional().describe('Memory request in bytes')
 });
 
-export function registerJobTools(server: McpServer, client: OrchardClient) {
+export function registerJobTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'list_jobs',
     {

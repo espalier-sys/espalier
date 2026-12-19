@@ -134,7 +134,7 @@ export async function assertIngressNameFree(
   projectId: string
 ): Promise<void> {
   const reserved =
-    `${namespace}-${name}`.endsWith('-orchard-protection-proxy') || isPlatformGeneratedName(name);
+    `${namespace}-${name}`.endsWith('-espalier-protection-proxy') || isPlatformGeneratedName(name);
   const taken =
     reserved ||
     (await prisma.deployment.findFirst({

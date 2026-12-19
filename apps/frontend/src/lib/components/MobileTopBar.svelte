@@ -23,7 +23,7 @@
 				{($selectedOrganization?.name ?? '?').charAt(0)}
 			{/if}
 		</span>
-		<span class="topbar-org-name">{$selectedOrganization?.name ?? 'Orchard'}</span>
+		<span class="topbar-org-name">{$selectedOrganization?.name ?? 'Espalier'}</span>
 	</span>
 	<button
 		type="button"

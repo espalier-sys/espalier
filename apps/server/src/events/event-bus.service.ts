@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/commo
 import Redis from 'ioredis';
 import type { OrgEvent } from './org-events.service';
 
-const STREAM_KEY = 'orchard:events';
+const STREAM_KEY = 'espalier:events';
 const MAXLEN = 10_000;
 const REPLAY_LIMIT = 1_000;
 

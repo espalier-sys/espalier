@@ -1,4 +1,4 @@
-name: Release an Orchard graft
+name: Release an Espalier graft
 description: >-
   Packs a graft with your signing key and uploads <id>-<version>.graft to the
   GitHub Release that triggered the workflow, where the Extension Marketplace
@@ -21,7 +21,7 @@ inputs:
     default: '24'
   sdk-version:
     description: >-
-      Version of @orchardlabs/graft-sdk to pack with when the graft does not
+      Version of @espalierlabs/graft-sdk to pack with when the graft does not
       install it itself. A graft that lists it in package.json uses its own.
     required: false
     default: 1.4.1
@@ -90,7 +90,7 @@ runs:
         if [ -x node_modules/.bin/graft ]; then
           graft=node_modules/.bin/graft
         else
-          graft="npx --yes -p @orchardlabs/graft-sdk@$SDK_VERSION graft"
+          graft="npx --yes -p @espalierlabs/graft-sdk@$SDK_VERSION graft"
         fi
         $graft pack . --output "$file"
         if ! tar -xzOf "$file" MANIFEST.sig >/dev/null 2>&1; then

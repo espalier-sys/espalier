@@ -262,7 +262,7 @@
 <ConfirmModal
 	bind:open={deleteOpen}
 	title="Delete {deleting?.name ?? 'this cluster'}?"
-	description="Orchard forgets this cluster and its credentials. Nothing on the cluster itself is removed."
+	description="Espalier forgets this cluster and its credentials. Nothing on the cluster itself is removed."
 	confirmLabel="Delete"
 	confirmText={deleting?.id ?? null}
 	onconfirm={confirmDelete}

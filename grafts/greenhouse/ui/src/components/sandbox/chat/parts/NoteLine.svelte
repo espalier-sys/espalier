@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Ban, Check, CornerDownRight } from 'lucide-svelte';
-	import { Avatar } from '@orchardlabs/graft-ui';
+	import { Avatar } from '@espalierlabs/graft-ui';
 	import type { ChatAuthor, NoteEntry } from '../session-store.svelte';
 
 	let {

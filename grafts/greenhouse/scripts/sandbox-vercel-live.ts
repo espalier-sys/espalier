@@ -31,10 +31,10 @@ import type { SandboxRef, SandboxSecrets } from '../server/src/sandboxes/runners
 import { deriveSandboxSecret } from '../server/src/sandboxes/runners/sandbox-secrets';
 import { opencodeBasicAuth } from '../server/src/sandboxes/runners/sandbox-init-files';
 
-const NAME_PREFIX = 'orchard-live-';
-const INSTANCE_TAG = 'orchard-live';
+const NAME_PREFIX = 'espalier-live-';
+const INSTANCE_TAG = 'espalier-live';
 const STALE_PHASE = 'stale-before-stop';
-const LOCAL_BRIDGE_PATH = '/tmp/orchard-live-bridge.tar.gz';
+const LOCAL_BRIDGE_PATH = '/tmp/espalier-live-bridge.tar.gz';
 const ENV_KEYS = ['SANDBOX_VERCEL_TOKEN', 'SANDBOX_VERCEL_TEAM_ID', 'SANDBOX_VERCEL_PROJECT_ID'];
 
 const HELP = `Usage: pnpm --filter server live:sandbox-vercel [options]
@@ -45,7 +45,7 @@ credential brokering, exec/execStream/readFile/writeFiles, the password-protecte
 opencode port, an interactive PTY, the SSH bridge, stop and resume, reconcile and
 keepAlive, fork, the per-machine drive (home survives losing the sandbox, an old
 snapshot-only machine migrates onto a drive), and destroy. Every sandbox and drive
-is named ${NAME_PREFIX}<random>, sandboxes are tagged orchard_instance=${INSTANCE_TAG},
+is named ${NAME_PREFIX}<random>, sandboxes are tagged espalier_instance=${INSTANCE_TAG},
 and everything is deleted in a finally block.
 
 Credentials come from SANDBOX_VERCEL_TOKEN, SANDBOX_VERCEL_TEAM_ID and
@@ -276,7 +276,7 @@ async function cleanupMode(creds: { token: string; teamId: string; projectId: st
   for (const sandbox of found) {
     if (!sandbox.name.startsWith(NAME_PREFIX)) continue;
     say(
-      `  ${sandbox.name} (${sandbox.status}, instance=${sandbox.tags?.orchard_instance ?? '-'}): ${await deleteByName(sandbox.name, creds)}`
+      `  ${sandbox.name} (${sandbox.status}, instance=${sandbox.tags?.espalier_instance ?? '-'}): ${await deleteByName(sandbox.name, creds)}`
     );
   }
   const left = (await listLive(creds)).filter((s) => s.name.startsWith(NAME_PREFIX));
@@ -387,7 +387,7 @@ function sshPublicKey(dir: string): string {
     '-N',
     '',
     '-C',
-    'orchard-live',
+    'espalier-live',
     '-f',
     path
   ]);
@@ -409,23 +409,23 @@ async function releaseHasBridge(dir: string): Promise<boolean> {
   writeFileSync(tgz, Buffer.from(await res.arrayBuffer()));
   const out = join(dir, 'release');
   mkdirSync(out);
-  const r = spawnSync('tar', ['-xzf', tgz, '-C', out, 'orchard']);
+  const r = spawnSync('tar', ['-xzf', tgz, '-C', out, 'espalier']);
   if (r.status !== 0) return false;
-  return binaryHasBridge(readFileSync(join(out, 'orchard')));
+  return binaryHasBridge(readFileSync(join(out, 'espalier')));
 }
 
 function buildLocalBridge(dir: string): { tarball: Buffer; sha: string } {
   const cliDir = resolve(__dirname, '..', '..', 'cli');
   const stage = join(dir, 'bridge');
   mkdirSync(stage);
-  const build = spawnSync('go', ['build', '-o', join(stage, 'orchard'), './'], {
+  const build = spawnSync('go', ['build', '-o', join(stage, 'espalier'), './'], {
     cwd: cliDir,
     env: { ...process.env, CGO_ENABLED: '0', GOOS: 'linux', GOARCH: 'amd64' },
     timeout: 600_000
   });
   if (build.status !== 0) throw new Error(`go build failed: ${build.stderr}`);
   const tgz = join(dir, 'bridge.tar.gz');
-  const tar = spawnSync('tar', ['-czf', tgz, '-C', stage, 'orchard']);
+  const tar = spawnSync('tar', ['-czf', tgz, '-C', stage, 'espalier']);
   if (tar.status !== 0) throw new Error(`tar failed: ${tar.stderr}`);
   const tarball = readFileSync(tgz);
   return { tarball, sha: createHash('sha256').update(tarball).digest('hex') };
@@ -541,10 +541,10 @@ async function main() {
     process.env.SECRETS_ENCRYPTION_KEY = randomBytes(32).toString('hex');
   }
   hideSecret(process.env.SECRETS_ENCRYPTION_KEY);
-  const dummyGithub = `ghp_orchardLiveDummy${randomBytes(12).toString('hex')}`;
+  const dummyGithub = `ghp_espalierLiveDummy${randomBytes(12).toString('hex')}`;
   hideSecret(dummyGithub);
 
-  const work = mkdtempSync(join(tmpdir(), 'orchard-live-'));
+  const work = mkdtempSync(join(tmpdir(), 'espalier-live-'));
   const tag = randomBytes(4).toString('hex');
   const created = new Set<string>();
   const createdDrives = new Set<string>();
@@ -629,8 +629,8 @@ async function main() {
           mcpToken: null,
           opencodePassword,
           bridgeToken,
-          attachedEnv: { 'orchard-live': 'ORCHARD_LIVE=1\n' },
-          gitIdentity: { name: 'Orchard Live', email: 'live@orchard.invalid' }
+          attachedEnv: { 'espalier-live': 'ESPALIER_LIVE=1\n' },
+          gitIdentity: { name: 'Espalier Live', email: 'live@espalier.invalid' }
         };
       }
     };
@@ -676,7 +676,7 @@ async function main() {
         desiredState: 'running',
         repoUrl: opts.repoUrl || null,
         image: opts.image,
-        setupScript: 'echo setup-ran > ~/.orchard-live-setup',
+        setupScript: 'echo setup-ran > ~/.espalier-live-setup',
         statusMessage: null,
         lastActiveAt: new Date(),
         startedAt: null
@@ -805,7 +805,7 @@ async function main() {
       async () => {
         const r = await sh(
           src,
-          'pgrep -x sshd >/dev/null && echo sshd; pgrep -f "opencode serve" >/dev/null && echo opencode; cat /persist/home/.orchard-live-setup 2>/dev/null; [ -d /persist/home/Hello-World/.git ] && echo cloned; git config --file /persist/home/.gitconfig user.email; su - dev -c "env" | grep -c ORCHARD_LIVE=1'
+          'pgrep -x sshd >/dev/null && echo sshd; pgrep -f "opencode serve" >/dev/null && echo opencode; cat /persist/home/.espalier-live-setup 2>/dev/null; [ -d /persist/home/Hello-World/.git ] && echo cloned; git config --file /persist/home/.gitconfig user.email; su - dev -c "env" | grep -c ESPALIER_LIVE=1'
         );
         return r.stdout.trim().replace(/\n/g, ' ');
       }
@@ -956,7 +956,7 @@ async function main() {
       const t0 = Date.now();
       const r = await runner.exec(ref(), ['sha256sum'], { stdin: big, timeoutMs: 30_000 });
       assert(r.stdout.startsWith(bigSha), `sha mismatch ${r.stdout.slice(0, 64)}`);
-      const leftovers = await sh(src, 'ls /tmp | grep -c orchard-stdin || true');
+      const leftovers = await sh(src, 'ls /tmp | grep -c espalier-stdin || true');
       assert(leftovers.stdout.trim() === '0', 'stdin staging file left behind');
       return `sha256 matches, staging file removed, ${secs(Date.now() - t0)}`;
     });
@@ -1025,11 +1025,11 @@ async function main() {
         asUser: 'dev'
       });
       await runner.writeFiles(ref(), [
-        { path: '/etc/orchard-live/small.txt', content: Buffer.from('hi\n') }
+        { path: '/etc/espalier-live/small.txt', content: Buffer.from('hi\n') }
       ]);
       const owners = await sh(
         src,
-        'stat -c %U /persist/home/live/big.bin /etc/orchard-live/small.txt'
+        'stat -c %U /persist/home/live/big.bin /etc/espalier-live/small.txt'
       );
       assert(owners.stdout.trim() === 'dev\nroot', `owners ${owners.stdout}`);
       const back = await runner.readFile(ref(), '/persist/home/live/big.bin', {
@@ -1156,7 +1156,7 @@ async function main() {
     await check('6', 'bridge binary installed and listening', async () => {
       const r = await sh(
         src,
-        'ls -la /usr/local/bin/orchard 2>&1; cat /usr/local/share/orchard/bridge-source 2>/dev/null | cut -c1-60; echo; pgrep -af "orchard sandbox bridge" | head -1; ss -ltn | grep -E ":(2222|22) " ; tail -3 /var/log/orchard-bridge.log 2>/dev/null'
+        'ls -la /usr/local/bin/espalier 2>&1; cat /usr/local/share/espalier/bridge-source 2>/dev/null | cut -c1-60; echo; pgrep -af "espalier sandbox bridge" | head -1; ss -ltn | grep -E ":(2222|22) " ; tail -3 /var/log/espalier-bridge.log 2>/dev/null'
       );
       assert(/0\.0\.0\.0:2222|\*:2222|:::2222/.test(r.stdout), r.stdout);
       return `${bridgeMode} binary; ${r.stdout.trim().replace(/\n/g, ' | ').slice(0, 400)}`;
@@ -1205,7 +1205,7 @@ async function main() {
           'ConnectTimeout=20',
           '-o',
           `ProxyCommand=${process.execPath} ${proxy}`,
-          'dev@orchard-live',
+          'dev@espalier-live',
           'echo ssh-ok $(whoami) $(pwd)'
         ],
         { env: { ...process.env, U: url, T: token }, timeout: 60_000 }
@@ -1245,15 +1245,15 @@ async function main() {
     say('\n== 7a. markers + stop ==');
     const marker = `live-${tag}`;
     const markerPaths = [
-      '/persist/home/.orchard-live-marker',
-      `${VERCEL_PERSIST_ROOT}/orchard-live-marker`,
-      '/vercel/sandbox/orchard-live-marker',
-      '/usr/local/bin/orchard-live-marker',
-      '/etc/orchard-live-marker',
-      '/root/orchard-live-marker',
-      '/opt/orchard-live-marker',
-      '/var/tmp/orchard-live-marker',
-      '/tmp/orchard-live-marker'
+      '/persist/home/.espalier-live-marker',
+      `${VERCEL_PERSIST_ROOT}/espalier-live-marker`,
+      '/vercel/sandbox/espalier-live-marker',
+      '/usr/local/bin/espalier-live-marker',
+      '/etc/espalier-live-marker',
+      '/root/espalier-live-marker',
+      '/opt/espalier-live-marker',
+      '/var/tmp/espalier-live-marker',
+      '/tmp/espalier-live-marker'
     ];
     await check('7', 'write markers across the filesystem', async () => {
       const r = await sh(
@@ -1401,7 +1401,7 @@ async function main() {
             .split('\n')
             .filter((l) => l.endsWith(`=${marker}`))
             .map((l) => l.split('=')[0]);
-          assert(kept.includes('/persist/home/.orchard-live-marker'), r.stdout);
+          assert(kept.includes('/persist/home/.espalier-live-marker'), r.stdout);
           return `kept: ${kept.join(' ')}`;
         });
         await check(
@@ -1459,7 +1459,7 @@ async function main() {
         const kept = lines.filter((l) => l.endsWith(`=${marker}`)).map((l) => l.split('=')[0]);
         const lost = lines.filter((l) => !l.endsWith(`=${marker}`)).map((l) => l.split('=')[0]);
         assert(
-          kept.includes('/persist/home/.orchard-live-marker'),
+          kept.includes('/persist/home/.espalier-live-marker'),
           `persist home lost: ${r.stdout}`
         );
         return `kept: ${kept.join(' ')} | lost: ${lost.join(' ') || 'none'}`;
@@ -1467,7 +1467,7 @@ async function main() {
       await check('7', 'dev user, home, bridge, agents and services after resume', async () => {
         const r = await sh(
           src,
-          'id dev; readlink /persist; ls /usr/local/bin/orchard >/dev/null 2>&1 && echo bridge-bin; command -v opencode >/dev/null && echo opencode-bin; pgrep -x sshd >/dev/null && echo sshd; pgrep -f "opencode serve" >/dev/null && echo opencode-serve; pgrep -f "orchard sandbox bridge" >/dev/null && echo bridge-up; [ -d /persist/home/Hello-World/.git ] && echo repo; cat /persist/home/live/big.bin | sha256sum | cut -c1-12'
+          'id dev; readlink /persist; ls /usr/local/bin/espalier >/dev/null 2>&1 && echo bridge-bin; command -v opencode >/dev/null && echo opencode-bin; pgrep -x sshd >/dev/null && echo sshd; pgrep -f "opencode serve" >/dev/null && echo opencode-serve; pgrep -f "espalier sandbox bridge" >/dev/null && echo bridge-up; [ -d /persist/home/Hello-World/.git ] && echo repo; cat /persist/home/live/big.bin | sha256sum | cut -c1-12'
         );
         assert(/uid=\d+\(dev\)/.test(r.stdout), r.stdout);
         return r.stdout.trim().replace(/\n/g, ' | ');
@@ -1522,7 +1522,7 @@ async function main() {
       await check('11', 'stop, then delete only the sandbox (not the drive)', async () => {
         const w = await sh(
           src,
-          `echo ${marker}-drive > /persist/home/.orchard-live-drive-marker && chown dev:dev /persist/home/.orchard-live-drive-marker && sync && echo ok`
+          `echo ${marker}-drive > /persist/home/.espalier-live-drive-marker && chown dev:dev /persist/home/.espalier-live-drive-marker && sync && echo ok`
         );
         assert(w.stdout.trim() === 'ok', w.stdout + w.stderr);
         const took = await stopRow(src);
@@ -1557,7 +1557,7 @@ async function main() {
         await check('11', 'home, keys and files came back from the drive', async () => {
           const r = await sh(
             src,
-            `cat /persist/home/.orchard-live-drive-marker /persist/home/.orchard-live-marker; readlink /persist; stat -c '%U' /persist/home/.orchard-live-drive-marker; sha256sum /persist/home/live/big.bin | cut -c1-12; [ -s /persist/hostkeys/ssh_host_ed25519_key ] && echo hostkey; cat ${VERCEL_DRIVE_ROOT}/${SANDBOX_DRIVE_MARKER}`
+            `cat /persist/home/.espalier-live-drive-marker /persist/home/.espalier-live-marker; readlink /persist; stat -c '%U' /persist/home/.espalier-live-drive-marker; sha256sum /persist/home/live/big.bin | cut -c1-12; [ -s /persist/hostkeys/ssh_host_ed25519_key ] && echo hostkey; cat ${VERCEL_DRIVE_ROOT}/${SANDBOX_DRIVE_MARKER}`
           );
           const out = r.stdout;
           assert(out.includes(`${marker}-drive\n`), `drive marker missing: ${out}`);
@@ -1590,7 +1590,7 @@ async function main() {
         await waitReady(legacy, 'legacy boot');
         const r = await sh(
           legacy,
-          `readlink /persist; echo ${marker}-legacy > /persist/home/.orchard-live-legacy && chown dev:dev /persist/home/.orchard-live-legacy && chmod 600 /persist/home/.orchard-live-legacy && sync`
+          `readlink /persist; echo ${marker}-legacy > /persist/home/.espalier-live-legacy && chown dev:dev /persist/home/.espalier-live-legacy && chmod 600 /persist/home/.espalier-live-legacy && sync`
         );
         assert(r.stdout.trim() === VERCEL_PERSIST_ROOT, `/persist -> ${r.stdout}`);
         legacyUp = true;
@@ -1617,7 +1617,7 @@ async function main() {
           async () => {
             const r = await sh(
               legacy,
-              `readlink /persist; head -c 9 ${VERCEL_DRIVE_ROOT}/${SANDBOX_DRIVE_MARKER}; echo; cat /persist/home/.orchard-live-legacy; stat -c '%U %a' /persist/home/.orchard-live-legacy; cat ${VERCEL_PERSIST_ROOT}/home/.orchard-live-legacy; stat -c '%U' /persist/home/.; [ -s /persist/hostkeys/ssh_host_ed25519_key ] && echo hostkey; [ -f /persist/.setup-done ] && echo setup-done`
+              `readlink /persist; head -c 9 ${VERCEL_DRIVE_ROOT}/${SANDBOX_DRIVE_MARKER}; echo; cat /persist/home/.espalier-live-legacy; stat -c '%U %a' /persist/home/.espalier-live-legacy; cat ${VERCEL_PERSIST_ROOT}/home/.espalier-live-legacy; stat -c '%U' /persist/home/.; [ -s /persist/hostkeys/ssh_host_ed25519_key ] && echo hostkey; [ -f /persist/.setup-done ] && echo setup-done`
             );
             const lines = r.stdout.trim().split('\n');
             assert(lines[0] === VERCEL_DRIVE_ROOT, `/persist -> ${lines[0]}`);

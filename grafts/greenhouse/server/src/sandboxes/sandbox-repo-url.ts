@@ -26,7 +26,7 @@ export function parseRepoUrl(value: string): URL {
   }
   if (parsed.username || parsed.password) {
     throw new BadRequestException(
-      'repoUrl must not contain credentials; Orchard authenticates with your linked GitHub account'
+      'repoUrl must not contain credentials; Espalier authenticates with your linked GitHub account'
     );
   }
   return parsed;

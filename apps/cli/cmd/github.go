@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -128,9 +128,9 @@ func githubLinkCmd() *cobra.Command {
 		Use:   "link",
 		Short: "Link your GitHub account (opens the OAuth flow in a browser)",
 		Long: "Print the URL that starts the GitHub OAuth link flow.\n\n" +
-			"The flow relies on your Orchard web session and browser redirects, so it\n" +
+			"The flow relies on your Espalier web session and browser redirects, so it\n" +
 			"can't complete inside the CLI: open the URL in a browser where you are\n" +
-			"signed in to Orchard.",
+			"signed in to Espalier.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := instanceConfig(cmd.Context())
@@ -144,7 +144,7 @@ func githubLinkCmd() *cobra.Command {
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(map[string]any{"url": u})
 			}
-			output.Fprintln(os.Stderr, output.Dim("open this URL in a browser where you are signed in to Orchard:"))
+			output.Fprintln(os.Stderr, output.Dim("open this URL in a browser where you are signed in to Espalier:"))
 			output.Println(output.Sanitize(u))
 			return nil
 		},
@@ -159,7 +159,7 @@ func githubUnlinkCmd() *cobra.Command {
 		Short: "Unlink your GitHub account",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := output.Confirm("unlink your GitHub account from Orchard", yesFlag); err != nil {
+			if err := output.Confirm("unlink your GitHub account from Espalier", yesFlag); err != nil {
 				return err
 			}
 			cl, _, err := client()

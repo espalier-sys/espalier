@@ -137,7 +137,7 @@ test('ingest that finds no checkpoints table reinstalls once and stops erroring'
         ? { stdout: '[]', stderr: '', success: true }
         : {
             stdout: '',
-            stderr: 'ERROR:  relation "_orchard.checkpoints" does not exist',
+            stderr: 'ERROR:  relation "_espalier.checkpoints" does not exist',
             success: false
           }
   });
@@ -165,7 +165,7 @@ test('guard answers parse strictly', () => {
   assert.equal(parseDdlGuardPresent(' false '), false);
   assert.equal(parseDdlGuardPresent(''), null);
   assert.equal(parseDdlGuardPresent('ERROR: nope'), null);
-  assert.equal(ddlGuardTableMissing('ERROR:  schema "_orchard" does not exist'), true);
+  assert.equal(ddlGuardTableMissing('ERROR:  schema "_espalier" does not exist'), true);
   assert.equal(ddlGuardTableMissing('ERROR:  relation "public.users" does not exist'), false);
   assert.equal(ddlGuardTableMissing('connection refused'), false);
 });
@@ -179,11 +179,11 @@ test('recovery targets map onto the CNPG fields, and named points carry the back
   assert.deepEqual(
     recoveryTargetSpec({
       type: 'restore_point',
-      name: 'orchard-manual-x',
+      name: 'espalier-manual-x',
       backupId: '20261030T030000'
     }),
     {
-      targetName: 'orchard-manual-x',
+      targetName: 'espalier-manual-x',
       backupID: '20261030T030000'
     }
   );
@@ -329,8 +329,8 @@ test('a restore test passes when the copy answers and its tables match', () => {
 test('restore point names fit Postgres and parse back with their WAL file', () => {
   const name = restorePointName('pre_deploy', '0e1f9c1a-7b2d-4c3e-9f00-1234567890ab');
   assert.ok(name.length <= 63);
-  assert.ok(name.startsWith('orchard-pre-deploy-'));
-  assert.match(createRestorePointSql(name), /pg_create_restore_point\('orchard-pre-deploy-/);
+  assert.ok(name.startsWith('espalier-pre-deploy-'));
+  assert.match(createRestorePointSql(name), /pg_create_restore_point\('espalier-pre-deploy-/);
   assert.match(createRestorePointSql("it's"), /'it''s'/);
   assert.deepEqual(parseRestorePoint('0/3000060|000000010000000000000003\n0/4000000\n'), {
     lsn: '0/3000060',
@@ -354,7 +354,7 @@ test('the drop guard fires on sql_drop, runs as its owner and never blocks the d
   assert.match(sql, /EXCEPTION WHEN others THEN/);
   assert.match(sql, /NOT is_temporary/);
   const rows = parseGuardCheckpoints(
-    '[{"id":3,"restore_point":"orchard-ddl-20261031-9","lsn":"0/5000028","wal_file":"000000010000000000000005","command":"DROP TABLE","objects":"public.users","role":"u_app","created_at":"2026-10-31T10:00:00.000Z"}]'
+    '[{"id":3,"restore_point":"espalier-ddl-20261031-9","lsn":"0/5000028","wal_file":"000000010000000000000005","command":"DROP TABLE","objects":"public.users","role":"u_app","created_at":"2026-10-31T10:00:00.000Z"}]'
   );
   assert.equal(rows[0].seq, 3);
   assert.equal(rows[0].objects, 'public.users');
@@ -493,10 +493,10 @@ test('the disaster recovery catalog names every archive without secrets', async 
       }
     ],
     [],
-    'hackclub-orchard-backups',
+    'hackclub-espalier-backups',
     new Date('2026-10-31T00:00:00Z')
   );
-  assert.equal(catalog.databases[0].destinationPath, 's3://hackclub-orchard-backups/ysws-x/pg-x');
+  assert.equal(catalog.databases[0].destinationPath, 's3://hackclub-espalier-backups/ysws-x/pg-x');
   assert.equal(catalog.databases[0].serverName, 'pg-x-abc123');
   assert.ok(!JSON.stringify(catalog).toLowerCase().includes('password'));
 });
@@ -663,10 +663,10 @@ test('fleet security gauges report the worst CVE and days to end of life per clu
   );
   const get = (metric: string, name: string) =>
     gauges.find((g) => g.metric === metric && g.tags.includes(`cnpg_cluster:${name}`))?.value;
-  assert.equal(get('orchard.postgres.cve_max_score', 'old'), 8.8);
-  assert.equal(get('orchard.postgres.cve_max_score', 'new'), 0);
-  assert.equal(get('orchard.postgres.cves', 'floating'), undefined);
-  assert.equal(get('orchard.postgres.days_to_eol', 'new'), 1104);
+  assert.equal(get('espalier.postgres.cve_max_score', 'old'), 8.8);
+  assert.equal(get('espalier.postgres.cve_max_score', 'new'), 0);
+  assert.equal(get('espalier.postgres.cves', 'floating'), undefined);
+  assert.equal(get('espalier.postgres.days_to_eol', 'new'), 1104);
 });
 
 const finished = {
@@ -777,7 +777,7 @@ function cnpgWith(cluster: any, opts: { pluginOn: boolean }) {
 
 const r2 = {
   endpoint: 'https://acct.r2.cloudflarestorage.com',
-  bucket: 'orchard-backups',
+  bucket: 'espalier-backups',
   accessKey: 'ak',
   secretKey: 'sk'
 };
@@ -787,7 +787,7 @@ test('turning on backups for a cluster with none archives with the plugin when t
   assert.equal(await svc.enableCnpgBackup('ns', 'pg-a', r2), 'plugin');
   assert.equal(stores.length, 1);
   assert.equal(stores[0].metadata.name, 'pg-a-store');
-  assert.equal(stores[0].spec.configuration.destinationPath, 's3://orchard-backups/ns/pg-a');
+  assert.equal(stores[0].spec.configuration.destinationPath, 's3://espalier-backups/ns/pg-a');
   assert.deepEqual(patches, [{ spec: { plugins: [walArchiverPlugin('pg-a-store', 'pg-a')] } }]);
 });
 
@@ -797,7 +797,7 @@ test('turning on backups keeps in-tree barman where the cluster or the instance 
   assert.equal(off.stores.length, 0);
   assert.equal(
     off.patches[0].spec.backup.barmanObjectStore.destinationPath,
-    's3://orchard-backups/ns/pg-a'
+    's3://espalier-backups/ns/pg-a'
   );
 
   const inTree = cnpgWith(

@@ -17,13 +17,13 @@ import (
 func tailscaleTestRoot(t *testing.T, srvURL string) *cobra.Command {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srvURL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_ORG", "")
-	t.Setenv("ORCHARD_PROJECT", "")
-	t.Setenv("ORCHARD_ENV", "")
-	t.Setenv("ORCHARD_TS_AUTHKEY", "")
-	t.Setenv("ORCHARD_TS_LOGIN_SERVER", "")
+	t.Setenv("ESPALIER_API_URL", srvURL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_ORG", "")
+	t.Setenv("ESPALIER_PROJECT", "")
+	t.Setenv("ESPALIER_ENV", "")
+	t.Setenv("ESPALIER_TS_AUTHKEY", "")
+	t.Setenv("ESPALIER_TS_LOGIN_SERVER", "")
 	root := rootCmd()
 	tailscaleTestRegister(root, tailscaleCmd())
 	return root
@@ -136,7 +136,7 @@ func TestTailscaleLinkLoginServerEnvFallback(t *testing.T) {
 	defer srv.Close()
 
 	root := tailscaleTestRoot(t, srv.URL)
-	t.Setenv("ORCHARD_TS_LOGIN_SERVER", "https://headscale.example.com")
+	t.Setenv("ESPALIER_TS_LOGIN_SERVER", "https://headscale.example.com")
 	root.SetArgs([]string{"tailscale", "link", "--auth-key", "0123abcd"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("tailscale link: %v", err)
@@ -155,7 +155,7 @@ func TestTailscaleLinkEnvFallback(t *testing.T) {
 	defer srv.Close()
 
 	root := tailscaleTestRoot(t, srv.URL)
-	t.Setenv("ORCHARD_TS_AUTHKEY", "tskey-auth-env")
+	t.Setenv("ESPALIER_TS_AUTHKEY", "tskey-auth-env")
 	root.SetArgs([]string{"tailscale", "link"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("tailscale link: %v", err)

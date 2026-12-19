@@ -1,11 +1,11 @@
 ---
 title: Use the database
-description: Add migrations to an Orchard graft's own Postgres schema, read declared columns from Orchard's tables, and connect through the db door.
+description: Add migrations to an Espalier graft's own Postgres schema, read declared columns from Espalier's tables, and connect through the db door.
 sidebar:
   order: 5
 ---
 
-Store a graft's data in its own Postgres schema. The schema is named `ext_<graft_id>`, with dashes turned into underscores. Orchard creates it, runs the graft's migrations in it, and points the graft's connections at it. A migration writes `CREATE TABLE notes` and does not name the schema.
+Store a graft's data in its own Postgres schema. The schema is named `ext_<graft_id>`, with dashes turned into underscores. Espalier creates it, runs the graft's migrations in it, and points the graft's connections at it. A migration writes `CREATE TABLE notes` and does not name the schema.
 
 ## Add a migration
 
@@ -30,11 +30,11 @@ CREATE INDEX CONCURRENTLY notes_body ON notes (body);
 
 Follow these rules:
 
-- **Do not edit a released migration.** Orchard checksums each one and refuses a graft whose history changed. Add a new migration.
+- **Do not edit a released migration.** Espalier checksums each one and refuses a graft whose history changed. Add a new migration.
 - **Support two versions during a rollout.** Old and new pods run side by side. Add new structures in one version, and remove what they replace in the next.
 - **Change only your own schema.** You can read core tables. `graft doctor` reports a problem for migrations that change them, unless the graft lists them in `database.adopts`.
 
-## Read Orchard's tables
+## Read Espalier's tables
 
 Declare the core columns you need in `graft.json`, and join against them as `public.<table>`:
 
@@ -50,10 +50,10 @@ SELECT n.body, u.username
 
 Foreign keys to core tables are allowed. Use `ON DELETE CASCADE` or `ON DELETE SET NULL`, so that a deleted user or project does not leave orphaned rows.
 
-When the database user can create roles, the graft's connections run as `orchard_ext_<graft_id>`. This role can use the graft's schema and read only the declared columns.
+When the database user can create roles, the graft's connections run as `espalier_ext_<graft_id>`. This role can use the graft's schema and read only the declared columns.
 
 :::note
-The role catches mistakes only. The graft's code runs inside Orchard, so the role is not a security boundary.
+The role catches mistakes only. The graft's code runs inside Espalier, so the role is not a security boundary.
 :::
 
 ## Connect to the database
@@ -72,7 +72,7 @@ The pool holds 3 connections per pod by default. To ask for more, up to 50, set 
 "database": { "pool": 10 }
 ```
 
-Operators can override the size with `orchardctl graft pool`. Orchard checks the pools of all pods against the database's [connection limit](/grafts/install/#database-connections).
+Operators can override the size with `espalierctl graft pool`. Espalier checks the pools of all pods against the database's [connection limit](/grafts/install/#database-connections).
 
 ## Related resources
 

@@ -75,7 +75,7 @@
 			parts.push(
 				member.source === 'scim' || member.scimManaged ? 'From SCIM' : 'From single sign-on'
 			);
-			if (member.user.linkedAccount) parts.push('Linked to an Orchard account');
+			if (member.user.linkedAccount) parts.push('Linked to an Espalier account');
 		}
 		if (member.status === 'disabled') parts.push('Access turned off');
 		return parts.join(' · ');
@@ -432,7 +432,7 @@
 						variant="ghost"
 						size="sm"
 						icon={Unlink}
-						label="Unlink the Orchard account from {memberName(member) || member.user.email}"
+						label="Unlink the Espalier account from {memberName(member) || member.user.email}"
 						disabled={removingMemberId !== null}
 						onclick={() => unlink(member)}
 					/>

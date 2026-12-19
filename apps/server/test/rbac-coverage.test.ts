@@ -10,14 +10,14 @@ import { toolAvailable } from './support/tools';
 type Rule = { apiGroups?: string[]; resources?: string[]; verbs?: string[] };
 type Doc = { kind?: string; metadata?: { name?: string; namespace?: string }; rules?: Rule[] };
 
-const chart = resolve(__dirname, '../../../infra/charts/orchard');
+const chart = resolve(__dirname, '../../../infra/charts/espalier');
 
 function helmAvailable(): boolean {
   return toolAvailable('helm', ['version', '--short']);
 }
 
 function rendered(): Doc[] {
-  const out = execFileSync('helm', ['template', 'orchard', chart, '--namespace', 'orchard'], {
+  const out = execFileSync('helm', ['template', 'espalier', chart, '--namespace', 'espalier'], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024
   });
@@ -59,13 +59,13 @@ test(
   { skip: !helmAvailable() },
   () => {
     const docs = rendered();
-    const cluster = rulesOf(docs, 'ClusterRole', 'orchard-server');
+    const cluster = rulesOf(docs, 'ClusterRole', 'espalier-server');
     assert.ok(
       !cluster.some((r) => (r.verbs ?? []).includes('escalate')),
       'no escalate on the server'
     );
 
-    const tenantSecrets = rulesOf(docs, 'ClusterRole', 'orchard-tenant-secrets');
+    const tenantSecrets = rulesOf(docs, 'ClusterRole', 'espalier-tenant-secrets');
     const inTenant = [...cluster, ...tenantSecrets];
     assertCovered(tailscaleRoleRules('ts-state'), inTenant, 'tailscale role');
     assertCovered(

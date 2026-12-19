@@ -1,6 +1,6 @@
 ---
 title: Preview a session
-description: Open a dev server that runs on a Greenhouse machine, or deploy a session's branch to an Orchard project as a preview environment.
+description: Open a dev server that runs on a Greenhouse machine, or deploy a session's branch to an Espalier project as a preview environment.
 sidebar:
   order: 7
 ---
@@ -10,7 +10,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 To check what an agent built, run it. Greenhouse gives you two ways to view a session's work:
 
 - **A preview** shows a dev server that runs on the machine. Nothing is built or deployed. The server updates as you and the agent change code.
-- **A preview environment** builds the session's branch and deploys it to an Orchard project. People without access to the machine can open it.
+- **A preview environment** builds the session's branch and deploys it to an Espalier project. People without access to the machine can open it.
 
 ## Open a preview
 
@@ -26,7 +26,7 @@ These ports can always be previewed:
 3000  3001  4173  5173  8000  8080  8787
 ```
 
-On the Kubernetes runner, a repository can add up to 10 more ports with the `ports` key in [`.orchard/greenhouse.json`](/greenhouse/scripts/#file-reference). The Vercel runner exposes only the ports listed here.
+On the Kubernetes runner, a repository can add up to 10 more ports with the `ports` key in [`.espalier/greenhouse.json`](/greenhouse/scripts/#file-reference). The Vercel runner exposes only the ports listed here.
 
 ### Steps
 
@@ -43,8 +43,8 @@ The host, guests, and read-only guests can open previews.
 
 - Access starts with a single-use ticket that expires after 60 seconds. The ticket sets a cookie for that preview address, valid for 12 hours.
 - Each request is checked against your current access. Removing someone from the machine ends their preview access within 15 seconds.
-- Orchard does not send your Orchard session cookie to the preview. The preview cannot set cookies for Orchard.
-- Orchard refuses requests from other sites.
+- Espalier does not send your Espalier session cookie to the preview. The preview cannot set cookies for Espalier.
+- Espalier refuses requests from other sites.
 - HTTP and WebSockets work, so hot reload works.
 
 **Vercel:** The preview is the machine's public URL for that port on Vercel's domain. Anyone with the link can open it, without signing in. The **Ports** tab labels these ports **Public**.
@@ -76,7 +76,7 @@ Do not serve anything on a preview port of a Vercel machine that you would not p
 <TabItem label="CLI">
 
 ```bash
-orchard sandbox session preview my-machine fix-login --project storefront
+espalier sandbox session preview my-machine fix-login --project storefront
 ```
 
 To select the app to copy, add `--deployment <deployment-id>`.
@@ -110,7 +110,7 @@ To deploy the latest commit again, repeat the steps. The button then reads **Red
 <TabItem label="CLI">
 
 ```bash
-orchard sandbox session preview my-machine fix-login --remove
+espalier sandbox session preview my-machine fix-login --remove
 ```
 
 </TabItem>

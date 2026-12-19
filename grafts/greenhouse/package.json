@@ -1,6 +1,6 @@
 {
   "name": "@grafts/greenhouse",
-  "version": "1.5.8",
+  "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -14,8 +14,8 @@
     "live:vercel": "tsx scripts/sandbox-vercel-live.ts"
   },
   "dependencies": {
-    "@orchardlabs/graft-sdk": "workspace:*",
-    "@orchardlabs/graft-ui": "workspace:*",
+    "@espalierlabs/graft-sdk": "workspace:*",
+    "@espalierlabs/graft-ui": "workspace:*",
     "@kubernetes/client-node": "^0.21.0",
     "@prisma/adapter-pg": "^6.18.0",
     "@prisma/client": "^6.18.0",

@@ -760,7 +760,7 @@ test(
   withEnv(clean, async () => {
     const h = harness({ settings: choice });
     await h.enable({ port: 31000 });
-    assert.deepEqual(h.locks, [`orchard:public-port:${IP}`]);
+    assert.deepEqual(h.locks, [`espalier:public-port:${IP}`]);
     assert.deepEqual(h.events.slice(0, 2), ['write:p1:31000', 'expose:31000']);
   })
 );

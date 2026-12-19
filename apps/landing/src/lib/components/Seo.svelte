@@ -24,7 +24,7 @@
 	<title>{title}</title>
 	<meta name="description" content={description} />
 	<link rel="canonical" href={url} />
-	<meta property="og:site_name" content="Orchard" />
+	<meta property="og:site_name" content="Espalier" />
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={url} />
@@ -35,7 +35,7 @@
 		<meta property="og:image:height" content="630" />
 		<meta
 			property="og:image:alt"
-			content="Orchard: your own cloud in one command. An Orchard project with its apps and databases."
+			content="Espalier: your own cloud in one command. An Espalier project with its apps and databases."
 		/>
 	{/if}
 	<meta name="twitter:card" content="summary_large_image" />

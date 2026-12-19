@@ -33,12 +33,12 @@ export interface EngineResource {
   labelSelector?: string;
   fieldSelector?: string;
   list(kc: k8s.KubeConfig, opts: EngineListOptions): Promise<EngineListPage>;
-  // Resolve the Orchard rows an object belongs to. Returning `{}` means "it
+  // Resolve the Espalier rows an object belongs to. Returning `{}` means "it
   // belongs to nothing", which is a real answer and gets stored. Throwing means
   // "could not tell", which is not: the informer then leaves the row alone and
   // retries, rather than recording a mapping it does not actually have.
   mapRefs?(obj: any): Promise<EngineRefs>;
-  // Apply the object to whatever Orchard state derives from it. Must throw on
+  // Apply the object to whatever Espalier state derives from it. Must throw on
   // failure. A handler that swallows its own errors tells the informer the
   // version was applied when it was not, and nothing will ever come back for it.
   onEvent?(type: EngineEventType, obj: any): void | Promise<void>;
@@ -498,7 +498,7 @@ export class EngineInformer {
    * Hand the objects to the consumer, then record the version it applied.
    *
    * The mark is the whole point. `resource_version` alone says "we hold this
-   * manifest"; `derived_version` says "everything Orchard derives from this
+   * manifest"; `derived_version` says "everything Espalier derives from this
    * manifest has been written". Only a row where both match the cluster may be
    * skipped, so a handler that throws, or a process that dies between the
    * write and the handler, is retried on the next pass instead of hiding

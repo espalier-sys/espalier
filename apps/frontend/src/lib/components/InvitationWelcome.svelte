@@ -232,14 +232,14 @@
 
 	<header class="setup-header">
 		<div class="setup-header-inner">
-			<img src="/logo/logocompact.svg" alt="Orchard" class="setup-logo logo-light" />
-			<img src="/logo/logocompactdm.svg" alt="Orchard" class="setup-logo logo-dark" />
+			<img src="/logo/logocompact.svg" alt="Espalier" class="setup-logo logo-light" />
+			<img src="/logo/logocompactdm.svg" alt="Espalier" class="setup-logo logo-dark" />
 			{#if currentStep !== 'loading'}
 				<h1 class="setup-title">
 					{#if orgName}
 						Welcome to <span class="setup-title-accent">{orgName}</span>
 					{:else}
-						Welcome to <span class="setup-title-accent">Orchard</span>
+						Welcome to <span class="setup-title-accent">Espalier</span>
 					{/if}
 				</h1>
 				<p class="setup-subtitle">Set up your account to start deploying.</p>
@@ -457,7 +457,7 @@
 										{#if orgName}
 											Welcome to <strong>{orgName}</strong>. You're ready to start deploying.
 										{:else}
-											You're ready to start using Orchard.
+											You're ready to start using Espalier.
 										{/if}
 									</p>
 								</div>

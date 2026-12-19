@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -245,7 +245,7 @@ func alertCreateCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().StringVar(&metric, "metric", "", "metric id (see `orchard alert metrics`) (required)")
+	c.Flags().StringVar(&metric, "metric", "", "metric id (see `espalier alert metrics`) (required)")
 	c.Flags().StringVar(&comparator, "comparator", "gt", "gt or lt")
 	c.Flags().Float64Var(&threshold, "threshold", 0, "threshold in the metric's unit (required)")
 	c.Flags().IntVar(&forSecs, "for", 300, "seconds the condition must hold before it fires")

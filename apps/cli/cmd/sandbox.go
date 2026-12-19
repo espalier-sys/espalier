@@ -14,11 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/agentd"
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/sshproxy"
+	"github.com/espalier-sys/espalier/cli/internal/agentd"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/sshproxy"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
@@ -83,7 +83,7 @@ func sandboxFeatureError(err error) error {
 
 func sandboxDialError(err error) error {
 	if strings.Contains(err.Error(), "403") {
-		return fmt.Errorf("your API token needs the 'exec' scope (orchard auth token create --scope exec): %w", err)
+		return fmt.Errorf("your API token needs the 'exec' scope (espalier auth token create --scope exec): %w", err)
 	}
 	return sandboxFeatureError(err)
 }
@@ -176,7 +176,7 @@ func sandboxIdentityName(s map[string]any) string {
 func sandboxIdentityError(err error) error {
 	var apiErr *api.APIError
 	if errors.As(err, &apiErr) && apiErr.Status == http.StatusBadRequest && strings.Contains(strings.ToLower(apiErr.Message), "identit") {
-		return errors.New("you have no ssh identities: add one with `orchard ssh-identity add <name> --key <key>` or `orchard ssh-identity import-github`")
+		return errors.New("you have no ssh identities: add one with `espalier ssh-identity add <name> --key <key>` or `espalier ssh-identity import-github`")
 	}
 	return sandboxFeatureError(err)
 }
@@ -758,7 +758,7 @@ func sandboxRetryCmd() *cobra.Command {
 		Use:   "retry <name>",
 		Short: "Retry a sandbox's failed Kubernetes or Vercel changes",
 		Long: "Requeue every failed apply for a sandbox (the error shown as applyError on\n" +
-			"`orchard sandbox get`) so it runs again now with fresh retries. Host or organization admin.",
+			"`espalier sandbox get`) so it runs again now with fresh retries. Host or organization admin.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
@@ -826,7 +826,7 @@ func ensureSandboxRunning(ctx context.Context, cl *api.Client, sb map[string]any
 	case "stopped", "stopping":
 		if !startFlag {
 			if !term.IsTerminal(int(os.Stdin.Fd())) {
-				return fmt.Errorf("sandbox is stopped; run 'orchard sandbox start %s' or pass --start", name)
+				return fmt.Errorf("sandbox is stopped; run 'espalier sandbox start %s' or pass --start", name)
 			}
 			output.Fprintf(os.Stderr, "sandbox %s is stopped; start it now? [y/N] ", name)
 			var line string
@@ -834,7 +834,7 @@ func ensureSandboxRunning(ctx context.Context, cl *api.Client, sb map[string]any
 			switch strings.ToLower(strings.TrimSpace(line)) {
 			case "y", "yes":
 			default:
-				return fmt.Errorf("sandbox is stopped; run 'orchard sandbox start %s' or pass --start", name)
+				return fmt.Errorf("sandbox is stopped; run 'espalier sandbox start %s' or pass --start", name)
 			}
 		}
 		if err := cl.Send(ctx, http.MethodPost, sandboxPath(id, "start"), nil, nil); err != nil {
@@ -851,17 +851,17 @@ func sandboxSSHCmd() *cobra.Command {
 	var user string
 	c := &cobra.Command{
 		Use:   "ssh <name> [-- ssh-args...]",
-		Short: "SSH into a sandbox through the orchard tunnel",
+		Short: "SSH into a sandbox through the espalier tunnel",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			extra := []string{}
 			if d := cmd.ArgsLenAtDash(); d != -1 {
 				if d != 1 {
-					return errors.New("usage: orchard sandbox ssh <name> [-- ssh-args...]")
+					return errors.New("usage: espalier sandbox ssh <name> [-- ssh-args...]")
 				}
 				extra = args[1:]
 			} else if len(args) > 1 {
-				return errors.New("usage: orchard sandbox ssh <name> [-- ssh-args...]")
+				return errors.New("usage: espalier sandbox ssh <name> [-- ssh-args...]")
 			}
 			cl, _, err := client()
 			if err != nil {
@@ -884,22 +884,22 @@ func sandboxSSHCmd() *cobra.Command {
 			}
 			sshBin, err := exec.LookPath("ssh")
 			if err != nil {
-				return fmt.Errorf("no ssh binary on PATH; run `orchard sandbox ssh-config %s` and point your client at ProxyCommand %q", args[0], exe+" sandbox proxy "+id)
+				return fmt.Errorf("no ssh binary on PATH; run `espalier sandbox ssh-config %s` and point your client at ProxyCommand %q", args[0], exe+" sandbox proxy "+id)
 			}
 			if !sandboxHostNamePattern.MatchString(str(sb["name"])) {
 				return fmt.Errorf("refusing to ssh to sandbox %q: its name can't be used as an ssh host", output.SanitizeLine(str(sb["name"])))
 			}
-			alias := sshHostKeyAlias("orchard-" + str(sb["name"]))
+			alias := sshHostKeyAlias("espalier-" + str(sb["name"]))
 			knownHosts, kerr := refreshSandboxKnownHosts(cmd.Context(), cl, id, alias)
 			if kerr != nil && !hostKeysUnsupported(kerr) {
-				output.Fprintf(os.Stderr, "orchard: couldn't refresh host keys in %s: %v\n", knownHosts, kerr)
+				output.Fprintf(os.Stderr, "espalier: couldn't refresh host keys in %s: %v\n", knownHosts, kerr)
 			}
 			sshArgs := append([]string{
 				"-o", "ProxyCommand=" + exe + " sandbox proxy " + id,
 				"-o", "StrictHostKeyChecking=accept-new",
 				"-o", "HostKeyAlias=" + alias,
 				"-o", "UserKnownHostsFile=" + knownHosts,
-				user + "@orchard-sandbox-" + str(sb["name"]),
+				user + "@espalier-sandbox-" + str(sb["name"]),
 			}, extra...)
 			run := exec.CommandContext(cmd.Context(), sshBin, sshArgs...)
 			run.Stdin, run.Stdout, run.Stderr = os.Stdin, os.Stdout, os.Stderr
@@ -1007,7 +1007,7 @@ func sandboxNameFromSSHHost(host string) string {
 	if i := strings.LastIndex(host, "@"); i >= 0 {
 		host = host[i+1:]
 	}
-	return strings.TrimPrefix(host, "orchard-")
+	return strings.TrimPrefix(host, "espalier-")
 }
 
 func sshHostKeyAlias(host string) string {
@@ -1036,7 +1036,7 @@ func sandboxProxyCmd() *cobra.Command {
 				target = args[0]
 			}
 			if target == "" {
-				return &exitcode.UsageError{Err: errors.New("usage: orchard sandbox proxy <name> | --host orchard-<name>")}
+				return &exitcode.UsageError{Err: errors.New("usage: espalier sandbox proxy <name> | --host espalier-<name>")}
 			}
 			cl, _, err := client()
 			if err != nil {
@@ -1048,7 +1048,7 @@ func sandboxProxyCmd() *cobra.Command {
 			}
 			if host != "" {
 				if path, kerr := refreshSandboxKnownHosts(cmd.Context(), cl, str(sb["id"]), sshHostKeyAlias(host)); kerr != nil && !hostKeysUnsupported(kerr) {
-					output.Fprintf(os.Stderr, "orchard: couldn't refresh host keys in %s: %v\n", path, kerr)
+					output.Fprintf(os.Stderr, "espalier: couldn't refresh host keys in %s: %v\n", path, kerr)
 				}
 			}
 			conn, err := cl.DialSandboxSSH(cmd.Context(), str(sb["id"]))
@@ -1058,7 +1058,7 @@ func sandboxProxyCmd() *cobra.Command {
 			return sshproxy.Pipe(cmd.Context(), conn, os.Stdin, os.Stdout)
 		},
 	}
-	c.Flags().StringVar(&host, "host", "", "ssh host alias (orchard-<name>, as passed by ssh's %n)")
+	c.Flags().StringVar(&host, "host", "", "ssh host alias (espalier-<name>, as passed by ssh's %n)")
 	return c
 }
 
@@ -1123,8 +1123,8 @@ func sandboxAgentdCmd() *cobra.Command {
 	c.Flags().StringVar(&listen, "listen", "0.0.0.0:4097", "address to serve the daemon on")
 	c.Flags().StringVar(&tokenFile, "token-file", "", "file holding the bearer token (re-read on every connection)")
 	c.Flags().StringVar(&user, "user", "", "run scripts and agents as this user (needs root)")
-	c.Flags().StringVar(&stateDir, "state-dir", "", "where chats and the pool live (default ~/.orchard of --user)")
-	c.Flags().StringVar(&phaseFile, "phase-file", "/tmp/orchard-boot-phase", "boot phase file reported by /health")
+	c.Flags().StringVar(&stateDir, "state-dir", "", "where chats and the pool live (default ~/.espalier of --user)")
+	c.Flags().StringVar(&phaseFile, "phase-file", "/tmp/espalier-boot-phase", "boot phase file reported by /health")
 	return c
 }
 
@@ -1132,7 +1132,7 @@ func sandboxSSHConfigCmd() *cobra.Command {
 	var install bool
 	c := &cobra.Command{
 		Use:   "ssh-config [name]",
-		Short: "Print ssh config Host blocks, or --install a wildcard orchard-* entry into ~/.ssh/config",
+		Short: "Print ssh config Host blocks, or --install a wildcard espalier-* entry into ~/.ssh/config",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if install && len(args) > 0 {
@@ -1143,7 +1143,7 @@ func sandboxSSHConfigCmd() *cobra.Command {
 				return err
 			}
 			if install {
-				res, err := installOrchardSSH(cmd.Context(), cl)
+				res, err := installEspalierSSH(cmd.Context(), cl)
 				if err != nil {
 					return err
 				}
@@ -1184,8 +1184,8 @@ func sandboxSSHConfigCmd() *cobra.Command {
 					output.Warnf("skipping sandbox %q: its name can't be used as an ssh host alias", output.SanitizeLine(name))
 					continue
 				}
-				output.Println("Host orchard-" + name)
-				output.Println("  HostName orchard-sandbox-" + id)
+				output.Println("Host espalier-" + name)
+				output.Println("  HostName espalier-sandbox-" + id)
 				output.Println("  User dev")
 				output.Println("  ProxyCommand \"" + quotedExe + "\" sandbox proxy " + id)
 				output.Println("  StrictHostKeyChecking accept-new")
@@ -1193,7 +1193,7 @@ func sandboxSSHConfigCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().BoolVar(&install, "install", false, "generate an orchard ssh key, register it, and wire `ssh orchard-<name>` into ~/.ssh/config")
+	c.Flags().BoolVar(&install, "install", false, "generate an espalier ssh key, register it, and wire `ssh espalier-<name>` into ~/.ssh/config")
 	return c
 }
 

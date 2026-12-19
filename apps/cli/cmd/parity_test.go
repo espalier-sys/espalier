@@ -534,7 +534,7 @@ var routeExclusions = map[string]string{
 	// ingress protection: spoken by the protection proxy and the visitor's browser
 	"GET /auth/protect/check":              "ingress protection proxy endpoint",
 	"GET /auth/protect/info":               "ingress protection proxy endpoint",
-	"POST /auth/protect/exchange/orchard":  "ingress protection browser exchange",
+	"POST /auth/protect/exchange/espalier":  "ingress protection browser exchange",
 	"POST /auth/protect/exchange/password": "ingress protection browser exchange",
 
 	// SSO + SCIM: IdP-driven enterprise endpoints, configured from the web UI
@@ -636,8 +636,8 @@ var routeExclusions = map[string]string{
 	"POST /sandboxes/:id/sessions/:sid/agent-chats/:cid/config":     "web workspace agent chats (model and mode); no CLI command yet",
 	"POST /sandboxes/:id/sessions/:sid/agent-chats/:cid/permission": "web workspace agent chats (answer a permission prompt); no CLI command yet",
 	"POST /sandboxes/:id/sessions/:sid/agent-chats/:cid/revert":     "web workspace agent chats (revert a turn); no CLI command yet",
-	"GET /sandboxes/:id/agents/logins":                              "web settings: agent sign-in methods; run the agent's own login in orchard sandbox ssh",
-	"POST /sandboxes/:id/agents/logins":                             "web settings: start an agent sign-in on the machine; run the agent's own login in orchard sandbox ssh",
+	"GET /sandboxes/:id/agents/logins":                              "web settings: agent sign-in methods; run the agent's own login in espalier sandbox ssh",
+	"POST /sandboxes/:id/agents/logins":                             "web settings: start an agent sign-in on the machine; run the agent's own login in espalier sandbox ssh",
 	"GET /sandboxes/:id/agents/logins/:loginId":                     "web settings: agent sign-in progress",
 	"POST /sandboxes/:id/agents/logins/:loginId/answer":             "web settings: paste a sign-in code or callback address",
 	"DELETE /sandboxes/:id/agents/logins/:loginId":                  "web settings: cancel an agent sign-in",
@@ -666,7 +666,7 @@ var routeExclusions = map[string]string{
 	"POST /organizations/:id/members/join": "superadmin-gated in the service layer",
 	"POST /organizations/:id/leave":        "signed-in browser only, API tokens are refused",
 
-	// honest gaps: no CLI command yet (reachable via `orchard api` meanwhile)
+	// honest gaps: no CLI command yet (reachable via `espalier api` meanwhile)
 	"GET /audit-logs/global": "no CLI command yet: cross-org audit feed",
 	"GET /endpoints":         "no CLI command yet: raw k8s endpoint listing per namespace",
 	"GET /github/repositories/:owner/:repo/dockerfile-stages":    "no CLI command yet: dockerfile stage introspection",
@@ -683,7 +683,7 @@ var routeExclusions = map[string]string{
 	"PATCH /organizations/:orgId/quota/members/:userId":          "no CLI command yet: quota mutations",
 	"PATCH /organizations/:orgId/quota/projects/:projectId":      "no CLI command yet: quota mutations",
 
-	// honest gaps from the ui 2.0 wave (reachable via `orchard api` meanwhile)
+	// honest gaps from the ui 2.0 wave (reachable via `espalier api` meanwhile)
 	"GET /forum/categories":                                           "no CLI command yet: web UI community forum",
 	"GET /forum/threads":                                              "no CLI command yet: web UI community forum",
 	"GET /forum/threads/:id":                                          "no CLI command yet: web UI community forum",

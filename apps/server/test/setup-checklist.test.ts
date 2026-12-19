@@ -118,7 +118,7 @@ test('the kernel warning appears once a second person joins, until a sandbox is 
   const item = items.find((i) => i.id === 'tenant-isolation');
   assert.equal(item?.title, "Apps share this server's kernel");
   assert.equal(item?.severity, 'warning');
-  assert.equal(item?.href, 'https://docs.orchard.hackclub.com/operate/security/');
+  assert.equal(item?.href, 'https://docs.espalier.systems/operate/security/');
   process.env.TENANT_RUNTIME_CLASS = 'gvisor';
   assert.ok(!ids(await checklist({ ...quiet, users: 2 })).includes('tenant-isolation'));
 });
@@ -145,7 +145,7 @@ function overview(
 ) {
   if (opts.installMode) process.env.INSTALL_INGRESS_MODE = opts.installMode;
   if (opts.mcpUrl) process.env.MCP_BASE_URL = opts.mcpUrl;
-  process.env.FRONTEND_URL = 'https://orchard.example.com';
+  process.env.FRONTEND_URL = 'https://espalier.example.com';
   process.env.APP_DOMAIN = 'apps.example.com';
   setWildcardOverride(null, null);
   const svc = Object.create(SetupService.prototype) as any;
@@ -185,18 +185,18 @@ test('the overview says what is configured and what was skipped', async () => {
   const { result } = overview({
     installMode: 'public',
     publicIp: '203.0.113.10',
-    cname: 'orchard.example.com',
+    cname: 'espalier.example.com',
     skipped: ['email', 'github'],
     mcpUrl: 'https://mcp.example.com'
   });
   const o = await result;
   assert.equal(o.installer, true);
   assert.equal(item(o, 'public-ip')?.state, 'configured');
-  assert.equal(item(o, 'custom-domains')?.value, 'orchard.example.com');
+  assert.equal(item(o, 'custom-domains')?.value, 'espalier.example.com');
   assert.equal(item(o, 'email')?.state, 'skipped');
   assert.equal(item(o, 'github')?.state, 'skipped');
   assert.equal(item(o, 'mcp')?.value, 'mcp.example.com');
-  assert.equal(item(o, 'dashboard')?.value, 'orchard.example.com');
+  assert.equal(item(o, 'dashboard')?.value, 'espalier.example.com');
   assert.equal(item(o, 'apps')?.value, 'apps.example.com');
   assert.ok(o.mcp.deployed);
 });
@@ -207,9 +207,9 @@ test('a public install reports the dashboard certificate, not per-host', async (
     cert: { state: 'failed', message: 'Timeout during connect' }
   });
   const o = await result;
-  assert.equal(svc.asked.endsWith('/orchard-tls'), true);
+  assert.equal(svc.asked.endsWith('/espalier-tls'), true);
   assert.equal(o.certificate.state, 'failed');
-  assert.equal(o.certificate.host, 'orchard.example.com');
+  assert.equal(o.certificate.host, 'espalier.example.com');
   assert.equal(item(o, 'certificate')?.state, 'pending');
   assert.equal(item(o, 'certificate')?.value, 'Failed');
 });
@@ -249,9 +249,9 @@ test('the MCP checklist item names the route that matches the install', async ()
     const items = await svc.conditionalChecklist(installMode ?? '');
     return items.find((i: { id: string }) => i.id === 'mcp')?.detail as string;
   };
-  assert.match(await detail('public'), /sudo orchardctl mcp enable/);
+  assert.match(await detail('public'), /sudo espalierctl mcp enable/);
   const helm = await detail(undefined);
-  assert.doesNotMatch(helm, /orchardctl/);
+  assert.doesNotMatch(helm, /espalierctl/);
   assert.match(helm, /Helm values/);
 });
 

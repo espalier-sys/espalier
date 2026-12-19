@@ -7,7 +7,7 @@ sidebar:
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-An SSH identity is a named public key on your account. Add one to connect to a [Greenhouse machine](/greenhouse/) from your own terminal or a local editor, such as VS Code or Zed over SSH. Orchard stores only the public key and never receives your private key.
+An SSH identity is a named public key on your account. Add one to connect to a [Greenhouse machine](/greenhouse/) from your own terminal or a local editor, such as VS Code or Zed over SSH. Espalier stores only the public key and never receives your private key.
 
 ## Prerequisites
 
@@ -15,13 +15,13 @@ An SSH identity is a named public key on your account. Add one to connect to a [
 
 ## Generate a key with the CLI
 
-Use this option if you do not need a specific key. The following command generates a key for Orchard and registers it as an identity:
+Use this option if you do not need a specific key. The following command generates a key for Espalier and registers it as an identity:
 
 ```bash
-orchard sandbox ssh-config --install
+espalier sandbox ssh-config --install
 ```
 
-The command also adds an `orchard-*` entry to `~/.ssh/config`, so `ssh orchard-<MACHINE_NAME>` works. To connect an editor this way, refer to [Connect an editor over SSH](/greenhouse/editors/).
+The command also adds an `espalier-*` entry to `~/.ssh/config`, so `ssh espalier-<MACHINE_NAME>` works. To connect an editor this way, refer to [Connect an editor over SSH](/greenhouse/editors/).
 
 ## Add an identity
 
@@ -38,7 +38,7 @@ The command also adds an `orchard-*` entry to `~/.ssh/config`, so `ssh orchard-<
 <TabItem label="CLI">
 
 ```bash
-orchard ssh-identity add laptop --key ~/.ssh/id_ed25519.pub
+espalier ssh-identity add laptop --key ~/.ssh/id_ed25519.pub
 ```
 
 </TabItem>
@@ -46,7 +46,7 @@ orchard ssh-identity add laptop --key ~/.ssh/id_ed25519.pub
 
 ## Import keys from GitHub
 
-Orchard reads `https://github.com/<username>.keys` for your linked GitHub account and creates one identity for each key.
+Espalier reads `https://github.com/<username>.keys` for your linked GitHub account and creates one identity for each key.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -58,7 +58,7 @@ Orchard reads `https://github.com/<username>.keys` for your linked GitHub accoun
 <TabItem label="CLI">
 
 ```bash
-orchard ssh-identity import-github
+espalier ssh-identity import-github
 ```
 
 </TabItem>
@@ -66,7 +66,7 @@ orchard ssh-identity import-github
 
 ## Remove an identity
 
-Orchard refuses to remove an identity that is attached to a machine. The error names the machine:
+Espalier refuses to remove an identity that is attached to a machine. The error names the machine:
 
 ```txt
 Identity is attached to sandbox "my-machine"; detach it first
@@ -75,13 +75,13 @@ Identity is attached to sandbox "my-machine"; detach it first
 1. Attach another identity to the machine:
 
    ```bash
-   orchard sandbox update <MACHINE_NAME> --identity <OTHER_IDENTITY>
+   espalier sandbox update <MACHINE_NAME> --identity <OTHER_IDENTITY>
    ```
 
 2. Remove the identity:
 
    ```bash
-   orchard ssh-identity remove <IDENTITY_NAME>
+   espalier ssh-identity remove <IDENTITY_NAME>
    ```
 
 ## Rotate a key
@@ -94,4 +94,4 @@ Identity is attached to sandbox "my-machine"; detach it first
 ## Related resources
 
 - [Machines](/greenhouse/machines/) - Create, start, and stop Greenhouse machines and attach identities to them.
-- [`orchard ssh-identity` reference](/reference/cli/#ssh-identity) - Every flag of the `orchard ssh-identity` commands.
+- [`espalier ssh-identity` reference](/reference/cli/#ssh-identity) - Every flag of the `espalier ssh-identity` commands.

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ArrowDownUp, Clock, Cpu, HardDrive, MemoryStick, Moon, Server } from 'lucide-svelte';
-	import EmptyState from '@orchardlabs/graft-ui/components/ui/EmptyState.svelte';
-	import Skeleton from '@orchardlabs/graft-ui/components/ui/Skeleton.svelte';
+	import EmptyState from '@espalierlabs/graft-ui/components/ui/EmptyState.svelte';
+	import Skeleton from '@espalierlabs/graft-ui/components/ui/Skeleton.svelte';
 	import { usageView, type ResourceKey } from './machine-usage';
 	import { UsagePoll, levelStatus } from './usage-live.svelte';
 	import type { Sandbox } from '../../lib/types/sandbox';
@@ -29,7 +29,7 @@
 	{#if !view && poll.failed}
 		<EmptyState
 			title="Usage is unavailable right now"
-			description="Orchard will try again in a few seconds."
+			description="Espalier will try again in a few seconds."
 		/>
 	{:else if !view}
 		<div class="resources" aria-hidden="true">

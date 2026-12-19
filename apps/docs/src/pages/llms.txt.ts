@@ -13,9 +13,9 @@ export const GET: APIRoute = async () => {
   }
 
   const lines = [
-    '# Hack Club Orchard',
+    '# Espalier',
     '',
-    '> Orchard is an open-source, self-hosted platform as a service (PaaS) from Hack Club. One',
+    '> Espalier is an independent, open-source, self-hosted platform as a service (PaaS) that runs on servers you own. One',
     '> command installs it on a Linux server, with no Kubernetes knowledge needed, and it',
     '> deploys apps from a repository or an image, with Postgres, jobs, logs, metrics,',
     '> rollbacks, teams and SSO.',
@@ -27,11 +27,11 @@ export const GET: APIRoute = async () => {
     '## Start here',
     '',
     `- [Docs home](${SITE}/index.md)`,
-    `- [What is Orchard](${SITE}/start/what-is-orchard.md)`,
+    `- [What is Espalier](${SITE}/start/what-is-espalier.md)`,
     `- [Features](${SITE}/start/features.md)`,
-    `- [Compare](https://orchard.hackclub.com/compare): how Orchard compares with other self-hosted platforms`,
-    `- [Agent setup](${SITE}/agent-setup.md): connect an MCP client to an Orchard instance`,
-    `- [Directory](${SITE}/directory.md): everything Orchard does, with links`,
+    `- [Compare](https://espalier.systems/compare): how Espalier compares with other self-hosted platforms`,
+    `- [Agent setup](${SITE}/agent-setup.md): connect an MCP client to an Espalier instance`,
+    `- [Directory](${SITE}/directory.md): everything Espalier does, with links`,
     ''
   ];
 

@@ -182,11 +182,11 @@ export function securityGauges(
       `cnpg_cluster:${c.metadata?.name}`,
       `pg_major:${version.major}`
     ];
-    out.push({ metric: 'orchard.postgres.cve_max_score', value: report.highestScore ?? 0, tags });
-    out.push({ metric: 'orchard.postgres.cves', value: report.vulnerabilities.length, tags });
+    out.push({ metric: 'espalier.postgres.cve_max_score', value: report.highestScore ?? 0, tags });
+    out.push({ metric: 'espalier.postgres.cves', value: report.vulnerabilities.length, tags });
     if (report.eolDate) {
       out.push({
-        metric: 'orchard.postgres.days_to_eol',
+        metric: 'espalier.postgres.days_to_eol',
         value: Math.round((Date.parse(report.eolDate) - now) / 86_400_000),
         tags
       });

@@ -260,7 +260,7 @@ test('file errors keep the code and tool and read in plain words', () => {
 	assert.equal(tar.code, 'missing_tool');
 	assert.equal(
 		describeFileError(tar, 'download-folder'),
-		'This image has no tar, which Orchard needs to download folders.'
+		'This image has no tar, which Espalier needs to download folders.'
 	);
 	assert.equal(parseFileError(500, null, 'Bad gateway').message, 'Bad gateway');
 	assert.equal(parseFileError(400, { message: ['a', 'b'] }).message, 'a, b');

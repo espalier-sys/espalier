@@ -3,8 +3,8 @@ package cmd
 import (
 	"errors"
 
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/tui"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/tui"
 	"github.com/spf13/cobra"
 )
 

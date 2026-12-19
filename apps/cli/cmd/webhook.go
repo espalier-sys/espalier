@@ -3,8 +3,8 @@ package cmd
 import (
 	"net/http"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -24,9 +24,9 @@ func webhookDeployCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "deploy <token>",
 		Short: "Trigger a deployment via a webhook token (no sign-in required)",
-		Long: "Trigger a deploy webhook created with `orchard deploy webhook-token create`.\n\n" +
+		Long: "Trigger a deploy webhook created with `espalier deploy webhook-token create`.\n\n" +
 			"The route is public: only the webhook token authenticates the call, so a\n" +
-			"token-less CI job can run this without `orchard auth login`. Without flags\n" +
+			"token-less CI job can run this without `espalier auth login`. Without flags\n" +
 			"the deployment restarts; --image/--tag switch the image first (Docker-image\n" +
 			"deployments only).",
 		Args: cobra.ExactArgs(1),

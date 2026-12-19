@@ -19,7 +19,7 @@ func probeServer(t *testing.T, h http.HandlerFunc) *httptest.Server {
 	return srv
 }
 
-func TestProbeAcceptsOrchard(t *testing.T) {
+func TestProbeAcceptsEspalier(t *testing.T) {
 	srv := probeServer(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/apiv1/health" || r.Header.Get("Authorization") != "" {
 			t.Errorf("unexpected probe: %s auth=%q", r.URL.Path, r.Header.Get("Authorization"))
@@ -38,9 +38,9 @@ func TestProbeRejections(t *testing.T) {
 		h    http.HandlerFunc
 		want string
 	}{
-		{"not found", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(404) }, "doesn't look like an Orchard instance"},
-		{"html", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "<html></html>") }, "doesn't look like an Orchard instance"},
-		{"other json", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, `{"status":"ok"}`) }, "doesn't look like an Orchard instance"},
+		{"not found", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(404) }, "doesn't look like an Espalier instance"},
+		{"html", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "<html></html>") }, "doesn't look like an Espalier instance"},
+		{"other json", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, `{"status":"ok"}`) }, "doesn't look like an Espalier instance"},
 		{"bad gateway", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(502) }, "may be down"},
 		{"elsewhere", func(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, "https://other.example/apiv1/health", http.StatusFound)

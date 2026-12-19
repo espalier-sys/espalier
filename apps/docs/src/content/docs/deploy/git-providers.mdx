@@ -1,19 +1,19 @@
 ---
 title: Deploy from GitLab, Gitea, and others
-description: Link GitLab, Gitea, Forgejo, Codeberg, Bitbucket Cloud, or another Git host to your Orchard account, then deploy an app from it with auto-deploy on push.
+description: Link GitLab, Gitea, Forgejo, Codeberg, Bitbucket Cloud, or another Git host to your Espalier account, then deploy an app from it with auto-deploy on push.
 sidebar:
   order: 2
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Orchard can build apps from repositories outside the [GitHub App](/deploy/github/). Link a Git provider to your account, and you can pick its repositories in the new app form and turn on auto-deploy on push, the same way you do for GitHub. Orchard supports GitLab, Gitea, Forgejo, Codeberg, Bitbucket Cloud, GitHub with a token, and any Git host that serves HTTPS.
+Espalier can build apps from repositories outside the [GitHub App](/deploy/github/). Link a Git provider to your account, and you can pick its repositories in the new app form and turn on auto-deploy on push, the same way you do for GitHub. Espalier supports GitLab, Gitea, Forgejo, Codeberg, Bitbucket Cloud, GitHub with a token, and any Git host that serves HTTPS.
 
-A provider belongs to you. Orchard lists only the repositories your token can see, and builds clone with your token.
+A provider belongs to you. Espalier lists only the repositories your token can see, and builds clone with your token.
 
 ## Link a provider
 
-To link a provider, sign in with OAuth or add a token. OAuth is available for GitLab and Bitbucket when a superadmin registers an OAuth app under **Instance admin** > **Configuration**. Orchard refreshes OAuth tokens for you.
+To link a provider, sign in with OAuth or add a token. OAuth is available for GitLab and Bitbucket when a superadmin registers an OAuth app under **Instance admin** > **Configuration**. Espalier refreshes OAuth tokens for you.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -29,19 +29,19 @@ To link a provider, sign in with OAuth or add a token. OAuth is available for Gi
 <TabItem label="CLI">
 
 ```sh
-orchard git add --provider gitlab --name work --token glpat-...
+espalier git add --provider gitlab --name work --token glpat-...
 ```
 
 The `--provider` flag accepts `github`, `gitlab`, `gitea`, `bitbucket`, or `generic`. For a self-hosted provider, add `--url`. For `bitbucket` with an API token, add `--username` with your Atlassian account email. For `generic`, add `--username` if the host expects one.
 
 ```sh
-orchard git add --provider bitbucket --name bitbucket --username you@example.com --token ATATT...
+espalier git add --provider bitbucket --name bitbucket --username you@example.com --token ATATT...
 ```
 
 </TabItem>
 </Tabs>
 
-Orchard stores the token encrypted. Before it saves, it lists your repositories with the token, so a wrong token fails here instead of at the first build. Orchard cannot check a token for **Any git host**, because a plain Git host has no API. A wrong token for that host fails when the first build clones.
+Espalier stores the token encrypted. Before it saves, it lists your repositories with the token, so a wrong token fails here instead of at the first build. Espalier cannot check a token for **Any git host**, because a plain Git host has no API. A wrong token for that host fails when the first build clones.
 
 | Provider                 | Token                                 | Scopes                                                                                                   |
 | ------------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -55,7 +55,7 @@ Orchard stores the token encrypted. Before it saves, it lists your repositories 
 
 You can link Bitbucket Cloud with **Sign in with Bitbucket** or with an Atlassian API token.
 
-**Sign in with Bitbucket** uses OAuth. A superadmin turns it on in **Instance admin** > **Configuration** > **Bitbucket sign-in**, with the key and secret of a Bitbucket OAuth consumer that has repository read access and the callback URL `<origin>/apiv1/git/oauth/bitbucket/callback`, where `<origin>` is the address of your Orchard dashboard.
+**Sign in with Bitbucket** uses OAuth. A superadmin turns it on in **Instance admin** > **Configuration** > **Bitbucket sign-in**, with the key and secret of a Bitbucket OAuth consumer that has repository read access and the callback URL `<origin>/apiv1/git/oauth/bitbucket/callback`, where `<origin>` is the address of your Espalier dashboard.
 
 To link Bitbucket Cloud with an API token:
 
@@ -63,32 +63,32 @@ To link Bitbucket Cloud with an API token:
 2. Select **Create API token with scopes**, enter a name and an expiry date, and select **Bitbucket** as the app.
 3. Select the `read:repository:bitbucket` scope. For auto-deploy, also select `read:webhook:bitbucket` and `write:webhook:bitbucket`.
 4. Copy the token.
-5. In Orchard, select **Add with a token**, then select **Bitbucket Cloud** as the **Provider**.
+5. In Espalier, select **Add with a token**, then select **Bitbucket Cloud** as the **Provider**.
 6. In **Atlassian account email**, enter the email of the Atlassian account that created the token, not your Bitbucket username.
 7. In **API token**, paste the token, then select **Connect**.
 
-Orchard sends the email and the API token to the Bitbucket API, and clones with the token under the username `x-bitbucket-api-token-auth`. For details, refer to [Using API tokens](https://support.atlassian.com/bitbucket-cloud/docs/using-api-tokens/) and [API token permissions](https://support.atlassian.com/bitbucket-cloud/docs/api-token-permissions/) in the Atlassian documentation.
+Espalier sends the email and the API token to the Bitbucket API, and clones with the token under the username `x-bitbucket-api-token-auth`. For details, refer to [Using API tokens](https://support.atlassian.com/bitbucket-cloud/docs/using-api-tokens/) and [API token permissions](https://support.atlassian.com/bitbucket-cloud/docs/api-token-permissions/) in the Atlassian documentation.
 
-To use a workspace, project, or repository access token instead, leave **Atlassian account email** empty. Orchard sends the access token to the Bitbucket API as a bearer token and clones with the username `x-token-auth`. An access token reaches only the repositories it was created for. For details, refer to [Access tokens](https://support.atlassian.com/bitbucket-cloud/docs/using-access-tokens/) in the Atlassian documentation.
+To use a workspace, project, or repository access token instead, leave **Atlassian account email** empty. Espalier sends the access token to the Bitbucket API as a bearer token and clones with the username `x-token-auth`. An access token reaches only the repositories it was created for. For details, refer to [Access tokens](https://support.atlassian.com/bitbucket-cloud/docs/using-access-tokens/) in the Atlassian documentation.
 
 #### Replace a Bitbucket app password
 
 Bitbucket Cloud does not accept app passwords. A provider that you linked with an app password shows **app password, reconnect with an API token** in **Git providers**, and listing its repositories fails with an error that asks you to reconnect.
 
-To keep the apps that build from the provider, replace its app password with an API token through the Orchard API:
+To keep the apps that build from the provider, replace its app password with an API token through the Espalier API:
 
-1. Find the ID of the provider with `orchard git list`.
+1. Find the ID of the provider with `espalier git list`.
 2. Create an Atlassian API token as described in the previous steps.
-3. Send the token and your Atlassian account email to the provider, with an [Orchard API token](/account/tokens/) that has **Deploy** access:
+3. Send the token and your Atlassian account email to the provider, with an [Espalier API token](/account/tokens/) that has **Deploy** access:
 
    ```bash
-   curl --request PATCH "https://orchard.example.com/apiv1/users/me/git-connections/<PROVIDER_ID>" \
-     --header "Authorization: Bearer <ORCHARD_API_TOKEN>" \
+   curl --request PATCH "https://espalier.example.com/apiv1/users/me/git-connections/<PROVIDER_ID>" \
+     --header "Authorization: Bearer <ESPALIER_API_TOKEN>" \
      --header "Content-Type: application/json" \
      --data '{"username": "you@example.com", "token": "<BITBUCKET_API_TOKEN>"}'
    ```
 
-Orchard checks the new token against the Bitbucket API before it saves it. To start over instead, link Bitbucket Cloud again with an API token or with **Sign in with Bitbucket**, and create the apps again from the new provider.
+Espalier checks the new token against the Bitbucket API before it saves it. To start over instead, link Bitbucket Cloud again with an API token or with **Sign in with Bitbucket**, and create the apps again from the new provider.
 
 ## Create an app
 
@@ -105,13 +105,13 @@ Orchard checks the new token against the Bitbucket API before it saves it. To st
 8. Complete the rest of the form.
 9. Select **Deploy**.
 
-Orchard detects Dockerfiles, frameworks, ports, and a [`score.yaml`](/deploy/score/) file the same way it does for GitHub.
+Espalier detects Dockerfiles, frameworks, ports, and a [`score.yaml`](/deploy/score/) file the same way it does for GitHub.
 
 </TabItem>
 <TabItem label="CLI">
 
 ```sh
-orchard deploy create --git work --repo https://gitlab.com/group/app#main --name web
+espalier deploy create --git work --repo https://gitlab.com/group/app#main --name web
 ```
 
 </TabItem>
@@ -119,7 +119,7 @@ orchard deploy create --git work --repo https://gitlab.com/group/app#main --name
 
 ## Turn on auto-deploy
 
-Auto-deploy builds the app on each push to a branch. When you turn it on, Orchard registers a push webhook on the repository through the provider's API, signed with a secret that belongs to that provider. A push then builds the app and applies its [watch paths](/deploy/github/#limit-builds-to-certain-paths).
+Auto-deploy builds the app on each push to a branch. When you turn it on, Espalier registers a push webhook on the repository through the provider's API, signed with a secret that belongs to that provider. A push then builds the app and applies its [watch paths](/deploy/github/#limit-builds-to-certain-paths).
 
 1. Open the app.
 2. Go to **Settings** > **Deploy behavior**.
@@ -128,7 +128,7 @@ Auto-deploy builds the app on each push to a branch. When you turn it on, Orchar
 
 **Webhook** shows **Registered on `<host>`** when the webhook is in place.
 
-If Orchard cannot register the webhook, the page shows the webhook URL and secret instead. This happens on a plain Git host, which has no API for Orchard to call, and when the token cannot manage webhooks on the repository. Paste the URL and secret into the webhook settings of the repository, for push events. A plain Git host must send a push payload in the GitHub, GitLab, or Bitbucket format. To print the same values from the CLI, run `orchard git webhook <name>`.
+If Espalier cannot register the webhook, the page shows the webhook URL and secret instead. This happens on a plain Git host, which has no API for Espalier to call, and when the token cannot manage webhooks on the repository. Paste the URL and secret into the webhook settings of the repository, for push events. A plain Git host must send a push payload in the GitHub, GitLab, or Bitbucket format. To print the same values from the CLI, run `espalier git webhook <name>`.
 
 ## Permissions
 
@@ -143,12 +143,12 @@ After an app exists, [project membership](/teams/projects/#add-a-member) control
 
 ## Replace a provider when someone leaves
 
-An app keeps the provider it was created from, and builds clone with that provider's token. If the token expires or is revoked, or the account of the person who linked it is deleted, builds from that provider fail with an error. Orchard does not let you remove a provider that is still the source of an app.
+An app keeps the provider it was created from, and builds clone with that provider's token. If the token expires or is revoked, or the account of the person who linked it is deleted, builds from that provider fail with an error. Espalier does not let you remove a provider that is still the source of an app.
 
 To restore builds, another member creates the app again from their own provider.
 
 ## Related resources
 
-- [Builds](/deploy/builds/) - Learn how Orchard builds images, where builds run, and how to fix common build errors.
-- [`orchard git` reference](/reference/cli/#git) - Every flag of the `orchard git` commands.
+- [Builds](/deploy/builds/) - Learn how Espalier builds images, where builds run, and how to fix common build errors.
+- [`espalier git` reference](/reference/cli/#git) - Every flag of the `espalier git` commands.
 - [Deploy from your terminal](/deploy/deploy-from-terminal/) - Build and deploy a local folder without a Git repository.

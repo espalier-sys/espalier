@@ -24,7 +24,7 @@ parameters:
   - name: serverName
     displayName: 'Server name'
     type: string
-    default: 'Orchard Enshrouded'
+    default: 'Espalier Enshrouded'
     required: true
   - name: serverPassword
     displayName: 'Server password'

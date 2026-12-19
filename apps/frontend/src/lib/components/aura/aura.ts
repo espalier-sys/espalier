@@ -140,7 +140,7 @@ export function colorsImage(colors: string[]): string | null {
 }
 
 const baked = new Map<string, Promise<string | null>>();
-const BAKE_KEY = 'orchard:baked-blur:v1';
+const BAKE_KEY = 'espalier:baked-blur:v1';
 const BAKE_KEEP = 200;
 const BAKE_WIDTH = 96;
 

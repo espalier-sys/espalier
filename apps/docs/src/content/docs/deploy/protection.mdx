@@ -1,22 +1,22 @@
 ---
 title: Protect an app
-description: Require a sign-in, a password, or a username and password before visitors can reach an Orchard app, and exclude paths such as webhook receivers.
+description: Require a sign-in, a password, or a username and password before visitors can reach an Espalier app, and exclude paths such as webhook receivers.
 sidebar:
   order: 8
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Protection puts a sign-in, a password, or HTTP basic authentication in front of an app, so a staging site or an internal tool is not open to the whole internet. You add it to a domain, and requests to that domain go through Orchard's proxy before they reach the app. Your app needs no changes.
+Protection puts a sign-in, a password, or HTTP basic authentication in front of an app, so a staging site or an internal tool is not open to the whole internet. You add it to a domain, and requests to that domain go through Espalier's proxy before they reach the app. Your app needs no changes.
 
 ## Protection types
 
-| Type                      | Who can reach the app                                                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **None**                  | Anyone.                                                                                                                                |
-| **Password**              | Visitors who enter the shared password.                                                                                                |
-| **Username and password** | Clients that send the correct HTTP basic authentication credentials.                                                                   |
-| **Project members**       | People who sign in to Orchard and have access to the project: its members, the owners and admins of its organization, and superadmins. |
+| Type                      | Who can reach the app                                                                                                                   |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **None**                  | Anyone.                                                                                                                                 |
+| **Password**              | Visitors who enter the shared password.                                                                                                 |
+| **Username and password** | Clients that send the correct HTTP basic authentication credentials.                                                                    |
+| **Project members**       | People who sign in to Espalier and have access to the project: its members, the owners and admins of its organization, and superadmins. |
 
 A generated URL with the [reach](/deploy/networking/#reach) **Private link** starts with **Project members**. A generated URL with the reach **Public link**, and a custom domain, start with **None**.
 
@@ -36,10 +36,10 @@ A generated URL with the [reach](/deploy/networking/#reach) **Private link** sta
 <TabItem label="CLI">
 
 ```sh
-orchard domain protection set <domain-id> --mode orchard
+espalier domain protection set <domain-id> --mode espalier
 ```
 
-The `--mode` flag accepts `none`, `password`, or `orchard`. For `password`, add `--password`. To set **Username and password**, use the dashboard.
+The `--mode` flag accepts `none`, `password`, or `espalier`. For `password`, add `--password`. To set **Username and password**, use the dashboard.
 
 </TabItem>
 </Tabs>
@@ -64,7 +64,7 @@ A path you add to a domain that already has protection starts with the same prot
 A path on the domain with its protection set to **None** skips the sign-in check before the request reaches your app. If that path and a protected path point to the same app, list the route in **Public paths** instead, which checks each request first.
 :::
 
-Orchard never treats a path as public when it is ambiguous: any path containing `;`, a backslash, `//`, a `.` or `..` segment, or a percent-encoded `.`, `/`, `\`, `;` or `%` falls through to the normal sign-in. This holds whatever your ingress controller does with those paths. Orchard recommends that you confirm it against your own HAProxy or Traefik. With `/public` as a public path, each of these requests must return the sign-in redirect, or `401` for basic authentication, and never your app:
+Espalier never treats a path as public when it is ambiguous: any path containing `;`, a backslash, `//`, a `.` or `..` segment, or a percent-encoded `.`, `/`, `\`, `;` or `%` falls through to the normal sign-in. This holds whatever your ingress controller does with those paths. Espalier recommends that you confirm it against your own HAProxy or Traefik. With `/public` as a public path, each of these requests must return the sign-in redirect, or `401` for basic authentication, and never your app:
 
 ```bash
 for p in '/public/..;/private' '/public/%2e%2e/private' '/public/..%2fprivate' \
@@ -85,18 +85,18 @@ Scripts and CI can skip sign-in with a bypass header. After you save protection,
 X-Access-Token: <secret>
 ```
 
-`X-Auth-Token` works the same way, and so does the older `x-orchard-protection-bypass`. Orchard removes the header before the request reaches your app when it carries the bypass secret. Any other value passes through untouched, so an app that uses `X-Access-Token` or `X-Auth-Token` for its own sign-in keeps working. The older header is always removed.
+`X-Auth-Token` works the same way, and so does the older `x-espalier-protection-bypass`. Espalier removes the header before the request reaches your app when it carries the bypass secret. Any other value passes through untouched, so an app that uses `X-Access-Token` or `X-Auth-Token` for its own sign-in keeps working. The older header is always removed.
 
 ## How operators enable each type
 
 **Password** and **Username and password** work on every cluster. For **Username and password**, the server checks whether the cluster has the `cilium.io` API group and whether it may create `ciliumenvoyconfigs`:
 
-- With Cilium, Orchard adds an Envoy basic authentication filter in front of the Service. The password covers every path to that Service.
-- Without Cilium, Orchard's protection proxy checks the credentials. The proxy protects the HTTP route, so a pod that can reach the app directly is not affected. To limit that, add a NetworkPolicy.
+- With Cilium, Espalier adds an Envoy basic authentication filter in front of the Service. The password covers every path to that Service.
+- Without Cilium, Espalier's protection proxy checks the credentials. The proxy protects the HTTP route, so a pod that can reach the app directly is not affected. To limit that, add a NetworkPolicy.
 
 To force the choice, set `CILIUM_ENABLED` to `true` or `false` on the server.
 
-To let people choose **Project members** on their own domains, set `protection.orchardLogin: true` in the chart. It needs `FRONTEND_URL` to be reachable from where the app is served. The value only controls whether people can choose this type. Turning it off does not remove protection from hosts that already use it, and generated URLs can still start with **Project members**.
+To let people choose **Project members** on their own domains, set `protection.espalierLogin: true` in the chart. It needs `FRONTEND_URL` to be reachable from where the app is served. The value only controls whether people can choose this type. Turning it off does not remove protection from hosts that already use it, and generated URLs can still start with **Project members**.
 
 ## Limitations
 

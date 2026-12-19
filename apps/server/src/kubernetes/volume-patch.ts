@@ -1,7 +1,7 @@
 import * as k8s from '@kubernetes/client-node';
 
-export const MANAGED_VOLUMES_ANNOTATION = 'orchard.my/managed-volumes';
-export const VOLUMES_UPDATED_ANNOTATION = 'orchard.my/volumes-updated-at';
+export const MANAGED_VOLUMES_ANNOTATION = 'espalier.my/managed-volumes';
+export const VOLUMES_UPDATED_ANNOTATION = 'espalier.my/volumes-updated-at';
 
 export function recordedVolumeNames(deployment: k8s.V1Deployment): Set<string> {
   const raw = deployment.spec?.template?.metadata?.annotations?.[MANAGED_VOLUMES_ANNOTATION];
@@ -41,7 +41,7 @@ export function buildVolumeReplacePatch(options: {
   for (const volume of volumes) {
     const existing = liveVolumes.find((live) => live.name === volume.name);
     if (existing && !managedNames.has(volume.name)) {
-      throw new Error(`Volume "${volume.name}" is not managed by Orchard for this container`);
+      throw new Error(`Volume "${volume.name}" is not managed by Espalier for this container`);
     }
     if (
       existing &&

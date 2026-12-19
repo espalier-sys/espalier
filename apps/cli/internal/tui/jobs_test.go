@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 	tea "github.com/charmbracelet/bubbletea"
 )
 

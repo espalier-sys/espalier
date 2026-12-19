@@ -131,7 +131,7 @@
 	const uid = $props.id();
 	const listId = `${uid}-list`;
 	const optId = (row: Row) => `${uid}-opt-${row.key}`;
-	const RECENT_KEY = 'orchard-palette-recent';
+	const RECENT_KEY = 'espalier-palette-recent';
 	const RECENT_COUNT = 3;
 	const LIMIT = { apps: 6, projects: 3, actions: 4 };
 	const ROW_STRIDE = 0.012;

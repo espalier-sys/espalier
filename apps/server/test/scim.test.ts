@@ -514,7 +514,7 @@ test('PUT clears the attributes it omits', async () => {
   assert.equal(replaced.externalId, undefined);
   assert.equal(replaced[ENTERPRISE], undefined);
   // displayName has no empty state to replace it with, so it re-derives down
-  // the fallback chain: name -> orchard handle -> userName.
+  // the fallback chain: name -> espalier handle -> userName.
   assert.equal(replaced.displayName, 'ada-acme');
 });
 

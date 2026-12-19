@@ -29,7 +29,7 @@ export const ALLOWED_INGRESS_ANNOTATION_KEYS = new Set<string>([
   'cert-manager.io/issuer',
   'acme.cert-manager.io/http01-edit-in-place',
   'ingress.cilium.io/force-https',
-  'orchard.my/basic-auth'
+  'espalier.my/basic-auth'
 ]);
 
 // A resolved node pool: the label selector to match, tolerations to inject so
@@ -787,7 +787,7 @@ export class KubernetesService {
         name: cleanName,
         namespace: cleanNamespace,
         labels: {
-          'app.kubernetes.io/managed-by': 'orchard'
+          'app.kubernetes.io/managed-by': 'espalier'
         }
       },
       spec: {

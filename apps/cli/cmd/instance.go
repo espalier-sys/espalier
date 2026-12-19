@@ -7,13 +7,13 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/tui"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/tui"
 )
 
-var errNoInstance = errors.New("no Orchard instance configured: run `orchard auth login --api-url <url>` or set ORCHARD_API_URL")
+var errNoInstance = errors.New("no Espalier instance configured: run `espalier auth login --api-url <url>` or set ESPALIER_API_URL")
 
 var (
 	canAskForInstance = terminalCanAsk
@@ -54,7 +54,7 @@ func setupFirstInstance(ctx context.Context, cfg *config.Config, name string) (*
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.New("aborted: no Orchard instance set up")
+		return nil, errors.New("aborted: no Espalier instance set up")
 	}
 	warnIfPlaintext(apiURL)
 	next, err := cfg.ForInstance(apiURL, name)
@@ -65,7 +65,7 @@ func setupFirstInstance(ctx context.Context, cfg *config.Config, name string) (*
 		return nil, err
 	}
 	output.Successf("added context %s (%s)", next.Name, next.APIURL)
-	if env := os.Getenv("ORCHARD_API_TOKEN"); env != "" {
+	if env := os.Getenv("ESPALIER_API_TOKEN"); env != "" {
 		next.Token = env
 	}
 	return next, nil
@@ -74,7 +74,7 @@ func setupFirstInstance(ctx context.Context, cfg *config.Config, name string) (*
 func loginInstance(ctx context.Context, cfg *config.Config, flagURL, name string) (*config.Config, error) {
 	target := flagURL
 	if target == "" {
-		target = os.Getenv("ORCHARD_API_URL")
+		target = os.Getenv("ESPALIER_API_URL")
 	}
 	if target != "" {
 		return addInstance(ctx, cfg, target, name)

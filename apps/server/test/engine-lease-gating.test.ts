@@ -667,15 +667,15 @@ test('a pinned member cluster gets its own shard set beside home, without the ho
     'storage',
     'guard'
   ]) {
-    assert.ok(leases.includes(`orchard-mirror-${name}`), name);
-    assert.ok(leases.includes(`orchard-mirror-fra-${name}`), `fra ${name}`);
+    assert.ok(leases.includes(`espalier-mirror-${name}`), name);
+    assert.ok(leases.includes(`espalier-mirror-fra-${name}`), `fra ${name}`);
   }
-  assert.ok(leases.includes('orchard-mirror-scans'));
-  assert.ok(!leases.includes('orchard-mirror-fra-scans'));
+  assert.ok(leases.includes('espalier-mirror-scans'));
+  assert.ok(!leases.includes('espalier-mirror-fra-scans'));
   const runtimes: Map<string, any> = (svc as any).shards;
   assert.equal(runtimes.get('fra/pods').clusterId, 'fra');
   assert.equal(runtimes.get('pods').clusterId, 'home');
-  assert.equal(electors.get('orchard-mirror-fra-pods')!.started, 1);
+  assert.equal(electors.get('espalier-mirror-fra-pods')!.started, 1);
   assert.ok(calls.k8s.includes('fra:readNamespace'));
   await svc.onModuleDestroy();
 });
@@ -710,14 +710,14 @@ test('a member that appears later is picked up on the balance tick', async () =>
   h.opts.members = { fra: { kc: true } };
   await (h.svc as any).balance();
   assert.ok(h.electors.size > before);
-  assert.equal(h.electors.get('orchard-mirror-fra-guard')!.started, 1);
+  assert.equal(h.electors.get('espalier-mirror-fra-guard')!.started, 1);
   await h.svc.onModuleDestroy();
 });
 
 test('a member that becomes unusable has its shards stopped and drops out of the cap', async () => {
   const h = await booted({ members: { fra: { kc: true } }, otherReplicas: ['replica-b'] });
   const runtimes: Map<string, any> = (h.svc as any).shards;
-  const fraPods = h.electors.get('orchard-mirror-fra-pods')!;
+  const fraPods = h.electors.get('espalier-mirror-fra-pods')!;
   fraPods.set(true);
   await flush();
   const capBefore = (h.svc as any).shardCap();

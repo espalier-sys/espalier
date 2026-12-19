@@ -2,7 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { OTP_EXPIRY_MINUTES, generateOtpCode, hashOtpCode } from '../auth/otp-code';
 import { accountEmail } from '../users/account-scope';
 
-// Backs `orchardctl login` on the host. It mints the same one-time code the
+// Backs `espalierctl login` on the host. It mints the same one-time code the
 // email flow does and prints it instead of mailing it, which is what makes an
 // instance with no SMTP, no identity provider and no TLS for passkeys still
 // signable-into. Whoever runs this has root on the box and could mint a
@@ -33,7 +33,7 @@ async function main() {
       console.error(
         asked
           ? `no account here uses ${asked}`
-          : 'this instance has no superadmin yet. Claim it first: orchardctl claim'
+          : 'this instance has no superadmin yet. Claim it first: espalierctl claim'
       );
       process.exitCode = 1;
       return;

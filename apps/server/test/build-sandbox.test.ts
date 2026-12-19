@@ -48,7 +48,7 @@ test('names the annotation and runtime class the pod carries', () => {
   );
   assert.match(failure ?? '', /failed to start 3 times/);
   assert.ok(failure?.includes(`pod annotation ${KATA_ANNOTATION}, runtime class kata-qemu`));
-  assert.match(failure ?? '', /Orchard does not set it/);
+  assert.match(failure ?? '', /Espalier does not set it/);
 });
 
 test('reads a quoted annotation name', () => {
@@ -56,7 +56,7 @@ test('reads a quoted annotation name', () => {
     sandboxPodDetail(`annotation "${KATA_ANNOTATION}" is not enabled`, {
       annotations: { [KATA_ANNOTATION]: '' }
     }),
-    ` (pod annotation ${KATA_ANNOTATION}; Orchard does not set it, so something else in the cluster injects it)`
+    ` (pod annotation ${KATA_ANNOTATION}; Espalier does not set it, so something else in the cluster injects it)`
   );
 });
 

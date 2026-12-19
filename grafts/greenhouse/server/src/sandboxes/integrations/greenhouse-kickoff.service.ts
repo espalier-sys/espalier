@@ -56,7 +56,7 @@ export type KickoffResult =
   | { kind: 'failed'; reason: string };
 
 export const UNTRUSTED_AUTHOR_REASON =
-  'this issue was written by someone who is not the host or a guest of that machine, so only its host can start a session from it. Ask the host, or have the author link their Orchard account and get invited as a guest';
+  'this issue was written by someone who is not the host or a guest of that machine, so only its host can start a session from it. Ask the host, or have the author link their Espalier account and get invited as a guest';
 
 export async function issueAuthorRefusal(
   access: Pick<SandboxAccessService, 'resolve'>,
@@ -115,7 +115,7 @@ export function chooseMachine(input: {
         kind: 'stopped',
         sandboxId: recent.sandbox.id,
         repo: recent.repo,
-        message: `the machine that has ${recent.repo} is ${recent.sandbox.status}. Start it in Orchard and try again`
+        message: `the machine that has ${recent.repo} is ${recent.sandbox.status}. Start it in Espalier and try again`
       };
     }
   }
@@ -128,7 +128,7 @@ export function chooseMachine(input: {
   return {
     kind: 'none',
     message:
-      'I could not tell which repo to use. Mention one (owner/name or the name of a repo cloned on your machine), or start a session in Orchard first'
+      'I could not tell which repo to use. Mention one (owner/name or the name of a repo cloned on your machine), or start a session in Espalier first'
   };
 }
 

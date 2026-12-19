@@ -115,10 +115,10 @@ test('vercel names and chains are recognised', async () => {
 
 test('facts: direct, SaaS through our fallback, and Vercel by CNAME', async () => {
   const direct = await detectFacts('direct.example.com', await ctx());
-  assert.deepEqual([direct.path, direct.origin, direct.definitive], ['direct', 'orchard', true]);
+  assert.deepEqual([direct.path, direct.origin, direct.definitive], ['direct', 'espalier', true]);
 
   const saas = await detectFacts('saas.example.com', await ctx());
-  assert.deepEqual([saas.path, saas.origin, saas.seenCloudflare], ['cloudflare', 'orchard', true]);
+  assert.deepEqual([saas.path, saas.origin, saas.seenCloudflare], ['cloudflare', 'espalier', true]);
 
   const vercel = await detectFacts('vercel.example.com', await ctx());
   assert.deepEqual([vercel.path, vercel.origin, vercel.seenVercel], ['vercel', 'vercel', true]);
@@ -138,7 +138,7 @@ test('facts: an A record to Vercel is only caught by the probe header', async ()
 });
 
 test('facts: a proxied zone record is resolved through the Cloudflare record', async () => {
-  const toOrchard = await detectFacts(
+  const toEspalier = await detectFacts(
     'proxied.hackclub.test',
     await ctx({
       kind: 'zone',
@@ -146,8 +146,8 @@ test('facts: a proxied zone record is resolved through the Cloudflare record', a
     })
   );
   assert.deepEqual(
-    [toOrchard.path, toOrchard.origin, toOrchard.definitive],
-    ['cloudflare', 'orchard', true]
+    [toEspalier.path, toEspalier.origin, toEspalier.definitive],
+    ['cloudflare', 'espalier', true]
   );
 
   const toVercel = await detectFacts(
@@ -392,7 +392,7 @@ test('cloudflare helpers: wildcard candidates stay inside the zone, rule express
     '*.hackclub.com'
   ]);
   assert.deepEqual(wildcardCandidates('app.hackclub.com', 'hackclub.com'), ['*.hackclub.com']);
-  assert.equal(originRuleExpression(), '(http.host in $orchard_edge and ssl)');
+  assert.equal(originRuleExpression(), '(http.host in $espalier_edge and ssl)');
 });
 
 test('vercel.json routes each public domain with the env token and its own host', () => {
@@ -412,14 +412,14 @@ test('vercel.json routes each public domain with the env token and its own host'
     {
       type: 'request.headers',
       op: 'set',
-      target: { key: 'x-orchard-origin' },
-      args: '$ORCHARD_ORIGIN_TOKEN',
-      env: ['ORCHARD_ORIGIN_TOKEN']
+      target: { key: 'x-espalier-origin' },
+      args: '$ESPALIER_ORIGIN_TOKEN',
+      env: ['ESPALIER_ORIGIN_TOKEN']
     },
     {
       type: 'request.headers',
       op: 'set',
-      target: { key: 'x-orchard-host' },
+      target: { key: 'x-espalier-host' },
       args: 'www.example.com'
     }
   ]);
@@ -469,7 +469,7 @@ test('vercel records: CNAME for subdomains, A for apex, TXT for verification', (
 test('vercel project names and deploy hashes are deterministic', () => {
   assert.equal(
     vercelProjectName('0f8fad5b-d9cb-469f-a165-70867728950e'),
-    'orchard-edge-0f8fad5b-d9cb-469f-a165-70867728950e'
+    'espalier-edge-0f8fad5b-d9cb-469f-a165-70867728950e'
   );
   assert.equal(
     deployedHash('A.example.com.', 'x', ['b.com', 'A.com']),
@@ -558,12 +558,12 @@ test('tenants never see raw Vercel errors', () => {
     'This domain is already on another Vercel project.'
   );
   const generic = tenantMessage(
-    new VercelApiError(500, 'team hackclub quota exceeded for project orchard-edge-123')
+    new VercelApiError(500, 'team hackclub quota exceeded for project espalier-edge-123')
   );
-  assert.ok(!generic.includes('hackclub') && !generic.includes('orchard-edge'));
+  assert.ok(!generic.includes('hackclub') && !generic.includes('espalier-edge'));
 });
 
-test('malicious tenant: a faked orchard-edge answer never beats the Cloudflare record', async () => {
+test('malicious tenant: a faked espalier-edge answer never beats the Cloudflare record', async () => {
   const faked = probeStub({
     'proxied.hackclub.test': { reached: true, status: 200, cloudflare: true, via: 'direct' }
   });
@@ -590,7 +590,7 @@ test('malicious tenant: a faked orchard-edge answer never beats the Cloudflare r
   assert.deepEqual([unreadable.origin, unreadable.definitive], ['unknown', false]);
 
   const outside = await detectFacts('saas.example.com', await ctx({ probe: faked }));
-  assert.equal(outside.origin, 'orchard');
+  assert.equal(outside.origin, 'espalier');
 });
 
 test('a domain joins the edge list only after its origin pull certificate settles', () => {

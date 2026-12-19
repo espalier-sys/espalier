@@ -1,0 +1,88 @@
+{{- if .Values.admissionPolicies.enabled }}
+{{- $ap := .Values.admissionPolicies }}
+{{- $ns := .Values.namespace }}
+{{- $serverIp := "" }}
+{{- with (lookup "v1" "Service" $ns "server") }}
+{{- $serverIp = (.spec.clusterIP | default "") }}
+{{- end }}
+{{- $issuers := list }}
+{{- if .Values.tenant.certClusterIssuer }}{{- $issuers = append $issuers .Values.tenant.certClusterIssuer }}{{- end }}
+{{- range $ap.extraIssuers }}{{- $issuers = append $issuers . }}{{- end }}
+{{- $runtimeClass := "" }}
+{{- $deviceRuntimes := list }}
+{{- range .Values.devices.classes }}{{- if .runtimeClassName }}{{- $deviceRuntimes = append $deviceRuntimes (printf "%s=%s" .resource .runtimeClassName) }}{{- end }}{{- end }}
+{{- if and .Values.tenantSandbox.enabled .Values.tenantSandbox.runtimeClassName }}{{- $runtimeClass = .Values.tenantSandbox.runtimeClassName }}{{- end }}
+# Tenant-namespace admission guard. Policy bodies live in policies/espalier-tenant-policies.yaml (also what the
+# CEL test harness evaluates); this template adds the parameter ConfigMap and the bindings.
+# Every policy has failurePolicy Ignore and every binding allows a missing parameter, so a fault in the guard
+# can never block the cluster. See policies/README.md.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: espalier-tenant-policy
+  namespace: {{ $ns }}
+  labels:
+    {{- include "espalier.labels" (dict "root" $ "name" "admission-policies") | nindent 4 }}
+data:
+  serverUser: {{ $ap.serverUser | default (printf "system:serviceaccount:%s:espalier-server" $ns) | quote }}
+  ingressClass: {{ $ap.ingressClass | default .Values.tenant.ingressClass | default "" | quote }}
+  allowedIssuers: {{ join "," $issuers | quote }}
+  storageClasses: {{ join "," $ap.storageClasses | quote }}
+  allowNodePort: {{ ternary "false" "true" (eq (toString .Values.tenant.nodePortExposure) "false") | quote }}
+  allowLoadBalancer: "true"
+  runtimeClass: {{ $runtimeClass | quote }}
+  databaseRuntimeClass: {{ .Values.databases.runtimeClassName | default "" | quote }}
+  deviceRuntimeClasses: {{ join "," $deviceRuntimes | quote }}
+  protectionProxyIPs: {{ $ap.protectionProxyIPs | default $serverIp | quote }}
+  tenantSecretsRole: "espalier-tenant-secrets"
+  pgImagePrefixes: {{ join "," $ap.pgImagePrefixes | quote }}
+  pgPreloadLibraries: {{ join "," $ap.pgPreloadLibraries | quote }}
+---
+{{ .Files.Get "policies/espalier-tenant-policies.yaml" }}
+{{- $selectors := list (dict "suffix" "" "key" "espalier.my/managed") (dict "suffix" "-legacy" "key" "espalier.dev/managed") }}
+{{- $bindings := list
+  (dict "name" "espalier-tenant-pods" "param" false "actions" $ap.validationActions)
+  (dict "name" "espalier-tenant-pods-hardening" "param" true "actions" $ap.hardeningActions)
+  (dict "name" "espalier-tenant-services" "param" true "actions" $ap.validationActions)
+  (dict "name" "espalier-tenant-endpointslices" "param" true "actions" $ap.validationActions)
+  (dict "name" "espalier-tenant-ingresses" "param" true "actions" $ap.validationActions)
+  (dict "name" "espalier-tenant-pvcs" "param" true "actions" $ap.validationActions)
+  (dict "name" "espalier-tenant-networkpolicies" "param" false "actions" $ap.validationActions)
+  (dict "name" "espalier-tenant-rolebindings" "param" true "actions" $ap.validationActions)
+  (dict "name" "espalier-tenant-cnpg-clusters" "param" true "actions" $ap.validationActions)
+}}
+{{- range $b := $bindings }}
+{{- range $sel := $selectors }}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ $b.name }}{{ $sel.suffix }}
+  labels:
+    {{- include "espalier.labels" (dict "root" $ "name" "admission-policies") | nindent 4 }}
+spec:
+  policyName: {{ $b.name }}
+  {{- if $b.param }}
+  paramRef:
+    name: espalier-tenant-policy
+    namespace: {{ $ns }}
+    parameterNotFoundAction: Allow
+  {{- end }}
+  validationActions: {{ toJson $b.actions }}
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - { key: {{ $sel.key }}, operator: Exists }
+{{- end }}
+{{- end }}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: espalier-managed-namespaces
+  labels:
+    {{- include "espalier.labels" (dict "root" $ "name" "admission-policies") | nindent 4 }}
+spec:
+  policyName: espalier-managed-namespaces
+  validationActions: {{ toJson $ap.validationActions }}
+{{- end }}

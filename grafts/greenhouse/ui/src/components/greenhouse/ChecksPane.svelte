@@ -7,8 +7,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { ExternalLink, GitPullRequest, RefreshCw, Rocket, Trash2, Wand2 } from 'lucide-svelte';
-	import Skeleton from '@orchardlabs/graft-ui/components/ui/Skeleton.svelte';
-	import StatusDot from '@orchardlabs/graft-ui/components/ui/StatusDot.svelte';
+	import Skeleton from '@espalierlabs/graft-ui/components/ui/Skeleton.svelte';
+	import StatusDot from '@espalierlabs/graft-ui/components/ui/StatusDot.svelte';
 	import { previewStatus, statusMeta, type StatusMeta } from '../../lib/status';
 	import { getGreenhouseApp } from './app.svelte';
 	import * as api from './api';
@@ -160,7 +160,7 @@
 			<button type="button" class="gh-btn gh-btn--ghost" onclick={() => (app.sheet = 'preview')}>
 				<Rocket size={14} strokeWidth={1.75} /> Deploy preview…
 			</button>
-			<span class="fix-note">Runs this branch as its own Orchard environment.</span>
+			<span class="fix-note">Runs this branch as its own Espalier environment.</span>
 		</div>
 	{/if}
 

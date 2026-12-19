@@ -1,10 +1,10 @@
 import * as k8s from '@kubernetes/client-node';
 
-export const ANNOTATION_APPLIED_SCHEDULE = 'orchard/applied-schedule';
+export const ANNOTATION_APPLIED_SCHEDULE = 'espalier/applied-schedule';
 
 export const RECREATE_MISSING_AFTER_MS = 10 * 60 * 1000;
 
-const ORCHARD_KEY_PREFIX = 'orchard/';
+const ESPALIER_KEY_PREFIX = 'espalier/';
 
 export type MissingCronJobAction = 'skip' | 'unlink' | 'wait' | 'create';
 
@@ -110,7 +110,7 @@ function carryOver(spec: k8s.V1CronJobSpec, field: ScheduleField, live: Schedule
 
 function foreignKeys(map: Record<string, string> | undefined): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(map ?? {}).filter(([key]) => !key.startsWith(ORCHARD_KEY_PREFIX))
+    Object.entries(map ?? {}).filter(([key]) => !key.startsWith(ESPALIER_KEY_PREFIX))
   );
 }
 

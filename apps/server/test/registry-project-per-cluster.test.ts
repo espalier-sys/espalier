@@ -32,7 +32,7 @@ const NAMESPACES: Record<string, string> = {
   'ams-shop': 'ams'
 };
 
-function registry(projects: Record<string, string | undefined> = { fra: 'orchard-fra' }) {
+function registry(projects: Record<string, string | undefined> = { fra: 'espalier-fra' }) {
   const ids = ['home', 'fra', 'ams'];
   return {
     ids: () => ids,
@@ -55,17 +55,17 @@ function deployments(namespaces: Record<string, string>) {
 }
 
 test('home keeps the project it always had when no member exists', () => {
-  assert.equal(homeRegistryProject({}), 'orchard');
+  assert.equal(homeRegistryProject({}), 'espalier');
   assert.equal(homeRegistryProject({ REGISTRY_PROJECT: 'tenants' }), 'tenants');
-  assert.equal(registryProjectOf(undefined, 'home'), 'orchard');
-  assert.equal(registryProjectOf(registry(), 'home'), 'orchard');
-  assert.equal(registryProjectOf(registry(), 'fra'), 'orchard-fra');
+  assert.equal(registryProjectOf(undefined, 'home'), 'espalier');
+  assert.equal(registryProjectOf(registry(), 'home'), 'espalier');
+  assert.equal(registryProjectOf(registry(), 'fra'), 'espalier-fra');
   assert.equal(registryProjectOf(registry(), 'ams'), null);
   assert.deepEqual(
     [...registryProjects(registry())],
     [
-      ['orchard', 'home'],
-      ['orchard-fra', 'fra']
+      ['espalier', 'home'],
+      ['espalier-fra', 'fra']
     ]
   );
 });
@@ -74,11 +74,11 @@ test("a deployment's image lives in the project of the cluster that owns its nam
   const docker = new DockerService({} as any, {} as any, undefined, undefined, registry());
   assert.equal(
     await docker.imagePathFor('acme-web', 'acme-web-api', 'v1'),
-    'pull.example/orchard/acme-web-api:v1'
+    'pull.example/espalier/acme-web-api:v1'
   );
   assert.equal(
     await docker.imagePathFor('eu-shop', 'eu-shop-api', 'v1'),
-    'pull.example/orchard-fra/eu-shop-api:v1'
+    'pull.example/espalier-fra/eu-shop-api:v1'
   );
 
   const prisma: any = {
@@ -106,11 +106,11 @@ test("a deployment's image lives in the project of the cluster that owns its nam
       deploymentId
     });
   const home = await request('d1', 'acme-web-api');
-  assert.equal(home.request.repository, 'orchard/acme-web-api');
-  assert.equal(home.pullRef, 'pull.example/orchard/acme-web-api:v1');
+  assert.equal(home.request.repository, 'espalier/acme-web-api');
+  assert.equal(home.pullRef, 'pull.example/espalier/acme-web-api:v1');
   const member = await request('d2', 'eu-shop-api');
-  assert.equal(member.request.repository, 'orchard-fra/eu-shop-api');
-  assert.equal(member.pullRef, 'pull.example/orchard-fra/eu-shop-api:v1');
+  assert.equal(member.request.repository, 'espalier-fra/eu-shop-api');
+  assert.equal(member.pullRef, 'pull.example/espalier-fra/eu-shop-api:v1');
 });
 
 test('a build for a member without a registry project fails and never falls back to home', async () => {
@@ -165,18 +165,23 @@ test('image ownership only accepts the internal registry project of the cluster'
   const fra = { id: 'p1', namespace: 'eu-shop' };
   await assertImageOwnedByProject(
     prisma,
-    'pull.example/orchard-fra/eu-shop-api:v1',
+    'pull.example/espalier-fra/eu-shop-api:v1',
     fra,
-    'orchard-fra'
+    'espalier-fra'
   );
   await assertImageOwnedByProject(prisma, 'docker.io/library/redis:7', fra, null);
   await assert.rejects(
     () =>
-      assertImageOwnedByProject(prisma, 'pull.example/orchard/eu-shop-api:v1', fra, 'orchard-fra'),
+      assertImageOwnedByProject(
+        prisma,
+        'pull.example/espalier/eu-shop-api:v1',
+        fra,
+        'espalier-fra'
+      ),
     /another project/
   );
   await assert.rejects(
-    () => assertImageOwnedByProject(prisma, 'pull.example/orchard-fra/eu-shop-api:v1', fra, null),
+    () => assertImageOwnedByProject(prisma, 'pull.example/espalier-fra/eu-shop-api:v1', fra, null),
     /another project/
   );
 });
@@ -185,22 +190,27 @@ test('the tenant image policy on each cluster allows only that cluster project',
   const hosts = ['pull.example'];
   const meta = { prefix: 'eu-shop', foreign: null, own: null };
   assert.equal(
-    imageAllowedInNamespace('pull.example/orchard-fra/eu-shop-api:v1', meta, hosts, 'orchard-fra'),
+    imageAllowedInNamespace(
+      'pull.example/espalier-fra/eu-shop-api:v1',
+      meta,
+      hosts,
+      'espalier-fra'
+    ),
     true
   );
   assert.equal(
-    imageAllowedInNamespace('pull.example/orchard/eu-shop-api:v1', meta, hosts, 'orchard-fra'),
+    imageAllowedInNamespace('pull.example/espalier/eu-shop-api:v1', meta, hosts, 'espalier-fra'),
     false
   );
   assert.equal(
-    imageAllowedInNamespace('pull.example/orchard-fra/eu-shop-api:v1', meta, hosts, null),
+    imageAllowedInNamespace('pull.example/espalier-fra/eu-shop-api:v1', meta, hosts, null),
     false
   );
   assert.equal(imageAllowedInNamespace('ghcr.io/acme/app:v1', meta, hosts, null), true);
 
   const expression = (policy: any) => policy.spec.validations[0].expression as string;
-  assert.match(expression(registryImagePolicy(hosts, 'orchard-fra')), /== 'orchard-fra'/);
-  assert.doesNotMatch(expression(registryImagePolicy(hosts, 'orchard-fra')), /== 'orchard'[^-]/);
+  assert.match(expression(registryImagePolicy(hosts, 'espalier-fra')), /== 'espalier-fra'/);
+  assert.doesNotMatch(expression(registryImagePolicy(hosts, 'espalier-fra')), /== 'espalier'[^-]/);
   assert.doesNotMatch(expression(registryImagePolicy(hosts, null)), /split\('\/'\)\[1\] ==/);
   assert.match(expression(registryImagePolicy(hosts, null)), /&& !variables\.hosts/);
 
@@ -226,9 +236,9 @@ test('the tenant image policy on each cluster allows only that cluster project',
       environment: { findMany: async () => [] }
     };
     await new RegistryImagePolicyService(prisma, reg, { canCoordinate: true } as any).reconcile();
-    assert.match(expression(applied.get('home')), /== 'orchard'/);
-    assert.doesNotMatch(expression(applied.get('home')), /orchard-fra/);
-    assert.match(expression(applied.get('fra')), /== 'orchard-fra'/);
+    assert.match(expression(applied.get('home')), /== 'espalier'/);
+    assert.doesNotMatch(expression(applied.get('home')), /espalier-fra/);
+    assert.match(expression(applied.get('fra')), /== 'espalier-fra'/);
     assert.doesNotMatch(expression(applied.get('ams')), /split\('\/'\)\[1\] ==/);
   } finally {
     if (previous === undefined) delete process.env.REGISTRY_IMAGE_POLICY;
@@ -237,35 +247,35 @@ test('the tenant image policy on each cluster allows only that cluster project',
 });
 
 test('registry prune only owns repositories in the project of the cluster that references them', async () => {
-  const owned = new Set(['orchard', 'orchard-fra']);
+  const owned = new Set(['espalier', 'espalier-fra']);
   assert.equal(
-    platformImage('pull.example/orchard-fra/eu-shop-api:v1', process.env, owned)?.repository,
-    'orchard-fra/eu-shop-api'
+    platformImage('pull.example/espalier-fra/eu-shop-api:v1', process.env, owned)?.repository,
+    'espalier-fra/eu-shop-api'
   );
   assert.equal(platformImage('pull.example/stranger/eu-shop-api:v1', process.env, owned), null);
-  assert.equal(platformImage('pull.example/orchard-fra/eu-shop-api:v1'), null);
+  assert.equal(platformImage('pull.example/espalier-fra/eu-shop-api:v1'), null);
 
   const prisma: any = {
     imageHistory: {
       findMany: async () => [
         {
-          image: 'pull.example/orchard/acme-web-api:v20261101T00000',
+          image: 'pull.example/espalier/acme-web-api:v20261101T00000',
           deployment: { namespace: 'acme-web' }
         },
         {
-          image: 'pull.example/orchard-fra/eu-shop-api:v20261101T00000',
+          image: 'pull.example/espalier-fra/eu-shop-api:v20261101T00000',
           deployment: { namespace: 'eu-shop' }
         },
         {
-          image: 'pull.example/orchard-fra/eu-other-api:v20261101T00000',
+          image: 'pull.example/espalier-fra/eu-other-api:v20261101T00000',
           deployment: { namespace: 'acme-web' }
         },
         {
-          image: 'pull.example/orchard/acme-web-api:v20261102T00000',
+          image: 'pull.example/espalier/acme-web-api:v20261102T00000',
           deployment: { namespace: 'eu-shop' }
         },
         {
-          image: 'pull.example/orchard-ams/ams-shop-api:v20261101T00000',
+          image: 'pull.example/espalier-ams/ams-shop-api:v20261101T00000',
           deployment: { namespace: 'ams-shop' }
         },
         { image: 'pull.example/stranger/acme-web-api:v1', deployment: { namespace: 'acme-web' } }
@@ -273,13 +283,13 @@ test('registry prune only owns repositories in the project of the cluster that r
     },
     deployment: {
       findMany: async () => [
-        { image: 'pull.example/orchard-fra/eu-shop-api:v20261103T00000', namespace: 'eu-shop' }
+        { image: 'pull.example/espalier-fra/eu-shop-api:v20261103T00000', namespace: 'eu-shop' }
       ]
     },
     release: { findMany: async () => [] },
     k8sWorkload: {
       findMany: async () => [
-        { observedImage: 'pull.example/orchard-fra/eu-other-api:v20261101T00000' }
+        { observedImage: 'pull.example/espalier-fra/eu-other-api:v20261101T00000' }
       ]
     },
     jobStep: { findMany: async () => [] }
@@ -291,38 +301,38 @@ test('registry prune only owns repositories in the project of the cluster that r
     registry()
   );
   const { owned: repositories, keep } = await prune.references();
-  assert.deepEqual(repositories, ['orchard-fra/eu-shop-api', 'orchard/acme-web-api']);
-  assert.ok(keep.get('orchard-fra/eu-other-api')?.tags.has('v20261101T00000'));
-  assert.ok(keep.get('orchard/acme-web-api')?.tags.has('v20261102T00000'));
+  assert.deepEqual(repositories, ['espalier-fra/eu-shop-api', 'espalier/acme-web-api']);
+  assert.ok(keep.get('espalier-fra/eu-other-api')?.tags.has('v20261101T00000'));
+  assert.ok(keep.get('espalier/acme-web-api')?.tags.has('v20261102T00000'));
   assert.equal(keep.has('stranger/acme-web-api'), false);
-  assert.equal(keep.has('orchard-ams/ams-shop-api'), false);
+  assert.equal(keep.has('espalier-ams/ams-shop-api'), false);
 });
 
 test('Harbor scans address the project of the image cluster', () => {
-  const config = { registries: ['pull.example'], project: 'orchard-fra' };
+  const config = { registries: ['pull.example'], project: 'espalier-fra' };
   assert.equal(
-    harborImageRef('pull.example/orchard-fra/eu-shop-api:v1', config)?.project,
-    'orchard-fra'
+    harborImageRef('pull.example/espalier-fra/eu-shop-api:v1', config)?.project,
+    'espalier-fra'
   );
-  assert.equal(harborImageRef('pull.example/orchard/eu-shop-api:v1', config), null);
+  assert.equal(harborImageRef('pull.example/espalier/eu-shop-api:v1', config), null);
 });
 
 test('a member project must differ from home and from every other member', () => {
   const others = [
     { id: 'home', name: 'Home', settings: {} },
-    { id: 'fra', name: 'Frankfurt', settings: { registryProject: 'orchard-fra' } },
+    { id: 'fra', name: 'Frankfurt', settings: { registryProject: 'espalier-fra' } },
     { id: 'ams', name: 'Amsterdam', settings: {} }
   ];
   assert.match(
-    registryProjectClash('ams', 'orchard', others, {})!,
+    registryProjectClash('ams', 'espalier', others, {})!,
     /home cluster's registry project/
   );
   assert.match(
     registryProjectClash('ams', 'tenants', others, { REGISTRY_PROJECT: 'Tenants' })!,
     /home cluster's registry project/
   );
-  assert.match(registryProjectClash('ams', 'orchard-fra', others, {})!, /Frankfurt already uses/);
-  assert.equal(registryProjectClash('fra', 'orchard-fra', others, {}), null);
-  assert.equal(registryProjectClash('ams', 'orchard-ams', others, {}), null);
-  assert.match(registryProjectClash('home', 'orchard-fra', others, {})!, /Frankfurt already uses/);
+  assert.match(registryProjectClash('ams', 'espalier-fra', others, {})!, /Frankfurt already uses/);
+  assert.equal(registryProjectClash('fra', 'espalier-fra', others, {}), null);
+  assert.equal(registryProjectClash('ams', 'espalier-ams', others, {}), null);
+  assert.match(registryProjectClash('home', 'espalier-fra', others, {})!, /Frankfurt already uses/);
 });

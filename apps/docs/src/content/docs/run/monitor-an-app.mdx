@@ -1,6 +1,6 @@
 ---
 title: Monitor an app
-description: Read metrics, logs, requests, errors, and cluster events for an Orchard app on the Observe tab.
+description: Read metrics, logs, requests, errors, and cluster events for an Espalier app on the Observe tab.
 sidebar:
   order: 6
 ---
@@ -38,7 +38,7 @@ To share the current time range and view, select the copy icon next to the time 
 
 ## Review findings
 
-A finding is a warning at the top of the **Metrics** view. Orchard creates a finding when one of these signals changes:
+A finding is a warning at the top of the **Metrics** view. Espalier creates a finding when one of these signals changes:
 
 - Error rate
 - Response time
@@ -74,7 +74,7 @@ To follow live logs or read why a container crashed, refer to [Read logs and ope
 
 To show only the requests from one client, select the client address in the **Client** column.
 
-Orchard does not store query strings. It replaces IDs in paths with `:id`.
+Espalier does not store query strings. It replaces IDs in paths with `:id`.
 
 ## Triage errors
 
@@ -92,7 +92,7 @@ Each error has these actions:
 
 ## Read deploy results
 
-After a release settles, Orchard compares the 15 minutes before the release with the 15 minutes after it. Orchard compares response time, error rate, restarts, and memory.
+After a release settles, Espalier compares the 15 minutes before the release with the 15 minutes after it. Espalier compares response time, error rate, restarts, and memory.
 
 Response time and error rate need at least 200 requests in each window. The result appears on the [release](/deploy/rollbacks/) in the **Activity** tab.
 
@@ -110,18 +110,18 @@ To receive a notification when a result is worse, [subscribe a channel](/run/not
 
 ## Use the CLI
 
-| Command                                       | Description                             |
-| --------------------------------------------- | --------------------------------------- |
-| `orchard observe overview <deploymentId>`     | Print a summary for the app.            |
-| `orchard observe logs <deploymentId>`         | Read past logs.                         |
-| `orchard observe http <deploymentId>`         | Read HTTP metrics.                      |
-| `orchard observe errors <deploymentId>`       | Read grouped errors.                    |
-| `orchard observe activity <deploymentId>`     | Read the activity feed.                 |
-| `orchard observe capabilities <deploymentId>` | List the signals available for the app. |
-| `orchard top <id>`                            | Show live pods, resources, and traffic. |
+| Command                                        | Description                             |
+| ---------------------------------------------- | --------------------------------------- |
+| `espalier observe overview <deploymentId>`     | Print a summary for the app.            |
+| `espalier observe logs <deploymentId>`         | Read past logs.                         |
+| `espalier observe http <deploymentId>`         | Read HTTP metrics.                      |
+| `espalier observe errors <deploymentId>`       | Read grouped errors.                    |
+| `espalier observe activity <deploymentId>`     | Read the activity feed.                 |
+| `espalier observe capabilities <deploymentId>` | List the signals available for the app. |
+| `espalier top <id>`                            | Show live pods, resources, and traffic. |
 
 ## Related resources
 
 - [Create alert rules](/run/alerts/) - Get notified when a metric crosses a threshold for a set period.
 - [Configure logs and request data](/operate/logs/) - Turn on the log store and access logs that the **Logs**, **Requests**, and **Errors** views read.
-- [`orchard observe` reference](/reference/cli/#observe) - Every `orchard observe` command and flag.
+- [`espalier observe` reference](/reference/cli/#observe) - Every `espalier observe` command and flag.

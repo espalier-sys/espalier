@@ -24,7 +24,7 @@ parameters:
   - name: serverName
     displayName: 'Server name'
     type: string
-    default: 'Orchard Palworld'
+    default: 'Espalier Palworld'
     required: true
   - name: serverDescription
     displayName: 'Server description'

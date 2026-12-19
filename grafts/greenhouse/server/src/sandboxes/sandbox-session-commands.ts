@@ -7,10 +7,10 @@ import {
 
 export const HOME_ROOT = '/persist/home';
 export const WORKTREES_ROOT = `${HOME_ROOT}/.worktrees`;
-export const SESSION_STATE_ROOT = `${HOME_ROOT}/.orchard/sessions`;
-export const SESSION_BRANCH_PREFIX = 'orchard';
+export const SESSION_STATE_ROOT = `${HOME_ROOT}/.espalier/sessions`;
+export const SESSION_BRANCH_PREFIX = 'espalier';
 export const MAX_BRANCH_PREFIX = 40;
-export const GREENHOUSE_CONFIG_PATH = '.orchard/greenhouse.json';
+export const GREENHOUSE_CONFIG_PATH = '.espalier/greenhouse.json';
 export const MAX_GREENHOUSE_CONFIG_BYTES = 65536;
 export const MAX_SCRIPT_LENGTH = 65536;
 export const MAX_CONFIG_PORTS = MAX_DECLARED_PREVIEW_PORTS;
@@ -128,14 +128,14 @@ export function sessionShortId(sessionId: string): string {
 }
 
 export function tmuxSessionName(sessionId: string, index: string): string {
-  return `orchard-${sessionShortId(sessionId)}-${index}`;
+  return `espalier-${sessionShortId(sessionId)}-${index}`;
 }
 
 export function sessionStateDir(sessionId: string): string {
   return `${SESSION_STATE_ROOT}/${sessionId.toLowerCase()}`;
 }
 
-export const POOL_STATE_ROOT = `${HOME_ROOT}/.orchard/pool`;
+export const POOL_STATE_ROOT = `${HOME_ROOT}/.espalier/pool`;
 
 export function buildPoolSetupAdopt(sessionId: string, spareName: string | null): string {
   const dir = sessionStateDir(sessionId);
@@ -274,7 +274,7 @@ export function buildRepoRemoveScript(repo: string): string {
 }
 
 export function killSessionTmuxScript(sessionId: string): string {
-  const prefix = `orchard-${sessionShortId(sessionId)}-`;
+  const prefix = `espalier-${sessionShortId(sessionId)}-`;
   return `command -v tmux >/dev/null 2>&1 && tmux ls -F '#{session_name}' 2>/dev/null | grep -F -- ${shellQuote(prefix)} | while read -r s; do case "$s" in ${shellQuote(prefix)}*) tmux kill-session -t "=$s" 2>/dev/null ;; esac; done; true`;
 }
 
@@ -688,7 +688,7 @@ export function buildPortsScript(): string {
 }
 
 const INFRA_NAME_RE =
-  /^(?:opencode|sshd|tmux|orchard|gopls|rust-analyzer|clangd|zls|jdtls|sourcekit-lsp|omnisharp|solargraph|intelephense|svelteserver|tsserver(?:\.js)?|pyright[\w.-]*|[\w.-]*lang(?:uage)?[-_]?servers?[\w.-]*|[\w.-]+-lsp|[\w.-]+-ls)$/;
+  /^(?:opencode|sshd|tmux|espalier|gopls|rust-analyzer|clangd|zls|jdtls|sourcekit-lsp|omnisharp|solargraph|intelephense|svelteserver|tsserver(?:\.js)?|pyright[\w.-]*|[\w.-]*lang(?:uage)?[-_]?servers?[\w.-]*|[\w.-]+-lsp|[\w.-]+-ls)$/;
 const INFRA_PATH_RE =
   /\/(?:\.cache\/opencode|\.local\/share\/opencode|\.opencode|node_modules\/opencode-ai|node_modules\/\.bin\/opencode)(?:\/|$)/;
 const INTERPRETERS = new Set([
@@ -842,7 +842,7 @@ export function scriptFiles(launch: ScriptLaunch): {
     '#!/bin/bash',
     `tmux wait-for ${shellQuote(channel)} 2>/dev/null`,
     `cd ${shellQuote(launch.worktreePath)} || exit 1`,
-    `export ORCHARD_SESSION_ID=${shellQuote(launch.sessionId)} ORCHARD_WORKSPACE_PATH=${shellQuote(launch.worktreePath)} ORCHARD_ROOT_PATH=${shellQuote(launch.repoPath)}`,
+    `export ESPALIER_SESSION_ID=${shellQuote(launch.sessionId)} ESPALIER_WORKSPACE_PATH=${shellQuote(launch.worktreePath)} ESPALIER_ROOT_PATH=${shellQuote(launch.repoPath)}`,
     `printf 'running\\n' > ${shellQuote(status)}`,
     `printf '\\033[2m$ %s from ${GREENHOUSE_CONFIG_PATH}\\033[0m\\n' ${shellQuote(launch.label ?? `${launch.name} script`)}`,
     `bash -l ${shellQuote(userPath)}`,
@@ -923,7 +923,7 @@ export function parseScriptsProbe(stdout: string, nonce: string): ScriptsProbe {
   const live = new Set<string>();
   let runPaneDead: string | null = null;
   for (const [session, dead] of panes) {
-    const match = /^orchard-[0-9a-f]{8}-(run(?:-[a-z0-9][a-z0-9-]{0,23})?)$/.exec(session);
+    const match = /^espalier-[0-9a-f]{8}-(run(?:-[a-z0-9][a-z0-9-]{0,23})?)$/.exec(session);
     if (!match) continue;
     if (match[1] === 'run' && runPaneDead === null) runPaneDead = dead;
     if (dead === '0') live.add(match[1]);
@@ -965,7 +965,7 @@ export function isScriptedTerminal(target: { sessionId: string | null; index: st
 export function terminalTmuxName(target: SessionTerminalTarget, engineSessionId: string): string {
   const base = target.sessionId
     ? tmuxSessionName(target.sessionId, target.index)
-    : `orchard-${engineSessionId.toLowerCase()}`;
+    : `espalier-${engineSessionId.toLowerCase()}`;
   if (isScriptedTerminal(target) || !target.terminalUserId) return base;
   if (!isUuid(target.terminalUserId)) throw new Error('invalid terminal owner');
   return `${base}-u${target.terminalUserId.replace(/-/g, '').toLowerCase()}`;

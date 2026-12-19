@@ -34,8 +34,8 @@ const clear = { OBJECT_STORAGE_NAMESPACE: undefined, OBJECT_STORAGE_PORT: undefi
 test('in-cluster object storage is found from the endpoint host', () => {
   withEnv(clear, () => {
     assert.deepEqual(
-      objectStorageEgress('http://object-storage.orchard-object-storage.svc.cluster.local:9000'),
-      { namespace: 'orchard-object-storage', port: 9000 }
+      objectStorageEgress('http://object-storage.espalier-object-storage.svc.cluster.local:9000'),
+      { namespace: 'espalier-object-storage', port: 9000 }
     );
     assert.deepEqual(objectStorageEgress('http://minio.storage.svc'), {
       namespace: 'storage',
@@ -74,8 +74,8 @@ test('database pods admit the metrics namespace on the exporter port only', () =
 
 test('database pods may reach in-cluster backup storage', () => {
   const policy = databasePlatformPolicy('acme-web', {
-    metricsNamespace: 'orchard-metrics',
-    storage: { namespace: 'orchard-object-storage', port: 9000 }
+    metricsNamespace: 'espalier-metrics',
+    storage: { namespace: 'espalier-object-storage', port: 9000 }
   });
   assert.deepEqual(policy.spec?.policyTypes, ['Ingress', 'Egress']);
   assert.deepEqual(policy.spec?.egress, [
@@ -83,7 +83,7 @@ test('database pods may reach in-cluster backup storage', () => {
       to: [
         {
           namespaceSelector: {
-            matchLabels: { 'kubernetes.io/metadata.name': 'orchard-object-storage' }
+            matchLabels: { 'kubernetes.io/metadata.name': 'espalier-object-storage' }
           }
         }
       ],
@@ -106,7 +106,7 @@ test('with Cilium the policy carries no operator or API server rules', () => {
 
 test('without Cilium the policy admits the operator and reaches the API server', () => {
   const policy = databasePlatformPolicy('acme-web', {
-    metricsNamespace: 'orchard-metrics',
+    metricsNamespace: 'espalier-metrics',
     storage: null,
     apiserver: { ips: ['10.43.0.1', '192.168.1.5', 'fd00::1'], ports: [443, 6443] },
     operatorNamespace: 'cnpg-system'
@@ -161,7 +161,7 @@ test('the tenant policy follows the configured r2-proxy namespace', () => {
   withEnv({ PLATFORM_R2_PROXY_NAMESPACE: undefined }, () => {
     assert.deepEqual(
       tenantDenyPolicy('ns', { ingressNamespaces: ['network'] }).spec?.egress?.at(-1),
-      peer('orchard-r2-proxy')
+      peer('espalier-r2-proxy')
     );
   });
   withEnv({ PLATFORM_R2_PROXY_NAMESPACE: 'backup-proxy' }, () => {
@@ -176,14 +176,16 @@ test('database client namespaces default to empty and leave allow-database-platf
   withEnv({ DATABASE_CLIENT_NAMESPACES: undefined }, () => {
     assert.deepEqual(databaseClientNamespaces(), []);
     const policy = databasePlatformPolicy('acme-web', {
-      metricsNamespace: 'orchard-metrics',
+      metricsNamespace: 'espalier-metrics',
       storage: null
     });
     assert.deepEqual(policy.spec?.ingress, [
       {
         from: [
           {
-            namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'orchard-metrics' } }
+            namespaceSelector: {
+              matchLabels: { 'kubernetes.io/metadata.name': 'espalier-metrics' }
+            }
           }
         ],
         ports: [{ protocol: 'TCP', port: CNPG_METRICS_PORT }]
@@ -204,7 +206,7 @@ test('database client namespaces are trimmed, deduplicated, and validated as DNS
 test('database pods admit labeled pods from DATABASE_CLIENT_NAMESPACES on TCP 5432', () => {
   withEnv({ DATABASE_CLIENT_NAMESPACES: 'analytics,db-gateway' }, () => {
     const policy = databasePlatformPolicy('acme-web', {
-      metricsNamespace: 'orchard-metrics',
+      metricsNamespace: 'espalier-metrics',
       storage: null
     });
     assert.deepEqual(policy.spec?.policyTypes, ['Ingress']);
@@ -212,7 +214,9 @@ test('database pods admit labeled pods from DATABASE_CLIENT_NAMESPACES on TCP 54
       {
         from: [
           {
-            namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'orchard-metrics' } }
+            namespaceSelector: {
+              matchLabels: { 'kubernetes.io/metadata.name': 'espalier-metrics' }
+            }
           }
         ],
         ports: [{ protocol: 'TCP', port: CNPG_METRICS_PORT }]
@@ -223,8 +227,8 @@ test('database pods admit labeled pods from DATABASE_CLIENT_NAMESPACES on TCP 54
             namespaceSelector: {
               matchLabels: { 'kubernetes.io/metadata.name': 'analytics' },
               matchExpressions: [
-                { key: 'orchard.my/managed', operator: 'DoesNotExist' },
-                { key: 'orchard.dev/managed', operator: 'DoesNotExist' }
+                { key: 'espalier.my/managed', operator: 'DoesNotExist' },
+                { key: 'espalier.dev/managed', operator: 'DoesNotExist' }
               ]
             },
             podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
@@ -233,8 +237,8 @@ test('database pods admit labeled pods from DATABASE_CLIENT_NAMESPACES on TCP 54
             namespaceSelector: {
               matchLabels: { 'kubernetes.io/metadata.name': 'db-gateway' },
               matchExpressions: [
-                { key: 'orchard.my/managed', operator: 'DoesNotExist' },
-                { key: 'orchard.dev/managed', operator: 'DoesNotExist' }
+                { key: 'espalier.my/managed', operator: 'DoesNotExist' },
+                { key: 'espalier.dev/managed', operator: 'DoesNotExist' }
               ]
             },
             podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }

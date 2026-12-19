@@ -667,7 +667,7 @@ for (const shell of SHELLS) {
       const target = join(dir, 'up', 'nested', '-rf');
       const data = Buffer.from('0123456789');
       const extra = Buffer.concat([data, Buffer.from('EXTRA')]);
-      const ok = run(WRITE_SCRIPT, [target, '10', '.orchard-upload-t1', 'create', ''], {
+      const ok = run(WRITE_SCRIPT, [target, '10', '.espalier-upload-t1', 'create', ''], {
         input: extra
       });
       assert.equal(ok.code, 0, ok.stderr);
@@ -675,29 +675,29 @@ for (const shell of SHELLS) {
       assert.match(ok.stdout.toString(), /^10 \d+/);
       assert.deepEqual(readdirSync(join(dir, 'up', 'nested')), ['-rf']);
 
-      const exists = run(WRITE_SCRIPT, [target, '3', '.orchard-upload-t2', 'create', ''], {
+      const exists = run(WRITE_SCRIPT, [target, '3', '.espalier-upload-t2', 'create', ''], {
         input: Buffer.from('abc')
       });
       assert.equal(exists.code, 4);
       assert.deepEqual(readFileSync(target), data);
 
       const shortFile = join(dir, 'short.bin');
-      const short = run(WRITE_SCRIPT, [shortFile, '100', '.orchard-upload-t3', 'create', ''], {
+      const short = run(WRITE_SCRIPT, [shortFile, '100', '.espalier-upload-t3', 'create', ''], {
         input: Buffer.from('only a few')
       });
       assert.equal(short.code, 9);
       assert.equal(existsSync(shortFile), false);
       assert.deepEqual(
-        readdirSync(dir).filter((n) => n.startsWith('.orchard-upload')),
+        readdirSync(dir).filter((n) => n.startsWith('.espalier-upload')),
         []
       );
 
       const empty = join(dir, 'empty');
-      assert.equal(run(WRITE_SCRIPT, [empty, '0', '.orchard-upload-t4', 'create', '']).code, 0);
+      assert.equal(run(WRITE_SCRIPT, [empty, '0', '.espalier-upload-t4', 'create', '']).code, 0);
       assert.equal(readFileSync(empty).length, 0);
 
       assert.equal(
-        run(WRITE_SCRIPT, [dir, '1', '.orchard-upload-t5', 'overwrite', ''], {
+        run(WRITE_SCRIPT, [dir, '1', '.espalier-upload-t5', 'overwrite', ''], {
           input: Buffer.from('x')
         }).code,
         6
@@ -711,7 +711,7 @@ for (const shell of SHELLS) {
       writeFileSync(target, 'old contents');
       chmodSync(target, 0o751);
       const before = statSync(target);
-      const result = run(WRITE_SCRIPT, [target, '3', '.orchard-upload-t6', 'overwrite', ''], {
+      const result = run(WRITE_SCRIPT, [target, '3', '.espalier-upload-t6', 'overwrite', ''], {
         input: Buffer.from('new')
       });
       assert.equal(result.code, 0, result.stderr);
@@ -728,19 +728,19 @@ for (const shell of SHELLS) {
       const target = join(dir, 'app.conf');
       writeFileSync(target, 'v1');
       utimesSync(target, 1763900000, 1763900000);
-      const stale = run(WRITE_SCRIPT, [target, '2', '.orchard-upload-t7', 'edit', '1700000000'], {
+      const stale = run(WRITE_SCRIPT, [target, '2', '.espalier-upload-t7', 'edit', '1700000000'], {
         input: Buffer.from('v2')
       });
       assert.equal(stale.code, 7);
       assert.equal(readFileSync(target, 'utf-8'), 'v1');
-      const fresh = run(WRITE_SCRIPT, [target, '2', '.orchard-upload-t8', 'edit', '1763900000'], {
+      const fresh = run(WRITE_SCRIPT, [target, '2', '.espalier-upload-t8', 'edit', '1763900000'], {
         input: Buffer.from('v2')
       });
       assert.equal(fresh.code, 0, fresh.stderr);
       assert.equal(readFileSync(target, 'utf-8'), 'v2');
       const created = run(
         WRITE_SCRIPT,
-        [join(dir, 'new.txt'), '2', '.orchard-upload-t9', 'edit', ''],
+        [join(dir, 'new.txt'), '2', '.espalier-upload-t9', 'edit', ''],
         {
           input: Buffer.from('hi')
         }
@@ -748,7 +748,7 @@ for (const shell of SHELLS) {
       assert.equal(created.code, 0, created.stderr);
       const orphan = run(
         WRITE_SCRIPT,
-        [join(dir, 'no', 'such.txt'), '2', '.orchard-upload-ta', 'edit', ''],
+        [join(dir, 'no', 'such.txt'), '2', '.espalier-upload-ta', 'edit', ''],
         {
           input: Buffer.from('hi')
         }

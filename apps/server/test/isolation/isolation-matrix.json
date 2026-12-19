@@ -4956,10 +4956,10 @@
     "bodyIds": [],
     "unseeded": []
   },
-  "POST /auth/protect/exchange/orchard": {
+  "POST /auth/protect/exchange/espalier": {
     "class": "resource-scoped",
     "auth": "authenticated",
-    "handler": "ProtectionController.exchangeOrchard",
+    "handler": "ProtectionController.exchangeEspalier",
     "params": [],
     "queryIds": [],
     "bodyIds": ["ingressId"],

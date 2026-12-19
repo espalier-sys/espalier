@@ -16,8 +16,8 @@ import (
 func webhookTestRoot(t *testing.T, srvURL string) *cobra.Command {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srvURL)
-	t.Setenv("ORCHARD_API_TOKEN", "orch_usertoken")
+	t.Setenv("ESPALIER_API_URL", srvURL)
+	t.Setenv("ESPALIER_API_TOKEN", "orch_usertoken")
 	root := rootCmd()
 	tailscaleTestRegister(root, webhookCmd())
 	return root
@@ -86,7 +86,7 @@ func TestWebhookDeployWorksWithoutLogin(t *testing.T) {
 	defer srv.Close()
 
 	root := webhookTestRoot(t, srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "")
+	t.Setenv("ESPALIER_API_TOKEN", "")
 	root.SetArgs([]string{"webhook", "deploy", "wh_secret"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("webhook deploy without login: %v", err)

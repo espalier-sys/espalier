@@ -1,14 +1,14 @@
 {
-  "name": "@orchardlabs/graft-sdk",
+  "name": "@espalierlabs/graft-sdk",
   "version": "1.5.0",
   "license": "MIT",
-  "description": "Build, pack and sign Orchard grafts (Orchard's extensions)",
+  "description": "Build, pack and sign Espalier grafts (Espalier's extensions)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hackclub/orchard.git",
+    "url": "git+https://github.com/espalier-sys/espalier.git",
     "directory": "packages/graft-sdk"
   },
-  "homepage": "https://docs.orchard.hackclub.com/grafts/build/quickstart/",
+  "homepage": "https://docs.espalier.systems/grafts/build/quickstart/",
   "type": "module",
   "files": [
     "bin",

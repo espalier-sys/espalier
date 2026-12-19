@@ -6,7 +6,9 @@ const lib = resolve(pkg, '../../apps/frontend/src/lib');
 const out = join(pkg, 'src');
 if (!existsSync(lib)) {
   if (!existsSync(join(out, 'index.ts')))
-    throw new Error('graft-ui: apps/frontend/src/lib is missing; run this inside the Orchard repo');
+    throw new Error(
+      'graft-ui: apps/frontend/src/lib is missing; run this inside the Espalier repo'
+    );
   process.stdout.write('graft-ui: no apps/frontend here; keeping the synced src\n');
   process.exit(0);
 }

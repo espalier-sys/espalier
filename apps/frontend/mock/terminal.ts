@@ -87,7 +87,7 @@ export function terminalServer(store: Store) {
 				truncated: false
 			})
 		);
-		out(`\x1b[2mOrchard mock shell. Nothing here touches a cluster.\x1b[0m\n${prompt}`);
+		out(`\x1b[2mEspalier mock shell. Nothing here touches a cluster.\x1b[0m\n${prompt}`);
 
 		ws.on('message', (data, isBinary) => {
 			const text = Buffer.isBuffer(data) ? data.toString('utf8') : String(data);

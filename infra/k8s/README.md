@@ -57,7 +57,7 @@ kubectl apply -f k8s/image-builder-setup.yaml
 ```
 
 This creates:
-- `orchard-builders` namespace
+- `espalier-builders` namespace
 - `image-builder` ServiceAccount with RBAC
 - `harbor-registry-creds` secret for registry auth
 - `buildkit-s3-cache-creds` secret for R2 auth
@@ -97,9 +97,9 @@ env:
   - name: BUILDKIT_S3_CACHE_PREFIX
     value: "buildkit-cache/"
 
-  # Builder namespace (default: orchard-builders)
+  # Builder namespace (default: espalier-builders)
   - name: BUILDER_NAMESPACE
-    value: "orchard-builders"
+    value: "espalier-builders"
 ```
 
 Or using a patch command:
@@ -127,13 +127,13 @@ kubectl patch deployment backend -n leafycorp-thething-the-thing --type='json' -
 | `BUILDKIT_S3_REGION` | No | `auto` | S3 region (use `auto` for R2) |
 | `BUILDKIT_S3_CACHE_PREFIX` | No | `buildkit-cache/` | Prefix for cache objects in bucket |
 | `BUILDKIT_S3_SHARED_KEY` | No | `false` | Without the r2-proxy, the S3 cache stays off unless this is `true`. Every build can read the shared key, so set it only on a single-tenant instance |
-| `BUILDER_NAMESPACE` | No | `orchard-builders` | Kubernetes namespace for builder pods |
+| `BUILDER_NAMESPACE` | No | `espalier-builders` | Kubernetes namespace for builder pods |
 
 *Required if using R2 cache
 
 ## How It Works
 
-1. When a build is triggered, the `ImageBuilderService` creates a Kubernetes Job in the `orchard-builders` namespace
+1. When a build is triggered, the `ImageBuilderService` creates a Kubernetes Job in the `espalier-builders` namespace
 2. The job runs a `moby/buildkit` container with:
    - Registry credentials mounted from secrets
    - R2 credentials as environment variables
@@ -150,25 +150,25 @@ kubectl patch deployment backend -n leafycorp-thething-the-thing --type='json' -
 
 Watch build jobs:
 ```bash
-kubectl get jobs -n orchard-builders -w
+kubectl get jobs -n espalier-builders -w
 ```
 
 View build logs:
 ```bash
-kubectl logs -n orchard-builders job/image-builder-<name> -f
+kubectl logs -n espalier-builders job/image-builder-<name> -f
 ```
 
 List running builds:
 ```bash
-kubectl get pods -n orchard-builders -l app.kubernetes.io/name=image-builder
+kubectl get pods -n espalier-builders -l app.kubernetes.io/name=image-builder
 ```
 
 ## Troubleshooting
 
 ### Build pods fail to start
-- Check if the namespace exists: `kubectl get ns orchard-builders`
-- Verify secrets are created: `kubectl get secrets -n orchard-builders`
-- Check pod events: `kubectl describe pod -n orchard-builders <pod-name>`
+- Check if the namespace exists: `kubectl get ns espalier-builders`
+- Verify secrets are created: `kubectl get secrets -n espalier-builders`
+- Check pod events: `kubectl describe pod -n espalier-builders <pod-name>`
 
 ### R2 cache not working
 - Verify `BUILDKIT_S3_CACHE_ENABLED=true` is set
@@ -183,7 +183,7 @@ kubectl get pods -n orchard-builders -l app.kubernetes.io/name=image-builder
 
 ### Permission denied errors
 - Ensure the ServiceAccount and RBAC are properly created
-- Verify the backend has permissions to create jobs in orchard-builders namespace
+- Verify the backend has permissions to create jobs in espalier-builders namespace
 
 ## Fallback to Local Docker
 
@@ -208,5 +208,5 @@ kubectl delete -f k8s/image-builder-setup.yaml
 To clean up old build jobs manually:
 
 ```bash
-kubectl delete jobs -n orchard-builders --all
+kubectl delete jobs -n espalier-builders --all
 ```

@@ -5,14 +5,14 @@ import { resolve } from 'node:path';
 import { loadAll } from 'js-yaml';
 import { toolAvailable } from './support/tools';
 
-const chart = resolve(__dirname, '../../../infra/charts/orchard');
+const chart = resolve(__dirname, '../../../infra/charts/espalier');
 
 function helmAvailable(): boolean {
   return toolAvailable('helm', ['version', '--short']);
 }
 
 function render(sets: string[]): any[] {
-  const args = ['template', 'orchard', chart, '--namespace', 'orchard'];
+  const args = ['template', 'espalier', chart, '--namespace', 'espalier'];
   for (const s of sets) args.push('--set', s);
   const out = execFileSync('helm', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return loadAll(out).filter((d): d is any => !!d && typeof d === 'object');
@@ -64,17 +64,17 @@ test(
   options,
   () => {
     const docs = render(['metrics.enabled=true', 'trivy.enabled=true']);
-    for (const ns of ['orchard', 'orchard-metrics']) {
+    for (const ns of ['espalier', 'espalier-metrics']) {
       const policy = find(docs, 'NetworkPolicy', 'platform-ingress', ns);
       assert.ok(policy, ns);
       assert.deepEqual(policy.spec.policyTypes, ['Ingress']);
-      const tenant = namespaceLabels('acme-web', { 'orchard.my/managed': 'true' });
-      const legacyTenant = namespaceLabels('old-web', { 'orchard.dev/managed': 'true' });
+      const tenant = namespaceLabels('acme-web', { 'espalier.my/managed': 'true' });
+      const legacyTenant = namespaceLabels('old-web', { 'espalier.dev/managed': 'true' });
       for (const untrusted of [
-        'orchard-builders',
-        'orchard-sandboxes',
-        'orchard-fc-builders',
-        'orchard-scans'
+        'espalier-builders',
+        'espalier-sandboxes',
+        'espalier-fc-builders',
+        'espalier-scans'
       ]) {
         assert.equal(admits(policy, namespaceLabels(untrusted)), false, untrusted);
       }
@@ -85,8 +85,8 @@ test(
         'traefik',
         'postgresql',
         'monitoring',
-        'orchard-metrics',
-        'orchard-r2-proxy',
+        'espalier-metrics',
+        'espalier-r2-proxy',
         'kube-system'
       ]) {
         assert.equal(admits(policy, namespaceLabels(platform)), true, platform);
@@ -100,7 +100,7 @@ test(
 
 test('redis keeps its own narrower policy', options, () => {
   const docs = render([]);
-  const platform = find(docs, 'NetworkPolicy', 'platform-ingress', 'orchard');
+  const platform = find(docs, 'NetworkPolicy', 'platform-ingress', 'espalier');
   const redisPod = { 'app.kubernetes.io/name': 'redis' };
   assert.equal(matches(platform.spec.podSelector, redisPod), false);
   for (const name of ['server', 'server-worker', 'mcp', 'frontend', 'postgres']) {
@@ -110,7 +110,7 @@ test('redis keeps its own narrower policy', options, () => {
       name
     );
   }
-  assert.equal(matches(platform.spec.podSelector, { 'cnpg.io/cluster': 'orchard-db' }), true);
+  assert.equal(matches(platform.spec.podSelector, { 'cnpg.io/cluster': 'espalier-db' }), true);
   const redis = find(docs, 'NetworkPolicy', 'redis-ingress');
   const callers = redis.spec.ingress[0].from.map(
     (p: any) => p.podSelector.matchLabels['app.kubernetes.io/name']
@@ -128,7 +128,7 @@ test(
     const from = allow.spec.ingress[0].from[0];
     assert.equal(
       from.namespaceSelector.matchLabels['kubernetes.io/metadata.name'],
-      'orchard-scans'
+      'espalier-scans'
     );
     assert.deepEqual(from.podSelector.matchLabels, { 'app.kubernetes.io/name': 'image-scan' });
     assert.deepEqual(
@@ -145,7 +145,7 @@ test('the policies can be switched off and extra namespaces treated as untrusted
     undefined
   );
   const docs = render(['networkPolicy.platform.untrustedNamespaces[0]=contractors']);
-  const policy = find(docs, 'NetworkPolicy', 'platform-ingress', 'orchard');
+  const policy = find(docs, 'NetworkPolicy', 'platform-ingress', 'espalier');
   assert.equal(admits(policy, namespaceLabels('contractors')), false);
 });
 
@@ -154,7 +154,7 @@ test(
   options,
   () => {
     const defaultDocs = render([]);
-    const defaultServer = find(defaultDocs, 'Deployment', 'server', 'orchard');
+    const defaultServer = find(defaultDocs, 'Deployment', 'server', 'espalier');
     const defaultEnv = defaultServer.spec.template.spec.containers[0].env as any[];
     assert.equal(
       defaultEnv.find((e) => e.name === 'DATABASE_CLIENT_NAMESPACES'),
@@ -167,13 +167,13 @@ test(
       'databases.clientNamespaces[1]=analytics',
       'networkPolicy.platform.untrustedNamespaces[0]=db-gateway'
     ]);
-    const server = find(docs, 'Deployment', 'server', 'orchard');
+    const server = find(docs, 'Deployment', 'server', 'espalier');
     const env = server.spec.template.spec.containers[0].env as any[];
     assert.equal(
       env.find((e) => e.name === 'DATABASE_CLIENT_NAMESPACES')?.value,
       'db-gateway,analytics'
     );
-    for (const ns of ['orchard', 'orchard-metrics']) {
+    for (const ns of ['espalier', 'espalier-metrics']) {
       const policy = find(docs, 'NetworkPolicy', 'platform-ingress', ns);
       assert.ok(policy, ns);
       assert.equal(admits(policy, namespaceLabels('db-gateway')), false, `${ns}/db-gateway`);
@@ -196,7 +196,7 @@ test('cilium entities are admitted only where cilium policies render', options, 
     undefined
   );
   const docs = render(['cilium.enabled=true']);
-  const cnp = find(docs, 'CiliumNetworkPolicy', 'platform-allow-cilium-entities', 'orchard');
+  const cnp = find(docs, 'CiliumNetworkPolicy', 'platform-allow-cilium-entities', 'espalier');
   assert.deepEqual(cnp.spec.ingress[0].fromEntities, ['host', 'remote-node', 'ingress']);
 });
 
@@ -207,23 +207,23 @@ test(
     const policy = find(render([]), 'NetworkPolicy', 'r2-proxy-ingress');
     const from = policy.spec.ingress[0].from;
     assert.ok(from.length > 0 && from.every((p: any) => p.namespaceSelector));
-    const tenant = namespaceLabels('acme-web', { 'orchard.my/managed': 'true' });
+    const tenant = namespaceLabels('acme-web', { 'espalier.my/managed': 'true' });
     const reaches = (labels: Record<string, string>) =>
       from.some((p: any) => matches(p.namespaceSelector, labels));
     assert.equal(reaches(tenant), true);
-    assert.equal(reaches(namespaceLabels('orchard')), true);
+    assert.equal(reaches(namespaceLabels('espalier')), true);
     assert.equal(reaches(namespaceLabels('postgresql')), true);
-    assert.equal(reaches(namespaceLabels('orchard-builders')), true);
-    assert.equal(reaches(namespaceLabels('orchard-sandboxes')), false);
+    assert.equal(reaches(namespaceLabels('espalier-builders')), true);
+    assert.equal(reaches(namespaceLabels('espalier-sandboxes')), false);
     assert.equal(reaches(namespaceLabels('some-other-namespace')), false);
   }
 );
 
 test('redis requires a password that the server receives through the environment', options, () => {
   const docs = render([]);
-  const secret = find(docs, 'Secret', 'redis-auth', 'orchard');
+  const secret = find(docs, 'Secret', 'redis-auth', 'espalier');
   assert.ok(secret.stringData.password.length >= 32);
-  const redis = find(docs, 'Deployment', 'redis', 'orchard');
+  const redis = find(docs, 'Deployment', 'redis', 'espalier');
   const container = redis.spec.template.spec.containers[0];
   assert.deepEqual(container.args.slice(-2), ['--requirepass', '$(REDISCLI_AUTH)']);
   assert.equal(
@@ -231,7 +231,7 @@ test('redis requires a password that the server receives through the environment
     'redis-auth'
   );
   assert.equal(redis.spec.template.spec.automountServiceAccountToken, false);
-  const server = find(docs, 'Deployment', 'server', 'orchard');
+  const server = find(docs, 'Deployment', 'server', 'espalier');
   const env = server.spec.template.spec.containers[0].env as any[];
   const names = env.map((e) => e.name);
   assert.ok(
@@ -240,7 +240,7 @@ test('redis requires a password that the server receives through the environment
   );
   assert.equal(
     env.find((e) => e.name === 'REDIS_URL').value,
-    'redis://:$(REDIS_PASSWORD)@redis.orchard.svc.cluster.local:6379'
+    'redis://:$(REDIS_PASSWORD)@redis.espalier.svc.cluster.local:6379'
   );
 });
 
@@ -252,12 +252,12 @@ test(
       render(['redis.auth.password=pinned-secret']),
       'Secret',
       'redis-auth',
-      'orchard'
+      'espalier'
     );
     assert.equal(pinned.stringData.password, 'pinned-secret');
     const external = render(['redis.url=redis://managed.example.com:6379']);
     assert.equal(find(external, 'Secret', 'redis-auth'), undefined);
-    const server = find(external, 'Deployment', 'server', 'orchard');
+    const server = find(external, 'Deployment', 'server', 'espalier');
     const env = server.spec.template.spec.containers[0].env as any[];
     assert.equal(env.find((e) => e.name === 'REDIS_URL').value, 'redis://managed.example.com:6379');
     assert.equal(

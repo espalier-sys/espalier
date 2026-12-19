@@ -1,4 +1,4 @@
-module github.com/hackclub/orchard/fc-builder
+module github.com/espalier-sys/espalier/fc-builder
 
 go 1.26.11
 

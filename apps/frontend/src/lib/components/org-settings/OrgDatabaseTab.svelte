@@ -37,7 +37,7 @@
 		!postgresAutoUpdateAllowed
 			? 'Turned off for this whole instance by its operator.'
 			: postgresAutoUpdate
-				? 'Orchard moves databases to the newest minor release a few at a time each morning (UTC), restarting instances one at a time.'
+				? 'Espalier moves databases to the newest minor release a few at a time each morning (UTC), restarting instances one at a time.'
 				: 'Databases stay on their current release until someone updates them from the Security tab.'
 	);
 </script>

@@ -78,8 +78,8 @@
 			icon: Github
 		},
 		{
-			value: 'hackclub/orchard',
-			label: 'hackclub/orchard',
+			value: 'espalier-sys/espalier',
+			label: 'espalier-sys/espalier',
 			description: 'Pushed 12 minutes ago',
 			icon: Github
 		},

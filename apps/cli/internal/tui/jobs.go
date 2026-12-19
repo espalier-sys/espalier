@@ -10,7 +10,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // JobRunRef is the compact run shape embedded in job list/detail responses
@@ -125,7 +125,7 @@ func jobPath(id string, rest ...string) string {
 }
 
 // fetchJobs lists jobs for the project when one is scoped, otherwise the whole
-// org (mirrors `orchard job list`).
+// org (mirrors `espalier job list`).
 func fetchJobs(cl *api.Client, orgID, projectID string) tea.Cmd {
 	return func() tea.Msg {
 		path := "/organizations/" + url.PathEscape(orgID) + "/jobs"

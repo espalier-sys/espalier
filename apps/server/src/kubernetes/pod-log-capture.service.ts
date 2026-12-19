@@ -52,15 +52,15 @@ export class PodLogCaptureService implements OnModuleInit, OnModuleDestroy {
   // would mean a database id could read a deployment's captured logs if the
   // authorization layer above ever slipped.
   private idxKey(scope: CaptureScope, id: string) {
-    return `orchard:killed:idx:${scope}:${id}`;
+    return `espalier:killed:idx:${scope}:${id}`;
   }
 
   private entryKey(scope: CaptureScope, id: string, entryId: string) {
-    return `orchard:killed:entry:${scope}:${id}:${entryId}`;
+    return `espalier:killed:entry:${scope}:${id}:${entryId}`;
   }
 
   private seenKey(scope: CaptureScope, id: string, entryId: string) {
-    return `orchard:killed:seen:${scope}:${id}:${entryId}`;
+    return `espalier:killed:seen:${scope}:${id}:${entryId}`;
   }
 
   async capture(

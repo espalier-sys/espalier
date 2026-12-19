@@ -1,6 +1,6 @@
 ---
 title: Manage a project
-description: Add members to an Orchard project, change its name and appearance, transfer its ownership, move it to another organization, or delete it.
+description: Add members to an Espalier project, change its name and appearance, transfer its ownership, move it to another organization, or delete it.
 sidebar:
   order: 2
 ---
@@ -23,7 +23,7 @@ A project groups apps, databases, and jobs in an organization. Project membershi
 <TabItem label="CLI">
 
 ```sh
-orchard project create --name "Acme API"
+espalier project create --name "Acme API"
 ```
 
 </TabItem>
@@ -46,7 +46,7 @@ orchard project create --name "Acme API"
 <TabItem label="CLI">
 
 ```sh
-orchard project member add someone@example.com --role member
+espalier project member add someone@example.com --role member
 ```
 
 The `--role` flag accepts `admin`, `member`, or `viewer`. An email address without an account receives an invitation.
@@ -115,4 +115,4 @@ The preview can show these messages:
 ## Related resources
 
 - [Manage variables and environments](/run/environments/) - Configure the apps inside a project.
-- [`orchard project` reference](/reference/cli/#project) - Every project command and flag.
+- [`espalier project` reference](/reference/cli/#project) - Every project command and flag.

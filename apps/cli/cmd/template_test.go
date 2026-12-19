@@ -42,8 +42,8 @@ func templateTestServer(t *testing.T, routes map[string]string) (*httptest.Serve
 func runTemplate(t *testing.T, srv *httptest.Server, args ...string) error {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	origStdout := os.Stdout
 	devnull, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
@@ -121,7 +121,7 @@ func TestTemplateDeployBody(t *testing.T) {
 		"GET /apiv1/projects/p1":                     `{"id":"p1"}`,
 		"POST /apiv1/projects/p1/template-instances": `{"id":"i1","status":"active"}`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	err := runTemplate(t, srv,
 		"template", "deploy", "t1",
 		"--param", "appName=blog", "--param", "dbPassword=s3cret",
@@ -156,7 +156,7 @@ func TestTemplateDeployDefaultsBody(t *testing.T) {
 		"GET /apiv1/projects/p1":                     `{"id":"p1"}`,
 		"POST /apiv1/projects/p1/template-instances": `{"id":"i1","status":"active"}`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runTemplate(t, srv, "template", "deploy", "t1"); err != nil {
 		t.Fatalf("template deploy: %v", err)
 	}
@@ -185,7 +185,7 @@ func TestTemplateDeployRequiresProject(t *testing.T) {
 
 func TestTemplateDeployRejectsBadParam(t *testing.T) {
 	srv, calls := templateTestServer(t, nil)
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runTemplate(t, srv, "template", "deploy", "t1", "--param", "noequals"); err == nil {
 		t.Fatal("expected an error for a malformed --param")
 	}
@@ -203,7 +203,7 @@ func TestTemplateInstanceList(t *testing.T) {
 			"deployments":[{"id":"d1"}],"databases":[{"id":"db1"}],"ingresses":[]
 		}]`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runTemplate(t, srv, "template", "instance", "list"); err != nil {
 		t.Fatalf("template instance list: %v", err)
 	}

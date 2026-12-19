@@ -7,25 +7,25 @@
 # fails to parse `--mount=type=cache`, run with `DOCKER_BUILDKIT=1 docker build ...`
 # or install buildx.
 
-# orchardctl, the host commands. Built here rather than shipped as shell so it
+# espalierctl, the host commands. Built here rather than shipped as shell so it
 # can grow: one binary, one command registry, and no yq gymnastics for the
 # values file. Both architectures, because the host picks the one that matches
 # it out of the image.
-FROM golang:1.26-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS hostctl
+FROM golang:1.26-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS espalierctl
 WORKDIR /src
-COPY apps/server/hostctl/go.mod apps/server/hostctl/go.sum ./
+COPY apps/server/espalierctl/go.mod apps/server/espalierctl/go.sum ./
 RUN go mod download
-COPY apps/server/hostctl ./
+COPY apps/server/espalierctl ./
 ARG VERSION=""
 ARG REQUIRE_SIGNED=false
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X github.com/hackclub/orchard/orchardctl/internal/release.Version=${VERSION}" -o /out/orchardctl-linux-amd64 . \
- && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X github.com/hackclub/orchard/orchardctl/internal/release.Version=${VERSION}" -o /out/orchardctl-linux-arm64 .
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w -X github.com/espalier-sys/espalier/espalierctl/internal/release.Version=${VERSION}" -o /out/espalierctl-linux-amd64 . \
+ && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w -X github.com/espalier-sys/espalier/espalierctl/internal/release.Version=${VERSION}" -o /out/espalierctl-linux-arm64 .
 
 # The only step that sees the signing key, and it runs nothing but the signer.
-COPY apps/server/hostbin/orchard-sync-commands /out/
+COPY apps/server/hostbin/espalier-sync-commands /out/
 RUN go build -o /usr/local/bin/signhostbin ./cmd/signhostbin
-RUN --mount=type=secret,id=hostctl_signing_key,required=false \
-    signhostbin -dir /out -version "${VERSION}" -key /run/secrets/hostctl_signing_key -require="${REQUIRE_SIGNED}"
+RUN --mount=type=secret,id=espalierctl_signing_key,required=false \
+    signhostbin -dir /out -version "${VERSION}" -key /run/secrets/espalierctl_signing_key -require="${REQUIRE_SIGNED}"
 
 FROM node:24.23.0-alpine AS base
 
@@ -59,7 +59,7 @@ RUN pnpm prisma:generate
 RUN pnpm build
 
 FROM base AS runner
-LABEL org.opencontainers.image.source="https://github.com/hackclub/orchard"
+LABEL org.opencontainers.image.source="https://github.com/espalier-sys/espalier"
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -81,13 +81,13 @@ WORKDIR /app/apps/server
 RUN node_modules/.bin/prisma generate && node_modules/.bin/prisma version > /dev/null
 
 # Host commands for self-hosted installs. They live in the image so that
-# `orchardctl update` can refresh them from whatever release it just deployed,
+# `espalierctl update` can refresh them from whatever release it just deployed,
 # instead of drifting until someone re-runs the installer. Kept under
 # apps/server so a change to them counts as a server change: release-please
 # only cuts releases per package, and images only publish on a release, so
 # anywhere else they would never reach a published image.
 COPY apps/server/hostbin /app/hostbin
-COPY --from=hostctl /out/orchardctl-linux-amd64 /out/orchardctl-linux-arm64 /out/hostbin.* /app/hostbin/
+COPY --from=espalierctl /out/espalierctl-linux-amd64 /out/espalierctl-linux-arm64 /out/hostbin.* /app/hostbin/
 COPY LICENSE apps/server/THIRD_PARTY_NOTICES.txt /app/
 
 COPY apps/server/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

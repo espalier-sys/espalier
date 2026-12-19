@@ -47,7 +47,7 @@ export class RepoSearchError extends Error {
 	}
 }
 
-const ACCOUNT_KEY = 'orchard:github-account';
+const ACCOUNT_KEY = 'espalier:github-account';
 
 export function githubStatusQueryOptions() {
 	return {

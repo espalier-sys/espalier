@@ -9,7 +9,7 @@
 		Modal,
 		PageHeader,
 		Skeleton
-	} from '@orchardlabs/graft-ui';
+	} from '@espalierlabs/graft-ui';
 	import { isSuperAdmin, toasts } from '../host/stores';
 	import { useHost } from '../host/context';
 

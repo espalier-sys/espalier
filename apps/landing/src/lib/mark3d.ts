@@ -94,25 +94,25 @@ export function createMarkScene(canvas: HTMLCanvasElement, opts: MarkSceneOption
 	const camera = new THREE.PerspectiveCamera(opts.fov ?? 28, 1, 1, 1000);
 	camera.position.set(0, 0, opts.distance ?? 190);
 
-	scene.add(new THREE.HemisphereLight(0xffffff, 0xf9445a, 1.1));
+	scene.add(new THREE.HemisphereLight(0xffffff, 0x5bc0de, 1.1));
 	const key = new THREE.DirectionalLight(0xffffff, 1.6);
 	key.position.set(-70, 90, 120);
 	scene.add(key);
-	const rim = new THREE.DirectionalLight(0xffc4cf, 1.2);
+	const rim = new THREE.DirectionalLight(0x33d6a6, 1.2);
 	rim.position.set(90, -50, -70);
 	scene.add(rim);
 
 	const face = new THREE.MeshPhysicalMaterial({
-		color: 0xfff1f3,
+		color: 0xeef1fb,
 		roughness: 0.34,
 		clearcoat: 1,
 		clearcoatRoughness: 0.16,
 		sheen: 0.6,
-		sheenColor: new THREE.Color(0xffadbd),
+		sheenColor: new THREE.Color(0x8fd4dc),
 		sheenRoughness: 0.45
 	});
 	const side = new THREE.MeshPhysicalMaterial({
-		color: 0xff9aae,
+		color: 0x1f6f78,
 		roughness: 0.3,
 		clearcoat: 1,
 		clearcoatRoughness: 0.2,

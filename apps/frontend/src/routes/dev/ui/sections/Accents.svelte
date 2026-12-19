@@ -47,7 +47,7 @@
 
 <SectionCard
 	title="The vine"
-	description="Orchard's one ornament: an ASCII vine that grows, sways and blooms. Monospace glyphs on a canvas, 14 frames a second on purpose."
+	description="Espalier's one ornament: an ASCII vine that grows, sways and blooms. Monospace glyphs on a canvas, 14 frames a second on purpose."
 >
 	{#snippet actions()}
 		<div class="flex items-center gap-2">

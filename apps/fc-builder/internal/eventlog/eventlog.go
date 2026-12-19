@@ -9,7 +9,7 @@ import (
 	"os"
 	"sync"
 
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
 )
 
 var ErrClosed = errors.New("event log closed")

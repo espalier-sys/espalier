@@ -14,7 +14,7 @@ type envReq struct {
 	method, path, body string
 }
 
-// envTestServer serves the minimal Orchard surface env commands touch:
+// envTestServer serves the minimal Espalier surface env commands touch:
 // project slug resolution, the environments list, and the shared-vars pair.
 func envTestServer(t *testing.T, reqs *[]envReq) *httptest.Server {
 	t.Helper()
@@ -53,11 +53,11 @@ func envTestServer(t *testing.T, reqs *[]envReq) *httptest.Server {
 func envTestSetup(t *testing.T, srvURL string) {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srvURL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_PROJECT", "p1")
-	t.Setenv("ORCHARD_ORG", "")
-	t.Setenv("ORCHARD_ENV", "")
+	t.Setenv("ESPALIER_API_URL", srvURL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_PROJECT", "p1")
+	t.Setenv("ESPALIER_ORG", "")
+	t.Setenv("ESPALIER_ENV", "")
 	origYes, origOut := yesFlag, outputFlag
 	origOrg, origProj, origEnv := orgFlag, projectFlag, envFlag
 	orgFlag, projectFlag, envFlag = "", "", ""
@@ -237,7 +237,7 @@ func TestEnvVarsGetScopedEnv(t *testing.T) {
 	var reqs []envReq
 	srv := envTestServer(t, &reqs)
 	envTestSetup(t, srv.URL)
-	t.Setenv("ORCHARD_ENV", "staging")
+	t.Setenv("ESPALIER_ENV", "staging")
 
 	if err := envRun(t, "vars", "get"); err != nil {
 		t.Fatalf("env vars get: %v", err)
@@ -251,7 +251,7 @@ func TestEnvVarsSetMergesAndPuts(t *testing.T) {
 	var reqs []envReq
 	srv := envTestServer(t, &reqs)
 	envTestSetup(t, srv.URL)
-	t.Setenv("ORCHARD_ENV", "staging")
+	t.Setenv("ESPALIER_ENV", "staging")
 
 	if err := envRun(t, "vars", "set", "NEW=x", "--secret"); err != nil {
 		t.Fatalf("env vars set: %v", err)
@@ -289,7 +289,7 @@ func TestEnvVarsSetPreservesSecretFlag(t *testing.T) {
 	var reqs []envReq
 	srv := envTestServer(t, &reqs)
 	envTestSetup(t, srv.URL)
-	t.Setenv("ORCHARD_ENV", "staging")
+	t.Setenv("ESPALIER_ENV", "staging")
 
 	if err := envRun(t, "vars", "set", "API_KEY=rotated"); err != nil {
 		t.Fatalf("env vars set: %v", err)
@@ -317,7 +317,7 @@ func TestEnvVarsUnset(t *testing.T) {
 	var reqs []envReq
 	srv := envTestServer(t, &reqs)
 	envTestSetup(t, srv.URL)
-	t.Setenv("ORCHARD_ENV", "staging")
+	t.Setenv("ESPALIER_ENV", "staging")
 	yesFlag = true
 
 	if err := envRun(t, "vars", "unset", "PLAIN"); err != nil {
@@ -340,7 +340,7 @@ func TestEnvVarsUnsetUnknownKey(t *testing.T) {
 	var reqs []envReq
 	srv := envTestServer(t, &reqs)
 	envTestSetup(t, srv.URL)
-	t.Setenv("ORCHARD_ENV", "staging")
+	t.Setenv("ESPALIER_ENV", "staging")
 	yesFlag = true
 
 	err := envRun(t, "vars", "unset", "NOPE")

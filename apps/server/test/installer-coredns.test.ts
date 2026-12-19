@@ -10,7 +10,7 @@ function run(script: string) {
     'bash',
     [
       '-c',
-      `export ORCHARD_LIB_ONLY=1 NO_COLOR=1 ORCHARD_NO_PACING=1\nsource "${installer}"\nset +e\n${script}`
+      `export ESPALIER_LIB_ONLY=1 NO_COLOR=1 ESPALIER_NO_PACING=1\nsource "${installer}"\nset +e\n${script}`
     ],
     { encoding: 'utf8', env: { ...process.env, KUBECONFIG: '/dev/null' } }
   );
@@ -21,7 +21,7 @@ test('the installer ships a CoreDNS override that blocks PTR lookups from pods',
   assert.equal(out.status, 0, out.stderr);
   assert.match(out.stdout, /name: coredns-custom/);
   assert.match(out.stdout, /namespace: kube-system/);
-  assert.match(out.stdout, /orchard-reverse-dns\.override: \|/);
+  assert.match(out.stdout, /espalier-reverse-dns\.override: \|/);
   assert.match(out.stdout, /acl in-addr\.arpa ip6\.arpa \{\n\s+block type PTR\n\s+\}/);
 });
 

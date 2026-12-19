@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ChevronDown, Plus, Link2 } from 'lucide-svelte';
-	import { PopoverPanel } from '@orchardlabs/graft-ui';
+	import { PopoverPanel } from '@espalierlabs/graft-ui';
 
 	let {
 		accounts = [],

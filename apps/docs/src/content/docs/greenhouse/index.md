@@ -1,14 +1,14 @@
 ---
 title: Greenhouse
-description: Greenhouse is an Orchard graft that runs coding agents on cloud machines, with each session on its own git worktree. It is available on instances where an operator has installed the greenhouse graft.
+description: Greenhouse is an Espalier graft that runs coding agents on cloud machines, with each session on its own git worktree. It is available on instances where an operator has installed the greenhouse graft.
 sidebar:
   order: 1
   label: Overview
 ---
 
-Greenhouse runs coding agents on cloud machines that your Orchard instance manages, so agents work away from your laptop and keep working after you close it. It is a first-party [graft](/grafts/overview/), an extension that an operator installs on the instance. Greenhouse gives you an isolated Linux machine with your repositories on it. Each agent session works on its own branch in its own git worktree, which means several sessions can run on one machine at the same time without touching each other's files. You review the changes in a browser workspace, or in a desktop editor over SSH.
+Greenhouse runs coding agents on cloud machines that your Espalier instance manages, so agents work away from your laptop and keep working after you close it. It is a first-party [graft](/grafts/overview/), an extension that an operator installs on the instance. Greenhouse gives you an isolated Linux machine with your repositories on it. Each agent session works on its own branch in its own git worktree, which means several sessions can run on one machine at the same time without touching each other's files. You review the changes in a browser workspace, or in a desktop editor over SSH.
 
-Greenhouse is for writing code. To serve traffic, [deploy the code to Orchard as an app](/start/first-deploy/).
+Greenhouse is for writing code. To serve traffic, [deploy the code to Espalier as an app](/start/first-deploy/).
 
 Greenhouse is available when an operator [installs the `greenhouse` graft](/operate/greenhouse/) on your instance. If the instance has PostHog configured, your account also needs the `greenhouse` feature flag.
 
@@ -25,7 +25,7 @@ Greenhouse is available when an operator [installs the `greenhouse` graft](/oper
 | Chat    | One conversation with the agent in a session. A session can have several chats. All of them share the session's worktree.                           |
 | Runner  | The system a machine runs on: Kubernetes or Vercel. You choose the runner when you create the machine.                                              |
 
-The API, the [CLI](/reference/cli/#sandbox), and the [Model Context Protocol (MCP) tools](/reference/mcp-tools/#greenhouse-graft) call a machine a **sandbox**. For example, `orchard sandbox list` lists your machines.
+The API, the [CLI](/reference/cli/#sandbox), and the [Model Context Protocol (MCP) tools](/reference/mcp-tools/#greenhouse-graft) call a machine a **sandbox**. For example, `espalier sandbox list` lists your machines.
 
 ## Coding agents
 
@@ -46,7 +46,7 @@ An instance offers one or both runners.
 
 | Runner     | A machine is                                                       | A stopped machine keeps             | Previews                                       |
 | ---------- | ------------------------------------------------------------------ | ----------------------------------- | ---------------------------------------------- |
-| Kubernetes | A pod on the cluster, in a Kata VM if the operator configured Kata | Its home volume                     | Private, through the Orchard server            |
+| Kubernetes | A pod on the cluster, in a Kata VM if the operator configured Kata | Its home volume                     | Private, through the Espalier server           |
 | Vercel     | A Vercel Sandbox on the operator's Vercel account                  | Its drive and a filesystem snapshot | Public URLs that anyone with the link can open |
 
 [Machines](/greenhouse/machines/) describes what each runner keeps and which limits apply.
@@ -55,7 +55,7 @@ An instance offers one or both runners.
 
 A machine holds the credentials of its host, including agent tokens and GitHub access. [Share a machine](/greenhouse/sharing/) only with people you trust with those credentials.
 
-On the Kubernetes runner, a machine has internet egress only. It cannot reach cluster services, other machines, or cloud metadata. Nothing outside the cluster can connect to it directly. SSH, terminals, and previews go through the Orchard server.
+On the Kubernetes runner, a machine has internet egress only. It cannot reach cluster services, other machines, or cloud metadata. Nothing outside the cluster can connect to it directly. SSH, terminals, and previews go through the Espalier server.
 
 ## Guides
 
@@ -64,7 +64,7 @@ On the Kubernetes runner, a machine has internet egress only. It cannot reach cl
 - [Configure setup and run scripts](/greenhouse/scripts/): Prepare each new worktree and start your app.
 - [Preview a session](/greenhouse/previews/): Open a running dev server, or deploy a session as a preview environment.
 - [Commit, push, and merge](/greenhouse/pull-requests/): Open a pull request and follow its checks.
-- [Attach an Orchard project](/greenhouse/projects/): Load a project's variables into a machine.
+- [Attach an Espalier project](/greenhouse/projects/): Load a project's variables into a machine.
 - [Share a machine](/greenhouse/sharing/): Invite people and create read-only links.
 - [Start sessions from GitHub, Linear, and Slack](/greenhouse/integrations/): Start a session from an issue or a message.
 - [Automate Greenhouse](/greenhouse/automation/): Use MCP tools, the CLI, and the API.
@@ -73,4 +73,4 @@ On the Kubernetes runner, a machine has internet egress only. It cannot reach cl
 ## Related resources
 
 - [Manage SSH identities](/account/ssh-identities/) - Add the SSH keys that editors and `ssh` use to connect to a machine.
-- [Connect an MCP client](/mcp/) - Connect an agent to Orchard's MCP server to drive Greenhouse from outside the workspace.
+- [Connect an MCP client](/mcp/) - Connect an agent to Espalier's MCP server to drive Greenhouse from outside the workspace.

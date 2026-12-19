@@ -23,7 +23,7 @@ const off = { ...ready, cloudflareReady: false, vercelReady: false };
 function facts(overrides: Partial<DomainFacts> = {}): DomainFacts {
   return {
     path: 'direct',
-    origin: 'orchard',
+    origin: 'espalier',
     seenCloudflare: false,
     seenVercel: false,
     kind: 'saas',
@@ -63,8 +63,8 @@ test('cloudflare is a hard no when Vercel is anywhere in the path', () => {
 
 test('vercel is a hard no when Cloudflare is in the path', () => {
   for (const c of [
-    { path: 'cloudflare' as const, origin: 'orchard' as const, seenCloudflare: true },
-    { path: 'direct' as const, origin: 'orchard' as const, seenCloudflare: true }
+    { path: 'cloudflare' as const, origin: 'espalier' as const, seenCloudflare: true },
+    { path: 'direct' as const, origin: 'espalier' as const, seenCloudflare: true }
   ]) {
     const option = providerOptions(facts(c), haproxy, ready).vercel;
     assert.equal(option.allowed, false);
@@ -72,7 +72,7 @@ test('vercel is a hard no when Cloudflare is in the path', () => {
   }
 });
 
-test('vercel needs a connection, your own domain and a direct Orchard origin', () => {
+test('vercel needs a connection, your own domain and a direct Espalier origin', () => {
   assert.equal(
     providerOptions(facts(), haproxy, { ...ready, vercelReady: false }).vercel.blockedReason,
     REASONS.vercelNotReady
@@ -90,7 +90,7 @@ test('vercel needs a connection, your own domain and a direct Orchard origin', (
   }
 });
 
-test('malicious tenant: vercel is refused on a domain the tenant does not point at Orchard', () => {
+test('malicious tenant: vercel is refused on a domain the tenant does not point at Espalier', () => {
   for (const path of ['elsewhere', 'vercel', 'unknown'] as const) {
     const option = providerOptions(facts({ path, origin: 'other' }), haproxy, ready).vercel;
     assert.equal(option.allowed, false, path);
@@ -123,7 +123,7 @@ test('cloudflare needs a connected, enabled instance and a supported kind', () =
   );
 });
 
-test('malicious tenant: cloudflare is refused on any domain whose DNS does not point at Orchard', () => {
+test('malicious tenant: cloudflare is refused on any domain whose DNS does not point at Espalier', () => {
   const cases: Partial<DomainFacts>[] = [
     { path: 'cloudflare', origin: 'other', seenCloudflare: true, kind: 'zone' },
     { path: 'cloudflare', origin: 'unknown', seenCloudflare: true, kind: 'zone' },
@@ -136,19 +136,19 @@ test('malicious tenant: cloudflare is refused on any domain whose DNS does not p
     const f = facts(c);
     const options = providerOptions(f, haproxy, ready);
     assert.equal(options.cloudflare.allowed, false, JSON.stringify(c));
-    assert.equal(options.cloudflare.blockedReason, REASONS.notOrchard);
+    assert.equal(options.cloudflare.blockedReason, REASONS.notEspalier);
     assert.equal(
       checkProviderChange({ provider: 'cloudflare', acceptRisk: true }, options, f).ok,
       false,
-      "no risk acceptance can route someone else's traffic to Orchard"
+      "no risk acceptance can route someone else's traffic to Espalier"
     );
   }
 });
 
-test('cloudflare on an Orchard host or one that does not resolve yet needs no confirmation', () => {
+test('cloudflare on an Espalier host or one that does not resolve yet needs no confirmation', () => {
   for (const f of [
     facts({ path: 'direct' }),
-    facts({ path: 'cloudflare', origin: 'orchard', seenCloudflare: true }),
+    facts({ path: 'cloudflare', origin: 'espalier', seenCloudflare: true }),
     facts({ path: 'unresolved', origin: 'unknown' })
   ]) {
     const option = providerOptions(f, haproxy, ready).cloudflare;
@@ -199,7 +199,7 @@ test('drift: stacking always moves the domain back to direct', () => {
   );
 });
 
-test('drift: a cloudflare host that moves away from Orchard is always reverted', () => {
+test('drift: a cloudflare host that moves away from Espalier is always reverted', () => {
   for (const riskOrigin of [null, 'other'] as const) {
     assert.equal(
       driftToDirect({
@@ -215,7 +215,7 @@ test('drift: a cloudflare host that moves away from Orchard is always reverted',
     driftToDirect({
       provider: 'cloudflare',
       riskOrigin: null,
-      facts: facts({ path: 'cloudflare', origin: 'orchard' }),
+      facts: facts({ path: 'cloudflare', origin: 'espalier' }),
       definitive: true
     }),
     null
@@ -240,13 +240,13 @@ test('drift: a cloudflare host that moves away from Orchard is always reverted',
   );
 });
 
-test('drift: a cloudflare host whose record goes grey is reverted, even pointing at Orchard', () => {
+test('drift: a cloudflare host whose record goes grey is reverted, even pointing at Espalier', () => {
   for (const kind of ['zone', 'saas'] as const) {
     assert.equal(
       driftToDirect({
         provider: 'cloudflare',
         riskOrigin: null,
-        facts: facts({ path: 'direct', origin: 'orchard', kind }),
+        facts: facts({ path: 'direct', origin: 'espalier', kind }),
         definitive: true
       }),
       'left_cloudflare'
@@ -256,7 +256,7 @@ test('drift: a cloudflare host whose record goes grey is reverted, even pointing
     driftToDirect({
       provider: 'cloudflare',
       riskOrigin: null,
-      facts: facts({ path: 'direct', origin: 'orchard', kind: 'zone' }),
+      facts: facts({ path: 'direct', origin: 'espalier', kind: 'zone' }),
       definitive: false
     }),
     null
@@ -352,7 +352,7 @@ test('locks: off always works, observe needs the provider applied, enforce needs
   );
 });
 
-test('a domain that was never checked says so instead of claiming it is not at Orchard', () => {
+test('a domain that was never checked says so instead of claiming it is not at Espalier', () => {
   const f = facts({ path: 'unknown', origin: 'unknown', kind: 'zone', checked: false });
   const options = providerOptions(f, haproxy, ready);
   assert.deepEqual(options.cloudflare, {
@@ -368,7 +368,7 @@ test('a domain that was never checked says so instead of claiming it is not at O
 
 const orangeZone = facts({
   path: 'cloudflare',
-  origin: 'orchard',
+  origin: 'espalier',
   seenCloudflare: true,
   kind: 'zone',
   checked: true
@@ -385,11 +385,11 @@ const autoBase = {
   cloudflareReady: true
 };
 
-test('auto-protect: a proxied zone host at Orchard moves to Cloudflare', () => {
+test('auto-protect: a proxied zone host at Espalier moves to Cloudflare', () => {
   assert.equal(autoProtectStep(autoBase), 'use_cloudflare');
 });
 
-test('auto-protect: only a definitive, proxied, Orchard-bound zone host moves', () => {
+test('auto-protect: only a definitive, proxied, Espalier-bound zone host moves', () => {
   const cases = [
     { ...autoBase, definitive: false },
     { ...autoBase, facts: { ...orangeZone, kind: 'saas' as const } },

@@ -9,9 +9,9 @@ export const CONTEXT_LIMITS = {
   filesPerItem: 50
 } as const;
 
-export const RESERVED_MCP = 'orchard';
+export const RESERVED_MCP = 'espalier';
 export const CONTEXT_HOME = '/persist/home';
-export const CONTEXT_MANIFEST = `${CONTEXT_HOME}/.orchard/context-manifest.json`;
+export const CONTEXT_MANIFEST = `${CONTEXT_HOME}/.espalier/context-manifest.json`;
 export const OPENCODE_USER_CONFIG = `${CONTEXT_HOME}/.config/opencode/opencode.jsonc`;
 
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
@@ -113,7 +113,7 @@ export function validateContextItem(raw: {
     fail('name segments cannot be empty, "." or ".."');
   }
   if (kind === 'mcp') {
-    if (name === RESERVED_MCP) fail(`"${RESERVED_MCP}" is reserved for Orchard's own MCP server`);
+    if (name === RESERVED_MCP) fail(`"${RESERVED_MCP}" is reserved for Espalier's own MCP server`);
     return { kind, name, payload: { mcp: normalizeMcp(raw.mcp) } };
   }
   const files = stringRecord(raw.files, 'files');

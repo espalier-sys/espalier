@@ -10,8 +10,8 @@ import { collection as memoryCollection, type Row } from './support/memory-db';
 import { OrgIdentityService } from '../src/sso/org-identity.service';
 
 const ISSUER = 'https://idp.test';
-const REDIRECT = 'https://orchard.test/apiv1/sso/prov/callback';
-const CLIENT_ID = 'orchard-client';
+const REDIRECT = 'https://espalier.test/apiv1/sso/prov/callback';
+const CLIENT_ID = 'espalier-client';
 const ORG = 'org-a';
 const PROVIDER_ID = 'prov';
 
@@ -213,7 +213,7 @@ function makeWorld() {
 
   const login = Object.create(SsoLoginService.prototype) as any;
   login.logger = { warn() {}, log() {} };
-  login.frontendUrl = 'https://orchard.test';
+  login.frontendUrl = 'https://espalier.test';
   login.prisma = prisma;
   login.audit = audit;
   login.mapping = mapping;
@@ -292,10 +292,10 @@ const identities = (w: World) => w.tables.user.filter((u) => u.homeOrganizationI
 
 test('a validated ID token provisions a new member with the mapped role', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   rule(w, 'everyone', 'member');
 
-  const result = await complete(w, { groups: ['everyone', 'orchard-admins'] });
+  const result = await complete(w, { groups: ['everyone', 'espalier-admins'] });
   assert.equal(result.token, 'session-token');
 
   const user = w.tables.user.find((u) => u.email === 'ada@corp.example')!;
@@ -319,7 +319,7 @@ test('groups are read from a dotted claim path in the ID token', async () => {
 
 test('a user in no mapped group is denied before an account exists', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
 
   await assert.rejects(
     () => complete(w, { groups: ['sales'] }),
@@ -336,7 +336,7 @@ test('a user in no mapped group is denied before an account exists', async () =>
 
 test('a token with no groups claim at all is denied when rules exist', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   await assert.rejects(
     () => complete(w),
     (err: any) => err.message === 'sso_not_mapped'
@@ -345,7 +345,7 @@ test('a token with no groups claim at all is denied when rules exist', async () 
 
 test('an overage marker means unknown groups and never grants', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   await assert.rejects(
     () => complete(w, { extra: { _claim_names: { groups: 'src1' } } }),
     (err: any) => err.message === 'sso_not_mapped'
@@ -356,10 +356,10 @@ test('an overage marker means unknown groups and never grants', async () => {
 
 test('the next login re-syncs: a demotion applies and removal revokes access', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   rule(w, 'everyone', 'member');
 
-  await complete(w, { groups: ['orchard-admins'] });
+  await complete(w, { groups: ['espalier-admins'] });
   assert.equal(memberOf(w)?.role, 'admin');
 
   await complete(w, { groups: ['everyone'] });
@@ -401,9 +401,9 @@ test("an org IdP asserting an owner's email gets its own identity, never the own
 
 test('a token signed by another key is rejected and nothing is provisioned', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   await rejected(
-    complete(w, { signWith: 'other', groups: ['orchard-admins'] }),
+    complete(w, { signWith: 'other', groups: ['espalier-admins'] }),
     /SSO authentication failed/
   );
   assert.deepEqual(identities(w), []);
@@ -413,9 +413,9 @@ test('a token signed by another key is rejected and nothing is provisioned', asy
 
 test('a token from a different issuer is rejected', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   await rejected(
-    complete(w, { issuer: 'https://evil.test', groups: ['orchard-admins'] }),
+    complete(w, { issuer: 'https://evil.test', groups: ['espalier-admins'] }),
     /unexpected JWT claim value/
   );
   assert.deepEqual(identities(w), []);
@@ -423,9 +423,9 @@ test('a token from a different issuer is rejected', async () => {
 
 test('a token minted for another client is rejected', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   await rejected(
-    complete(w, { audience: 'someone-else', groups: ['orchard-admins'] }),
+    complete(w, { audience: 'someone-else', groups: ['espalier-admins'] }),
     /unexpected JWT claim value/
   );
   assert.deepEqual(identities(w), []);
@@ -433,27 +433,27 @@ test('a token minted for another client is rejected', async () => {
 
 test('a token with the wrong or missing nonce is rejected', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   await rejected(
-    complete(w, { nonce: 'replayed-nonce', groups: ['orchard-admins'] }),
+    complete(w, { nonce: 'replayed-nonce', groups: ['espalier-admins'] }),
     /unexpected JWT claim value/
   );
-  await rejected(complete(w, { nonce: null, groups: ['orchard-admins'] }), /invalid response/);
+  await rejected(complete(w, { nonce: null, groups: ['espalier-admins'] }), /invalid response/);
   assert.deepEqual(identities(w), []);
 });
 
 test('an expired token is rejected', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
-  await rejected(complete(w, { expired: true, groups: ['orchard-admins'] }), /timestamp claim/);
+  rule(w, 'espalier-admins', 'admin');
+  await rejected(complete(w, { expired: true, groups: ['espalier-admins'] }), /timestamp claim/);
   assert.deepEqual(identities(w), []);
 });
 
 test('an unverified email is refused even with the right groups', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
+  rule(w, 'espalier-admins', 'admin');
   await assert.rejects(
-    () => complete(w, { emailVerified: false, groups: ['orchard-admins'] }),
+    () => complete(w, { emailVerified: false, groups: ['espalier-admins'] }),
     /email not verified/
   );
   assert.deepEqual(identities(w), []);
@@ -461,15 +461,15 @@ test('an unverified email is refused even with the right groups', async () => {
 
 test('SSO state is single use and bound to its provider', async () => {
   const w = makeWorld();
-  rule(w, 'orchard-admins', 'admin');
-  const { callback, state } = await signIn(w, { groups: ['orchard-admins'] });
+  rule(w, 'espalier-admins', 'admin');
+  const { callback, state } = await signIn(w, { groups: ['espalier-admins'] });
   await w.login.handleOidcCallback(PROVIDER_ID, callback, state);
   await assert.rejects(
     () => w.login.handleOidcCallback(PROVIDER_ID, callback, state),
     /Invalid or expired SSO state/
   );
 
-  const other = await signIn(w, { groups: ['orchard-admins'] });
+  const other = await signIn(w, { groups: ['espalier-admins'] });
   await assert.rejects(
     () => w.login.handleOidcCallback('another-provider', other.callback, other.state),
     /Provider mismatch/

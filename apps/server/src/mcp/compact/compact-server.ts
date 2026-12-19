@@ -5,12 +5,12 @@ import {
   searchOperations,
   type AgentOperation
 } from '../../agent-spec/agent-search';
-import type { McpScope, OrchardClient } from '../client';
+import type { McpScope, EspalierClient } from '../client';
 import { SENSITIVE_META_KEY } from '../catalog';
 import { capOutput, errorResult, executeCall, type ToolResult } from './call-api';
 import { loadAgentSpec } from './spec';
 
-export const COMPACT_INSTRUCTIONS = `Orchard REST API in three tools. search_api finds operations, describe_operation shows params and schemas, call_api runs one. Ids in paths are UUIDs from earlier calls (start with search_api "list deployments" or "find"). Use fields to trim big responses. Destructive operations need confirm set to the operationId, after the user agrees.`;
+export const COMPACT_INSTRUCTIONS = `Espalier REST API in three tools. search_api finds operations, describe_operation shows params and schemas, call_api runs one. Ids in paths are UUIDs from earlier calls (start with search_api "list deployments" or "find"). Use fields to trim big responses. Destructive operations need confirm set to the operationId, after the user agrees.`;
 
 function text(value: unknown): ToolResult {
   return { content: [{ type: 'text', text: capOutput(JSON.stringify(value)) }] };
@@ -22,16 +22,16 @@ export interface CompactDeps {
 
 export function registerCompactTools(
   server: McpServer,
-  client: Pick<OrchardClient, 'request'>,
+  client: Pick<EspalierClient, 'request'>,
   scope: McpScope,
   deps: CompactDeps
 ) {
   server.registerTool(
     'search_api',
     {
-      title: 'Search the Orchard API',
+      title: 'Search the Espalier API',
       description:
-        'Find Orchard API operations by keywords, e.g. "deployment logs", "restart", "database connection", "rollout status". Returns operationId, method, path, summary and sensitive/destructive flags, best match first.',
+        'Find Espalier API operations by keywords, e.g. "deployment logs", "restart", "database connection", "rollout status". Returns operationId, method, path, summary and sensitive/destructive flags, best match first.',
       inputSchema: {
         query: z.string().min(1).describe('What you want to do, in a few words'),
         limit: z.number().int().min(1).max(25).optional().describe('Max results (default 8)')
@@ -54,7 +54,7 @@ export function registerCompactTools(
   server.registerTool(
     'describe_operation',
     {
-      title: 'Describe an Orchard API operation',
+      title: 'Describe an Espalier API operation',
       description:
         'Full contract for one operation: path and query params, request body schema, response schema, required scope and flags. Accepts an operationId or "METHOD /path".',
       inputSchema: {
@@ -79,8 +79,8 @@ export function registerCompactTools(
   server.registerTool(
     'call_api',
     {
-      title: 'Call an Orchard API operation',
-      description: `Run one Orchard API operation as the connected user and return its JSON.
+      title: 'Call an Espalier API operation',
+      description: `Run one Espalier API operation as the connected user and return its JSON.
 - pathParams fills :params in the path, e.g. {"id":"<uuid>"}.
 - query and body follow describe_operation.
 - fields keeps only dotted paths, e.g. ["items.id","items.status"]. Output over 24k chars is truncated.
@@ -118,9 +118,9 @@ export function registerCompactTools(
   );
 }
 
-export function createCompactMcpServer(client: OrchardClient, scope: McpScope) {
+export function createCompactMcpServer(client: EspalierClient, scope: McpScope) {
   const server = new McpServer(
-    { name: 'orchard-compact', version: '1.0.0' },
+    { name: 'espalier-compact', version: '1.0.0' },
     { capabilities: { tools: {} }, instructions: COMPACT_INSTRUCTIONS }
   );
   registerCompactTools(server, client, scope, {

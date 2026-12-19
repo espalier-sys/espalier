@@ -58,12 +58,12 @@
 	];
 	const CONFLICT_REASONS: Record<string, string> = {
 		reference: 'Changed in Kubernetes, but its value comes from a reference. Edit it here.',
-		'foreign-source': "Read from a ConfigMap or Secret Orchard doesn't manage.",
-		'orphan-secret-ref': 'Points at a secret Orchard has no variable for.',
+		'foreign-source': "Read from a ConfigMap or Secret Espalier doesn't manage.",
+		'orphan-secret-ref': 'Points at a secret Espalier has no variable for.',
 		'removed-secret':
-			'Removed in Kubernetes. Orchard kept its value. If that was intended, delete it here.',
+			'Removed in Kubernetes. Espalier kept its value. If that was intended, delete it here.',
 		'mass-removal':
-			'Removed from Kubernetes with most other variables. Orchard kept it. If that was intended, delete it here.'
+			'Removed from Kubernetes with most other variables. Espalier kept it. If that was intended, delete it here.'
 	};
 
 	type Pick = { kind: 'bound'; binding: Binding } | { kind: 'option'; option: BindingOption };
@@ -275,7 +275,7 @@
 
 	<div class="body">
 		{#if strayConflicts.length > 0}
-			<Alert tone="warning" title="Changed outside Orchard">
+			<Alert tone="warning" title="Changed outside Espalier">
 				<ul class="conflicts">
 					{#each strayConflicts as conflict (conflict.key)}
 						<li>

@@ -10,7 +10,7 @@ import type {
   GhGitIdentity,
   GhIssue,
   GhMembers,
-  GhOrchardProject,
+  GhEspalierProject,
   GhPort,
   GhPreviewResult,
   GhProjectLink,
@@ -631,7 +631,7 @@ type ProjectRow = {
 export async function listEditableProjects(
   organizationId: string,
   who: { userId: string | null; orgRole: string | null; superAdmin: boolean }
-): Promise<Maybe<GhOrchardProject[]>> {
+): Promise<Maybe<GhEspalierProject[]>> {
   const res = await get<ProjectRow[]>(`/apiv1/projects${qs({ orgId: organizationId })}`);
   if (!res.ok) return res;
   const broad = who.superAdmin || who.orgRole === 'owner' || who.orgRole === 'admin';

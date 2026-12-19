@@ -83,6 +83,6 @@ test('the server copy of agent-search matches the contracts source', () => {
   assert.equal(
     readFileSync(join(__dirname, '../src/agent-spec/agent-search.ts'), 'utf8'),
     readFileSync(canonical, 'utf8'),
-    'run `pnpm --filter @orchard/contracts generate` to resync'
+    'run `pnpm --filter @espalier/contracts generate` to resync'
   );
 });

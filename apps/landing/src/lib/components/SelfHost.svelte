@@ -11,16 +11,16 @@
 	}[] = [
 		{
 			title: 'Your data stays yours',
-			body: 'Your apps and databases live on machines you own. Orchard collects nothing from users unless',
+			body: 'Your apps and databases live on machines you own. Espalier collects nothing from users unless',
 			link: { label: 'statistics are enabled', href: links.telemetry, after: '.' }
 		},
 		{
 			title: 'Costs nothing',
-			body: 'Orchard is free. You only pay for the machines you run it on.'
+			body: 'Espalier is free. You only pay for the machines you run it on.'
 		},
 		{
 			title: 'Open source',
-			body: 'Every line of Orchard is public under the',
+			body: 'Every line of Espalier is public under the',
 			link: {
 				label: 'AGPL',
 				href: links.license,
@@ -37,7 +37,7 @@
 				{@attach reveal({ index: 1 })}
 				class="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1] font-bold tracking-[-0.02em] text-balance text-crimson-deep"
 			>
-				Your cluster, your orchard.
+				Your cluster. Your platform.
 			</h2>
 			<p
 				{@attach reveal({ index: 2 })}

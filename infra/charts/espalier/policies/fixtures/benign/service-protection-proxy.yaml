@@ -1,0 +1,15 @@
+# user: system:serviceaccount:espalier:espalier-server
+apiVersion: v1
+kind: Service
+metadata:
+  name: espalier-protection-proxy
+  namespace: espalier-policy-test
+  labels:
+    espalier.my/managed: 'true'
+    espalier.my/type: protection-proxy
+spec:
+  clusterIP: None
+  ports:
+    - port: 3001
+      targetPort: 3001
+      protocol: TCP

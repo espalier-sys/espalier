@@ -69,7 +69,7 @@ test('a namespace removed in the cluster keeps backups and images', async () => 
   assert.equal(summary.backupPrefixes, 0);
 });
 
-test('a project deleted in orchard still purges backups and images', async () => {
+test('a project deleted in espalier still purges backups and images', async () => {
   const { service, purged, registry } = harness();
   await service.teardown({ ...scope, actor: { userId: 'u1' } });
   assert.deepEqual(purged, ['main']);

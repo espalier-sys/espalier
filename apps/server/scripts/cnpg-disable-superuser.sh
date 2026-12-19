@@ -3,10 +3,10 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Disable the CNPG postgres superuser login on existing Orchard database clusters.
+Disable the CNPG postgres superuser login on existing Espalier database clusters.
 
 New clusters are created with enableSuperuserAccess=false. Existing ones keep
-true until an operator runs this script. Orchard itself never uses the
+true until an operator runs this script. Espalier itself never uses the
 superuser secret (it runs psql over the local socket inside the pod).
 
   cnpg-disable-superuser.sh [--apply] [--limit N] [--pause SECONDS] [--namespace NS] [--context CTX]
@@ -41,7 +41,7 @@ scope=(--all-namespaces)
 if [ -n "$namespace" ]; then scope=(-n "$namespace"); fi
 
 list=$(kubectl "${context[@]}" get clusters.postgresql.cnpg.io "${scope[@]}" \
-  -l app.kubernetes.io/managed-by=orchard \
+  -l app.kubernetes.io/managed-by=espalier \
   -o jsonpath='{range .items[?(@.spec.enableSuperuserAccess==true)]}{.metadata.namespace}{" "}{.metadata.name}{"\n"}{end}')
 
 if [ -z "$list" ]; then

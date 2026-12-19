@@ -110,7 +110,7 @@ export function adminPeopleRoutes(r: Router, { store }: MockContext) {
 	}));
 
 	const generated: AdminUser[] = NAMES.map(([firstName, lastName], i) => {
-		const handle = firstName ? `${firstName}.${lastName || 'orchard'}`.toLowerCase() : `user${i}`;
+		const handle = firstName ? `${firstName}.${lastName || 'espalier'}`.toLowerCase() : `user${i}`;
 		return {
 			id: uid(`admin-user:${i}`),
 			email: `${handle}@example.test`,
@@ -338,16 +338,16 @@ export function adminPeopleRoutes(r: Router, { store }: MockContext) {
 	const routes: TunnelRoute[] = [
 		{
 			role: 'platform',
-			record: 'orchard.example.com',
-			probe: 'orchard.example.com',
+			record: 'espalier.example.com',
+			probe: 'espalier.example.com',
 			label: 'Dashboard',
 			routed: true,
-			service: 'http://traefik.orchard.svc:80'
+			service: 'http://traefik.espalier.svc:80'
 		},
 		{
 			role: 'apps',
 			record: '*.apps.example.com',
-			probe: 'orchard-check.apps.example.com',
+			probe: 'espalier-check.apps.example.com',
 			label: 'Apps',
 			routed: false,
 			service: null
@@ -365,7 +365,7 @@ export function adminPeopleRoutes(r: Router, { store }: MockContext) {
 	const tunnelState = () => ({
 		configured: true,
 		error: null,
-		tunnelName: 'orchard-home',
+		tunnelName: 'espalier-home',
 		canEditDns: Boolean(tunnelValues.zoneId),
 		routes,
 		otherHostnames: ['grafana.example.com', 'ssh.example.com']
@@ -384,7 +384,7 @@ export function adminPeopleRoutes(r: Router, { store }: MockContext) {
 		const route = routes.find((candidate) => candidate.record === body?.hostname);
 		if (!route) return notFound('Hostname not found');
 		route.routed = true;
-		route.service = 'http://traefik.orchard.svc:80';
+		route.service = 'http://traefik.espalier.svc:80';
 		return tunnelState();
 	});
 	r.get('/admin/instance-config/tunnel', () => tunnelSection());

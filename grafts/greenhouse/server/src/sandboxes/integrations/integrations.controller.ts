@@ -14,7 +14,7 @@ import {
   Req,
   UseGuards
 } from '@nestjs/common';
-import { Auth } from '@orchardlabs/graft-sdk/server';
+import { Auth } from '@espalierlabs/graft-sdk/server';
 import { requestAuthStorage } from '../../core/request-context';
 import { UsersService } from '../../core/users.service';
 import { AnalyticsService } from '../../core/analytics.service';
@@ -56,7 +56,7 @@ export class IntegrationsController {
       ctx?.tokenProjectIds?.length ||
       (opts.refuseApiTokens && (ctx?.apiTokenId || ctx?.mcpGateway))
     ) {
-      throw new ForbiddenException('Manage linked accounts from a regular Orchard session');
+      throw new ForbiddenException('Manage linked accounts from a regular Espalier session');
     }
   }
 

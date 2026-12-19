@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Copy, Eye, EyeOff, Trash2 } from 'lucide-svelte';
-	import { Button, Skeleton } from '@orchardlabs/graft-ui';
+	import { Button, Skeleton } from '@espalierlabs/graft-ui';
 	import { apiFetch, toasts } from '../../../host/stores';
 	import { formatBytes } from '../machine-usage';
 	import Block from './Block.svelte';
@@ -25,7 +25,7 @@
 		{ kind: 'skill', title: 'Skills' },
 		{ kind: 'mcp', title: 'MCP servers' }
 	];
-	const IMPORT = 'orchard claude import';
+	const IMPORT = 'espalier claude import';
 
 	let items = $state<Item[] | null>(null);
 	let failed = $state<string | null>(null);

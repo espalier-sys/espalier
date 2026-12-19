@@ -28,7 +28,7 @@
 	function observed(volume: VolumeEntry): { text: string; tone: ObservedTone } | null {
 		if (!volume.observedAt && !volume.phase) return null;
 		if (volume.phase === 'Missing') {
-			return { text: 'Not found. Orchard creates it on the next deploy.', tone: 'bad' };
+			return { text: 'Not found. Espalier creates it on the next deploy.', tone: 'bad' };
 		}
 		if (volume.resizeState === 'failed') {
 			return {

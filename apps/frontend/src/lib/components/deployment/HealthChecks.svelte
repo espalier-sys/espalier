@@ -136,7 +136,7 @@
 				<ToggleRow
 					label="Check this app"
 					hint={healthCheckEnabled
-						? 'Orchard recovers the app when the check fails'
+						? 'Espalier recovers the app when the check fails'
 						: 'Crashes and hangs go unnoticed until someone looks'}
 					bind:checked={healthCheckEnabled}
 					onchange={edit}

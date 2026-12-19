@@ -51,12 +51,12 @@ test('every archiving cluster gets a waiting count, an archiving flag and a back
   const gauges = backupFleetGauges(clusters, backups, now);
   const get = (metric: string, cluster: string) =>
     gauges.find((g) => g.metric === metric && g.tags.includes(`cnpg_cluster:${cluster}`))?.value;
-  assert.equal(get('orchard.cnpg.backups_waiting', 'pg-a'), 1);
-  assert.equal(get('orchard.cnpg.backups_waiting', 'pg-b'), 2);
-  assert.equal(get('orchard.cnpg.archiving_failing', 'pg-a'), 0);
-  assert.equal(get('orchard.cnpg.archiving_failing', 'pg-b'), 1);
-  assert.equal(get('orchard.cnpg.hours_since_backup', 'pg-a'), 3);
-  assert.equal(get('orchard.cnpg.hours_since_backup', 'pg-b'), 72);
+  assert.equal(get('espalier.cnpg.backups_waiting', 'pg-a'), 1);
+  assert.equal(get('espalier.cnpg.backups_waiting', 'pg-b'), 2);
+  assert.equal(get('espalier.cnpg.archiving_failing', 'pg-a'), 0);
+  assert.equal(get('espalier.cnpg.archiving_failing', 'pg-b'), 1);
+  assert.equal(get('espalier.cnpg.hours_since_backup', 'pg-a'), 3);
+  assert.equal(get('espalier.cnpg.hours_since_backup', 'pg-b'), 72);
   assert.equal(
     gauges.some((g) => g.tags.includes('cnpg_cluster:pg-stopped')),
     false
@@ -64,7 +64,7 @@ test('every archiving cluster gets a waiting count, an archiving flag and a back
   assert.equal(
     gauges.some(
       (g) =>
-        g.tags.includes('cnpg_cluster:pg-nobackup') && g.metric === 'orchard.cnpg.backups_waiting'
+        g.tags.includes('cnpg_cluster:pg-nobackup') && g.metric === 'espalier.cnpg.backups_waiting'
     ),
     false
   );
@@ -74,7 +74,7 @@ test('every archiving cluster gets a waiting count, an archiving flag and a back
 test('a cluster with no backups at all is reported unprotected instead of disappearing', () => {
   const clusters = [
     {
-      metadata: { name: 'orchard-db', namespace: 'orchard', creationTimestamp: hoursAgo(2000) },
+      metadata: { name: 'espalier-db', namespace: 'espalier', creationTimestamp: hoursAgo(2000) },
       spec: { instances: 3 },
       status: { readyInstances: 3 }
     },
@@ -92,13 +92,13 @@ test('a cluster with no backups at all is reported unprotected instead of disapp
   const gauges = backupFleetGauges(clusters, [], now);
   const get = (metric: string, cluster: string) =>
     gauges.find((g) => g.metric === metric && g.tags.includes(`cnpg_cluster:${cluster}`))?.value;
-  assert.equal(get('orchard.cnpg.unprotected', 'orchard-db'), 1);
-  assert.equal(get('orchard.cnpg.down', 'orchard-db'), 0);
-  assert.equal(get('orchard.cnpg.hours_since_backup', 'orchard-db'), undefined);
-  assert.equal(get('orchard.cnpg.down', 'pg-dead'), 1);
-  assert.equal(get('orchard.cnpg.unprotected', 'pg-dead'), 0);
-  assert.equal(get('orchard.cnpg.down', 'pg-new'), 0);
-  assert.equal(get('orchard.cnpg.unprotected', 'pg-new'), 0);
+  assert.equal(get('espalier.cnpg.unprotected', 'espalier-db'), 1);
+  assert.equal(get('espalier.cnpg.down', 'espalier-db'), 0);
+  assert.equal(get('espalier.cnpg.hours_since_backup', 'espalier-db'), undefined);
+  assert.equal(get('espalier.cnpg.down', 'pg-dead'), 1);
+  assert.equal(get('espalier.cnpg.unprotected', 'pg-dead'), 0);
+  assert.equal(get('espalier.cnpg.down', 'pg-new'), 0);
+  assert.equal(get('espalier.cnpg.unprotected', 'pg-new'), 0);
 });
 
 test('backup_failed follows the newest finished backup, so a later success clears it', () => {
@@ -131,7 +131,8 @@ test('backup_failed follows the newest finished backup, so a later success clear
   const gauges = backupFleetGauges(clusters, backups, now);
   const failed = (cluster: string) =>
     gauges.find(
-      (g) => g.metric === 'orchard.cnpg.backup_failed' && g.tags.includes(`cnpg_cluster:${cluster}`)
+      (g) =>
+        g.metric === 'espalier.cnpg.backup_failed' && g.tags.includes(`cnpg_cluster:${cluster}`)
     )?.value;
   assert.equal(failed('pg-ok'), 0);
   assert.equal(failed('pg-broken'), 1);
@@ -197,7 +198,7 @@ test('backup_failed only counts failures of the current cluster that are newer t
     const gauges = backupFleetGauges(clusters, backups, moment, schedules);
     return (name: string) =>
       gauges.find(
-        (g) => g.metric === 'orchard.cnpg.backup_failed' && g.tags.includes(`cnpg_cluster:${name}`)
+        (g) => g.metric === 'espalier.cnpg.backup_failed' && g.tags.includes(`cnpg_cluster:${name}`)
       )?.value;
   };
   const failed = at(now);
@@ -237,6 +238,6 @@ test('a backup stuck on WAL archiving is not counted as waiting', () => {
   ];
   const gauges = backupFleetGauges(clusters, backups, now);
   const get = (metric: string) => gauges.find((g) => g.metric === metric)?.value;
-  assert.equal(get('orchard.cnpg.backups_waiting'), 0);
-  assert.equal(get('orchard.cnpg.backup_failed'), 1);
+  assert.equal(get('espalier.cnpg.backups_waiting'), 0);
+  assert.equal(get('espalier.cnpg.backup_failed'), 1);
 });

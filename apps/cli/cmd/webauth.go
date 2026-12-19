@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
-// webLogin runs the browser/loopback login: it opens the Orchard web app, which
+// webLogin runs the browser/loopback login: it opens the Espalier web app, which
 // (using the user's existing session) mints an orch_ API token and redirects it
 // back to a localhost callback this process is listening on. No MCP token is
 // involved: the minted orch_ token is a first-class credential the /apiv1 guard
@@ -37,9 +37,9 @@ func webLogin(cfg *config.Config, webBase string, openBrowserFlag bool) error {
 		return err
 	}
 
-	label := "Orchard CLI"
+	label := "Espalier CLI"
 	if host, herr := os.Hostname(); herr == nil && host != "" {
-		label = "Orchard CLI (" + host + ")"
+		label = "Espalier CLI (" + host + ")"
 	}
 
 	authURL := strings.TrimRight(webBase, "/") + "/cli/auth?" + url.Values{

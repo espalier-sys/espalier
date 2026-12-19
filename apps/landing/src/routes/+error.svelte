@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 	import { ArrowUpRight } from 'lucide-svelte';
 	import Logo from '$lib/components/Logo.svelte';
-	import CreditPill from '$lib/components/CreditPill.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import { links } from '$lib/links';
 
@@ -15,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>{page.status} · Orchard</title>
+	<title>{page.status} · Espalier</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -25,17 +24,18 @@
 			<nav class="relative flex items-center justify-between gap-4" aria-label="Main">
 				<a
 					href="/"
-					aria-label="Orchard home"
+					aria-label="Espalier home"
 					class="rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-cream"
 				>
 					<Logo />
 				</a>
-				<CreditPill
-					class="absolute left-1/2 inline-flex -translate-x-1/2 items-center max-lg:hidden"
-				/>
-				<a href={links.install} class="pill pill-sm">Install Orchard</a>
+				<span
+					class="absolute left-1/2 hidden -translate-x-1/2 rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] tracking-[0.08em] uppercase lg:inline-flex"
+				>
+					Self-hosted PaaS
+				</span>
+				<a href={links.install} class="pill pill-sm">Install Espalier</a>
 			</nav>
-			<CreditPill class="mt-5 inline-flex items-center self-start lg:hidden" />
 		</div>
 
 		<main class="shell flex w-full flex-1 flex-col items-center justify-center py-24 text-center">

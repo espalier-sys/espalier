@@ -72,7 +72,7 @@ const SECRET = {
   metadata: {
     uid: 'secret-uid',
     name: 'sbx-1-auth',
-    namespace: 'orchard-sandboxes',
+    namespace: 'espalier-sandboxes',
     resourceVersion: '7',
     annotations: { [SPEC_HASH_ANNOTATION]: 'abc123' }
   },
@@ -88,7 +88,7 @@ function secretInformer(prisma: FakeEnginePrisma, sanitize = true) {
     {
       kind: 'Secret',
       apiVersion: 'v1',
-      watchPath: '/api/v1/namespaces/orchard-sandboxes/secrets',
+      watchPath: '/api/v1/namespaces/espalier-sandboxes/secrets',
       list: async () => ({
         items: [structuredClone(SECRET)],
         resourceVersion: '9',
@@ -133,18 +133,18 @@ test('without the hook the data would have been stored, so the hook is what prot
 
 test('the sandbox shard mirrors claims and secrets of this install only, secrets stripped', () => {
   const shard = sandboxMirrorShard(
-    { namespace: 'orchard-sandboxes', instanceId: 'inst-1' },
+    { namespace: 'espalier-sandboxes', instanceId: 'inst-1' },
     { onEvent: async () => {}, onClaimEvent: async () => {}, onListComplete: async () => {} }
   );
   assert.equal(shard.name, 'sandboxes');
-  assert.equal(shard.lease, 'orchard-mirror-sandboxes');
+  assert.equal(shard.lease, 'espalier-mirror-sandboxes');
   const kinds = shard.resources.map((r) => r.kind);
   assert.deepEqual(kinds, ['Sandbox', 'Pod', 'PersistentVolumeClaim', 'Secret']);
   for (const resource of shard.resources) {
-    assert.equal(resource.labelSelector, 'orchard.my/instance=inst-1');
+    assert.equal(resource.labelSelector, 'espalier.my/instance=inst-1');
   }
   const secret = shard.resources.find((r) => r.kind === 'Secret')!;
-  assert.equal(secret.watchPath, '/api/v1/namespaces/orchard-sandboxes/secrets');
+  assert.equal(secret.watchPath, '/api/v1/namespaces/espalier-sandboxes/secrets');
   assert.equal(secret.sanitize, stripSecretData);
   const stripped = stripSecretData(structuredClone(SECRET));
   assert.equal(stripped.data, undefined);
@@ -351,7 +351,7 @@ const REF: SandboxRef = {
   userId: '22222222-2222-4222-8222-222222222222',
   runner: 'kubernetes',
   podName: 'sbx-11111111-1111-4111-8111-111111111111',
-  namespace: 'orchard-sandboxes',
+  namespace: 'espalier-sandboxes',
   externalId: null,
   runnerState: null
 };
@@ -448,7 +448,7 @@ test('the resource is applied from the row as it is when the op runs, and the ro
   await handlers.get(SANDBOX_OP_CR)!({ manifest: { sandboxId: REF.id } });
   assert.equal(applied.length, 1);
   assert.equal(applied[0].spec.operatingMode, 'Running');
-  assert.equal(applied[0].metadata.labels['orchard.my/instance'], 'inst-1');
+  assert.equal(applied[0].metadata.labels['espalier.my/instance'], 'inst-1');
   assert.equal(applied[0].metadata.name, REF.podName);
   assert.deepEqual(updates[0], {
     where: { id: REF.id, status: 'starting', desiredState: 'running' },
@@ -758,7 +758,7 @@ test('the list pass reconciles desired state against the cluster without steppin
   const consumer = new SandboxMirrorConsumer(prisma as never, runner as never, queue as never);
   await consumer.reconcileDrift(
     ['sbx-a', 'sbx-b', 'sbx-d', 'sbx-f'].map((name) => ({
-      namespace: 'orchard-sandboxes',
+      namespace: 'espalier-sandboxes',
       name,
       refs: {}
     }))
@@ -768,8 +768,8 @@ test('the list pass reconciles desired state against the cluster without steppin
 
 test('kubernetes previews are proxied only while a safe preview domain is configured', () => {
   const saved = { cookie: process.env.COOKIE_DOMAIN, frontend: process.env.FRONTEND_URL };
-  process.env.COOKIE_DOMAIN = '.orchard.example.com';
-  process.env.FRONTEND_URL = 'https://orchard.example.com';
+  process.env.COOKIE_DOMAIN = '.espalier.example.com';
+  process.env.FRONTEND_URL = 'https://espalier.example.com';
   try {
     let domain: string | null = null;
     let generation = 1;
@@ -792,11 +792,11 @@ test('kubernetes previews are proxied only while a safe preview domain is config
     (runner as any).forkProbe.running = true;
     const registry = new SandboxRunnerRegistry([runner], config as never);
     assert.equal(runner.capabilities.previews, 'none');
-    domain = 'orchard-preview.dev';
+    domain = 'espalier-preview.dev';
     generation = 2;
     assert.equal(runner.capabilities.previews, 'proxy');
     assert.equal(registry.describe().runners[0].capabilities.previews, 'proxy');
-    domain = 'preview.orchard.example.com';
+    domain = 'preview.espalier.example.com';
     generation = 3;
     assert.equal(runner.capabilities.previews, 'none');
   } finally {
@@ -911,7 +911,7 @@ test('warm ACP adapters and the daemon never count as a busy agent', async () =>
     input: [
       '101 node /usr/local/bin/claude-agent-acp',
       '102 node /usr/local/lib/node_modules/@zed-industries/codex-acp/bin/codex-acp.js',
-      '103 /usr/local/bin/orchard sandbox agentd --listen 0.0.0.0:4097',
+      '103 /usr/local/bin/espalier sandbox agentd --listen 0.0.0.0:4097',
       '104 claude -p fix the tests',
       '105 codex exec go'
     ].join('\n')
@@ -919,7 +919,7 @@ test('warm ACP adapters and the daemon never count as a busy agent', async () =>
   assert.deepEqual(out.trim().split('\n'), ['104 claude -p fix the tests', '105 codex exec go']);
 });
 
-test('kubernetes machines get the released orchard binary so older images still run the daemon', async () => {
+test('kubernetes machines get the released espalier binary so older images still run the daemon', async () => {
   const { BridgeChecksumResolver } =
     await import('../server/src/sandboxes/runners/bridge-checksum');
   const { bridgeArchiveName, SANDBOX_BRIDGE_CLI_VERSION } =
@@ -941,9 +941,9 @@ test('kubernetes machines get the released orchard binary so older images still 
       )
   );
   const env = Object.fromEntries((await runner.bridgeEnv()).map((e) => [e.name, e.value]));
-  assert.match(env.ORCHARD_BRIDGE_URL, new RegExp(`v${SANDBOX_BRIDGE_CLI_VERSION}/orchard_`));
-  assert.equal(env.ORCHARD_BRIDGE_SHA256, amd);
-  assert.equal(env.ORCHARD_BRIDGE_SHA256_ARM64, arm);
+  assert.match(env.ESPALIER_BRIDGE_URL, new RegExp(`v${SANDBOX_BRIDGE_CLI_VERSION}/espalier_`));
+  assert.equal(env.ESPALIER_BRIDGE_SHA256, amd);
+  assert.equal(env.ESPALIER_BRIDGE_SHA256_ARM64, arm);
   const cr = runner.buildCr(
     { ...ROW, setupScript: null } as never,
     'inst-1',
@@ -951,7 +951,7 @@ test('kubernetes machines get the released orchard binary so older images still 
     await runner.bridgeEnv()
   );
   const names = cr.spec.podTemplate.spec.containers[0].env.map((e: any) => e.name);
-  assert.ok(names.includes('ORCHARD_BRIDGE_SHA256'));
+  assert.ok(names.includes('ESPALIER_BRIDGE_SHA256'));
   runner.bridgeChecksums = new BridgeChecksumResolver(
     async () => new Response('', { status: 500 })
   );

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/agentspec"
+	"github.com/espalier-sys/espalier/cli/internal/agentspec"
 )
 
 func startSpecAPI(t *testing.T, routes map[string]string) *recorder {
@@ -41,10 +41,10 @@ func startSpecAPI(t *testing.T, routes map[string]string) *recorder {
 	t.Cleanup(srv.Close)
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("ORCHARD_SPEC_CACHE_DIR", filepath.Join(home, ".orchard"))
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_JSON", "1")
+	t.Setenv("ESPALIER_SPEC_CACHE_DIR", filepath.Join(home, ".espalier"))
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_JSON", "1")
 	return rec
 }
 
@@ -65,7 +65,7 @@ func TestAPICallByOperationIDFillsPathAndQuery(t *testing.T) {
 	if !strings.Contains(out, `"phase": "live"`) {
 		t.Errorf("stdout = %q", out)
 	}
-	if cached, _ := filepath.Glob(filepath.Join(os.Getenv("ORCHARD_SPEC_CACHE_DIR"), "agent-spec.*.json")); len(cached) != 1 {
+	if cached, _ := filepath.Glob(filepath.Join(os.Getenv("ESPALIER_SPEC_CACHE_DIR"), "agent-spec.*.json")); len(cached) != 1 {
 		t.Errorf("spec was not cached per instance: %v", cached)
 	}
 }

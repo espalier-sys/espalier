@@ -1,13 +1,13 @@
 ---
 title: Set up notifications
-description: Send Orchard deploy, health, backup, and job events to Slack, Discord, email, or a signed webhook, using destinations and rules.
+description: Send Espalier deploy, health, backup, and job events to Slack, Discord, email, or a signed webhook, using destinations and rules.
 sidebar:
   order: 7
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Notifications send Orchard events, such as a failed deploy or a crashing database, to the places your team already reads. You set them up in two parts: a destination sets where a message goes, and a rule sets which events reach that destination. Because the two are separate, one destination can serve several rules.
+Notifications send Espalier events, such as a failed deploy or a crashing database, to the places your team already reads. You set them up in two parts: a destination sets where a message goes, and a rule sets which events reach that destination. Because the two are separate, one destination can serve several rules.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ Notifications send Orchard events, such as a failed deploy or a crashing databas
 4. In **Name**, enter a name, such as `#deploys`.
 5. Enter the **Webhook URL**, or for email, the **Recipients**. Recipients must be members of the organization.
 6. Select **Add destination**.
-7. For a webhook, copy the signing secret. Orchard does not show it again.
+7. For a webhook, copy the signing secret. Espalier does not show it again.
 
 To check the destination, select **Send a test notification** on its row.
 
@@ -33,17 +33,17 @@ To check the destination, select **Send a test notification** on its row.
 <TabItem label="CLI">
 
 ```sh
-orchard notify channel create --type slack --name deploys \
+espalier notify channel create --type slack --name deploys \
   --url https://hooks.slack.com/services/... \
   --events deploy.failed,pod.crashing
 ```
 
-To send a test message, run `orchard notify channel test <id>`.
+To send a test message, run `espalier notify channel test <id>`.
 
 </TabItem>
 </Tabs>
 
-Orchard validates webhook URLs before it saves them. It rejects internal addresses.
+Espalier validates webhook URLs before it saves them. It rejects internal addresses.
 
 ## Add a rule
 
@@ -53,7 +53,7 @@ Orchard validates webhook URLs before it saves them. It rejects internal address
 4. Select the events to send.
 5. Select **Add rule**.
 
-Orchard recommends that you start with failure events, such as `deploy.failed`, `pod.crashing`, and `backup.failed`.
+Espalier recommends that you start with failure events, such as `deploy.failed`, `pod.crashing`, and `backup.failed`.
 
 ## Scope a rule to an app
 
@@ -83,7 +83,7 @@ Your own notifications are separate from organization rules. To choose which cat
 
 ## Review deliveries
 
-Orchard records each delivery attempt and its outcome. The status appears on the destination's row. To list deliveries from the CLI, run `orchard notify deliveries <channelId>`.
+Espalier records each delivery attempt and its outcome. The status appears on the destination's row. To list deliveries from the CLI, run `espalier notify deliveries <channelId>`.
 
 To resend events after you fix a destination, open the destination's menu and select **Replay the last 24 hours**.
 
@@ -91,4 +91,4 @@ To resend events after you fix a destination, open the destination's menu and se
 
 - [Create alert rules](/run/alerts/) - Fire `alert.firing` and `alert.resolved` events when an app metric crosses a threshold.
 - [Monitor an app](/run/monitor-an-app/) - Read metrics, logs, requests, errors, and deploy results on the **Observe** tab of an app.
-- [`orchard notify` reference](/reference/cli/#notify) - Every `orchard notify` command and flag.
+- [`espalier notify` reference](/reference/cli/#notify) - Every `espalier notify` command and flag.

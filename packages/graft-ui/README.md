@@ -1,16 +1,16 @@
-# @orchardlabs/graft-ui
+# @espalierlabs/graft-ui
 
-Orchard's UI components and design tokens, packaged for graft screens. A graft is an extension for [Orchard](https://github.com/hackclub/orchard), a self-hosted PaaS on Kubernetes. Use this package to make a graft's UI match the rest of Orchard.
+Espalier's UI components and design tokens, packaged for graft screens. A graft is an extension for [Espalier](https://github.com/espalier-sys/espalier), a self-hosted PaaS on Kubernetes. Use this package to make a graft's UI match the rest of Espalier.
 
 The package has Svelte 5 components such as `Button`, `SectionCard`, `Field`, `Input`, `Select`, `Modal`, `Alert`, and `EmptyState`.
 
 ## Install
 
 ```sh
-pnpm add @orchardlabs/graft-ui
+pnpm add @espalierlabs/graft-ui
 ```
 
-The package needs `svelte` 5. To define the graft's UI and call its API, you also need [`@orchardlabs/graft-sdk`](https://www.npmjs.com/package/@orchardlabs/graft-sdk).
+The package needs `svelte` 5. To define the graft's UI and call its API, you also need [`@espalierlabs/graft-sdk`](https://www.npmjs.com/package/@espalierlabs/graft-sdk).
 
 ## Usage
 
@@ -18,8 +18,8 @@ Import components from the package root:
 
 ```svelte
 <script lang="ts">
-  import type { HostApi } from '@orchardlabs/graft-sdk/client';
-  import { Button, SectionCard } from '@orchardlabs/graft-ui';
+  import type { HostApi } from '@espalierlabs/graft-sdk/client';
+  import { Button, SectionCard } from '@espalierlabs/graft-ui';
 
   let { host }: { host: HostApi } = $props();
   const user = host.stores.user;
@@ -38,27 +38,27 @@ Import components from the package root:
 </SectionCard>
 ```
 
-You can also import a single component by its path, such as `@orchardlabs/graft-ui/components/ui/StatusDot.svelte`.
+You can also import a single component by its path, such as `@espalierlabs/graft-ui/components/ui/StatusDot.svelte`.
 
-Orchard sets theme colors, fonts, and spacing as CSS variables on the page, so the components follow the instance's theme. You can use the same variables, such as `var(--text-muted)` and `var(--bg-surface)`, in your own styles.
+Espalier sets theme colors, fonts, and spacing as CSS variables on the page, so the components follow the instance's theme. You can use the same variables, such as `var(--text-muted)` and `var(--bg-surface)`, in your own styles.
 
 A graft bundles its copy of the kit. A graft built against an older version keeps that version's components until you rebuild it.
 
 ## Documentation
 
-- [Add UI](https://docs.orchard.hackclub.com/grafts/build/ui/)
-- [Get started](https://docs.orchard.hackclub.com/grafts/build/quickstart/)
+- [Add UI](https://docs.espalier.systems/grafts/build/ui/)
+- [Get started](https://docs.espalier.systems/grafts/build/quickstart/)
 
 ## License
 
-`@orchardlabs/graft-ui` is licensed under AGPL-3.0-only. A graft that imports `@orchardlabs/graft-ui` must be released under a license compatible with AGPL-3.0-only, and the AGPL's source-sharing terms apply to it. To use another license, build the graft's UI with `@orchardlabs/graft-sdk` and your own components. `@orchardlabs/graft-sdk` is MIT licensed, so a graft that only imports it can use any license.
+`@espalierlabs/graft-ui` is licensed under AGPL-3.0-only. A graft that imports `@espalierlabs/graft-ui` must be released under a license compatible with AGPL-3.0-only, and the AGPL's source-sharing terms apply to it. To use another license, build the graft's UI with `@espalierlabs/graft-sdk` and your own components. `@espalierlabs/graft-sdk` is MIT licensed, so a graft that only imports it can use any license.
 
 ## Development
 
-In the Orchard repository, `src/` is copied from `apps/frontend/src/lib` and is not checked in. To refresh it, run:
+In the Espalier repository, `src/` is copied from `apps/frontend/src/lib` and is not checked in. To refresh it, run:
 
 ```sh
-pnpm --filter @orchardlabs/graft-ui sync
+pnpm --filter @espalierlabs/graft-ui sync
 ```
 
 The copy also runs on `prepare` and `prepack`.

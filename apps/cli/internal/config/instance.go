@@ -12,27 +12,27 @@ import (
 func NormalizeAPIURL(raw string) (string, error) {
 	s := strings.TrimSpace(raw)
 	if s == "" {
-		return "", errors.New("enter the URL of your Orchard instance, like https://orchard.example.com")
+		return "", errors.New("enter the URL of your Espalier instance, like https://espalier.example.com")
 	}
 	if !strings.Contains(s, "://") {
 		s = schemeFor(s) + "://" + s
 	}
 	u, err := url.Parse(s)
 	if err != nil {
-		return "", fmt.Errorf("invalid Orchard URL %q: use a URL like https://orchard.example.com", raw)
+		return "", fmt.Errorf("invalid Espalier URL %q: use a URL like https://espalier.example.com", raw)
 	}
 	if u.Scheme != "http" && u.Scheme != "https" {
-		return "", fmt.Errorf("invalid Orchard URL %q: use an http:// or https:// URL", raw)
+		return "", fmt.Errorf("invalid Espalier URL %q: use an http:// or https:// URL", raw)
 	}
 	if u.Hostname() == "" {
-		return "", fmt.Errorf("invalid Orchard URL %q: it has no hostname", raw)
+		return "", fmt.Errorf("invalid Espalier URL %q: it has no hostname", raw)
 	}
 	if u.User != nil {
-		return "", fmt.Errorf("invalid Orchard URL %q: remove the username and password", raw)
+		return "", fmt.Errorf("invalid Espalier URL %q: remove the username and password", raw)
 	}
 	if port := u.Port(); port != "" {
 		if n, perr := strconv.Atoi(port); perr != nil || n < 1 || n > 65535 {
-			return "", fmt.Errorf("invalid Orchard URL %q: port %s is out of range", raw, port)
+			return "", fmt.Errorf("invalid Espalier URL %q: port %s is out of range", raw, port)
 		}
 	}
 	host := strings.ToLower(u.Host)
@@ -42,7 +42,7 @@ func NormalizeAPIURL(raw string) (string, error) {
 	base := u.Scheme + "://" + host
 	path := strings.TrimSuffix(strings.TrimRight(u.Path, "/"), "/apiv1")
 	if strings.Trim(path, "/") != "" || u.RawQuery != "" || u.Fragment != "" {
-		return "", fmt.Errorf("invalid Orchard URL %q: use the instance's base URL, like %s", raw, base)
+		return "", fmt.Errorf("invalid Espalier URL %q: use the instance's base URL, like %s", raw, base)
 	}
 	return base, nil
 }

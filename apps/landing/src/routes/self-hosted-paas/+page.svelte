@@ -41,7 +41,7 @@
 		{
 			icon: KeyRound,
 			title: 'No lock-in',
-			text: 'Orchard is open source under AGPL-3.0. Your apps are ordinary containers on standard Kubernetes.'
+			text: 'Espalier is open source under AGPL-3.0. Your apps are ordinary containers on standard Kubernetes.'
 		},
 		{
 			icon: Sprout,
@@ -57,7 +57,7 @@
 		},
 		{
 			title: 'Connect a repo',
-			text: 'Orchard finds each app inside and works out the framework, the commands and the port.'
+			text: 'Espalier finds each app inside and works out the framework, the commands and the port.'
 		},
 		{
 			title: 'Push',
@@ -69,7 +69,7 @@
 		{
 			icon: GitBranch,
 			title: 'Deploy from Git',
-			text: 'Choose a repo and a branch. Orchard figures out the rest.',
+			text: 'Choose a repo and a branch. Espalier figures out the rest.',
 			href: `${DOCS}/deploy/github/`
 		},
 		{
@@ -123,15 +123,15 @@
 		},
 		{
 			q: 'Do I need to know Kubernetes?',
-			a: 'No. Orchard runs on Kubernetes, but the installer sets up a k3s cluster and every component for you. You use the dashboard, the CLI or an AI agent.'
+			a: 'No. Espalier runs on Kubernetes, but the installer sets up a k3s cluster and every component for you. You use the dashboard, the CLI or an AI agent.'
 		},
 		{
 			q: 'What server do I need?',
 			a: 'Any Linux machine or VM with an amd64 or arm64 CPU. A small instance with a database idles at about 2.5 GiB of memory, and the installer trims itself to fit smaller servers. More memory leaves room for builds and more apps. If you already run Kubernetes, install the Helm chart instead.'
 		},
 		{
-			q: 'What happens to my apps if Orchard stops?',
-			a: 'They keep running and serving traffic. Apps and databases are ordinary Kubernetes workloads, so only builds, deploys and other changes wait until Orchard is back.'
+			q: 'What happens to my apps if Espalier stops?',
+			a: 'They keep running and serving traffic. Apps and databases are ordinary Kubernetes workloads, so only builds, deploys and other changes wait until Espalier is back.'
 		},
 		{
 			q: 'Can other people deploy on my instance?',
@@ -140,11 +140,11 @@
 			label: 'Security and isolation'
 		},
 		{
-			q: 'Is Orchard free?',
-			a: 'Yes. Orchard is open source under AGPL-3.0, and single sign-on, SCIM, quotas and audit logs are included. Hack Club runs its own apps on it.'
+			q: 'Is Espalier free?',
+			a: 'Yes. Espalier is open source under AGPL-3.0, with single sign-on, SCIM, quotas and audit logs included in the platform.'
 		},
 		{
-			q: 'How does Orchard compare with other self-hosted platforms?',
+			q: 'How does Espalier compare with other self-hosted platforms?',
 			a: 'The comparison lists features side by side, with a source for every answer.',
 			href: links.compare,
 			label: 'Compare'
@@ -161,9 +161,9 @@
 		}))
 	};
 
-	const title = 'Self-hosted PaaS for your own server · Orchard';
+	const title = 'Self-hosted PaaS for your own server · Espalier';
 	const description =
-		'Orchard is an open-source, self-hosted PaaS from Hack Club. Install it on your own Linux server with one command, then deploy from Git with HTTPS, Postgres, jobs, SSO and an MCP server.';
+		'Espalier is an open-source, self-hosted PaaS built for servers you own. Install it on your own Linux server with one command, then deploy from Git with HTTPS, Postgres, jobs, SSO and an MCP server.';
 </script>
 
 <Seo {title} {description} {jsonLd} />
@@ -180,7 +180,7 @@
 		<nav class="flex items-center justify-between gap-4" aria-label="Main">
 			<a
 				href="/"
-				aria-label="Orchard home"
+				aria-label="Espalier home"
 				class="rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-cream"
 			>
 				<Logo />
@@ -188,13 +188,13 @@
 			<div class="flex items-center gap-2">
 				<a
 					href={links.github}
-					aria-label="Orchard on GitHub"
-					title="Orchard on GitHub"
+					aria-label="Espalier on GitHub"
+					title="Espalier on GitHub"
 					class="gh inline-flex size-11 items-center justify-center rounded-lg text-white"
 				>
 					<Github size={20} strokeWidth={2} aria-hidden="true" />
 				</a>
-				<a href={links.install} class="pill pill-sm">Install Orchard</a>
+				<a href={links.install} class="pill pill-sm">Install Espalier</a>
 			</div>
 		</nav>
 
@@ -206,8 +206,8 @@
 			<p
 				class="mt-3 max-w-[640px] text-[clamp(1.25rem,1.9vw,1.6rem)] leading-snug text-pretty text-cream"
 			>
-				Orchard is an open-source platform as a service from Hack Club. Push code, and it builds,
-				runs and serves your app.
+				Espalier is an open-source platform as a service for servers you own. Push code, and it
+				builds, runs and serves your app.
 			</p>
 			<div class="mt-8">
 				<PromptCopy />
@@ -216,7 +216,7 @@
 	</div>
 
 	<div class="absolute inset-x-0 bottom-0 h-[90px]">
-		<WaveEdge fill="#ffdfe3" />
+		<WaveEdge fill="#eef1fb" />
 		<div class="h-[55px] bg-blush"></div>
 	</div>
 </header>
@@ -246,7 +246,7 @@
 	</section>
 
 	<section class="relative bg-crimson text-white" aria-labelledby="steps">
-		<WaveEdge fill="#f9445a" class="absolute inset-x-0 bottom-full" />
+		<WaveEdge fill="#5bc0de" class="absolute inset-x-0 bottom-full" />
 		<div class="shell py-[clamp(3.5rem,7vw,96px)]">
 			<h2 id="steps" class="section-title">One command, then git push</h2>
 			<ol class="mt-8 grid gap-6 sm:mt-12 md:grid-cols-3 md:gap-8">
@@ -265,7 +265,7 @@
 				{/each}
 			</ol>
 		</div>
-		<WaveEdge fill="#ffdfe3" class="relative" />
+		<WaveEdge fill="#eef1fb" class="relative" />
 	</section>
 
 	<section class="shell pt-[clamp(2rem,4vw,48px)]" aria-labelledby="features">
@@ -336,7 +336,7 @@
 
 <style>
 	.gh {
-		background: rgb(195 16 38 / 0.35);
+		background: rgb(31 111 120 / 0.35);
 		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
 		transition: background-color 0.18s ease;
 	}
@@ -361,8 +361,8 @@
 		border-radius: 16px;
 		background: #fff;
 		box-shadow:
-			0 1px 0 rgb(195 16 38 / 0.08),
-			0 20px 50px -30px rgb(195 16 38 / 0.35);
+			0 1px 0 rgb(31 111 120 / 0.08),
+			0 20px 50px -30px rgb(31 111 120 / 0.35);
 	}
 
 	.tile .icon {
@@ -424,8 +424,8 @@
 	.card:hover {
 		transform: translateY(-2px);
 		box-shadow:
-			0 1px 0 rgb(195 16 38 / 0.08),
-			0 26px 50px -28px rgb(195 16 38 / 0.45);
+			0 1px 0 rgb(31 111 120 / 0.08),
+			0 26px 50px -28px rgb(31 111 120 / 0.45);
 	}
 
 	.card:focus-visible {
@@ -447,14 +447,14 @@
 		border-radius: 20px;
 		background: #fff;
 		box-shadow:
-			0 1px 0 rgb(195 16 38 / 0.08),
-			0 20px 50px -30px rgb(195 16 38 / 0.35);
+			0 1px 0 rgb(31 111 120 / 0.08),
+			0 20px 50px -30px rgb(31 111 120 / 0.35);
 		overflow: hidden;
 		color: var(--color-crimson-deep);
 	}
 
 	.faq + .faq {
-		border-top: 1px solid rgb(195 16 38 / 0.1);
+		border-top: 1px solid rgb(31 111 120 / 0.1);
 	}
 
 	.faq summary {
@@ -489,14 +489,14 @@
 	.faq p {
 		padding: 0 1.4rem 1.2rem;
 		line-height: 1.6;
-		color: rgb(195 16 38 / 0.85);
+		color: rgb(31 111 120 / 0.85);
 	}
 
 	.link {
 		font-weight: 600;
 		color: var(--color-crimson-deep);
 		text-decoration: underline;
-		text-decoration-color: rgb(195 16 38 / 0.35);
+		text-decoration-color: rgb(31 111 120 / 0.35);
 		text-underline-offset: 3px;
 	}
 

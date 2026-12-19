@@ -7,7 +7,7 @@ syncGrafts()
     for (const failure of result.failed)
       console.error(`[graft-sync] ${failure.id} failed: ${failure.reason}`);
     const strict =
-      process.env.ORCHARD_GRAFTS_STRICT === '1' || process.env.ORCHARD_GRAFTS_STRICT === 'true';
+      process.env.ESPALIER_GRAFTS_STRICT === '1' || process.env.ESPALIER_GRAFTS_STRICT === 'true';
     process.exit(strict && result.failed.length ? 1 : 0);
   })
   .catch((err) => {

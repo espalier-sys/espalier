@@ -8,7 +8,7 @@
 // only work for that cluster's prefix. The real R2 credentials live only on
 // the proxy (separate namespace, NetworkPolicy-fenced).
 //
-// Bindings come straight from orchard's Postgres `databases` table: there
+// Bindings come straight from espalier's Postgres `databases` table: there
 // is no ConfigMap to drift from the source of truth. Lookups are cached
 // in-memory for 60s on hit, 5s on miss.
 //
@@ -20,7 +20,7 @@
 //	R2_PATH_STYLE     "false" sends requests to <bucket>.<host> instead of <host>/<bucket> (default "true")
 //	R2_ACCESS_KEY     real access key id
 //	R2_SECRET_KEY     real secret access key
-//	DATABASE_URL      postgres URL pointing at orchard's database (read-only role recommended)
+//	DATABASE_URL      postgres URL pointing at espalier's database (read-only role recommended)
 //	DEFAULT_BACKUP_BUCKET  the instance backup bucket; database keys are bound to it and to every bucket the server stored
 //	ALLOWED_BUCKETS   comma-separated buckets the platform credentials serve (default: DEFAULT_BACKUP_BUCKET); R2_ENDPOINT with neither set refuses to start
 //	BUILD_CACHE_BUCKET  the bucket build cache keys are bound to (default: the backup bucket or a bucket only ALLOWED_BUCKETS names)
@@ -107,7 +107,7 @@ const (
 	storedReloadInterval = 15 * time.Second
 )
 
-// bindingStore resolves access keys to bindings, backed by orchard's Postgres.
+// bindingStore resolves access keys to bindings, backed by espalier's Postgres.
 // A small TTL cache absorbs the steady-state load (barman makes many requests
 // per backup) while still picking up new databases within ~missTTL of creation.
 type bindingStore struct {

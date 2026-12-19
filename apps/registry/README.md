@@ -1,21 +1,21 @@
 # registry
 
-Publishes and serves Orchard's template catalogue and Extension Marketplace
+Publishes and serves Espalier's template catalogue and Extension Marketplace
 (grafts) from an S3 bucket. The content it publishes lives in
 [`registry/`](../../registry/README.md) and in the built-in templates under
 `apps/server/src/templates/built-in`.
 
 ## Who runs it
 
-The Orchard project, not each instance. It publishes the content behind
-`https://assets.orchard.my/registry`, which every instance reads unless
-`TEMPLATE_REGISTRY_URL` or `ORCHARD_GRAFT_MARKETPLACE_URL` points somewhere
+The Espalier project, not each instance. It publishes the content behind
+`https://assets.espalier.systems/registry`, which every instance reads unless
+`TEMPLATE_REGISTRY_URL` or `ESPALIER_GRAFT_MARKETPLACE_URL` points somewhere
 else. An instance never runs this service.
 
-You can run your own. Instances only trust signatures from the Orchard key, so
+You can run your own. Instances only trust signatures from the Espalier key, so
 publish without `GRAFT_SIGNING_KEY` (the indexes go out unsigned) and set
-`ORCHARD_REGISTRY_SIGNATURE=auto` on the instance. Refer to
-[The community registry](https://docs.orchard.hackclub.com/run/templates/#the-community-registry).
+`ESPALIER_REGISTRY_SIGNATURE=auto` on the instance. Refer to
+[The community registry](https://docs.espalier.systems/run/templates/#the-community-registry).
 
 ## Commands
 
@@ -67,7 +67,7 @@ The service and the content ship separately.
 
 - The image: release-please versions it as `registry/vX.Y.Z` from
   `fix(registry):` and `feat(registry):` commits, and a release publishes
-  `ghcr.io/hackclub/orchard/registry`.
+  `ghcr.io/espalier-sys/espalier/registry`.
 - Templates: `.github/workflows/registry.yml` validates them on pull requests.
   It publishes from `main` when release-please cuts a `templates` or `server`
   release, every week, and when run by hand.

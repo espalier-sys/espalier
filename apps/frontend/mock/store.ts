@@ -530,7 +530,7 @@ export class Store {
 			id: freshId(),
 			deploymentId: d.id,
 			image: d.githubRepo
-				? `registry.orchard.my/${d.name}:${(commitSha ?? '').slice(0, 7)}`
+				? `registry.espalier.my/${d.name}:${(commitSha ?? '').slice(0, 7)}`
 				: d.image,
 			branch: d.githubBranch,
 			commitSha,
@@ -727,7 +727,7 @@ export class Store {
 				stepOrder: s.stepOrder,
 				name: s.name,
 				type: s.type,
-				resolvedImage: s.image ?? 'registry.orchard.my/app:latest',
+				resolvedImage: s.image ?? 'registry.espalier.my/app:latest',
 				command: s.command,
 				status: i === 0 ? 'running' : 'pending',
 				exitCode: null,

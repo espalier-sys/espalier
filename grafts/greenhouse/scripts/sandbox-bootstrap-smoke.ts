@@ -49,7 +49,7 @@ Boots the Greenhouse sandbox bootstrap in throwaway Docker containers the way ea
 runner does, then drives the real runner exec paths and the session, workspace and
 git helpers against the live container.
 
-  k8s     debian:bookworm, bootstrap is PID 1, /orchard-init and the authorized_keys
+  k8s     debian:bookworm, bootstrap is PID 1, /espalier-init and the authorized_keys
           directory are read-only mounts rendered from KubernetesSandboxRunner.buildCr
           and secretData, /persist is a Docker volume, SANDBOX_HOME_MODE=filesystem,
           and the container keeps only the capabilities buildCr grants on runc.
@@ -76,7 +76,7 @@ Options
   -h, --help            show this help
 
 Exit status is 0 when every check passes. Nothing outside Docker is touched; every
-container carries the label orchard-smoke and is removed unless --keep is given.
+container carries the label espalier-smoke and is removed unless --keep is given.
 `;
 
 interface Options {
@@ -304,7 +304,7 @@ function sshKeypair(dir: string): { priv: string; pub: string } {
     '-N',
     '',
     '-C',
-    'smoke@orchard',
+    'smoke@espalier',
     '-f',
     path
   ]);
@@ -421,14 +421,14 @@ async function bootChecks(
     await attempt(s, '/persist links to SANDBOX_PERSIST_ROOT', () =>
       eq(box.out('readlink /persist'), VERCEL_PERSIST_ROOT, 'link')
     );
-    await attempt(s, 'staged init files moved to /orchard-init with secret modes', () => {
+    await attempt(s, 'staged init files moved to /espalier-init with secret modes', () => {
       assert(!box.ok(`[ -e ${VERCEL_INIT_STAGE} ]`), 'stage dir still exists');
-      const modes = box.out('stat -c "%n %a" /orchard-init/* | sort');
-      for (const name of ['opencode-password', 'bridge-token', 'orchard-env']) {
-        assert(modes.includes(`/orchard-init/${name} 600`), `${name} is not 600:\n${modes}`);
+      const modes = box.out('stat -c "%n %a" /espalier-init/* | sort');
+      for (const name of ['opencode-password', 'bridge-token', 'espalier-env']) {
+        assert(modes.includes(`/espalier-init/${name} 600`), `${name} is not 600:\n${modes}`);
       }
-      assert(modes.includes('/orchard-init/bootstrap.sh 644'), `bootstrap.sh mode:\n${modes}`);
-      assert(!box.ok('ls -A /orchard-init | grep -q "^\\."'), 'leftover .tmp files');
+      assert(modes.includes('/espalier-init/bootstrap.sh 644'), `bootstrap.sh mode:\n${modes}`);
+      assert(!box.ok('ls -A /espalier-init | grep -q "^\\."'), 'leftover .tmp files');
     });
   }
   await attempt(s, 'boot tools are installed', () => {
@@ -507,17 +507,17 @@ async function bootChecks(
     }
     eq(
       box.out('readlink /persist/home/.config/opencode/opencode.json'),
-      '/orchard-init/opencode-config.json',
+      '/espalier-init/opencode-config.json',
       'config link'
     );
     eq(
       box.out('readlink /persist/home/.local/share/opencode/auth.json'),
-      '/orchard-init/opencode-auth.json',
+      '/espalier-init/opencode-auth.json',
       'auth link'
     );
     eq(
-      box.out('stat -c %U /orchard-init/opencode-config.json'),
-      box.out('stat -c %U /orchard-init/bootstrap.sh'),
+      box.out('stat -c %U /espalier-init/opencode-config.json'),
+      box.out('stat -c %U /espalier-init/bootstrap.sh'),
       'init owner untouched'
     );
   });
@@ -525,7 +525,7 @@ async function bootChecks(
     eq(box.dev('git config --global user.name').stdout.trim(), opts.identity.name, 'name');
     eq(box.dev('git config --global user.email').stdout.trim(), opts.identity.email, 'email');
     eq(
-      box.out('cat /persist/home/.config/orchard/git-identity'),
+      box.out('cat /persist/home/.config/espalier/git-identity'),
       `${opts.identity.name}\n${opts.identity.email}`,
       'marker'
     );
@@ -536,11 +536,11 @@ async function bootChecks(
     'attached env files are 0600 dev and sourced by login and interactive shells',
     () => {
       const listing = box.out(
-        'cd /persist/home/.config/orchard/env && stat -c "%n %U %a" * | sort'
+        'cd /persist/home/.config/espalier/env && stat -c "%n %U %a" * | sort'
       );
       eq(listing.split('\n'), ['api-staging.env dev 600', 'web-production.env dev 600'], 'files');
       eq(
-        box.out('stat -c "%a" /persist/home/.config/orchard /persist/home/.config/orchard/env'),
+        box.out('stat -c "%a" /persist/home/.config/espalier /persist/home/.config/espalier/env'),
         '700\n700',
         'dir modes'
       );
@@ -585,7 +585,7 @@ async function rerunChecks(
     eq(box.out(`cat ${SANDBOX_PHASE_FILE}`), 'ready', 'phase');
     eq(box.out('pgrep -x sshd | sort | head -1'), sshdBefore, 'sshd pid');
     eq(box.out(OPENCODE_PIDS), opencodeBefore, 'opencode pids');
-    eq(box.out("grep -c 'orchard-env.sh' /persist/home/.bashrc"), '1', 'bashrc hook count');
+    eq(box.out("grep -c 'espalier-env.sh' /persist/home/.bashrc"), '1', 'bashrc hook count');
     eq(
       box.out("grep -c '^Include /etc/ssh/sshd_config.d' /etc/ssh/sshd_config"),
       '1',
@@ -1061,11 +1061,11 @@ async function sessionChecks(env: SessionEnv) {
     'greenhouse setup script runs in tmux with session env and attached env',
     async () => {
       box.dev(
-        `mkdir -p ${wt1}/.orchard && cat > ${wt1}/.orchard/greenhouse.json <<'JSON'\n${JSON.stringify(
+        `mkdir -p ${wt1}/.espalier && cat > ${wt1}/.espalier/greenhouse.json <<'JSON'\n${JSON.stringify(
           {
             setup: [
               'echo setup-ok',
-              'printf "%s|%s|%s\\n" "$ORCHARD_SESSION_ID" "$ORCHARD_WORKSPACE_PATH" "$SMOKE_GREETING" > setup-env.txt'
+              'printf "%s|%s|%s\\n" "$ESPALIER_SESSION_ID" "$ESPALIER_WORKSPACE_PATH" "$SMOKE_GREETING" > setup-env.txt'
             ],
             run: 'exec python3 -m http.server 3002',
             ports: [3002, 22]
@@ -1245,7 +1245,7 @@ function sandboxRow(runner: 'kubernetes' | 'vercel', podName: string) {
     userId: randomUUID(),
     runner,
     podName,
-    namespace: runner === 'kubernetes' ? 'orchard-sandboxes' : null,
+    namespace: runner === 'kubernetes' ? 'espalier-sandboxes' : null,
     externalId: null,
     runnerState: null,
     status: 'running',
@@ -1264,7 +1264,7 @@ async function runK8s(
   process.stdout.write(`\n== ${suite}: ${opts.k8sImage} ==\n`);
   const secrets = baseSecrets(keys.pub);
   const runner: any = Object.create(KubernetesSandboxRunner.prototype);
-  Object.defineProperty(runner, 'namespace', { value: 'orchard-sandboxes' });
+  Object.defineProperty(runner, 'namespace', { value: 'espalier-sandboxes' });
   const prevMode = process.env.SANDBOX_HOME_MODE;
   const prevClass = process.env.SANDBOX_RUNTIME_CLASS;
   process.env.SANDBOX_HOME_MODE = 'filesystem';
@@ -1341,8 +1341,8 @@ async function runK8s(
     ...(sc.capabilities?.add ?? []).flatMap((cap: string) => ['--cap-add', cap]),
     ...(sc.allowPrivilegeEscalation === false ? ['--security-opt', 'no-new-privileges'] : [])
   ];
-  const volume = `orchard-smoke-${tag}`;
-  docker(['volume', 'create', '--label', 'orchard-smoke=1', volume]);
+  const volume = `espalier-smoke-${tag}`;
+  docker(['volume', 'create', '--label', 'espalier-smoke=1', volume]);
   created.volumes.add(volume);
   const start = (name: string) => {
     const r = docker([
@@ -1351,7 +1351,7 @@ async function runK8s(
       '--name',
       name,
       '--label',
-      'orchard-smoke=1',
+      'espalier-smoke=1',
       '--hostname',
       row.podName,
       '-v',
@@ -1375,7 +1375,7 @@ async function runK8s(
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const tag = randomBytes(3).toString('hex');
-  const work = mkdtempSync(join(tmpdir(), 'orchard-smoke-'));
+  const work = mkdtempSync(join(tmpdir(), 'espalier-smoke-'));
   const onSignal = () => {
     cleanup(opts.keep);
     rmSync(work, { recursive: true, force: true });
@@ -1403,7 +1403,7 @@ async function main() {
     let k8s: Awaited<ReturnType<typeof runK8s>> | null = null;
     if (opts.only !== 'vercel') {
       k8s = await runK8s(opts, work, stubs, keys, tag);
-      k8sBox = k8s.start(`orchard-smoke-k8s-${tag}`);
+      k8sBox = k8s.start(`espalier-smoke-k8s-${tag}`);
     }
 
     let vBox: Box | null = null;
@@ -1416,14 +1416,14 @@ async function main() {
       bridgeToken: 'smoke-bridge-token'
     };
     if (opts.only !== 'k8s') {
-      const name = `orchard-smoke-vercel-${tag}`;
+      const name = `espalier-smoke-vercel-${tag}`;
       const r = docker([
         'run',
         '-d',
         '--name',
         name,
         '--label',
-        'orchard-smoke=1',
+        'espalier-smoke=1',
         '--hostname',
         vRow.podName,
         ...stubMounts(stubs),
@@ -1437,17 +1437,17 @@ async function main() {
       vBox = new Box(name, 'vercel');
       vBox.sh('rm -f /etc/skel/.profile');
       vBox.write(
-        '/opt/smoke-bridge/orchard',
-        '#!/bin/bash\nprintf "%s\\n" "$*" > /tmp/orchard-bridge-args\nwhile :; do sleep 3600; done\n',
+        '/opt/smoke-bridge/espalier',
+        '#!/bin/bash\nprintf "%s\\n" "$*" > /tmp/espalier-bridge-args\nwhile :; do sleep 3600; done\n',
         '755'
       );
-      vBox.sh('cd /opt/smoke-bridge && tar -czf orchard.tar.gz orchard && rm orchard');
-      vSha = vBox.out('sha256sum /opt/smoke-bridge/orchard.tar.gz | cut -d" " -f1');
+      vBox.sh('cd /opt/smoke-bridge && tar -czf espalier.tar.gz espalier && rm espalier');
+      vSha = vBox.out('sha256sum /opt/smoke-bridge/espalier.tar.gz | cut -d" " -f1');
       vSession = new DockerVercelSession(vBox);
       const shaRef = { value: vSha as string | null };
       vRunner = vercelRunner(
         vSession,
-        'file:///opt/smoke-bridge/orchard.tar.gz',
+        'file:///opt/smoke-bridge/espalier.tar.gz',
         () => shaRef.value
       );
       vRunner.shaRef = shaRef;
@@ -1492,7 +1492,7 @@ async function main() {
         }
         await rerunChecks(box, async () => {
           const t = Date.now();
-          const r = box.sh('bash /orchard-init/bootstrap.sh 2>&1', { timeoutMs: 120_000 });
+          const r = box.sh('bash /espalier-init/bootstrap.sh 2>&1', { timeoutMs: 120_000 });
           return { code: r.code, seconds: Math.round((Date.now() - t) / 1000), log: r.stdout };
         });
         await sessionChecks({ box, runner: k8sRunner(box), sandbox: kk.row });
@@ -1504,7 +1504,7 @@ async function main() {
           };
           docker(['rm', '-f', '-v', box.name]);
           created.containers.delete(box.name);
-          const again = kk.start(`orchard-smoke-k8s2-${tag}`);
+          const again = kk.start(`espalier-smoke-k8s2-${tag}`);
           const secs2 = await waitReady(
             again,
             opts.bootTimeoutMs,
@@ -1555,15 +1555,15 @@ async function main() {
         record('vercel', 'first boot reached ready with sshd running', true, `${secs}s`);
         await bootChecks(box, { vercel: true, priv: keys.priv, identity: vSecrets.gitIdentity! });
         await attempt('vercel', 'bridge installed from a verified tarball and started', () => {
-          eq(box.out('stat -c %a /usr/local/bin/orchard'), '755', 'mode');
+          eq(box.out('stat -c %a /usr/local/bin/espalier'), '755', 'mode');
           eq(
-            box.out('cat /usr/local/share/orchard/bridge-source'),
-            `file:///opt/smoke-bridge/orchard.tar.gz ${vSha}`,
+            box.out('cat /usr/local/share/espalier/bridge-source'),
+            `file:///opt/smoke-bridge/espalier.tar.gz ${vSha}`,
             'marker'
           );
           eq(
-            box.out('cat /tmp/orchard-bridge-args'),
-            'sandbox bridge --listen 0.0.0.0:2222 --target 127.0.0.1:22 --token-file /orchard-init/bridge-token',
+            box.out('cat /tmp/espalier-bridge-args'),
+            'sandbox bridge --listen 0.0.0.0:2222 --target 127.0.0.1:22 --token-file /espalier-init/bridge-token',
             'args'
           );
         });
@@ -1594,7 +1594,7 @@ async function main() {
           'vercel',
           'rerun syncs env files (prune + update) and the git identity',
           () => {
-            eq(box.out('ls /persist/home/.config/orchard/env'), 'web-production.env', 'env files');
+            eq(box.out('ls /persist/home/.config/espalier/env'), 'web-production.env', 'env files');
             eq(
               box.dev('echo "$SMOKE_GREETING|${SMOKE_API-unset}"').stdout.trim(),
               'second wind|unset',
@@ -1619,10 +1619,10 @@ async function main() {
           () => {
             eq(third.code, 0, 'exit');
             eq(box.dev('git config --global user.email').stdout.trim(), 'me@custom.dev', 'email');
-            assert(third.log.includes('did not match ORCHARD_BRIDGE_SHA256'), `log: ${third.log}`);
+            assert(third.log.includes('did not match ESPALIER_BRIDGE_SHA256'), `log: ${third.log}`);
             eq(
-              box.out('cat /usr/local/share/orchard/bridge-source'),
-              `file:///opt/smoke-bridge/orchard.tar.gz ${vSha}`,
+              box.out('cat /usr/local/share/espalier/bridge-source'),
+              `file:///opt/smoke-bridge/espalier.tar.gz ${vSha}`,
               'marker kept'
             );
           }

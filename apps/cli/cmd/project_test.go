@@ -62,11 +62,11 @@ func startProjectAPI(t *testing.T, routes map[string]string) *recorder {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_ORG", "")
-	t.Setenv("ORCHARD_PROJECT", "")
-	t.Setenv("ORCHARD_ENV", "")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_ORG", "")
+	t.Setenv("ESPALIER_PROJECT", "")
+	t.Setenv("ESPALIER_ENV", "")
 	return rec
 }
 
@@ -261,8 +261,8 @@ func TestProjectIconSetUploadsFile(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	icon := writeTempImage(t, "icon.png")
 	if err := runCLI(t, "project", "icon", "set", "p1", icon); err != nil {

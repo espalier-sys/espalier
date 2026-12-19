@@ -131,7 +131,7 @@ export function signedWith(
   });
 }
 
-export function signedByOrchard(root: string): boolean {
+export function signedByEspalier(root: string): boolean {
   const sigPath = join(root, 'MANIFEST.sig');
   if (!existsSync(sigPath)) return false;
   return !!signedWith(
@@ -184,7 +184,7 @@ function verifiedListing(root: string): { listing: GraftListing | null; problem?
   }
   const body = readFileSync(listingPath);
   if (!signedWith(body, readFileSync(sigPath, 'utf8'), OFFICIAL_GRAFT_KEYS)) {
-    return { listing: null, problem: 'its marketplace listing is not signed by Orchard' };
+    return { listing: null, problem: 'its marketplace listing is not signed by Espalier' };
   }
   try {
     return { listing: parseListing(body) };
@@ -260,7 +260,7 @@ export function decideSignature(
 export function enforceTrust(signature: GraftSignature, policy: GraftTrustPolicy): void {
   if (POLICY_ALLOWS[policy].includes(signature.tier)) return;
   if (policy === 'official') {
-    throw new Error('trust policy "official" only allows grafts signed by Orchard');
+    throw new Error('trust policy "official" only allows grafts signed by Espalier');
   }
   if (signature.tier === null) {
     throw new Error(
@@ -273,42 +273,42 @@ export function enforceTrust(signature: GraftSignature, policy: GraftTrustPolicy
 }
 
 export function trustPolicyFromEnv(env: NodeJS.ProcessEnv = process.env): GraftTrustPolicy {
-  const value = (env.ORCHARD_GRAFT_TRUST || 'listed').trim();
+  const value = (env.ESPALIER_GRAFT_TRUST || 'listed').trim();
   if (value === 'signed') return 'listed';
   if (value === 'official' || value === 'listed' || value === 'taps' || value === 'any')
     return value;
-  throw new Error(`ORCHARD_GRAFT_TRUST must be official, listed, taps or any (got "${value}")`);
+  throw new Error(`ESPALIER_GRAFT_TRUST must be official, listed, taps or any (got "${value}")`);
 }
 
 export function publisherKeysFromEnv(env: NodeJS.ProcessEnv = process.env): string[] {
-  return (env.ORCHARD_GRAFT_KEYS ?? '')
+  return (env.ESPALIER_GRAFT_KEYS ?? '')
     .split(/[\s,]+/)
     .map((k) => k.trim())
     .filter(Boolean);
 }
 
 export function tapsFromEnv(env: NodeJS.ProcessEnv = process.env): GraftTap[] {
-  const raw = env.ORCHARD_GRAFT_TAPS?.trim();
+  const raw = env.ESPALIER_GRAFT_TAPS?.trim();
   if (!raw) return [];
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error('ORCHARD_GRAFT_TAPS must be a JSON array of { name, url, key }');
+    throw new Error('ESPALIER_GRAFT_TAPS must be a JSON array of { name, url, key }');
   }
   if (!Array.isArray(parsed))
-    throw new Error('ORCHARD_GRAFT_TAPS must be a JSON array of { name, url, key }');
+    throw new Error('ESPALIER_GRAFT_TAPS must be a JSON array of { name, url, key }');
   const taps: GraftTap[] = [];
   for (const entry of parsed as Partial<GraftTap>[]) {
     const name = entry?.name;
     if (typeof name !== 'string' || !TAP_NAME.test(name))
-      throw new Error(`ORCHARD_GRAFT_TAPS has an invalid tap name ${JSON.stringify(name)}`);
+      throw new Error(`ESPALIER_GRAFT_TAPS has an invalid tap name ${JSON.stringify(name)}`);
     if (taps.some((t) => t.name === name))
-      throw new Error(`ORCHARD_GRAFT_TAPS lists the ${name} tap twice`);
+      throw new Error(`ESPALIER_GRAFT_TAPS lists the ${name} tap twice`);
     if (typeof entry.url !== 'string' || !/^https?:\/\//.test(entry.url))
-      throw new Error(`ORCHARD_GRAFT_TAPS: tap ${name} needs an http(s) url`);
+      throw new Error(`ESPALIER_GRAFT_TAPS: tap ${name} needs an http(s) url`);
     if (!isPublicKey(entry.key))
-      throw new Error(`ORCHARD_GRAFT_TAPS: tap ${name} needs a 32-byte ed25519 key in base64`);
+      throw new Error(`ESPALIER_GRAFT_TAPS: tap ${name} needs a 32-byte ed25519 key in base64`);
     taps.push({ name, url: entry.url.replace(/\/+$/, ''), key: entry.key.trim() });
   }
   return taps;

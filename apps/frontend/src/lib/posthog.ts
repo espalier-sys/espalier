@@ -41,7 +41,7 @@ function start(posthog: PostHog, key: string) {
 				const headers = request.requestHeaders
 					? Object.fromEntries(
 							Object.entries(request.requestHeaders).filter(
-								([key]) => key.toLowerCase() !== 'x-orchard-share-token'
+								([key]) => key.toLowerCase() !== 'x-espalier-share-token'
 							)
 						)
 					: request.requestHeaders;

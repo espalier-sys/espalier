@@ -18,9 +18,9 @@
 		Trash2,
 		Users
 	} from 'lucide-svelte';
-	import Menu from '@orchardlabs/graft-ui/components/ui/Menu.svelte';
-	import MenuItem from '@orchardlabs/graft-ui/components/ui/MenuItem.svelte';
-	import StatusDot from '@orchardlabs/graft-ui/components/ui/StatusDot.svelte';
+	import Menu from '@espalierlabs/graft-ui/components/ui/Menu.svelte';
+	import MenuItem from '@espalierlabs/graft-ui/components/ui/MenuItem.svelte';
+	import StatusDot from '@espalierlabs/graft-ui/components/ui/StatusDot.svelte';
 	import { previewStatus, sandboxStatus } from '../../lib/status';
 	import { toasts } from '../../host/stores';
 	import { getGreenhouseApp } from './app.svelte';

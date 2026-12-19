@@ -447,7 +447,7 @@ test('without build runs a failure is stale only if the row predates the pin', (
 });
 
 const quotaMessage =
-  'pods "web-x" is forbidden: exceeded quota: orchard-org-quota, requested: limits.memory=200Mi, used: limits.memory=300Mi, limited: limits.memory=375Mi';
+  'pods "web-x" is forbidden: exceeded quota: espalier-org-quota, requested: limits.memory=200Mi, used: limits.memory=300Mi, limited: limits.memory=375Mi';
 
 function quotaBlocked(since: Date, available = 0, replicas = 1) {
   return workload({

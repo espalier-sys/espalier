@@ -6,7 +6,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { s3ClientConfig } from './object-storage';
 
-const PROBE_KEY = '.orchard-connection-test';
+const PROBE_KEY = '.espalier-connection-test';
 const PROBE_TIMEOUT_MS = 10_000;
 
 export interface ProbeTarget {
@@ -89,7 +89,7 @@ export async function probeStorage(target: ProbeTarget | string): Promise<ProbeR
       try {
         await client.send(new ListObjectsV2Command({ Bucket: bucket, MaxKeys: 1 }), options);
         await client.send(
-          new PutObjectCommand({ Bucket: bucket, Key: PROBE_KEY, Body: 'orchard' }),
+          new PutObjectCommand({ Bucket: bucket, Key: PROBE_KEY, Body: 'espalier' }),
           options
         );
         await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: PROBE_KEY }), options);

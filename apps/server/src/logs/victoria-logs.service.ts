@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { logsScopeFilter, type StoreScope } from '../metrics/store-scope';
 
-const DEFAULT_URL = 'http://victorialogs.orchard-metrics.svc.cluster.local:9428';
+const DEFAULT_URL = 'http://victorialogs.espalier-metrics.svc.cluster.local:9428';
 const QUERY_TIMEOUT_MS = 10_000;
 
 export class LogsStoreError extends Error {}

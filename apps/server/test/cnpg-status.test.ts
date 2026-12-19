@@ -306,7 +306,7 @@ test('a paused cluster says what size resumes writes, an unpaused one does not',
     volumeCapacityBytes: 31_593_590_784n
   };
   const paused = clusterSnapshot({
-    metadata: { annotations: { 'orchard.io/write-guard': 'storage' } },
+    metadata: { annotations: { 'espalier.io/write-guard': 'storage' } },
     spec: { instances: 1, storage: { size: '30Gi' } },
     status: { phase: 'Cluster in healthy state', instances: 1, readyInstances: 1 }
   });

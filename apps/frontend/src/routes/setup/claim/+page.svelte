@@ -83,7 +83,7 @@
 			>
 				{#if state === 'claimed'}
 					<Alert tone="success" title="This instance is yours">
-						Orchard created an organization for you. Finish setup to start deploying.
+						Espalier created an organization for you. Finish setup to start deploying.
 					</Alert>
 					<div class="claim-actions">
 						<Button variant="primary" href="/setup">Set up your instance</Button>
@@ -114,7 +114,7 @@
 						{/if}
 						<Field
 							label="Setup token"
-							hint="Find it in the server logs, or run `orchard-claim` on the server."
+							hint="Find it in the server logs, or run `espalier-claim` on the server."
 							{error}
 							for="claim-token"
 						>

@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -78,7 +78,7 @@ func orgGetCmd() *cobra.Command {
 				target = args[0]
 			}
 			if target == "" {
-				return errors.New("no organization scope: pass an organization argument, --org, or run `orchard use org <slug>`")
+				return errors.New("no organization scope: pass an organization argument, --org, or run `espalier use org <slug>`")
 			}
 			m, err := resolveOrg(cmd.Context(), cl, target)
 			if err != nil {
@@ -165,7 +165,7 @@ func orgUpdateCmd() *cobra.Command {
 	c.Flags().StringVar(&name, "name", "", "new display name")
 	c.Flags().StringVar(&publicIP, "public-ip", "", "public IP advertised for exposed databases (empty to clear)")
 	c.Flags().StringVar(&subdomain, "subdomain", "", "custom subdomain (empty to clear)")
-	c.Flags().BoolVar(&pgAutoUpdate, "postgres-auto-update", false, "let Orchard roll Postgres minor updates on this organization's databases (admins only)")
+	c.Flags().BoolVar(&pgAutoUpdate, "postgres-auto-update", false, "let Espalier roll Postgres minor updates on this organization's databases (admins only)")
 	return c
 }
 

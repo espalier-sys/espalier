@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
@@ -58,7 +58,7 @@ func commandsCmd() *cobra.Command {
 }
 
 // commandFullName strips the binary name off cobra's command path:
-// "orchard deploy env set" -> "deploy env set".
+// "espalier deploy env set" -> "deploy env set".
 func commandFullName(c *cobra.Command) string {
 	path := c.CommandPath()
 	rootName := c.Root().Name()

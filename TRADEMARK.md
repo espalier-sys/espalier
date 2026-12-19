@@ -1,51 +1,37 @@
 # Trademark policy
 
-Orchard's code is licensed under the [AGPL-3.0](LICENSE). That license covers the code. It does not
-grant any right to use the names and logos below, which this policy calls the marks. This policy is
-about the marks only and takes away none of your rights under the AGPL to copy, modify, run and
-share the code.
+Espalier's code is licensed under the [AGPL-3.0](LICENSE). That license covers the code. It does not grant rights to use the names and logos below, which this policy calls the marks.
 
 ## The marks
 
-- The **Orchard** name and logo, which identify this project. Orchard is a
-  [Hack Club](https://hackclub.com) project.
-- The **Hack Club** name and logo, and the Orpheus mascot, which belong to The Hack Foundation, doing
-  business as Hack Club.
+- The **Espalier** name, wordmark and logo identify this project and are reserved by its maintainers.
+- The **Orchard** name and logo belong to the Orchard project and Hack Club.
+- The **Hack Club** name, logo and Orpheus mascot belong to The Hack Foundation, doing business as Hack Club.
 
-## What you can do without asking
+Espalier is an independent fork. It is not sponsored, endorsed or operated by Hack Club or the Orchard project.
 
-- Run unmodified copies of Orchard, for yourself or for others, under the Orchard name.
-- Say factually what your software or service works with, for example "compatible with Orchard",
-  "runs on Orchard" or "a graft for Orchard".
-- Say truthfully that your version is based on Orchard, for example "a fork of Orchard".
-- Refer to Orchard or Hack Club in articles, talks, tutorials and reviews.
+## Permitted uses
 
-## What you need to do if you distribute a modified version
+- Run an unmodified Espalier release for yourself or others under the Espalier name.
+- State factually that your project is based on Orchard, compatible with Orchard or has a graft for Orchard.
+- Refer to Espalier, Orchard or Hack Club in news, reviews, tutorials and technical comparisons.
+- Preserve the copyright, license and attribution notices required by the AGPL.
 
-Forks must rebrand before redistributing a modified version. Give it a different name, and replace
-the assets listed below with your own, so nobody mistakes your version for the original.
+## Forks and modified distributions
 
-You don't have to rename code identifiers, packages or configuration, and you must keep the copyright
-and license notices the AGPL requires. Using the code privately, or running a modified version for
-your own organization without presenting it as Orchard, needs no rebrand.
+A modified public fork must use a different product name and different logo so users do not mistake it for Espalier or Orchard. Internal package names and compatibility identifiers may stay when changing them would break APIs, database schemas or graft contracts.
 
-## What needs permission
+## Uses that need permission
 
-- Using a mark in the name of a product, service, company or domain.
-- Using a logo in a way that suggests Hack Club or the Orchard project made, endorses or sponsors
-  your work.
-- Selling merchandise with a mark on it.
-
-To ask, open an [issue](https://github.com/hackclub/orchard/issues) or email
-[hi@leafd.dev](mailto:hi@leafd.dev).
+- Using an Espalier mark in another product, service, company or domain.
+- Suggesting that the Espalier maintainers sponsor or endorse your product.
+- Selling merchandise carrying an Espalier mark.
 
 ## Assets covered
 
-| Assets                      | Paths                                                                                                                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Orchard logos               | `apps/frontend/static/logo/`, `apps/landing/static/logo/`, `apps/docs/public/logo/`, `apps/docs/src/assets/logocolor*.svg`                                                                 |
-| Favicons and app icons      | `apps/frontend/static/favicon/`, `apps/landing/static/favicon/`, `apps/docs/public/favicon/`, `apps/frontend/src/lib/assets/favicon.svg`                                                   |
-| Orchard and Hack Club brand | `apps/landing/static/brand/`                                                                                                                                                               |
-| Hack Club imagery           | `apps/landing/static/hackclub/`                                                                                                                                                            |
-| Repository banner           | `.github/assets/banner.png`                                                                                                                                                                |
-| Logo components in code     | `apps/landing/src/lib/components/Logo.svelte`, `HackClub.svelte`, `HackClubFlag.svelte`, `apps/landing/src/lib/mark.ts`, `mark3d.ts`, `apps/docs/src/components/HackClubOrchardLogo.astro` |
+- `brand/espalier/`
+- Product and documentation favicons derived from `brand/espalier/`
+- Repository banners and product screenshots containing an Espalier mark
+- Logo components in `apps/frontend`, `apps/landing` and `apps/docs`
+
+Questions can be opened through [GitHub Issues](https://github.com/espalier-sys/espalier/issues).

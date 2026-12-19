@@ -33,7 +33,7 @@
 		all: 'Auto uses the fast builder',
 		per_app: 'Auto uses the standard builder',
 		off: 'Turned off for this server, so every build uses the standard builder',
-		flag: 'Auto lets Orchard decide'
+		flag: 'Auto lets Espalier decide'
 	} as const;
 
 	const autoHint = $derived(AUTO_HINTS[$instanceFeatures.fastBuilderRouting] ?? AUTO_HINTS.flag);
@@ -69,7 +69,7 @@
 			/>
 			{#if $instanceFeatures.superBuilds || buildWithDepot}
 				<ToggleRow
-					label="Orchard's super builds"
+					label="Espalier's super builds"
 					bind:checked={buildWithDepot}
 					onchange={() => commit(() => (buildWithDepot = !buildWithDepot))}
 				/>

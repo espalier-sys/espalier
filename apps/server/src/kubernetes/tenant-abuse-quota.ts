@@ -1,8 +1,8 @@
 import type * as k8s from '@kubernetes/client-node';
 import { resolveLimit } from '../quotas/instance-limits';
 
-export const ABUSE_QUOTA_NAME = 'orchard-abuse-quota';
-export const ABUSE_LIMIT_RANGE_NAME = 'orchard-ephemeral';
+export const ABUSE_QUOTA_NAME = 'espalier-abuse-quota';
+export const ABUSE_LIMIT_RANGE_NAME = 'espalier-ephemeral';
 
 const GiB = 1024 ** 3;
 const MiB = 1024 ** 2;
@@ -43,7 +43,7 @@ export function abuseLimitRange(caps: AbuseCaps): k8s.V1LimitRange | null {
   return {
     metadata: {
       name: ABUSE_LIMIT_RANGE_NAME,
-      labels: { 'app.kubernetes.io/managed-by': 'orchard' }
+      labels: { 'app.kubernetes.io/managed-by': 'espalier' }
     },
     spec: {
       limits: [
@@ -59,7 +59,7 @@ export function abuseLimitRange(caps: AbuseCaps): k8s.V1LimitRange | null {
 
 export function abuseQuota(caps: AbuseCaps): k8s.V1ResourceQuota {
   return {
-    metadata: { name: ABUSE_QUOTA_NAME, labels: { 'app.kubernetes.io/managed-by': 'orchard' } },
+    metadata: { name: ABUSE_QUOTA_NAME, labels: { 'app.kubernetes.io/managed-by': 'espalier' } },
     spec: { hard: abuseQuotaHard(caps) }
   };
 }

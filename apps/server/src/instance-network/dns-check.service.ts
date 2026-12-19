@@ -101,7 +101,7 @@ export class DnsCheckService {
         }
       } else if (host.role !== 'platform' && !reference.length) {
         verdict = 'unknown';
-        message = "Resolves, but the dashboard doesn't, so Orchard can't compare them.";
+        message = "Resolves, but the dashboard doesn't, so Espalier can't compare them.";
       } else if (host.role !== 'platform' && !addresses.some((a) => reference.includes(a))) {
         // Advisory, not a failure. A CDN or proxy in front of the zone hands
         // out different anycast addresses per hostname quite legitimately, and

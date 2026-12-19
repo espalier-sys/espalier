@@ -1,13 +1,13 @@
 ---
 title: Grow database storage
-description: Increase the volume size of an Orchard managed database, and resolve paused writes when the volume is full.
+description: Increase the volume size of an Espalier managed database, and resolve paused writes when the volume is full.
 sidebar:
   order: 11
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Orchard pauses writes when a database volume is nearly full, so grow the volume before that happens. Orchard grows the volume of every instance without a restart. You cannot decrease the size later, so grow it only as far as you need.
+Espalier pauses writes when a database volume is nearly full, so grow the volume before that happens. Espalier grows the volume of every instance without a restart. You cannot decrease the size later, so grow it only as far as you need.
 
 The largest volume is 200 GiB by default. An operator can change this limit under **Instance admin** > **Limits** > **Largest volume**, or with `MAX_VOLUME_SIZE`.
 
@@ -33,7 +33,7 @@ The volume of every instance grows to the new size.
 <TabItem label="CLI">
 
 ```sh
-orchard db storage expand <id> --size 20Gi
+espalier db storage expand <id> --size 20Gi
 ```
 
 </TabItem>
@@ -41,7 +41,7 @@ orchard db storage expand <id> --size 20Gi
 
 ## Resume paused writes
 
-Orchard pauses writes when the volume reaches 92% full. Reads continue. The **Storage** card shows `Writes are paused because the volume is full`.
+Espalier pauses writes when the volume reaches 92% full. Reads continue. The **Storage** card shows `Writes are paused because the volume is full`.
 
 To resume writes:
 
@@ -57,4 +57,4 @@ If write-ahead log (WAL) archiving fails, WAL files continue to fill the volume.
 ## Related resources
 
 - [Monitor a database](/data/monitoring/) - Watch the **Disk used** panel to grow the volume before writes pause.
-- [`orchard db storage` reference](/reference/cli/#db) - Review the storage commands and their flags.
+- [`espalier db storage` reference](/reference/cli/#db) - Review the storage commands and their flags.

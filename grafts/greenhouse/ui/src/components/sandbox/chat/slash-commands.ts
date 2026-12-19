@@ -53,7 +53,7 @@ export const SLASH_GROUPS: ReadonlyArray<{ id: SlashGroup; label: string }> = [
 
 export const SERVER_PREFERRED = new Set(['init', 'review']);
 
-export const FEEDBACK_URL = 'https://github.com/hackclub/orchard/issues/new';
+export const FEEDBACK_URL = 'https://github.com/espalier-sys/espalier/issues/new';
 
 const local = (command: Omit<SlashCommand, 'source'>): SlashCommand => ({
   args: 'none',
@@ -187,7 +187,7 @@ export const LOCAL_COMMANDS: readonly SlashCommand[] = [
     name: 'bug',
     group: 'machine',
     aliases: ['feedback'],
-    description: 'Report a problem with Orchard'
+    description: 'Report a problem with Espalier'
   })
 ];
 

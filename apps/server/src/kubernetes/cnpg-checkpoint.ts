@@ -1,6 +1,6 @@
 export const DDL_GUARD_VERSION = 1;
 
-export const DDL_GUARD_SCHEMA = '_orchard';
+export const DDL_GUARD_SCHEMA = '_espalier';
 
 const DATA_BEARING_OBJECTS = [
   'table',
@@ -14,7 +14,7 @@ const DATA_BEARING_OBJECTS = [
 export type CheckpointKind = 'manual' | 'pre_deploy' | 'pre_op' | 'ddl';
 
 export function restorePointName(kind: CheckpointKind, id: string): string {
-  return `orchard-${kind.replace('_', '-')}-${id.replace(/-/g, '').slice(0, 20)}`;
+  return `espalier-${kind.replace('_', '-')}-${id.replace(/-/g, '').slice(0, 20)}`;
 }
 
 function literal(value: string): string {
@@ -82,7 +82,7 @@ BEGIN
   IF pg_is_in_recovery() THEN
     RETURN;
   END IF;
-  IF current_setting('orchard.checkpoint_xid', true) = txid_current()::text THEN
+  IF current_setting('espalier.checkpoint_xid', true) = txid_current()::text THEN
     RETURN;
   END IF;
   SELECT string_agg(DISTINCT coalesce(object_identity, object_type), ', ')
@@ -94,25 +94,25 @@ BEGIN
   IF dropped IS NULL THEN
     RETURN;
   END IF;
-  point := 'orchard-ddl-' || to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISS') || '-' || txid_current();
+  point := 'espalier-ddl-' || to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISS') || '-' || txid_current();
   at := pg_create_restore_point(point);
-  PERFORM set_config('orchard.checkpoint_xid', txid_current()::text, true);
+  PERFORM set_config('espalier.checkpoint_xid', txid_current()::text, true);
   INSERT INTO ${DDL_GUARD_SCHEMA}.checkpoints (restore_point, lsn, wal_file, command, objects, role)
   VALUES (point, at, pg_walfile_name(at), tg_tag, left(dropped, 2000), session_user);
 EXCEPTION WHEN others THEN
-  RAISE WARNING 'orchard checkpoint skipped: %', SQLERRM;
+  RAISE WARNING 'espalier checkpoint skipped: %', SQLERRM;
 END
 $fn$;
 REVOKE ALL ON FUNCTION ${DDL_GUARD_SCHEMA}.checkpoint_before_drop() FROM PUBLIC;
-DROP EVENT TRIGGER IF EXISTS orchard_checkpoint_before_drop;
-CREATE EVENT TRIGGER orchard_checkpoint_before_drop ON sql_drop
+DROP EVENT TRIGGER IF EXISTS espalier_checkpoint_before_drop;
+CREATE EVENT TRIGGER espalier_checkpoint_before_drop ON sql_drop
   EXECUTE FUNCTION ${DDL_GUARD_SCHEMA}.checkpoint_before_drop();
 `.trim();
 }
 
 export function ddlGuardRemoveSql(): string {
   return [
-    'DROP EVENT TRIGGER IF EXISTS orchard_checkpoint_before_drop;',
+    'DROP EVENT TRIGGER IF EXISTS espalier_checkpoint_before_drop;',
     `DROP FUNCTION IF EXISTS ${DDL_GUARD_SCHEMA}.checkpoint_before_drop();`
   ].join(' ');
 }
@@ -123,7 +123,7 @@ export function ddlGuardPresentSql(): string {
     AND to_regprocedure('${DDL_GUARD_SCHEMA}.checkpoint_before_drop()') IS NOT NULL
     AND EXISTS (
       SELECT 1 FROM pg_event_trigger
-       WHERE evtname = 'orchard_checkpoint_before_drop' AND evtenabled <> 'D'
+       WHERE evtname = 'espalier_checkpoint_before_drop' AND evtenabled <> 'D'
     )
   )::text;`;
 }

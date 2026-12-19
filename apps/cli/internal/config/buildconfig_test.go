@@ -28,7 +28,7 @@ func TestFindBuildConfigReadsFields(t *testing.T) {
 
 	cfg, found, ok := FindBuildConfig(dir)
 	if !ok {
-		t.Fatal("expected to find orchard.json")
+		t.Fatal("expected to find espalier.json")
 	}
 	if found != dir {
 		t.Errorf("found dir = %q, want %q", found, dir)
@@ -67,7 +67,7 @@ func TestFindBuildConfigStopsAtRepoRoot(t *testing.T) {
 	writeFile(t, filepath.Join(repo, ".git", "config"), "")
 
 	if _, _, ok := FindBuildConfig(repo); ok {
-		t.Error("orchard.json above the repo root should be ignored")
+		t.Error("espalier.json above the repo root should be ignored")
 	}
 }
 
@@ -76,7 +76,7 @@ func TestFindBuildConfigIgnoresMalformedFile(t *testing.T) {
 	writeFile(t, filepath.Join(dir, BuildConfigFileName), "{ not json")
 
 	if _, _, ok := FindBuildConfig(dir); ok {
-		t.Error("a malformed orchard.json should not block a deploy that works from flags")
+		t.Error("a malformed espalier.json should not block a deploy that works from flags")
 	}
 }
 

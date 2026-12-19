@@ -467,7 +467,7 @@ export class GitHubService implements OnModuleInit, OnModuleDestroy {
     });
     if (existing && existing.id !== userId) {
       throw new ConflictException(
-        `This GitHub account (@${githubUser.login}) is already linked to another Orchard account. Disconnect it there first, then try again.`
+        `This GitHub account (@${githubUser.login}) is already linked to another Espalier account. Disconnect it there first, then try again.`
       );
     }
 
@@ -1007,7 +1007,7 @@ export class GitHubService implements OnModuleInit, OnModuleDestroy {
       tree,
       this.repoFileReader(accessToken, owner, repo, branch)
     );
-    // An orchard.json naming a directory picks the app; otherwise the usual
+    // An espalier.json naming a directory picks the app; otherwise the usual
     // "recognised root app, else shallowest" rule applies.
     const primary =
       (repoConfig?.rootDirectory && apps.find((a) => a.dir === repoConfig.rootDirectory)) ||
@@ -1406,7 +1406,7 @@ export class GitHubService implements OnModuleInit, OnModuleDestroy {
 
       if (!user) {
         console.warn(
-          `[GitHub App] No Orchard user for GitHub ID ${sender.id} (${sender.login}): creating installation without user link`
+          `[GitHub App] No Espalier user for GitHub ID ${sender.id} (${sender.login}): creating installation without user link`
         );
       }
 
@@ -2811,7 +2811,7 @@ export class GitHubService implements OnModuleInit, OnModuleDestroy {
       where = 'Install it from the GitHub App settings';
     }
     return (
-      `The GitHub App isn't installed on ${owner}/${repo}, so pushes can't reach Orchard ` +
+      `The GitHub App isn't installed on ${owner}/${repo}, so pushes can't reach Espalier ` +
       "and auto-deploy can't be enabled. " +
       `${where}, and if it is installed with "only select repositories", add ${repo} to the ` +
       "selection: a repository created after the install isn't added to it automatically. " +

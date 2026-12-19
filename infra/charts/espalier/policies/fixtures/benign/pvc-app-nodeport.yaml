@@ -1,0 +1,14 @@
+# user: system:serviceaccount:espalier:espalier-server
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-nodeport-data
+  namespace: espalier-policy-test
+  labels:
+    app.kubernetes.io/managed-by: espalier
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

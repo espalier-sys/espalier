@@ -1,14 +1,14 @@
 {
-  "name": "@orchardlabs/graft-ui",
+  "name": "@espalierlabs/graft-ui",
   "version": "1.1.1",
   "license": "AGPL-3.0-only",
-  "description": "Orchard's UI components and design tokens for graft screens",
+  "description": "Espalier's UI components and design tokens for graft screens",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hackclub/orchard.git",
+    "url": "git+https://github.com/espalier-sys/espalier.git",
     "directory": "packages/graft-ui"
   },
-  "homepage": "https://docs.orchard.hackclub.com/grafts/build/ui/",
+  "homepage": "https://docs.espalier.systems/grafts/build/ui/",
   "type": "module",
   "files": [
     "src"

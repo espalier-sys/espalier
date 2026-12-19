@@ -51,7 +51,7 @@ func probeOnce(ctx context.Context, base string) (*url.URL, error) {
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/apiv1/health", nil)
 	if err != nil {
-		return nil, fmt.Errorf("invalid Orchard URL %q: %w", base, err)
+		return nil, fmt.Errorf("invalid Espalier URL %q: %w", base, err)
 	}
 	req.Header.Set("Accept", "application/json")
 	httpClient := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
@@ -66,13 +66,13 @@ func probeOnce(ctx context.Context, base string) (*url.URL, error) {
 	case res.StatusCode >= 300 && res.StatusCode < 400:
 		target, lerr := res.Location()
 		if lerr != nil {
-			return nil, notOrchard(base, fmt.Sprintf("it answered HTTP %d", res.StatusCode))
+			return nil, notEspalier(base, fmt.Sprintf("it answered HTTP %d", res.StatusCode))
 		}
 		return target, nil
 	case res.StatusCode >= 500:
 		return nil, fmt.Errorf("%s answered HTTP %d: the instance may be down or still starting, so try again shortly", base, res.StatusCode)
 	case res.StatusCode != http.StatusOK:
-		return nil, notOrchard(base, fmt.Sprintf("it answered HTTP %d", res.StatusCode))
+		return nil, notEspalier(base, fmt.Sprintf("it answered HTTP %d", res.StatusCode))
 	}
 	var health struct {
 		Status  string `json:"status"`
@@ -83,13 +83,13 @@ func probeOnce(ctx context.Context, base string) (*url.URL, error) {
 		return nil, describeProbeError(base, err)
 	}
 	if json.Unmarshal(body, &health) != nil || health.Status != "ok" || health.Version == "" {
-		return nil, notOrchard(base, "its health check isn't Orchard's")
+		return nil, notEspalier(base, "its health check isn't Espalier's")
 	}
 	return nil, nil
 }
 
-func notOrchard(base, why string) error {
-	return fmt.Errorf("%s doesn't look like an Orchard instance: %s. Check the URL", base, why)
+func notEspalier(base, why string) error {
+	return fmt.Errorf("%s doesn't look like an Espalier instance: %s. Check the URL", base, why)
 }
 
 func describeProbeError(base string, err error) error {

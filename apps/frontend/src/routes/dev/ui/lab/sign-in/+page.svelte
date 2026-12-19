@@ -30,19 +30,19 @@
 	{#if key === 'org'}
 		<span class="org">N</span><span class="org-name">Northwind</span>
 	{:else}
-		<img src="/logo/logofulldm.svg" alt="Orchard" />
+		<img src="/logo/logofulldm.svg" alt="Espalier" />
 	{/if}
 {/snippet}
 
 {#snippet pitch()}
-	{#if key === 'org'}sign in to <em>Northwind</em>.{:else}sign in to <em>Orchard</em>.{/if}
+	{#if key === 'org'}sign in to <em>Northwind</em>.{:else}sign in to <em>Espalier</em>.{/if}
 {/snippet}
 
 {#snippet mark()}
 	{#if key === 'org'}
 		<span class="org">N</span>
 	{:else}
-		<img class="mark" src="/logo/logoiconcolor.svg" alt="Orchard" />
+		<img class="mark" src="/logo/logoiconcolor.svg" alt="Espalier" />
 	{/if}
 {/snippet}
 
@@ -58,7 +58,7 @@
 	>
 		<SignInFlow
 			title={hero ? 'Sign in' : v.title}
-			subtitle="orchard.my"
+			subtitle="espalier.my"
 			mark={hero ? undefined : mark}
 			providers={[...v.providers]}
 			emailAccess={v.emailAccess}

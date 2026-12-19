@@ -84,7 +84,7 @@ export class NotificationRateLimiter implements OnModuleInit, OnModuleDestroy {
       const wait = await this.redis.eval(
         TAKE_SCRIPT,
         1,
-        `orchard:notif:bucket:${destinationKey}`,
+        `espalier:notif:bucket:${destinationKey}`,
         String(bucket.capacity),
         String(bucket.refillPerSec),
         String(Date.now())
@@ -106,7 +106,7 @@ export class NotificationRateLimiter implements OnModuleInit, OnModuleDestroy {
     ttlMs: number
   ): Promise<boolean> {
     if (ttlMs <= 0) return false;
-    const key = `orchard:notif:cooldown:${destinationKey}:${event}:${targetId ?? '-'}`;
+    const key = `espalier:notif:cooldown:${destinationKey}:${event}:${targetId ?? '-'}`;
     if (!this.redis) return this.suppressLocal(key, ttlMs);
     try {
       const set = await this.redis.set(key, '1', 'PX', ttlMs, 'NX');

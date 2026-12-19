@@ -1,4 +1,4 @@
-CREATE TYPE "ingress_protection_mode" AS ENUM ('none', 'password', 'orchard');
+CREATE TYPE "ingress_protection_mode" AS ENUM ('none', 'password', 'espalier');
 
 ALTER TABLE "ingresses" ADD COLUMN "protection_mode" "ingress_protection_mode" NOT NULL DEFAULT 'none';
 ALTER TABLE "ingresses" ADD COLUMN "protection_password_hash" VARCHAR(255);

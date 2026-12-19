@@ -22,7 +22,7 @@ type Options struct {
 
 type Daemon struct{}
 
-var errUnsupported = errors.New("orchard sandbox agentd only runs inside Linux machines")
+var errUnsupported = errors.New("espalier sandbox agentd only runs inside Linux machines")
 
 func New(Options) (*Daemon, error) {
 	return nil, errUnsupported

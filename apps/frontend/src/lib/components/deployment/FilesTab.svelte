@@ -616,7 +616,7 @@
 	<SectionCard>
 		<EmptyState
 			title="This image has no shell"
-			description="Orchard reads files through a shell inside the container, so this app's files can't be browsed. The terminal won't open either."
+			description="Espalier reads files through a shell inside the container, so this app's files can't be browsed. The terminal won't open either."
 		>
 			{#snippet icon()}<TerminalSquare size={20} />{/snippet}
 			<Button size="sm" icon={ScrollText} href="?tab=observe&view=logs">View logs</Button>
@@ -837,7 +837,7 @@
 				{/if}
 				{#if current?.truncated}
 					<p class="more-note">
-						This folder has more entries than Orchard lists. Showing the first {entries.length.toLocaleString()}.
+						This folder has more entries than Espalier lists. Showing the first {entries.length.toLocaleString()}.
 					</p>
 				{/if}
 				{#if dragging}

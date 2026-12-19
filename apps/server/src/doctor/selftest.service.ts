@@ -255,8 +255,8 @@ export class SelfTestService implements OnModuleInit, OnModuleDestroy {
     scope: SelfTestScope = 'full'
   ): Promise<void> {
     const suffix = crypto.randomBytes(3).toString('hex');
-    const nsA = `orchard-selftest-${suffix}-a`;
-    const nsB = `orchard-selftest-${suffix}-b`;
+    const nsA = `espalier-selftest-${suffix}-a`;
+    const nsB = `espalier-selftest-${suffix}-b`;
     const labels = { [SELFTEST_LABEL]: run.id };
     const created: string[] = [];
     try {
@@ -542,7 +542,7 @@ export class SelfTestService implements OnModuleInit, OnModuleDestroy {
     const id = 'selftest-namespace-shape';
     const title = 'Temporary tenant namespace was created like a real one';
     const problems: string[] = [];
-    if (!shape.managed) problems.push('not labelled orchard.my/managed');
+    if (!shape.managed) problems.push('not labelled espalier.my/managed');
     if (!shape.denyPolicy) problems.push('no default-deny-all NetworkPolicy');
     if (!shape.quota) problems.push('no ResourceQuota');
     if (shape.podSecurity !== 'baseline' && shape.podSecurity !== 'restricted') {

@@ -1,6 +1,6 @@
 import { omitSecretFields } from '../tools/reply';
 import type { AgentOperation } from '../../agent-spec/agent-search';
-import { OrchardApiError, query as toQuery, type McpScope, type QueryInput } from '../client';
+import { EspalierApiError, query as toQuery, type McpScope, type QueryInput } from '../client';
 import { SENSITIVE_META_KEY, scopeAllows } from '../catalog';
 
 export const OUTPUT_CAP = 24_000;
@@ -125,7 +125,7 @@ export async function executeCall(
   input: CallApiInput,
   scope: McpScope
 ): Promise<ToolResult> {
-  if (operation['x-orchard-destructive'] && input.confirm !== operation.operationId) {
+  if (operation['x-espalier-destructive'] && input.confirm !== operation.operationId) {
     return errorResult(confirmationError(operation));
   }
   if (!scopeAllows(scope, operation.scope)) {
@@ -157,15 +157,15 @@ export async function executeCall(
           ? projected
           : JSON.stringify(
               projected,
-              operation['x-orchard-sensitive'] || input.fields?.length
+              operation['x-espalier-sensitive'] || input.fields?.length
                 ? undefined
                 : omitSecretFields
             );
     const result: ToolResult = { content: [{ type: 'text', text: capOutput(text) }] };
-    if (operation['x-orchard-sensitive']) result._meta = { [SENSITIVE_META_KEY]: true };
+    if (operation['x-espalier-sensitive']) result._meta = { [SENSITIVE_META_KEY]: true };
     return result;
   } catch (err) {
-    if (err instanceof OrchardApiError) {
+    if (err instanceof EspalierApiError) {
       return errorResult(
         `HTTP ${err.status} from ${operation.method} ${filled.path}: ${err.detail}`
       );

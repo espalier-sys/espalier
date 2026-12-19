@@ -248,7 +248,7 @@ test('scale, config, platform, eviction and node phrasing', () => {
   const kinds: [Change['kind'], string, RegExp][] = [
     ['scale', '3 replicas', /after the app was scaled to 3 replicas\.$/],
     ['config', 'api.example.com', /after api\.example\.com changed\.$/],
-    ['platform', 'Orchard update', /after the Orchard update rolled out\.$/],
+    ['platform', 'Espalier update', /after the Espalier update rolled out\.$/],
     ['eviction', 'an instance', /after an instance was evicted\.$/],
     ['node', 'node house', /after the node house was drained\.$/]
   ];

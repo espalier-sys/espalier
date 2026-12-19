@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.event_name != 'schedule' || github.repository == 'hackclub/orchard'
+    if: github.event_name != 'schedule' || github.repository == 'espalier-sys/espalier'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -37,7 +37,7 @@ jobs:
 
   publish:
     needs: validate
-    if: github.event_name != 'pull_request' && github.repository == 'hackclub/orchard' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.repository == 'espalier-sys/espalier' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: registry
     env:
@@ -61,6 +61,6 @@ jobs:
             -templates apps/server/src/templates/built-in \
             -templates registry/templates \
             -files registry/files \
-            -source https://github.com/hackclub/orchard/blob/main \
+            -source https://github.com/espalier-sys/espalier/blob/main \
             -version "$(cat registry/version.txt)" \
             -git -authors registry/authors.txt -icons default

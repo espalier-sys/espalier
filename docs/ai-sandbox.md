@@ -1,13 +1,13 @@
 # Greenhouse: architecture
 
-Greenhouse is Orchard's multiplayer AI development environment. A **machine**
+Greenhouse is Espalier's multiplayer AI development environment. A **machine**
 (a sandbox) is an isolated Linux box with a persistent home, running an opencode
 agent server. A **session** is a git worktree on its own branch with an agent
 chat in it. Several people can share a machine as host and guests, and see each
 other's prompts, drafts, cursors and terminals live.
 
 The product name is Greenhouse. Routes, the CLI, MCP tools, tables and code stay
-neutral: `/sandboxes`, `orchard sandbox`, `list_sandboxes`, `sandboxes`,
+neutral: `/sandboxes`, `espalier sandbox`, `list_sandboxes`, `sandboxes`,
 `grafts/greenhouse/server/src/sandboxes`.
 
 User docs: `apps/docs/src/content/docs/greenhouse/`. Operator docs:
@@ -77,17 +77,17 @@ markers, Vercel `expiresAt` and `bridgeUrl`).
 
 ### Capabilities
 
-|                        | kubernetes                                                                              | vercel                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `statusSource`         | `watch` (mirror)                                                                        | `poll`                                                   |
-| `persistence`          | `volume`                                                                                | `snapshot`                                               |
-| `homeMode`             | `block` or `filesystem`                                                                 | `none` (`/persist` links into `/vercel/sandbox/orchard`) |
-| `tcpTunnel`            | `native` (pod IP or port-forward)                                                       | `bridge` (websocket on 2222)                             |
-| `pty`                  | `native` (k8s exec, tty)                                                                | `native` when the SDK has `openInteractive`, else `none` |
-| `execStdin`            | yes                                                                                     | yes (staged through a temp file)                         |
-| `diskSizeConfigurable` | yes                                                                                     | no                                                       |
-| `fork`                 | when a VolumeSnapshotClass matches the storage class (probed every 5 minutes)           | yes                                                      |
-| `previews`             | `proxy` when a usable `previewDomain` is configured (server preview proxy), else `none` | `public`                                                 |
+|                        | kubernetes                                                                              | vercel                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `statusSource`         | `watch` (mirror)                                                                        | `poll`                                                    |
+| `persistence`          | `volume`                                                                                | `snapshot`                                                |
+| `homeMode`             | `block` or `filesystem`                                                                 | `none` (`/persist` links into `/vercel/sandbox/espalier`) |
+| `tcpTunnel`            | `native` (pod IP or port-forward)                                                       | `bridge` (websocket on 2222)                              |
+| `pty`                  | `native` (k8s exec, tty)                                                                | `native` when the SDK has `openInteractive`, else `none`  |
+| `execStdin`            | yes                                                                                     | yes (staged through a temp file)                          |
+| `diskSizeConfigurable` | yes                                                                                     | no                                                        |
+| `fork`                 | when a VolumeSnapshotClass matches the storage class (probed every 5 minutes)           | yes                                                       |
+| `previews`             | `proxy` when a usable `previewDomain` is configured (server preview proxy), else `none` | `public`                                                  |
 
 ### Registry
 
@@ -121,12 +121,12 @@ replaces an older pending one. `K8sApplyItem.sandboxId` lets the API report
 | ---------------------------------------------------------------- | ----------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ssa`                                                            | `sandboxes:ns`                | Namespace                          | Server-side apply. Enqueued on leader acquire and with every provision.                                                                                                                                                                                             |
 | `ssa`                                                            | `sandboxes:netpol`            | NetworkPolicy `sandbox-isolation`  | Server-side apply, same triggers.                                                                                                                                                                                                                                   |
-| `sandbox.secret.sync`                                            | `sandbox:<id>:secret`         | `{sandboxId}`                      | Builds the Secret from encrypted credentials at apply time, creates or replaces `sbx-<id>-auth` with an `orchard.my/spec-hash` annotation, stores `runnerState.secretHash`, and when running pushes the attached-project env bundle in by exec.                     |
+| `sandbox.secret.sync`                                            | `sandbox:<id>:secret`         | `{sandboxId}`                      | Builds the Secret from encrypted credentials at apply time, creates or replaces `sbx-<id>-auth` with an `espalier.my/spec-hash` annotation, stores `runnerState.secretHash`, and when running pushes the attached-project env bundle in by exec.                    |
 | `sandbox.cr.apply`                                               | `sandbox:<id>:cr`             | `{sandboxId}`                      | `stopped`: merge-patch `operatingMode: Suspended`. `running`: SSA the Sandbox CR, keeping existing `volumeClaimTemplates`. Applies the returned CR as an observation.                                                                                               |
 | `sandbox.destroy`                                                | `sandbox:<id>:destroy`        | `{sandboxId, podName}`             | Refuses unless the row is `desiredState=deleted` (or there is no row: an orphan). Deletes the CR, Secret, labelled PVCs and fork VolumeSnapshot, then the row.                                                                                                      |
 | `sandbox.fork.snapshot`                                          | `sandbox:<id>:fork`           | `{sandboxId, sourceSandboxId}`     | Creates a VolumeSnapshot of the source home PVC, records `runnerState.forkSnapshot`, enqueues the CR whose claim template restores from it.                                                                                                                         |
 | `sandbox.fork.cleanup`                                           | `sandbox:<id>:fork-cleanup`   | `{sandboxId}`                      | Enqueued by the mirror when the fork's PVC is `Bound` or its CR is running (and on every list pass). Only acts when the row is `running` and the home PVC is `Bound`: deletes the fork VolumeSnapshot, then drops `forkSnapshot` and `forkFrom` from `runnerState`. |
-| `ssa`                                                            | `sandbox:<id>:preview-netpol` | NetworkPolicy `sbx-<id>-previews`  | Ingress from server pods to the machine's declared preview ports (`runnerState.declaredPorts`), selected by `orchard.my/sandbox-id`. Deleted by `sandbox.destroy`.                                                                                                  |
+| `ssa`                                                            | `sandbox:<id>:preview-netpol` | NetworkPolicy `sbx-<id>-previews`  | Ingress from server pods to the machine's declared preview ports (`runnerState.declaredPorts`), selected by `espalier.my/sandbox-id`. Deleted by `sandbox.destroy`.                                                                                                 |
 | `vercel.provision`, `vercel.start`, `vercel.stop`, `vercel.fork` | `sandbox:<id>:vercel`         | `{sandboxId}` (+`sourceSandboxId`) | One converge function: stop, or resume (`Sandbox.get({resume:true})`), create or fork on 404, update the network policy, wait up to 90 s for `running`, push init files, run bootstrap, record `expiresAt` and `bridgeUrl`, mark `running`.                         |
 | `vercel.secret.sync`                                             | `sandbox:<id>:vercel.secret`  | `{sandboxId}`                      | Updates the GitHub network policy; when running, pushes init files and reruns the idempotent bootstrap.                                                                                                                                                             |
 | `vercel.destroy`                                                 | `sandbox:<id>:vercel.destroy` | `{sandboxId}`                      | Deletes the sandbox with `deleteOrphanSnapshots`, then the row.                                                                                                                                                                                                     |
@@ -135,10 +135,10 @@ Manifests never contain secrets. Vercel handlers are serialized per machine in
 process. Failed items retry with exponential backoff from 5 s to 10 minutes, up
 to 10 attempts. `ApplyQueueService.retryForSandbox` resets a machine's failed
 items; `POST /sandboxes/:id/apply/retry` (owner or org admin, audited as
-`sandbox.apply.retry`) and `orchard sandbox retry` call it.
+`sandbox.apply.retry`) and `espalier sandbox retry` call it.
 
 The queue drains only where `LeaseService.canCoordinate` is true (a kubeconfig
-plus a control namespace: in-cluster, or `ORCHARD_CONTROL_NAMESPACE`), and not at
+plus a control namespace: in-cluster, or `ESPALIER_CONTROL_NAMESPACE`), and not at
 all with `APPLY_WORKER_DISABLED=true`. A dev server against a production database
 is enqueue-only. This holds for Vercel items too: one rule for the queue.
 
@@ -165,21 +165,21 @@ out, so the row becomes `stopped` with `desiredState=stopped` and
 ### Resources
 
 `Sandbox` CR (`agents.x-k8s.io/v1beta1`) `sbx-<id>` in `SANDBOX_NAMESPACE`
-(default `orchard-sandboxes`), labelled `app.kubernetes.io/managed-by:
-orchard-sandbox`, `orchard.my/sandbox-id`, `orchard.my/user-id` and
-`orchard.my/instance=<instance id>`. The instance id is generated once and stored
+(default `espalier-sandboxes`), labelled `app.kubernetes.io/managed-by:
+espalier-sandbox`, `espalier.my/sandbox-id`, `espalier.my/user-id` and
+`espalier.my/instance=<instance id>`. The instance id is generated once and stored
 in `instance_settings` (`sandbox_instance_id`); `instanceId()` must stay
 byte-identical because the shard selector and the orphan sweep depend on it.
 
 The pod template: one container named `sandbox`, the configured image,
-`command: bash /orchard-init/bootstrap.sh`, `restartPolicy: Never`,
+`command: bash /espalier-init/bootstrap.sh`, `restartPolicy: Never`,
 `automountServiceAccountToken: false`, `enableServiceLinks: false`, optional
 `runtimeClassName`. Requests 250m/512Mi, limits from the row. Env
 `SANDBOX_REPO_URL`, `SANDBOX_HOME_MODE`, and `GIT_TOKEN`,
 `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY` from optional Secret keys. Volumes:
 `authkeys` (the Secret's `authorized_keys`, mounted at
 `/etc/ssh/authorized_keys.d`) and `init` (bootstrap, setup, opencode auth and
-config, env bundle at mode 600, mounted at `/orchard-init`).
+config, env bundle at mode 600, mounted at `/espalier-init`).
 
 Home volume: a `home` claim template. In `block` mode (default when a
 RuntimeClass is set) it is `volumeMode: Block`, attached at `/dev/sandboxhome`,
@@ -199,8 +199,8 @@ the PVC. Start applies the CR with `Running`.
 ### Mirror shard
 
 `sandboxes` in `mirror/mirror-shards.ts`, built only when sandboxes are enabled
-and the Kubernetes runner is enabled, lease `orchard-mirror-sandboxes`, every
-resource selected by `orchard.my/instance=<id>`:
+and the Kubernetes runner is enabled, lease `espalier-mirror-sandboxes`, every
+resource selected by `espalier.my/instance=<id>`:
 
 | Resource                | Why                                                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -235,15 +235,15 @@ or a Kubernetes port-forward in portforward mode.
 
 - **Create:** `Sandbox.create({name: podName, image, resources: {vcpus},
 timeout, ports: [4096, 2222, 3000, 3001, 4173, 5173, 8000, 8080, 8787],
-persistent: true, tags: {orchard_instance, orchard_sandbox, orchard_user},
+persistent: true, tags: {espalier_instance, espalier_sandbox, espalier_user},
 networkPolicy})`. Ports are checked against the allowlist (max 15).
 - **Start:** `Sandbox.get({name, resume: true})`, then `update({networkPolicy})`;
   a 404 creates (or forks) instead. **Stop:** `stop()`. **Destroy:**
   `delete({deleteOrphanSnapshots: true})`. **Fork:** `Sandbox.fork({sourceSandbox})`
   from the source's last snapshot, once (`runnerState.forkedAt`).
 - **Exec:** `runCommand({sudo: true})`; streams use `detached` plus `logs()`.
-  Stdin is written to `/tmp/orchard-stdin-<uuid>` (0600) and redirected, then
-  removed. `writeFiles` stages into `/tmp/orchard-write-<uuid>` and moves with
+  Stdin is written to `/tmp/espalier-stdin-<uuid>` (0600) and redirected, then
+  removed. `writeFiles` stages into `/tmp/espalier-write-<uuid>` and moves with
   `su` when a user is given. `readFile` uses `readFileToBuffer`.
 - **PTY:** `session.openInteractive()` gives `{url, token}`. The runner polls
   `GET /health`, opens `wss://...?token=`, sends `{type: 'start', command:
@@ -254,20 +254,20 @@ cwd: '/', cols, rows}`, then binary stdin frames and `{type: 'resize'}`;
   `Authorization: Basic opencode:<password>`. Only allowlisted ports resolve.
 - **TCP:** only port 22, through `wss://domain(2222)` with
   `Authorization: Bearer <bridge token>` to the in-machine bridge
-  (`orchard sandbox bridge --listen 0.0.0.0:2222 --target 127.0.0.1:22
---token-file /orchard-init/bridge-token`, constant-time token compare, token
+  (`espalier sandbox bridge --listen 0.0.0.0:2222 --target 127.0.0.1:22
+--token-file /espalier-init/bridge-token`, constant-time token compare, token
   file re-read per connection).
-- **Init:** files from `stagedInitFiles()` written to `/tmp/orchard-init/*`
-  (secret ones 0600), then bootstrap run detached with env `ORCHARD_INIT_STAGE`,
-  `SANDBOX_HOME_MODE=none`, `SANDBOX_PERSIST_ROOT=/vercel/sandbox/orchard`,
+- **Init:** files from `stagedInitFiles()` written to `/tmp/espalier-init/*`
+  (secret ones 0600), then bootstrap run detached with env `ESPALIER_INIT_STAGE`,
+  `SANDBOX_HOME_MODE=none`, `SANDBOX_PERSIST_ROOT=/vercel/sandbox/espalier`,
   `SANDBOX_REPO_URL`, `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY`,
-  `ORCHARD_BRIDGE_URL` and `ORCHARD_BRIDGE_SHA256`. Never `create({env})`.
+  `ESPALIER_BRIDGE_URL` and `ESPALIER_BRIDGE_SHA256`. Never `create({env})`.
 - **Bridge integrity:** `BridgeChecksumResolver` returns `bridgeBinarySha256`
-  when configured, or, for the default URL, the `orchard_<v>_linux_amd64.tar.gz`
+  when configured, or, for the default URL, the `espalier_<v>_linux_amd64.tar.gz`
   line of that release's `checksums.txt` (fetched once, cached; failures retried
   after 5 minutes). An overridden `bridgeBinaryUrl` without a checksum is a
   `configError`. The bootstrap refuses to install the bridge without
-  `ORCHARD_BRIDGE_SHA256` and checks the download with `sha256sum -c`.
+  `ESPALIER_BRIDGE_SHA256` and checks the download with `sha256sum -c`.
 - **GitHub credential brokering:** `networkPolicy: {allow: {'github.com':
 [{transform: [{headers: {authorization: 'Basic <x-access-token:TOKEN>'}}]}],
 'api.github.com': [{... 'Bearer TOKEN'}], '*': []}}`. The host's token never
@@ -283,11 +283,11 @@ cwd: '/', cols, rows}`, then binary stdin frames and `{type: 'resize'}`;
 ## Bootstrap
 
 `SANDBOX_BOOTSTRAP_SCRIPT` runs on every start, on both runners, and is
-idempotent. It writes the current phase to `/tmp/orchard-boot-phase`
+idempotent. It writes the current phase to `/tmp/espalier-boot-phase`
 (`starting, packages, runtime, agents, storage, account, services, ready`),
 which `GET /sandboxes/:id/boot` reads.
 
-1. Moves staged init files into `/orchard-init` (Vercel).
+1. Moves staged init files into `/espalier-init` (Vercel).
 2. Installs only what is missing with apt, dnf or yum: `sshd`, `git`, `curl`,
    `tmux`, `ripgrep`, `ss`, `pgrep`, `sudo`, and on bare images build tools,
    Python, `jq`; Node.js 22 from NodeSource; `claude`, `codex`, `opencode` from npm.
@@ -295,15 +295,15 @@ which `GET /sandboxes/:id/boot` reads.
 4. Mounts the block home (`block` mode) or links `/persist` to
    `SANDBOX_PERSIST_ROOT`; creates `/persist/home` and `/persist/hostkeys`.
 5. Creates `dev` (uid 1000, home `/persist/home`, passwordless sudo), host keys
-   in `/persist/hostkeys`, and `sshd_config.d/00-orchard.conf` (key auth only,
+   in `/persist/hostkeys`, and `sshd_config.d/00-espalier.conf` (key auth only,
    `AllowUsers dev`, `AuthorizedKeysFile /etc/ssh/authorized_keys.d/authorized_keys`).
 6. With `GIT_TOKEN` (Kubernetes) writes `~/.git-credentials` and the `store`
    helper for the agent's own git use.
 7. Exports agent tokens in `/etc/profile.d/sandbox-agents.sh`.
 8. Clones `SANDBOX_REPO_URL` in the background (`~/.clone.log`); runs the machine
    setup script once (`~/.setup.log`, marker `/persist/.setup-done`).
-9. Syncs attached-project env files and installs `/etc/profile.d/orchard-env.sh`.
-10. Links opencode config and auth from `/orchard-init`, writes
+9. Syncs attached-project env files and installs `/etc/profile.d/espalier-env.sh`.
+10. Links opencode config and auth from `/espalier-init`, writes
     `~/.config/opencode/server.env` with `OPENCODE_SERVER_PASSWORD` (restarting
     a running `opencode serve` when the password changed), starts
     `opencode serve --hostname 0.0.0.0 --port 4096`.
@@ -319,7 +319,7 @@ script, a 60-day MCP JWT, the opencode password, the bridge token, and the
 attached-project env files.
 
 - **Derived secrets:** `deriveSandboxSecret(purpose, id, key, epoch) =
-base64url(HMAC-SHA256(SECRETS_ENCRYPTION_KEY, "orchard-sandbox:<purpose>:<id>[:<epoch>]"))`
+base64url(HMAC-SHA256(SECRETS_ENCRYPTION_KEY, "espalier-sandbox:<purpose>:<id>[:<epoch>]"))`
   for `opencode-password` and `bridge-token` (epoch 0 omits the suffix, so
   machines from before the epoch keep their values). Never stored. Vercel refuses
   to run without the key.
@@ -336,10 +336,10 @@ base64url(HMAC-SHA256(SECRETS_ENCRYPTION_KEY, "orchard-sandbox:<purpose>:<id>[:<
   reads the new token file per connection. Until opencode is back, the proxy maps
   upstream `401` to `503 {code: 'agent_restarting'}` and ends streams cleanly.
 - **Spec hash:** `sandboxSpecHash` is a keyed HMAC of the canonical Secret data,
-  truncated to 32 hex characters, written as `orchard.my/spec-hash`.
+  truncated to 32 hex characters, written as `espalier.my/spec-hash`.
 - **MCP token:** when `SANDBOX_MCP_URL` is set, a JWT of type `mcp` bound to a
   dedicated session (`deviceName: sandbox-mcp`) of the host, written into the
-  opencode config as an `orchard` remote MCP server. Vercel only accepts an
+  opencode config as an `espalier` remote MCP server. Vercel only accepts an
   `https://` URL. Revoking that session revokes it.
 
 ## Sessions
@@ -350,7 +350,7 @@ A session is a `SandboxConversation` row with a `slug`.
 | ----------------------------------------------------------- | ---------------------------------------------------------- |
 | `slug`                                                      | `slugify(title or issue hint) + 6 hex`, unique per machine |
 | `repo`                                                      | Directory name under `/persist/home`                       |
-| `branch`                                                    | `orchard/<slug>`                                           |
+| `branch`                                                    | `espalier/<slug>`                                          |
 | `worktreePath`                                              | `/persist/home/.worktrees/<repo>/<slug>`                   |
 | `baseBranch`, `baseCommit`                                  | What the worktree branched from                            |
 | `opencodeSessionId`                                         | The primary chat (`ses_...`)                               |
@@ -360,7 +360,7 @@ A session is a `SandboxConversation` row with a `slug`.
 
 - **Create:** validates repo and ref names, inserts the row (retrying slug
   collisions), runs `buildWorktreeAddScript` (fetch base, `git worktree add
---no-track -b orchard/<slug>`), creates an opencode session with
+--no-track -b espalier/<slug>`), creates an opencode session with
   `directory=<worktree>`, installs the co-author hook, sends the first prompt
   with `prompt_async` under a fresh `messageID` recorded as the creator's
   `SandboxPromptAuthor` (so CLI, MCP, Slack, Linear and GitHub kickoffs are
@@ -368,7 +368,7 @@ A session is a `SandboxConversation` row with a `slug`.
   map to not a repo, exists, no base, add failed.
 - **Archive:** kills the session's tmux sessions, removes the worktree, keeps the
   branch, tears down any preview. **Restore** re-adds the worktree from the branch.
-  **Delete** also purges `~/.orchard/sessions/<id>`, deletes the opencode session
+  **Delete** also purges `~/.espalier/sessions/<id>`, deletes the opencode session
   and optionally the branch.
 - **List** decorates active rows with one batched exec for diffstat and
   ahead/behind against `origin/<base>` (falling back to `baseCommit`), and with
@@ -387,12 +387,12 @@ A session is a `SandboxConversation` row with a `slug`.
 
 ### Scripts and ports
 
-`.orchard/greenhouse.json` (`setup`, `run`: string or string array, `ports`) is
+`.espalier/greenhouse.json` (`setup`, `run`: string or string array, `ports`) is
 read from the worktree, then the repo root, capped at 64 KB. Launching writes
-`~/.orchard/sessions/<id>/<name>.user.sh` and a wrapper, then starts tmux
-session `orchard-<sid8>-<name>` (`remain-on-exit`, output piped to
+`~/.espalier/sessions/<id>/<name>.user.sh` and a wrapper, then starts tmux
+session `espalier-<sid8>-<name>` (`remain-on-exit`, output piped to
 `<name>.log`, a `tmux wait-for` channel so no output is lost). The wrapper exports
-`ORCHARD_SESSION_ID`, `ORCHARD_WORKSPACE_PATH`, `ORCHARD_ROOT_PATH` and writes
+`ESPALIER_SESSION_ID`, `ESPALIER_WORKSPACE_PATH`, `ESPALIER_ROOT_PATH` and writes
 `<name>.status` (`running`, `done`, `failed <code>`).
 
 Ports come from `/proc/net/tcp{,6}` listening sockets mapped to processes owned
@@ -419,21 +419,21 @@ Actions jobs get the last 60 lines (6 KB) of their logs, at most three. Merge is
 
 ## Git identity per person
 
-`sandbox-git-identity.ts`. Every git write made through Orchard runs as the
+`sandbox-git-identity.ts`. Every git write made through Espalier runs as the
 actor:
 
-- `gitIdentity(user)`: name from the Orchard profile or GitHub login; email
+- `gitIdentity(user)`: name from the Espalier profile or GitHub login; email
   `<githubId>+<login>@users.noreply.github.com` when GitHub is linked, else the
-  Orchard email, else `sandbox@orchard.dev`. Exported as `GIT_AUTHOR_*` and
+  Espalier email, else `sandbox@espalier.dev`. Exported as `GIT_AUTHOR_*` and
   `GIT_COMMITTER_*`.
 - Network operations need the actor's token (`GitHubNotLinkedException`,
   `{code: 'github_not_linked'}`, 409 otherwise). The token is sent on the exec's
-  **stdin**, read into `ORCHARD_GIT_TOKEN`, and used through `-c
+  **stdin**, read into `ESPALIER_GIT_TOKEN`, and used through `-c
 credential.helper=` (clearing any configured helper, including the host's
   `store` helper) followed by an inline helper that echoes the variable. It is
   never in argv, git config or on disk.
 - Guest terminals: an env file with the identity, `GIT_CONFIG_*` entries for the
-  helper and `ORCHARD_GIT_TOKEN` is written to `/tmp/.orchard-term-<engine id>`
+  helper and `ESPALIER_GIT_TOKEN` is written to `/tmp/.espalier-term-<engine id>`
   (umask 077), sourced by the shell and deleted (a 30 s cleanup covers the
   attach path). The values are also set in the tmux session environment.
 - Commits through the API add `Co-authored-by` for other people who prompted in
@@ -442,11 +442,11 @@ credential.helper=` (clearing any configured helper, including the host's
 - Agent commits (and any `git commit` in the worktree) get trailers from a
   `prepare-commit-msg` hook (`sandbox-coauthors.ts`): at session create and
   restore the worktree gets `extensions.worktreeConfig` and a per-worktree
-  `core.hooksPath` of `~/.orchard/sessions/<id>/hooks`, a dispatcher symlinked
+  `core.hooksPath` of `~/.espalier/sessions/<id>/hooks`, a dispatcher symlinked
   under every client hook name that first runs the repo's own hook (repo-level
   `core.hooksPath`, then global, then `$GIT_COMMON_DIR/hooks`). It appends
   `Co-authored-by: <line>` with `git interpret-trailers --if-exists
-addIfDifferent` for each line of `~/.orchard/sessions/<id>/coauthors`, skipping
+addIfDifferent` for each line of `~/.espalier/sessions/<id>/coauthors`, skipping
   the commit's own author and names already present. `SandboxCoauthorsService`
   rewrites that file on every recorded prompt: when opencode reports the chat
   busy (or cannot be asked) the author is appended, otherwise the file is reset to
@@ -462,12 +462,12 @@ proxying, detach grace, recheck every 15 s.
 `WS /apiv1/sandboxes/:id/terminal?proto=2&cols&rows&session=<handle>&sid=<session>&n=<index>&mode=rw|ro&user=<owner>`
 
 - `n` is `0` to `99`, `setup` or `run`. Without `sid` only `n=0` is allowed (a
-  machine shell in `/persist/home`, tmux `orchard-<engine session id>`, needs `rw`).
+  machine shell in `/persist/home`, tmux `espalier-<engine session id>`, needs `rw`).
 - `rw` needs guest or host; anyone else is downgraded to `ro`. `setup` and `run`
   are always `ro` attaches to the script's tmux session, falling back to tailing
   its log.
-- Terminals are per person: the host's are tmux `orchard-<sid8>-<n>`, a guest's
-  `orchard-<sid8>-<n>-u<userid32>`. Opening someone else's (`user=`) is always
+- Terminals are per person: the host's are tmux `espalier-<sid8>-<n>`, a guest's
+  `espalier-<sid8>-<n>-u<userid32>`. Opening someone else's (`user=`) is always
   `ro`, which runs `tmux attach -r`.
 - The command waits for the `dev` user, `cd`s to the worktree and runs
   `tmux -u new-session -A` (or `attach-session [-r]`) under `su -l dev`.
@@ -484,7 +484,7 @@ scope, owner or superadmin only, machine running. Binary frames carry raw TCP to
 
 `GET /sandboxes/:id/hostkey` returns `/persist/hostkeys/*.pub`, cached in
 `runnerState.hostKeys` for stopped machines. `GET /sandboxes/:id/connect` returns
-`{sshHost: 'orchard-<name>', user: 'dev', sshReady}`. The CLI's
+`{sshHost: 'espalier-<name>', user: 'dev', sshReady}`. The CLI's
 `ssh-config --install` and `proxy --host` use both; see the user docs.
 
 ## Live gateway
@@ -579,19 +579,19 @@ upgrade handler, matches `Host: <port>-<id8>.<previewDomain>`.
 - `GET /sandboxes/:id/preview-token?port=` (viewer, rate 0.5/s burst 20 per
   user): Vercel returns `domain(port)` with `public: true`. Kubernetes mints a
   token `{jti, sid, uid, port, exp: 60 s}` signed with
-  `HMAC(JWT_SECRET, "orchard-preview:token")`, stores `sbx-preview-token:<jti>`
+  `HMAC(JWT_SECRET, "espalier-preview:token")`, stores `sbx-preview-token:<jti>`
   in Redis or memory, and returns
-  `https://<port>-<id8>.<domain>/__orchard_preview?token=...`.
-- `/__orchard_preview` takes the jti (single use), re-checks access, sets
-  `orchard_preview` (signed with the cookie key, bound to host and port,
+  `https://<port>-<id8>.<domain>/__espalier_preview?token=...`.
+- `/__espalier_preview` takes the jti (single use), re-checks access, sets
+  `espalier_preview` (signed with the cookie key, bound to host and port,
   `HttpOnly; Secure; SameSite=Lax; Path=/`, 12 h) and redirects to `/`.
 - Requests need a valid cookie and current access (cached 15 s), pass
   `previewRequestAllowed` (Origin must be the same preview host; cross-site
   `Sec-Fetch-Site` only for top-level GET navigations), then are piped through
   `runner.openTcp(ref, port)` for HTTP and WebSocket. `Authorization`, cookies
-  named `orchard*`, both session cookie names, OAuth state cookies, `X-Orchard-*` and
+  named `espalier*`, both session cookie names, OAuth state cookies, `X-Espalier-*` and
   forwarding headers are stripped upstream; `Set-Cookie` loses `Domain` and
-  `orchard*` cookies downstream.
+  `espalier*` cookies downstream.
 - Ports: 3000, 3001, 4173, 5173, 8000, 8080, 8787, on both runners, plus the
   machine's `runnerState.declaredPorts` on Kubernetes (checked per request after
   the cookie names the machine).
@@ -619,8 +619,8 @@ key per session, user and minute.
   values omitted, shell-reserved keys skipped) plus `DATABASE_URL` for the first
   CNPG database when public access is on. Re-rendered on secret sync;
   `onEnvironmentEnvChanged` queues syncs for linked machines; links whose creator
-  lost edit access are skipped. In the machine: `~/.config/orchard/env/*.env`,
-  mode 600, loaded by `/etc/profile.d/orchard-env.sh`.
+  lost edit access are skipped. In the machine: `~/.config/espalier/env/*.env`,
+  mode 600, loaded by `/etc/profile.d/espalier-env.sh`.
 - Preview deploy (`POST /sandboxes/:id/sessions/:sid/preview-deploy`, host,
   project edit): pushes the branch as the actor, ensures environment
   `gh-<slug>` (never a default or production environment, never one claimed by
@@ -638,7 +638,7 @@ key per session, user and minute.
 - **Share links** (`SandboxShareLink`): 32 random bytes base64url, stored as
   SHA-256, compared in constant time. Scope: one session or all active sessions.
   Expiry 1 to 720 h, default 168. Max 50 active per machine. Viewer routes under
-  `/apiv1/share/sandbox` (token in `X-Orchard-Share-Token`, which the page reads
+  `/apiv1/share/sandbox` (token in `X-Espalier-Share-Token`, which the page reads
   from the URL fragment `/share/sandbox#<token>`) and the older
   `/apiv1/share/sandbox/:token` require a signed-in, non-guest member of the
   machine's org, are rate limited (60/min plus the `sandbox_share` user limit),
@@ -749,7 +749,7 @@ Leader only, every 60 s, when sandboxes are enabled:
   the Claude token, the derived passwords, env files).
 - On Kubernetes the home volume holds `~/.git-credentials` with the host's
   GitHub token for the agent.
-- The agent's MCP token lets anyone who can prompt the agent reach Orchard as the
+- The agent's MCP token lets anyone who can prompt the agent reach Espalier as the
   host.
 - Issue bodies are untrusted input to an agent with the host's credentials; they
   are fenced and gated by the author rule, not sanitised.

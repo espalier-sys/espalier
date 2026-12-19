@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/tui"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/tui"
 	"github.com/spf13/cobra"
 )
 
@@ -17,8 +17,8 @@ func useCmd() *cobra.Command {
 		Use:     "use <org|project|env> <id-or-slug>",
 		GroupID: groupCore,
 		Short:   "Set the default org/project/env for future commands",
-		Long: "Writes a default scope to ~/.orchard/config.json so commands don't need\n" +
-			"--org/--project/--env every time. Flags and ORCHARD_ORG/PROJECT/ENV still\n" +
+		Long: "Writes a default scope to ~/.espalier/config.json so commands don't need\n" +
+			"--org/--project/--env every time. Flags and ESPALIER_ORG/PROJECT/ENV still\n" +
 			"override it per invocation.",
 		Args:      cobra.ExactArgs(2),
 		ValidArgs: []string{"org", "project", "env"},
@@ -62,7 +62,7 @@ func useCmd() *cobra.Command {
 					projectID = str(pm["id"])
 				}
 				if projectID == "" {
-					return errors.New("set a project first: `orchard use project <slug>` (or pass --project)")
+					return errors.New("set a project first: `espalier use project <slug>` (or pass --project)")
 				}
 				m, err := resolveEnv(ctx, cl, projectID, args[1])
 				if err != nil {
@@ -84,11 +84,11 @@ func contextCmd() *cobra.Command {
 		Use:     "context",
 		Aliases: []string{"ctx"},
 		GroupID: groupCore,
-		Short:   "Switch between Orchard instances and show the default scope",
-		Long: "A context is one Orchard instance: its URL, your token for it, and the default\n" +
-			"org/project/env set by `orchard use`. `orchard auth login --api-url <url>` adds\n" +
-			"one per instance. Pick the active one with `orchard context use`, or pass\n" +
-			"--context / set ORCHARD_CONTEXT for a single command.",
+		Short:   "Switch between Espalier instances and show the default scope",
+		Long: "A context is one Espalier instance: its URL, your token for it, and the default\n" +
+			"org/project/env set by `espalier use`. `espalier auth login --api-url <url>` adds\n" +
+			"one per instance. Pick the active one with `espalier context use`, or pass\n" +
+			"--context / set ESPALIER_CONTEXT for a single command.",
 	}
 	show := &cobra.Command{
 		Use:   "show",
@@ -147,7 +147,7 @@ func contextListCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
-		Short:   "List the Orchard instances you have signed in to",
+		Short:   "List the Espalier instances you have signed in to",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			f, err := config.LoadFile()
@@ -177,7 +177,7 @@ func contextListCmd() *cobra.Command {
 				return output.JSON(rows)
 			}
 			if len(rows) == 0 {
-				output.Println(output.Dim("no contexts yet: run `orchard auth login`"))
+				output.Println(output.Dim("no contexts yet: run `espalier auth login`"))
 				return nil
 			}
 			table := [][]string{}
@@ -214,24 +214,24 @@ func contextUseCmd() *cobra.Command {
 			}
 			names := f.Names()
 			if len(names) == 0 {
-				return errors.New("no contexts yet: run `orchard auth login`")
+				return errors.New("no contexts yet: run `espalier auth login`")
 			}
 			var name string
 			if len(args) == 1 {
 				name = args[0]
 			} else {
 				if !output.IsTTY() || !output.StdinIsTTY() {
-					return &exitcode.UsageError{Err: errors.New("pass a context name: `orchard context use <name>`")}
+					return &exitcode.UsageError{Err: errors.New("pass a context name: `espalier context use <name>`")}
 				}
 				opts := make([]tui.PickOption, len(names))
 				current := 0
 				for i, n := range names {
-					opts[i] = tui.PickOption{Group: "Orchard instances", Label: n, Detail: f.Contexts[n].APIURL}
+					opts[i] = tui.PickOption{Group: "Espalier instances", Label: n, Detail: f.Contexts[n].APIURL}
 					if n == f.Current {
 						current = i
 					}
 				}
-				i, ok, err := tui.PickOne("Switch Orchard context", opts, current)
+				i, ok, err := tui.PickOne("Switch Espalier context", opts, current)
 				if err != nil {
 					return err
 				}
@@ -241,7 +241,7 @@ func contextUseCmd() *cobra.Command {
 				name = names[i]
 			}
 			if _, ok := f.Contexts[name]; !ok {
-				return fmt.Errorf("no context named %q: run `orchard context list`", name)
+				return fmt.Errorf("no context named %q: run `espalier context list`", name)
 			}
 			f.Current = name
 			if err := f.Save(); err != nil {
@@ -265,7 +265,7 @@ func contextCurrentCmd() *cobra.Command {
 			}
 			name := config.Selected(f)
 			if name == "" {
-				return errors.New("no context yet: run `orchard auth login`")
+				return errors.New("no context yet: run `espalier auth login`")
 			}
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(map[string]string{"name": name, "apiUrl": f.Contexts[name].APIURL})

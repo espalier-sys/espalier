@@ -1,7 +1,7 @@
-# The Orchard registry
+# The Espalier registry
 
-Everything in this directory is published to `https://assets.orchard.my/registry`
-and shown in the gallery at `https://orchard.hackclub.com/templates`. Every Orchard instance
+Everything in this directory is published to `https://assets.espalier.systems/registry`
+and shown in the gallery at `https://espalier.systems/templates`. Every Espalier instance
 pulls the catalogue from there unless `TEMPLATE_REGISTRY_URL` says otherwise, so a
 merged template shows up in the hosted instance and in self-hosted ones alike.
 
@@ -58,7 +58,7 @@ a week.
 
 ## Listing a graft
 
-Grafts (Orchard's extensions) published by people outside Orchard are listed
+Grafts (Espalier's extensions) published by people outside Espalier are listed
 from `registry/community/`, one `<id>.json` file per graft. The graft itself
 stays in its author's GitHub repo and is picked up from their releases.
 `registry/community/README.md` explains how to get listed and what gets checked.

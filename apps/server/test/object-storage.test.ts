@@ -78,9 +78,9 @@ const PRODUCTION_ENV = {
 };
 
 const LOCAL_ENV = {
-  LOCAL_STORE_ENDPOINT: 'http://object-storage.orchard-object-storage.svc.cluster.local:9000',
-  LOCAL_STORE_BACKUP_BUCKET: 'orchard-backups',
-  LOCAL_STORE_UPLOADS_BUCKET: 'orchard-uploads',
+  LOCAL_STORE_ENDPOINT: 'http://object-storage.espalier-object-storage.svc.cluster.local:9000',
+  LOCAL_STORE_BACKUP_BUCKET: 'espalier-backups',
+  LOCAL_STORE_UPLOADS_BUCKET: 'espalier-uploads',
   LOCAL_STORE_ACCESS_KEY_ID: 'local-key',
   LOCAL_STORE_SECRET_ACCESS_KEY: 'local-secret',
   LOCAL_STORE_REGION: 'auto',
@@ -130,7 +130,7 @@ test('an installer box backs up to the local store, unlocked, without touching R
   withStorage(LOCAL_ENV, {}, () => {
     const target = platformBackupTarget()!;
     assert.equal(target.local, true);
-    assert.equal(target.bucket, 'orchard-backups');
+    assert.equal(target.bucket, 'espalier-backups');
     assert.equal(objectStorage().endpoint, null);
     assert.deepEqual(storageFeatures(), {
       s3: false,
@@ -142,7 +142,7 @@ test('an installer box backs up to the local store, unlocked, without touching R
     assert.equal(currentProxyTarget(), null);
     assert.equal(externalUploadStorage(), null);
     const uploads = uploadStorage()!;
-    assert.equal(uploads.bucket, 'orchard-uploads');
+    assert.equal(uploads.bucket, 'espalier-uploads');
     assert.equal(uploads.publicUrl, '/apiv1/uploads');
     assert.equal(uploads.keyPrefix, 'uploads/');
     assert.equal(uploads.pathStyle, true);
@@ -242,7 +242,10 @@ test('a public URL with a shared bucket is refused, and so is the local store na
         publicUrl: 'https://cdn.example.com'
       })
     );
-    assert.throws(() => STORAGE.validate!({ backupBucket: 'orchard-backups' }), /different bucket/);
+    assert.throws(
+      () => STORAGE.validate!({ backupBucket: 'espalier-backups' }),
+      /different bucket/
+    );
     assert.throws(() => STORAGE.validate!({ endpoint: 'not a url' }), /plain address/);
   }));
 
@@ -287,7 +290,7 @@ test('only plain upload paths are served', () => {
 });
 
 test('the archive bucket is read from the destination path', () => {
-  assert.equal(bucketFromDestination('s3://orchard-backups/ns/pg'), 'orchard-backups');
+  assert.equal(bucketFromDestination('s3://espalier-backups/ns/pg'), 'espalier-backups');
   assert.equal(bucketFromDestination(null), null);
   assert.equal(bucketFromDestination('https://x'), null);
 });
@@ -348,7 +351,7 @@ test('the probe lists, writes and deletes, path style, signing with the region',
       s3.seen.map((r) => r.method),
       ['GET', 'PUT', 'DELETE']
     );
-    assert.equal(s3.seen[1].path, '/my-bucket/.orchard-connection-test');
+    assert.equal(s3.seen[1].path, '/my-bucket/.espalier-connection-test');
     assert.match(s3.seen[0].authorization, /\/eu-central-003\/s3\/aws4_request/);
   } finally {
     await s3.close();

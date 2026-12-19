@@ -549,7 +549,7 @@ export class NotificationDeliveryService implements OnModuleInit, OnModuleDestro
       recipients,
       subject: `Notifications to "${channel.name}" are off`,
       title: `Notifications to "${channel.name}" are off`,
-      body: `Orchard couldn't reach this channel for 24 hours, so it turned the channel off. Last error: ${channel.lastError ?? 'unknown'}. Fix the webhook and turn the channel back on, then use Replay to send anything you missed.`,
+      body: `Espalier couldn't reach this channel for 24 hours, so it turned the channel off. Last error: ${channel.lastError ?? 'unknown'}. Fix the webhook and turn the channel back on, then use Replay to send anything you missed.`,
       contextLine: channel.lastErrorAt ? `Failing since ${channel.lastErrorAt.toISOString()}` : '',
       ctaUrl: org ? `${this.frontendUrl}/${org.slug}/settings` : this.frontendUrl
     });

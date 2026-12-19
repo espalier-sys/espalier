@@ -1,0 +1,13 @@
+# user: system:serviceaccount:espalier:espalier-server
+# denied-by: managed roles
+"apiVersion": "postgresql.cnpg.io/v1"
+"kind": "Cluster"
+"metadata":
+  "name": "db"
+  "namespace": "espalier-policy-test"
+"spec":
+  "instances": 1
+  "managed":
+    "roles":
+      - "name": "r"
+        "superuser": true

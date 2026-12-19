@@ -53,7 +53,7 @@ export function configureEnvironment(): string {
   process.env.HOME = mkdtempSync(path.join(tmpdir(), 'isolation-home-'));
   delete process.env.KUBERNETES_SERVICE_HOST;
   delete process.env.REDIS_URL;
-  delete process.env.ORCHARD_CONTROL_NAMESPACE;
+  delete process.env.ESPALIER_CONTROL_NAMESPACE;
   delete process.env.SECRETS_ENCRYPTION_KEY;
   process.env.NODE_ENV = 'test';
   process.env.DD_TRACE_ENABLED = 'false';

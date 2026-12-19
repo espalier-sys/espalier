@@ -1,6 +1,6 @@
 version: 2
 
-project_name: terraform-provider-orchard
+project_name: terraform-provider-espalier
 
 before:
   hooks:

@@ -7,8 +7,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
 // chromeH is the number of lines the root reserves for the header + footer.
@@ -165,7 +165,7 @@ func (m model) view() string {
 }
 
 func (m model) headerBar() string {
-	brand := stHeaderBar.Render(" Orchard ")
+	brand := stHeaderBar.Render(" Espalier ")
 	parts := make([]string, len(m.stack))
 	for i, s := range m.stack {
 		st := stBarMuted

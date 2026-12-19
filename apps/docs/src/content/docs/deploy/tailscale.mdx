@@ -1,6 +1,6 @@
 ---
 title: Reach apps over Tailscale
-description: Give an Orchard app a private address on your tailnet, without a public URL or an open port.
+description: Give an Espalier app a private address on your tailnet, without a public URL or an open port.
 sidebar:
   order: 5
 ---
@@ -9,7 +9,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 Put an app on your [Tailscale](https://tailscale.com/) network when only your own devices should reach it, such as an internal tool or an admin panel. Devices on your tailnet reach the app at a private address, so the app needs no public URL or open port.
 
-Orchard runs a Tailscale proxy pod next to the app, in the same namespace. The proxy joins your tailnet with your auth key and forwards traffic to the app's Service. The app's own pods do not change or restart.
+Espalier runs a Tailscale proxy pod next to the app, in the same namespace. The proxy joins your tailnet with your auth key and forwards traffic to the app's Service. The app's own pods do not change or restart.
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ Orchard runs a Tailscale proxy pod next to the app, in the same namespace. The p
 
 ## Link your tailnet
 
-An auth key connects your Orchard account to your tailnet. Each person links their own key.
+An auth key connects your Espalier account to your tailnet. Each person links their own key.
 
 1. In the [Tailscale admin console](https://login.tailscale.com/admin/settings/keys), go to **Settings** > **Keys** and select **Generate auth key**.
 2. Turn on **Reusable** and **Ephemeral**. Leave the tags empty.
@@ -37,19 +37,19 @@ An auth key connects your Orchard account to your tailnet. Each person links the
 <TabItem label="CLI">
 
 ```sh
-orchard tailscale link
+espalier tailscale link
 ```
 
-The command prompts for the key. You can also set `ORCHARD_TS_AUTHKEY` or pass `--auth-key`.
+The command prompts for the key. You can also set `ESPALIER_TS_AUTHKEY` or pass `--auth-key`.
 
 </TabItem>
 </Tabs>
 
-Orchard encrypts the key before it stores it.
+Espalier encrypts the key before it stores it.
 
 ## Use a self-hosted control server
 
-To join a tailnet that a self-hosted control server runs, such as [Headscale](https://headscale.net/), give Orchard the server's URL when you link. The proxy pod then registers with that server and not with Tailscale.
+To join a tailnet that a self-hosted control server runs, such as [Headscale](https://headscale.net/), give Espalier the server's URL when you link. The proxy pod then registers with that server and not with Tailscale.
 
 1. On the control server, create a reusable pre-auth key. With Headscale, run:
 
@@ -71,18 +71,18 @@ To join a tailnet that a self-hosted control server runs, such as [Headscale](ht
 <TabItem label="CLI">
 
 ```sh
-orchard tailscale link --login-server https://headscale.example.com
+espalier tailscale link --login-server https://headscale.example.com
 ```
 
-The command prompts for the key. You can also set `ORCHARD_TS_LOGIN_SERVER`.
+The command prompts for the key. You can also set `ESPALIER_TS_LOGIN_SERVER`.
 
 </TabItem>
 </Tabs>
 
-The login server must be the base URL of the server, with `https://` or `http://` and no path. Orchard keeps the key format check for Tailscale keys only, so a key from your own server can have any format.
+The login server must be the base URL of the server, with `https://` or `http://` and no path. Espalier keeps the key format check for Tailscale keys only, so a key from your own server can have any format.
 
 :::note
-The proxy pod reaches the control server from inside the cluster, so the server needs a public address. Orchard blocks proxy traffic to private, link-local and CGNAT ranges, and to any port in `TENANT_EGRESS_BLOCK_PORTS`.
+The proxy pod reaches the control server from inside the cluster, so the server needs a public address. Espalier blocks proxy traffic to private, link-local and CGNAT ranges, and to any port in `TENANT_EGRESS_BLOCK_PORTS`.
 :::
 
 To go back to Tailscale, link again with a Tailscale auth key and leave the login server empty. Apps already on a tailnet keep the server they joined with until you turn their **Tailscale** switch off and on.
@@ -101,8 +101,8 @@ The address appears in the same row when the proxy joins the tailnet.
 <TabItem label="CLI">
 
 ```sh
-orchard tailscale expose <deployment-id>
-orchard tailscale get <deployment-id>
+espalier tailscale expose <deployment-id>
+espalier tailscale get <deployment-id>
 ```
 
 </TabItem>
@@ -130,17 +130,17 @@ Tailscale access controls apply to this device in the same way as to any other d
 <TabItem label="CLI">
 
 ```sh
-orchard tailscale unexpose <deployment-id>
+espalier tailscale unexpose <deployment-id>
 ```
 
 </TabItem>
 </Tabs>
 
-Orchard deletes the proxy pod and its copy of the auth key. Orchard also removes the proxy when you delete the app or its project.
+Espalier deletes the proxy pod and its copy of the auth key. Espalier also removes the proxy when you delete the app or its project.
 
 ## Unlink your tailnet
 
-Go to **Account settings** > **Connections**, and in **Tailscale**, select **Disconnect**. In the CLI, run `orchard tailscale unlink`.
+Go to **Account settings** > **Connections**, and in **Tailscale**, select **Disconnect**. In the CLI, run `espalier tailscale unlink`.
 
 :::caution
 Unlinking removes every app you put on your tailnet from it. Apps that other people put on their tailnets stay connected.
@@ -159,4 +159,4 @@ To replace the key:
 
 - [Configure app networking](/deploy/networking/) - Set up ports, reach, and how traffic gets to an app.
 - [Protect an app](/deploy/protection/) - Require a sign-in or a password before a public URL opens.
-- [`orchard tailscale` reference](/reference/cli/#tailscale) - Every flag of the `orchard tailscale` commands.
+- [`espalier tailscale` reference](/reference/cli/#tailscale) - Every flag of the `espalier tailscale` commands.

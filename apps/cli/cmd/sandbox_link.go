@@ -5,15 +5,15 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
 func sandboxLinkCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:     "link",
 		Aliases: []string{"links"},
-		Short:   "Attach Orchard projects so their env vars land in the sandbox",
-		Long: "An attached project environment is written to ~/.config/orchard/env/<project>.env\n" +
+		Short:   "Attach Espalier projects so their env vars land in the sandbox",
+		Long: "An attached project environment is written to ~/.config/espalier/env/<project>.env\n" +
 			"inside the sandbox (shared vars plus DATABASE_URL when the database is public) and\n" +
 			"sourced by every login shell. Secret values stay write-only and appear as comments.\n" +
 			"Restart opencode after attaching so the agent picks the vars up.",

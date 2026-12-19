@@ -71,13 +71,13 @@ func New(opts Options) (*Daemon, error) {
 		id.Home = opts.Home
 	}
 	if opts.StateDir == "" {
-		opts.StateDir = filepath.Join(id.Home, ".orchard")
+		opts.StateDir = filepath.Join(id.Home, ".espalier")
 	}
 	if opts.IdleAgent <= 0 {
 		opts.IdleAgent = 15 * time.Minute
 	}
 	if opts.AgentsFile == "" {
-		opts.AgentsFile = filepath.Join(id.Home, ".config", "orchard", "agents.json")
+		opts.AgentsFile = filepath.Join(id.Home, ".config", "espalier", "agents.json")
 	}
 	d := &Daemon{
 		opts:     opts,

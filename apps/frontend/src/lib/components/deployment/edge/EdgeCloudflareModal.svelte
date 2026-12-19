@@ -51,7 +51,7 @@
 		<Button variant="ghost" disabled={saving} onclick={() => (open = false)}>Cancel</Button>
 		{#if risk}
 			<Button variant="danger" loading={saving} onclick={onConfirm}
-				>Send its traffic to Orchard</Button
+				>Send its traffic to Espalier</Button
 			>
 		{:else}
 			<Button variant="primary" loading={saving} onclick={onConfirm}>Use Cloudflare</Button>

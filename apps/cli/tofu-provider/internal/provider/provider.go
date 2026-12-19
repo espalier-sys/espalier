@@ -11,14 +11,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
 )
 
 // Ensure the provider satisfies the framework interfaces.
-var _ provider.Provider = &orchardProvider{}
+var _ provider.Provider = &espalierProvider{}
 
-type orchardProvider struct {
+type espalierProvider struct {
 	version string
 }
 
@@ -30,25 +30,25 @@ type providerModel struct {
 // New returns the provider constructor the server and tests share.
 func New(version string) func() provider.Provider {
 	return func() provider.Provider {
-		return &orchardProvider{version: version}
+		return &espalierProvider{version: version}
 	}
 }
 
-func (p *orchardProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
-	resp.TypeName = "orchard"
+func (p *espalierProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
+	resp.TypeName = "espalier"
 	resp.Version = p.version
 }
 
-func (p *orchardProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
+func (p *espalierProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Manage Orchard projects, apps, databases, domains and jobs. Works with Terraform and OpenTofu.",
+		Description: "Manage Espalier projects, apps, databases, domains and jobs. Works with Terraform and OpenTofu.",
 		Attributes: map[string]schema.Attribute{
 			"api_url": schema.StringAttribute{
-				Description: "Base URL of the Orchard instance. Falls back to ORCHARD_API_URL, then the CLI config.",
+				Description: "Base URL of the Espalier instance. Falls back to ESPALIER_API_URL, then the CLI config.",
 				Optional:    true,
 			},
 			"token": schema.StringAttribute{
-				Description: "API token. Falls back to ORCHARD_API_TOKEN, then the CLI's saved login.",
+				Description: "API token. Falls back to ESPALIER_API_TOKEN, then the CLI's saved login.",
 				Optional:    true,
 				Sensitive:   true,
 			},
@@ -56,7 +56,7 @@ func (p *orchardProvider) Schema(_ context.Context, _ provider.SchemaRequest, re
 	}
 }
 
-func (p *orchardProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
+func (p *espalierProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
 	var cfg providerModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
 	if resp.Diagnostics.HasError() {
@@ -64,30 +64,30 @@ func (p *orchardProvider) Configure(ctx context.Context, req provider.ConfigureR
 	}
 
 	saved, _ := config.Load()
-	apiURL := firstNonEmpty(cfg.APIURL.ValueString(), os.Getenv("ORCHARD_API_URL"))
-	token := firstNonEmpty(cfg.Token.ValueString(), os.Getenv("ORCHARD_API_TOKEN"))
+	apiURL := firstNonEmpty(cfg.APIURL.ValueString(), os.Getenv("ESPALIER_API_URL"))
+	token := firstNonEmpty(cfg.Token.ValueString(), os.Getenv("ESPALIER_API_TOKEN"))
 	if saved != nil {
 		apiURL = firstNonEmpty(apiURL, saved.APIURL)
 		token = firstNonEmpty(token, saved.Token)
 	}
 	if apiURL == "" {
 		resp.Diagnostics.AddError(
-			"No Orchard URL",
-			"Set `api_url` on the provider, export ORCHARD_API_URL, or run `orchard auth login --api-url <url>` first.",
+			"No Espalier URL",
+			"Set `api_url` on the provider, export ESPALIER_API_URL, or run `espalier auth login --api-url <url>` first.",
 		)
 		return
 	}
 	if token == "" {
 		resp.Diagnostics.AddError(
-			"No Orchard token",
-			"Set `token` on the provider, export ORCHARD_API_TOKEN, or run `orchard auth login` first.",
+			"No Espalier token",
+			"Set `token` on the provider, export ESPALIER_API_TOKEN, or run `espalier auth login` first.",
 		)
 		return
 	}
 
 	if !secureAPIURL(apiURL) {
 		resp.Diagnostics.AddError(
-			"Insecure Orchard URL",
+			"Insecure Espalier URL",
 			"The API URL must use https unless it points at localhost; the token would otherwise travel in clear text.",
 		)
 		return
@@ -98,7 +98,7 @@ func (p *orchardProvider) Configure(ctx context.Context, req provider.ConfigureR
 	resp.DataSourceData = client
 }
 
-func (p *orchardProvider) Resources(_ context.Context) []func() resource.Resource {
+func (p *espalierProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		newProjectResource,
 		newDeploymentResource,
@@ -109,7 +109,7 @@ func (p *orchardProvider) Resources(_ context.Context) []func() resource.Resourc
 	}
 }
 
-func (p *orchardProvider) DataSources(_ context.Context) []func() datasource.DataSource {
+func (p *espalierProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return nil
 }
 

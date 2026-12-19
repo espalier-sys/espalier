@@ -15,7 +15,7 @@ import {
   type AuditDoor,
   type DbDoor,
   type SettingsDoor
-} from '@orchardlabs/graft-sdk/server';
+} from '@espalierlabs/graft-sdk/server';
 
 type Announcement = {
   id: string;

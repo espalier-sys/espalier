@@ -57,8 +57,8 @@ export class TrivyScanService {
   private readonly serverUrl = (process.env.TRIVY_SERVER_URL || '').replace(/\/+$/, '');
   private readonly serverToken = process.env.TRIVY_SERVER_TOKEN || null;
   private readonly image = process.env.TRIVY_IMAGE || DEFAULT_IMAGE;
-  private readonly namespace = process.env.TRIVY_SCAN_NAMESPACE || 'orchard-scans';
-  private readonly internalUrl = (process.env.ORCHARD_INTERNAL_URL || '').replace(/\/+$/, '');
+  private readonly namespace = process.env.TRIVY_SCAN_NAMESPACE || 'espalier-scans';
+  private readonly internalUrl = (process.env.ESPALIER_INTERNAL_URL || '').replace(/\/+$/, '');
   private readonly timeoutSeconds = positiveInt(process.env.TRIVY_SCAN_TIMEOUT_SECONDS, 900);
   private readonly maxRunning = positiveInt(process.env.TRIVY_MAX_CONCURRENT_SCANS, 3);
   private readonly topology: RegistryTopology = {
@@ -79,8 +79,8 @@ export class TrivyScanService {
 
   unavailableReason(): string | null {
     if (!this.serverUrl) return "TRIVY_SERVER_URL isn't set. Turn on trivy.enabled in the chart.";
-    if (!this.internalUrl) return "ORCHARD_INTERNAL_URL isn't set, so scans can't report back.";
-    if (!this.kubernetes.kc) return "Orchard can't reach Kubernetes to run scan jobs.";
+    if (!this.internalUrl) return "ESPALIER_INTERNAL_URL isn't set, so scans can't report back.";
+    if (!this.kubernetes.kc) return "Espalier can't reach Kubernetes to run scan jobs.";
     return null;
   }
 

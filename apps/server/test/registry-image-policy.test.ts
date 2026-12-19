@@ -24,9 +24,9 @@ test('the policy enforces unless nothing can be refused safely or it is told oth
 });
 
 test('the policy only applies to namespaces carrying a registry prefix', () => {
-  const policy = registryImagePolicy(['registry.example'], 'orchard') as any;
+  const policy = registryImagePolicy(['registry.example'], 'espalier') as any;
   assert.deepEqual(policy.spec.matchConstraints.namespaceSelector.matchExpressions, [
-    { key: 'orchard.my/registry-prefix', operator: 'Exists' }
+    { key: 'espalier.my/registry-prefix', operator: 'Exists' }
   ]);
   const hosts = policy.spec.variables.find((v: any) => v.name === 'hosts').expression;
   assert.equal(
@@ -63,8 +63,8 @@ test('an app that really belongs to the shorter project keeps its image', () => 
 });
 
 test('repo names come out of every image shape', () => {
-  assert.equal(repoFromImage('r.example/orchard/acme-web:v1'), 'acme-web');
-  assert.equal(repoFromImage('r.example:5000/orchard/acme-web@sha256:abc'), 'acme-web');
+  assert.equal(repoFromImage('r.example/espalier/acme-web:v1'), 'acme-web');
+  assert.equal(repoFromImage('r.example:5000/espalier/acme-web@sha256:abc'), 'acme-web');
   assert.equal(repoFromImage('nginx'), 'nginx');
 });
 
@@ -78,56 +78,56 @@ test('automatic mode only enforces when no existing image would be refused', () 
     [
       {
         namespace: 'acme-web',
-        images: ['registry.example/orchard/acme-web-app:v1', 'redis:8-alpine']
+        images: ['registry.example/espalier/acme-web-app:v1', 'redis:8-alpine']
       },
       {
         namespace: 'acme-api',
-        images: ['docker.io/library/postgres:17', 'registry.example/orchard/acme-api-x']
+        images: ['docker.io/library/postgres:17', 'registry.example/espalier/acme-api-x']
       }
     ],
     meta,
     hosts,
-    'orchard'
+    'espalier'
   );
   assert.deepEqual(clean, []);
   const legacy = registryPolicyBlockers(
-    [{ namespace: 'acme-web', images: ['registry.example/orchard/old-name:v1'] }],
+    [{ namespace: 'acme-web', images: ['registry.example/espalier/old-name:v1'] }],
     meta,
     hosts,
-    'orchard'
+    'espalier'
   );
   assert.equal(legacy.length, 1);
   const other = registryPolicyBlockers(
     [
       {
         namespace: 'acme-web',
-        images: ['registry.example./orchard/acme-web-x@sha256:' + 'a'.repeat(64)]
+        images: ['registry.example./espalier/acme-web-x@sha256:' + 'a'.repeat(64)]
       }
     ],
     meta,
     hosts,
-    'orchard'
+    'espalier'
   );
   assert.equal(other.length, 0);
   const crossed = registryPolicyBlockers(
-    [{ namespace: 'acme-web', images: ['registry.example./orchard/zzz-x'] }],
+    [{ namespace: 'acme-web', images: ['registry.example./espalier/zzz-x'] }],
     meta,
     hosts,
-    'orchard'
+    'espalier'
   );
   assert.equal(crossed.length, 1);
-  const pinned = registryPolicyBlockers([], meta, hosts, 'orchard', [
-    'registry.example/orchard/pg:17'
+  const pinned = registryPolicyBlockers([], meta, hosts, 'espalier', [
+    'registry.example/espalier/pg:17'
   ]);
   assert.equal(pinned.length, 1);
   assert.deepEqual(
-    registryPolicyBlockers([], meta, hosts, 'orchard', ['ghcr.io/cloudnative-pg/postgresql:17']),
+    registryPolicyBlockers([], meta, hosts, 'espalier', ['ghcr.io/cloudnative-pg/postgresql:17']),
     []
   );
 });
 
 test('the admission rule treats loopback spellings and public images the right way', () => {
-  const policy = registryImagePolicy(['registry.example'], 'orchard') as any;
+  const policy = registryImagePolicy(['registry.example'], 'espalier') as any;
   const rule = policy.spec.validations[0].expression as string;
   assert.match(rule, /localhost/);
   assert.match(rule, /ffff/);

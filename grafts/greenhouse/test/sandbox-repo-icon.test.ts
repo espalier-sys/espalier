@@ -56,15 +56,15 @@ test('a hand-edited git config value never reaches the client', () => {
 });
 
 test('github remotes parse from https and ssh forms only', () => {
-  const ok = { owner: 'LeafdTK', name: 'orchard-releases' };
-  assert.deepEqual(githubRepoOf('https://github.com/LeafdTK/orchard-releases.git'), ok);
-  assert.deepEqual(githubRepoOf('https://github.com/LeafdTK/orchard-releases'), ok);
+  const ok = { owner: 'LeafdTK', name: 'espalier-releases' };
+  assert.deepEqual(githubRepoOf('https://github.com/LeafdTK/espalier-releases.git'), ok);
+  assert.deepEqual(githubRepoOf('https://github.com/LeafdTK/espalier-releases'), ok);
   assert.deepEqual(
-    githubRepoOf('https://x-access-token:abc@github.com/LeafdTK/orchard-releases'),
+    githubRepoOf('https://x-access-token:abc@github.com/LeafdTK/espalier-releases'),
     ok
   );
-  assert.deepEqual(githubRepoOf('git@github.com:LeafdTK/orchard-releases.git'), ok);
-  assert.deepEqual(githubRepoOf('ssh://git@github.com/LeafdTK/orchard-releases.git'), ok);
+  assert.deepEqual(githubRepoOf('git@github.com:LeafdTK/espalier-releases.git'), ok);
+  assert.deepEqual(githubRepoOf('ssh://git@github.com/LeafdTK/espalier-releases.git'), ok);
   assert.deepEqual(githubRepoOf('https://github.com/acme/site.github.io.git'), {
     owner: 'acme',
     name: 'site.github.io'
@@ -87,21 +87,21 @@ test('github remotes parse from https and ssh forms only', () => {
 
 test('repo listing decodes every field, whatever characters they hold', () => {
   const stdout = [
-    `${b64('orchard')}|${b64('main')}|3|${b64('https://github.com/LeafdTK/orchard.git')}|${b64('🌱')}`,
+    `${b64('espalier')}|${b64('main')}|3|${b64('https://github.com/LeafdTK/espalier.git')}|${b64('🌱')}`,
     `${b64('a|b')}|${b64('feat/x|y')}|0|${b64('')}|${b64('lucide:rocket')}`,
     `${b64('local')}||12||`,
     `${b64('junk')}|${b64('main')}|1|${b64('git@github.com:acme/junk')}|${b64('not an icon')}`,
-    'orchard|main|3',
+    'espalier|main|3',
     `${b64('../etc')}|x|1||`,
     `!!!|${b64('main')}|0||`,
     ''
   ].join('\n');
   assert.deepEqual(parseRepoListing(stdout), [
     {
-      name: 'orchard',
+      name: 'espalier',
       branch: 'main',
       dirtyFiles: 3,
-      github: { owner: 'LeafdTK', name: 'orchard' },
+      github: { owner: 'LeafdTK', name: 'espalier' },
       icon: '🌱',
       path: null,
       linked: false

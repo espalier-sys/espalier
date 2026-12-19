@@ -1,0 +1,25 @@
+# user: system:serviceaccount:espalier:espalier-server
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-allow-public
+  namespace: espalier-policy-test
+  labels:
+    app.kubernetes.io/managed-by: espalier
+    app.kubernetes.io/name: app
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: app
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+        - ipBlock:
+            cidr: '::/0'
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080

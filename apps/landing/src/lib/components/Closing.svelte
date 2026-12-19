@@ -25,6 +25,6 @@
 		{@attach hover()}
 		class="pill pill-lg mt-8"
 	>
-		Install Orchard
+		Install Espalier
 	</a>
 </section>

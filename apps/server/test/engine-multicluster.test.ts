@@ -67,10 +67,10 @@ function labelTrusting(writes: string[]) {
     watchPath: '/apis/apps/v1/deployments',
     list: async () => ({ items: [], resourceVersion: '1' }),
     mapRefs: async (obj: any) => ({
-      deploymentId: obj.metadata.labels['orchard.my/deployment-id']
+      deploymentId: obj.metadata.labels['espalier.my/deployment-id']
     }),
     onEvent: async (_type: string, obj: any) => {
-      writes.push(`deployment:${obj.metadata.labels['orchard.my/deployment-id']}`);
+      writes.push(`deployment:${obj.metadata.labels['espalier.my/deployment-id']}`);
     }
   };
 }
@@ -80,7 +80,7 @@ const labelled = (namespace: string, deploymentId: string) => ({
     name: 'web',
     namespace,
     uid: 'u1',
-    labels: { 'orchard.my/deployment-id': deploymentId }
+    labels: { 'espalier.my/deployment-id': deploymentId }
   }
 });
 
@@ -131,10 +131,10 @@ test('member shards are named and leased per cluster and namespaces only bind on
   const fra = buildEngineShards(deps, 'fra');
   assert.deepEqual(
     home.map((s) => s.lease),
-    home.map((s) => `orchard-mirror-${s.name}`)
+    home.map((s) => `espalier-mirror-${s.name}`)
   );
   assert.ok(
-    fra.every((s) => s.name.startsWith('fra/') && s.lease.startsWith('orchard-mirror-fra-'))
+    fra.every((s) => s.name.startsWith('fra/') && s.lease.startsWith('espalier-mirror-fra-'))
   );
   assert.ok(home.some((s) => s.name === 'scans'));
   assert.ok(!fra.some((s) => s.name === 'fra/scans'));
@@ -144,7 +144,7 @@ test('member shards are named and leased per cluster and namespaces only bind on
   const homeTenancy = home.find((s) => s.name === 'tenancy')!.resources[0];
   assert.deepEqual(await homeTenancy.mapRefs!({ metadata: { name: 'globex' } }), {});
   assert.equal(shardName('home', 'pods'), 'pods');
-  assert.equal(shardLease('fra', 'pods'), 'orchard-mirror-fra-pods');
+  assert.equal(shardLease('fra', 'pods'), 'espalier-mirror-fra-pods');
   assert.equal(clusterOfShard('fra/pods'), 'fra');
   assert.equal(clusterOfShard('pods'), 'home');
 });
@@ -236,7 +236,7 @@ test('a job on fra carrying a home job id is ignored', async () => {
         uid: 'u1',
         name: 'cron-1',
         namespace,
-        labels: { 'orchard/job-id': HOME_JOB }
+        labels: { 'espalier/job-id': HOME_JOB }
       },
       status: { conditions: [{ type: 'Complete', status: 'True' }] }
     }) as any;

@@ -46,11 +46,11 @@
 	let commandQuery = $state('');
 
 	const ENV = [
-		['DATABASE_URL', 'postgres://orchard@postgres:5432/app'],
+		['DATABASE_URL', 'postgres://espalier@postgres:5432/app'],
 		['REDIS_URL', 'redis://redis:6379/0'],
 		['NODE_ENV', 'production'],
 		['PORT', '3000'],
-		['PUBLIC_SITE_URL', 'https://hackclub-site.orchard.my'],
+		['PUBLIC_SITE_URL', 'https://hackclub-site.espalier.my'],
 		['SLACK_WEBHOOK_URL', 'https://hooks.slack.com/services/T0/B0/xxxx'],
 		['SENTRY_DSN', 'https://4f2a9c1@o0.ingest.sentry.io/1'],
 		['S3_BUCKET', 'hackclub-site-uploads'],
@@ -62,7 +62,7 @@
 		['GITHUB_CLIENT_ID', 'Iv1.4f2a9c1b81e0d4aa'],
 		['SMTP_HOST', 'smtp.postmarkapp.com'],
 		['SMTP_PORT', '587'],
-		['CDN_URL', 'https://assets.orchard.my'],
+		['CDN_URL', 'https://assets.espalier.systems'],
 		['RATE_LIMIT_PER_MINUTE', '120'],
 		['TZ', 'UTC']
 	];
@@ -151,11 +151,11 @@
 							<p class="text-callout text-muted">Anyone with the link can see feat/sponsors.</p>
 						</div>
 						<div class="link">
-							<code class="link-text">feat-sponsors.hackclub-site.orchard.my</code>
-							<CopyButton value="https://feat-sponsors.hackclub-site.orchard.my" />
+							<code class="link-text">feat-sponsors.hackclub-site.espalier.my</code>
+							<CopyButton value="https://feat-sponsors.hackclub-site.espalier.my" />
 						</div>
 						<label class="flex items-center justify-between gap-3 text-callout text-fg">
-							Require an Orchard login
+							Require an Espalier login
 							<Switch bind:checked={previews} />
 						</label>
 						<div class="flex justify-end">
@@ -275,7 +275,7 @@
 				<span class="text-callout text-muted">CNAME</span>
 				<code class="dns-value">{domain || 'hackclub.com'}</code>
 				<ArrowRight size={14} class="text-faint" />
-				<code class="dns-value">ingress.orchard.my</code>
+				<code class="dns-value">ingress.espalier.my</code>
 			</div>
 		</div>
 	</div>

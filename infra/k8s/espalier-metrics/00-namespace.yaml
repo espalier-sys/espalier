@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: espalier-metrics
+  labels:
+    app.kubernetes.io/part-of: espalier-metrics
+    pod-security.kubernetes.io/enforce: privileged

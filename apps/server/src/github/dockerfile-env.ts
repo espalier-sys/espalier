@@ -9,7 +9,7 @@ import { RUNTIME_OWNED_ENV_KEYS } from '../env/reserved-env';
  *     expands them again outside the Dockerfile, so the deployment would store
  *     a literal `$PATH`.
  *   - names the container runtime owns. The image already sets them; a copy in
- *     Orchard only drifts, and it follows the value into the build job.
+ *     Espalier only drifts, and it follows the value into the build job.
  *
  * `ENV PATH=/usr/local/bun/bin:$PATH` from a stock bun preamble hit both and
  * took the builder down with it. See env/reserved-env.ts.

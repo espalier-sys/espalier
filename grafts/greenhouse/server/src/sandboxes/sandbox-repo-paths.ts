@@ -120,7 +120,7 @@ export function buildCloneToLocationScript(input: CloneToLocationInput): string 
     ...resolveLocation(input.location, input.home ?? HOME_ROOT),
     `t="$l"/${shellQuote(input.name)}`,
     `[ -e "$t" ] || [ -L "$t" ] && exit ${REPO_PATH_EXIT.exists}`,
-    `s="$l"/${shellQuote(`.${input.name}.orchard-clone`)}`,
+    `s="$l"/${shellQuote(`.${input.name}.espalier-clone`)}`,
     `[ -e "$s" ] && exit ${REPO_PATH_EXIT.busy}`,
     ...keyFor('$t', input.name),
     `out=$(timeout ${input.preflightSeconds} ${input.git} ls-remote --heads ${url} 2>&1 >/dev/null) || { printf '%s\\n' "$out" | tail -n 5; exit 13; }`,

@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // Network tab: services/ports, domains (ingresses), and Tailscale exposure.
@@ -102,7 +102,7 @@ func (s *deploymentScreen) networkKey(msg tea.KeyMsg) (tea.Cmd, bool) {
 
 func (s *deploymentScreen) domainProjectID() string { return s.project.ID }
 
-// cycleProtection steps none → orchard → password → none. Landing on password
+// cycleProtection steps none → espalier → password → none. Landing on password
 // detours through a form for the password itself.
 func (s *deploymentScreen) cycleProtection(ig DepIngress) tea.Cmd {
 	pid := ig.ProjectID
@@ -112,8 +112,8 @@ func (s *deploymentScreen) cycleProtection(ig DepIngress) tea.Cmd {
 	path := "/projects/" + url.PathEscape(pid) + "/ingresses/" + url.PathEscape(ig.ID) + "/protection"
 	switch lc(ig.ProtectionMode) {
 	case "", "none":
-		return doAction(s.cl, "PUT", path, map[string]any{"mode": "orchard"}, ig.Host+" protection: orchard")
-	case "orchard":
+		return doAction(s.cl, "PUT", path, map[string]any{"mode": "espalier"}, ig.Host+" protection: espalier")
+	case "espalier":
 		return push(newProtectionPasswordForm(s.cl, path, ig.Host))
 	default: // password (or anything else) → none
 		return doAction(s.cl, "PUT", path, map[string]any{"mode": "none"}, ig.Host+" protection: none")

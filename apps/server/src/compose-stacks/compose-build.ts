@@ -22,7 +22,7 @@ export function composeBuildPaths(
   const rawContext = typeof build.context === 'string' ? build.context.trim() : '';
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rawContext) || rawContext.startsWith('git@')) {
     throw new BadRequestException(
-      `Service "${service}" builds from ${rawContext}. Orchard builds from a folder in this repository.`
+      `Service "${service}" builds from ${rawContext}. Espalier builds from a folder in this repository.`
     );
   }
   const context = posix
@@ -39,7 +39,7 @@ export function composeBuildPaths(
   if (context === '.') return { dockerfilePath, buildFromRoot: true };
   if (posix.dirname(dockerfilePath) === context) return { dockerfilePath, buildFromRoot: false };
   throw new BadRequestException(
-    `Service "${service}" builds from ${context} with its Dockerfile at ${dockerfilePath}. Orchard builds from the repository root or the Dockerfile's folder, so move the Dockerfile into ${context}.`
+    `Service "${service}" builds from ${context} with its Dockerfile at ${dockerfilePath}. Espalier builds from the repository root or the Dockerfile's folder, so move the Dockerfile into ${context}.`
   );
 }
 

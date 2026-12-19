@@ -4,8 +4,8 @@ import * as k8s from '@kubernetes/client-node';
 import { LeaseElector, StaticElector } from '../src/engine/core/lease-elector';
 import { GLOBAL_LEADER_LEASE, LeaseService } from '../src/coordination/lease.service';
 
-const NS = 'orchard-system';
-const NAME = 'orchard-global-leader';
+const NS = 'espalier-system';
+const NAME = 'espalier-global-leader';
 const ME = 'replica-a';
 const OTHER = 'replica-b';
 
@@ -423,13 +423,13 @@ function withEnv(vars: Record<string, string | undefined>, fn: () => void | Prom
 }
 
 test('a process with a kubeconfig but no control namespace can never hold a lease', async () => {
-  await withEnv({ ORCHARD_CONTROL_NAMESPACE: undefined, NODE_ENV: 'development' }, async () => {
+  await withEnv({ ESPALIER_CONTROL_NAMESPACE: undefined, NODE_ENV: 'development' }, async () => {
     const c = cluster();
     const svc = new LeaseService({ kc: c.kc } as any);
     assert.equal(svc.canCoordinate, false);
     let acquired = 0;
     svc.onAcquired(GLOBAL_LEADER_LEASE, () => (acquired += 1));
-    const shard = svc.register('orchard-mirror-pods', { shouldAcquire: () => true });
+    const shard = svc.register('espalier-mirror-pods', { shouldAcquire: () => true });
     await flush();
     assert.equal(svc.isHolder(GLOBAL_LEADER_LEASE), false);
     assert.equal(shard.isHolder(), false);
@@ -440,7 +440,7 @@ test('a process with a kubeconfig but no control namespace can never hold a leas
 });
 
 test('a production process without a kubeconfig holds no lease', async () => {
-  await withEnv({ ORCHARD_CONTROL_NAMESPACE: undefined, NODE_ENV: 'production' }, async () => {
+  await withEnv({ ESPALIER_CONTROL_NAMESPACE: undefined, NODE_ENV: 'production' }, async () => {
     const svc = new LeaseService({ kc: null } as any);
     svc.register(GLOBAL_LEADER_LEASE);
     await flush();
@@ -450,7 +450,7 @@ test('a production process without a kubeconfig holds no lease', async () => {
 });
 
 test('only a dev process with no cluster at all acts as sole holder', async () => {
-  await withEnv({ ORCHARD_CONTROL_NAMESPACE: undefined, NODE_ENV: 'development' }, async () => {
+  await withEnv({ ESPALIER_CONTROL_NAMESPACE: undefined, NODE_ENV: 'development' }, async () => {
     const svc = new LeaseService({ kc: null } as any);
     svc.register(GLOBAL_LEADER_LEASE);
     await flush();
@@ -460,7 +460,7 @@ test('only a dev process with no cluster at all acts as sole holder', async () =
 });
 
 test('with a kubeconfig and a control namespace the lease is contested in that namespace', async () => {
-  await withEnv({ ORCHARD_CONTROL_NAMESPACE: NS }, async () => {
+  await withEnv({ ESPALIER_CONTROL_NAMESPACE: NS }, async () => {
     const c = cluster({ lease: held(OTHER, 1_000) });
     const svc = new LeaseService({ kc: c.kc } as any);
     assert.equal(svc.canCoordinate, true);
@@ -474,7 +474,7 @@ test('with a kubeconfig and a control namespace the lease is contested in that n
 });
 
 test('registering a lease twice returns the same elector', async () => {
-  await withEnv({ ORCHARD_CONTROL_NAMESPACE: NS }, async () => {
+  await withEnv({ ESPALIER_CONTROL_NAMESPACE: NS }, async () => {
     const c = cluster({ lease: held(OTHER, 1_000) });
     const svc = new LeaseService({ kc: c.kc } as any);
     const a = svc.register(NAME, { autoStart: false });

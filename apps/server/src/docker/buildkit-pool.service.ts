@@ -24,7 +24,7 @@ import {
 } from './buildkit-daemon-policy';
 import { ALPINE_IMAGE } from './helper-images';
 
-const POSTURE_ANNOTATION = 'orchard.my/build-posture';
+const POSTURE_ANNOTATION = 'espalier.my/build-posture';
 
 interface DaemonInfo {
   podName: string;
@@ -74,11 +74,11 @@ export class BuildKitPoolService {
   }
 
   private labelSelector(tenantKey: string): string {
-    return `orchard.my/buildkit-daemon=true,orchard.my/tenant-key=${this.sanitizeLabel(tenantKey)}`;
+    return `espalier.my/buildkit-daemon=true,espalier.my/tenant-key=${this.sanitizeLabel(tenantKey)}`;
   }
 
   private legacyLabelSelector(tenantKey: string): string {
-    return `orchard.dev/buildkit-daemon=true,orchard.dev/tenant-key=${this.sanitizeLabel(tenantKey)}`;
+    return `espalier.dev/buildkit-daemon=true,espalier.dev/tenant-key=${this.sanitizeLabel(tenantKey)}`;
   }
 
   private sanitizeLabel(v: string): string {
@@ -222,13 +222,13 @@ export class BuildKitPoolService {
         name,
         namespace: this.namespace,
         labels: {
-          'orchard.my/buildkit-daemon': 'true',
-          'orchard.my/tenant-key': sanitizedKey,
+          'espalier.my/buildkit-daemon': 'true',
+          'espalier.my/tenant-key': sanitizedKey,
           'app.kubernetes.io/name': 'buildkit-daemon',
-          'app.kubernetes.io/managed-by': 'orchard'
+          'app.kubernetes.io/managed-by': 'espalier'
         },
         annotations: {
-          'orchard.my/last-used': new Date().toISOString(),
+          'espalier.my/last-used': new Date().toISOString(),
           [POSTURE_ANNOTATION]: this.posture,
           ...(rootless
             ? { 'container.apparmor.security.beta.kubernetes.io/buildkitd': 'unconfined' }
@@ -241,13 +241,13 @@ export class BuildKitPoolService {
         ...(this.builderRuntimeClass ? { runtimeClassName: this.builderRuntimeClass } : {}),
         nodeSelector: {
           ...buildArchNodeSelector(),
-          ...(this.dedicatedNodeEnabled ? { 'orchard-builder': 'true' } : {})
+          ...(this.dedicatedNodeEnabled ? { 'espalier-builder': 'true' } : {})
         },
         ...(this.dedicatedNodeEnabled
           ? {
               tolerations: [
                 {
-                  key: 'orchard-builder',
+                  key: 'espalier-builder',
                   operator: 'Exists' as const,
                   effect: 'NoSchedule' as const
                 }
@@ -411,7 +411,7 @@ export class BuildKitPoolService {
       await coreApi.patchNamespacedPod(
         podName,
         this.namespace,
-        { metadata: { annotations: { 'orchard.my/last-used': new Date().toISOString() } } },
+        { metadata: { annotations: { 'espalier.my/last-used': new Date().toISOString() } } },
         undefined,
         undefined,
         undefined,
@@ -440,7 +440,7 @@ export class BuildKitPoolService {
           undefined,
           undefined,
           undefined,
-          'orchard.my/buildkit-daemon=true'
+          'espalier.my/buildkit-daemon=true'
         ),
         coreApi.listNamespacedPod(
           this.namespace,
@@ -448,7 +448,7 @@ export class BuildKitPoolService {
           undefined,
           undefined,
           undefined,
-          'orchard.dev/buildkit-daemon=true'
+          'espalier.dev/buildkit-daemon=true'
         )
       ]);
 
@@ -457,7 +457,7 @@ export class BuildKitPoolService {
       for (const pod of [...pods.body.items, ...legacyPods.body.items]) {
         const annotations = pod.metadata?.annotations;
         const lastUsed =
-          annotations?.['orchard.my/last-used'] ?? annotations?.['orchard.dev/last-used'];
+          annotations?.['espalier.my/last-used'] ?? annotations?.['espalier.dev/last-used'];
         const name = pod.metadata?.name;
         if (!name || seen.has(name)) continue;
         seen.add(name);

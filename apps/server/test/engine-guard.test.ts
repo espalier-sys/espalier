@@ -108,7 +108,7 @@ function build(want: (key: GuardKey) => GuardManifest | null, expected: GuardKey
 }
 
 const DENY: GuardKey = { kind: 'NetworkPolicy', namespace: 'acme', name: 'default-deny-all' };
-const deny = () => tenantDenyPolicy('acme', { ingressNamespaces: ['network', 'orchard'] });
+const deny = () => tenantDenyPolicy('acme', { ingressNamespaces: ['network', 'espalier'] });
 const wantDeny = (key: GuardKey) => (key.name === 'default-deny-all' ? deny() : null);
 
 function opened(): GuardManifest {
@@ -157,7 +157,7 @@ test('a policy that matches, in any order, is left alone', async () => {
   assert.equal(audits.length, 0);
 });
 
-test('nothing is restored once orchard no longer wants the object', async () => {
+test('nothing is restored once espalier no longer wants the object', async () => {
   const { consumer, cluster, audits, advance } = build(() => null);
   await consumer.onEvent('NetworkPolicy', 'delete', deny() as any);
   advance(60_000);
@@ -190,7 +190,7 @@ test('an object fixed during the settle window is not rewritten', async () => {
 test('a missing label is put back quietly', async () => {
   const { consumer, cluster, audits, advance } = build(wantDeny);
   const live = deny() as GuardManifest;
-  live.metadata!.labels = { 'orchard.my/managed': 'true' };
+  live.metadata!.labels = { 'espalier.my/managed': 'true' };
   cluster.put(DENY, live);
   await assert.rejects(consumer.onEvent('NetworkPolicy', 'update', live as any));
   advance(11_000);
@@ -365,8 +365,8 @@ test('desired: default-deny opens to the protection proxy only while the namespa
         (p: any) => p.namespaceSelector.matchLabels['kubernetes.io/metadata.name']
       );
     assert.deepEqual(peers(a!.manifest), ['acme', 'network']);
-    assert.deepEqual(peers(b!.manifest), ['acme', 'network', 'orchard']);
-    assert.equal(a!.manifest.metadata?.labels?.['app.kubernetes.io/managed-by'], 'orchard');
+    assert.deepEqual(peers(b!.manifest), ['acme', 'network', 'espalier']);
+    assert.equal(a!.manifest.metadata?.labels?.['app.kubernetes.io/managed-by'], 'espalier');
   } finally {
     if (previous === undefined) delete process.env.TENANT_INGRESS_NAMESPACES;
     else process.env.TENANT_INGRESS_NAMESPACES = previous;
@@ -435,8 +435,8 @@ test('guard restores drift on allow-database-platform when DATABASE_CLIENT_NAMES
           namespaceSelector: {
             matchLabels: { 'kubernetes.io/metadata.name': 'analytics' },
             matchExpressions: [
-              { key: 'orchard.my/managed', operator: 'DoesNotExist' },
-              { key: 'orchard.dev/managed', operator: 'DoesNotExist' }
+              { key: 'espalier.my/managed', operator: 'DoesNotExist' },
+              { key: 'espalier.dev/managed', operator: 'DoesNotExist' }
             ]
           },
           podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
@@ -445,8 +445,8 @@ test('guard restores drift on allow-database-platform when DATABASE_CLIENT_NAMES
           namespaceSelector: {
             matchLabels: { 'kubernetes.io/metadata.name': 'db-gateway' },
             matchExpressions: [
-              { key: 'orchard.my/managed', operator: 'DoesNotExist' },
-              { key: 'orchard.dev/managed', operator: 'DoesNotExist' }
+              { key: 'espalier.my/managed', operator: 'DoesNotExist' },
+              { key: 'espalier.dev/managed', operator: 'DoesNotExist' }
             ]
           },
           podSelector: { matchLabels: { [DATABASE_CLIENT_LABEL]: 'true' } }
@@ -487,7 +487,7 @@ test('guard restores drift on allow-database-platform when DATABASE_CLIENT_NAMES
   }
 });
 
-test('desired: nothing for a namespace orchard does not own', async () => {
+test('desired: nothing for a namespace espalier does not own', async () => {
   const desired = new PrismaGuardDesired(fakePrisma({}), async () => true, new FakeCluster());
   assert.equal(await desired.desired({ ...DENY, namespace: 'kube-system' }, null), null);
 });
@@ -562,12 +562,12 @@ test('the guard shard watches cilium kinds only when they can be watched', () =>
   const off = buildEngineShards(deps({ networkPolicies: false, envoyConfigs: false })).find(
     (s) => s.name === 'guard'
   )!;
-  assert.equal(off.lease, 'orchard-mirror-guard');
+  assert.equal(off.lease, 'espalier-mirror-guard');
   assert.deepEqual(
     off.resources.map((r) => r.kind),
     ['NetworkPolicy']
   );
-  assert.equal(off.resources[0].labelSelector, 'app.kubernetes.io/managed-by=orchard');
+  assert.equal(off.resources[0].labelSelector, 'app.kubernetes.io/managed-by=espalier');
   const on = buildEngineShards(deps({ networkPolicies: true, envoyConfigs: true })).find(
     (s) => s.name === 'guard'
   )!;
@@ -575,7 +575,7 @@ test('the guard shard watches cilium kinds only when they can be watched', () =>
     on.resources.map((r) => r.kind),
     ['NetworkPolicy', 'CiliumNetworkPolicy', 'CiliumEnvoyConfig']
   );
-  assert.equal(on.resources[2].labelSelector, 'orchard.my/type=basic-auth');
+  assert.equal(on.resources[2].labelSelector, 'espalier.my/type=basic-auth');
 });
 
 test('mixed-config rollout defers full verification until replicas converge while still restoring missing default-deny', async () => {
@@ -605,7 +605,7 @@ test('mixed-config rollout defers full verification until replicas converge whil
       if (k.name === DATABASE_PLATFORM_POLICY && k.namespace === 'acme') return desiredPlatform();
       if (k.name === TENANT_DENY_POLICY && k.namespace === 'acme') return deny();
       if (k.name === TENANT_DENY_POLICY && k.namespace === 'beta') {
-        return tenantDenyPolicy('beta', { ingressNamespaces: ['network', 'orchard'] });
+        return tenantDenyPolicy('beta', { ingressNamespaces: ['network', 'espalier'] });
       }
       return null;
     },
@@ -787,7 +787,7 @@ test('address-bound roll-forward is deferred during mixed rollouts and runs once
   let cidrs = ['203.0.113.10/32'];
   const currentDeny = () =>
     tenantDenyPolicy('acme', {
-      ingressNamespaces: ['network', 'orchard'],
+      ingressNamespaces: ['network', 'espalier'],
       clusterExcepts: cidrs
     }) as GuardManifest;
   const { consumer, cluster } = build(

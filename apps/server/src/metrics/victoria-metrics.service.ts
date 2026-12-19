@@ -189,7 +189,7 @@ export class VictoriaMetricsService {
 
   readonly base =
     process.env.VICTORIAMETRICS_URL ??
-    'http://victoriametrics.orchard-metrics.svc.cluster.local:8428';
+    'http://victoriametrics.espalier-metrics.svc.cluster.local:8428';
 
   in(scope: StoreScope): MetricsReader {
     return new MetricsReader(this.base, this.logger, scope);

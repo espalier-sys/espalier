@@ -50,7 +50,7 @@
 			const state = await response.json();
 			const resuming =
 				$page.url.searchParams.has('created') ||
-				sessionStorage.getItem('orchard:instance-setup') !== null;
+				sessionStorage.getItem('espalier:instance-setup') !== null;
 			mode = state.complete && !resuming ? 'invitation' : 'instance';
 		} catch {
 			mode = 'instance';

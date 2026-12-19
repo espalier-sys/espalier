@@ -5,7 +5,7 @@
  * expansion and reads correctly inside the image. Lifted out of the Dockerfile
  * and stored as a deployment env var it becomes a literal: Kubernetes only
  * expands `$(VAR)`, never `$VAR`, so the container comes up with a PATH of two
- * directories that do not exist. Orchard then copies every deployment env var
+ * directories that do not exist. Espalier then copies every deployment env var
  * into the build job's containers, where it replaces the builder image's own
  * PATH, and BuildKit dies with `buildkitd: not found` before it can print a
  * single line of the user's build. Under Kata the sibling pusher container's
@@ -53,7 +53,7 @@ export const BUILDER_RESERVED_ENV_KEYS = new Set([
 ]);
 
 const BUILDER_ENV_NAME =
-  /^(DOCKER_|BUILDX_|BUILDKIT|BUILDCTL|ROOTLESSKIT|CONTAINERD|RUNC_|LD_|OTEL_|DEPOT_|COMPOSE_|ORCHARD_BUILD_SECRET_)|^(HTTPS?_PROXY|NO_PROXY|ALL_PROXY|FTP_PROXY|SSL_CERT_FILE|SSL_CERT_DIR|PATH|HOME|TMPDIR|XDG_[A-Z_]+|GODEBUG|IFS|ENV|BASH_ENV)$/i;
+  /^(DOCKER_|BUILDX_|BUILDKIT|BUILDCTL|ROOTLESSKIT|CONTAINERD|RUNC_|LD_|OTEL_|DEPOT_|COMPOSE_|ESPALIER_BUILD_SECRET_)|^(HTTPS?_PROXY|NO_PROXY|ALL_PROXY|FTP_PROXY|SSL_CERT_FILE|SSL_CERT_DIR|PATH|HOME|TMPDIR|XDG_[A-Z_]+|GODEBUG|IFS|ENV|BASH_ENV)$/i;
 
 export function isBuilderEnvName(key: string): boolean {
   return BUILDER_ENV_NAME.test(key);

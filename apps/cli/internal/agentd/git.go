@@ -15,7 +15,7 @@ func shq(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
-const gitIdentityEnv = `export GIT_AUTHOR_NAME=Orchard GIT_AUTHOR_EMAIL=agent@orchard.local GIT_COMMITTER_NAME=Orchard GIT_COMMITTER_EMAIL=agent@orchard.local`
+const gitIdentityEnv = `export GIT_AUTHOR_NAME=Espalier GIT_AUTHOR_EMAIL=agent@espalier.local GIT_COMMITTER_NAME=Espalier GIT_COMMITTER_EMAIL=agent@espalier.local`
 
 func checkpointScript(chatID string, seq int64) string {
 	return strings.Join([]string{
@@ -27,8 +27,8 @@ func checkpointScript(chatID string, seq int64) string {
 		`[ -f "$cur" ] && cp "$cur" "$idx"`,
 		`GIT_INDEX_FILE="$idx" git add -A >/dev/null 2>&1 || exit 1`,
 		`tree=$(GIT_INDEX_FILE="$idx" git write-tree) || exit 1`,
-		`if git rev-parse -q --verify HEAD >/dev/null; then commit=$(printf 'orchard checkpoint\n' | git commit-tree "$tree" -p HEAD); else commit=$(printf 'orchard checkpoint\n' | git commit-tree "$tree"); fi || exit 1`,
-		fmt.Sprintf(`git update-ref %s "$commit" || exit 1`, shq(fmt.Sprintf("refs/orchard/checkpoints/%s/%d", chatID, seq))),
+		`if git rev-parse -q --verify HEAD >/dev/null; then commit=$(printf 'espalier checkpoint\n' | git commit-tree "$tree" -p HEAD); else commit=$(printf 'espalier checkpoint\n' | git commit-tree "$tree"); fi || exit 1`,
+		fmt.Sprintf(`git update-ref %s "$commit" || exit 1`, shq(fmt.Sprintf("refs/espalier/checkpoints/%s/%d", chatID, seq))),
 		`printf '%s\n' "$commit"`,
 	}, "\n")
 }
@@ -44,7 +44,7 @@ func revertScript(commit string) string {
 }
 
 func deleteCheckpointsScript(chatID string) string {
-	prefix := fmt.Sprintf("refs/orchard/checkpoints/%s/", chatID)
+	prefix := fmt.Sprintf("refs/espalier/checkpoints/%s/", chatID)
 	return fmt.Sprintf(`git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 git for-each-ref --format='delete %%(refname)' %s | git update-ref --stdin >/dev/null 2>&1 || true`, shq(prefix))
 }

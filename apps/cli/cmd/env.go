@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -57,7 +57,7 @@ func envScope(ctx context.Context, cl *api.Client, cfg *config.Config, explicit 
 			return e, nil
 		}
 	}
-	return nil, errors.New("no environment scope: pass --env or run `orchard use env <name>`")
+	return nil, errors.New("no environment scope: pass --env or run `espalier use env <name>`")
 }
 
 func envCount(e map[string]any, key string) string {

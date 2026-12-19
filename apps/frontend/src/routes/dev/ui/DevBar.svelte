@@ -9,22 +9,22 @@
 
 	let scheme = $state('light');
 	let font = $state('default');
-	let preset = $state('orchard');
+	let preset = $state('espalier');
 	let motion = $state('full');
 
 	function applyFonts() {
 		const root = document.documentElement;
 		root.style.setProperty('--font-sans', (FONTS.find((f) => f.id === font) ?? FONTS[0]).stack);
-		localStorage.setItem('orchard-dev-font', font);
+		localStorage.setItem('espalier-dev-font', font);
 	}
 
 	onMount(() => {
 		themeStore.init();
 		scheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-		font = FONTS.some((f) => f.id === localStorage.getItem('orchard-dev-font'))
-			? localStorage.getItem('orchard-dev-font')!
+		font = FONTS.some((f) => f.id === localStorage.getItem('espalier-dev-font'))
+			? localStorage.getItem('espalier-dev-font')!
 			: 'default';
-		preset = localStorage.getItem('orchard-dev-preset') ?? 'orchard';
+		preset = localStorage.getItem('espalier-dev-preset') ?? 'espalier';
 		motion = localStorage.getItem('animation-level') === 'reduced' ? 'reduced' : 'full';
 		themeStore.applyPreset(preset);
 		applyFonts();
@@ -63,7 +63,7 @@
 			options={PALETTE_PRESETS.map((p) => ({ value: p.id, label: p.name }))}
 			onchange={(v) => {
 				themeStore.applyPreset(v);
-				localStorage.setItem('orchard-dev-preset', v);
+				localStorage.setItem('espalier-dev-preset', v);
 			}}
 		/>
 	</div>

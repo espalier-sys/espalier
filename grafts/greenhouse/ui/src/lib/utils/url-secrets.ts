@@ -1,6 +1,6 @@
 export type UrlSecretKind = 'share:sandbox' | 'link:slack';
 
-const PREFIX = 'orchard:url-secret:';
+const PREFIX = 'espalier:url-secret:';
 const memory = new Map<UrlSecretKind, string>();
 
 function session(): Storage | null {

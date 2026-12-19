@@ -37,7 +37,7 @@ export const RESERVED_GRAFT_IDS = new Set([
   'core',
   'grafts',
   'graft',
-  'orchard',
+  'espalier',
   'static',
   'status',
   'user',
@@ -58,7 +58,7 @@ const graftId = z
     /^[a-z][a-z0-9-]{1,47}$/,
     'must be 2-48 chars of lowercase letters, digits and dashes, starting with a letter'
   )
-  .refine((id) => !RESERVED_GRAFT_IDS.has(id), 'is reserved by Orchard');
+  .refine((id) => !RESERVED_GRAFT_IDS.has(id), 'is reserved by Espalier');
 
 const version = z.string().refine(isValidVersion, 'must be a semver version like 1.2.3');
 

@@ -1,5 +1,5 @@
-import type { HostApi } from '@orchardlabs/graft-sdk/client';
-import { statusMeta, type StatusMeta } from '@orchardlabs/graft-ui';
+import type { HostApi } from '@espalierlabs/graft-sdk/client';
+import { statusMeta, type StatusMeta } from '@espalierlabs/graft-ui';
 
 export interface GroveCategory {
   id: string;

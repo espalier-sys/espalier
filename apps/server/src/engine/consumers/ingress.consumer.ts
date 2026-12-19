@@ -421,7 +421,7 @@ export class IngressConsumer {
 
   private keptUnlabeled(namespace: string, name: string): void {
     this.logger.warn(
-      `ingress ${namespace}/${name} left the watch but still exists in the cluster; its leaf.dev/managed label was probably removed, so the orchard rows are kept`
+      `ingress ${namespace}/${name} left the watch but still exists in the cluster; its leaf.dev/managed label was probably removed, so the espalier rows are kept`
     );
   }
 

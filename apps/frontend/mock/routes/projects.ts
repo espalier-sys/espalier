@@ -618,7 +618,7 @@ export function projectRoutes(r: Router, { store }: MockContext) {
 		}
 		const name = String(values.appName ?? t.name);
 		const host =
-			typeof values.domain === 'string' && values.domain ? values.domain : `${name}.orchard.my`;
+			typeof values.domain === 'string' && values.domain ? values.domain : `${name}.espalier.my`;
 		const me = store.me()!;
 		const inst: MockTemplateInstance = {
 			id: freshId(),
@@ -639,7 +639,7 @@ export function projectRoutes(r: Router, { store }: MockContext) {
 						name: resourceName,
 						host: hasIngress && i === 0 ? host : null,
 						repo: null,
-						image: `ghcr.io/orchard-templates/${x.name}:latest`,
+						image: `ghcr.io/espalier-templates/${x.name}:latest`,
 						status: 'deploying',
 						updated: 0
 					}),

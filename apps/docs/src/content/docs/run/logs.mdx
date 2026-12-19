@@ -1,6 +1,6 @@
 ---
 title: Read logs and open a shell
-description: Stream live logs from an Orchard app, read the output of containers that crashed, open a shell in a running container, and diagnose a crash loop.
+description: Stream live logs from an Espalier app, read the output of containers that crashed, open a shell in a running container, and diagnose a crash loop.
 sidebar:
   order: 5
 ---
@@ -24,7 +24,7 @@ When an app misbehaves, its logs and a shell inside its container are usually th
 <TabItem label="CLI">
 
 ```sh
-orchard logs <id> --follow
+espalier logs <id> --follow
 ```
 
 To read [build logs](/deploy/builds/#troubleshoot-a-failed-build), add `--build`.
@@ -42,7 +42,7 @@ Past logs include replicas that have since been replaced. They come from the ins
 
 ## Read crash output
 
-Orchard captures the final output of a container that was killed, including out-of-memory (OOM) kills. It attaches the output to the app.
+Espalier captures the final output of a container that was killed, including out-of-memory (OOM) kills. It attaches the output to the app.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -56,8 +56,8 @@ Orchard captures the final output of a container that was killed, including out-
 <TabItem label="CLI">
 
 ```sh
-orchard deploy killed list <id>
-orchard deploy killed logs <id> <entry-id>
+espalier deploy killed list <id>
+espalier deploy killed logs <id> <entry-id>
 ```
 
 </TabItem>
@@ -92,10 +92,10 @@ A shell opens a terminal inside a running container. It uses the same authentica
 The CLI runs one command at a time in a pod. It does not open an interactive shell.
 
 ```sh
-orchard pod exec <pod> -- env
+espalier pod exec <pod> -- env
 ```
 
-To open the app's language REPL in a pod, run `orchard console <id>`.
+To open the app's language REPL in a pod, run `espalier console <id>`.
 
 </TabItem>
 </Tabs>
@@ -110,7 +110,7 @@ A database has the same console on its **Overview** tab.
 - **Killed** lists containers killed in the last 24 hours, with their final output.
 - **Shell** opens a terminal in an instance.
 
-To open `psql` from the CLI, run `orchard db psql <id>`.
+To open `psql` from the CLI, run `espalier db psql <id>`.
 
 ## Kubernetes events
 
@@ -120,6 +120,6 @@ The alert banner above an app's tabs shows only problems that exist now. Kuberne
 
 ## Related resources
 
-- [Metrics and alerts](/run/observability/) - Find where Orchard shows metrics, current problems, and alerts.
+- [Metrics and alerts](/run/observability/) - Find where Espalier shows metrics, current problems, and alerts.
 - [Builds](/deploy/builds/) - Read build logs and fix a build that fails.
-- [`orchard logs` reference](/reference/cli/#logs) - Every `orchard logs` flag.
+- [`espalier logs` reference](/reference/cli/#logs) - Every `espalier logs` flag.

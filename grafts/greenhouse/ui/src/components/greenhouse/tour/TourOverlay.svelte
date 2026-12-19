@@ -2,7 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { animate } from 'motion';
 	import { ArrowLeft } from 'lucide-svelte';
-	import { motion, transition } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	import { motion, transition } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import Pip from '../mascot/Pip.svelte';
 	import { TOUR_BEATS, type TourStep } from './beats';
 
@@ -298,9 +298,9 @@
 			<p class="title" id="tour-title">{beat.title}</p>
 			<p class="text">{beat.text}</p>
 			{#if beat.id === 'ssh'}
-				<code class="cmd gh-mono">orchard sandbox ssh-config --install</code>
+				<code class="cmd gh-mono">espalier sandbox ssh-config --install</code>
 			{:else if beat.id === 'context'}
-				<code class="cmd gh-mono">orchard claude import</code>
+				<code class="cmd gh-mono">espalier claude import</code>
 			{/if}
 		</div>
 		<div class="foot">

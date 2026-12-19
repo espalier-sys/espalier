@@ -1,10 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path, query } from '../client';
+import { EspalierClient, path, query } from '../client';
 import { json, paginate, text } from './reply';
 import { pageInput } from './inputs';
 
-export function registerResourceTools(server: McpServer, client: OrchardClient) {
+export function registerResourceTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'create_project',
     {
@@ -265,7 +265,7 @@ Pass null for either field to clear it and fall back to the default.`,
     'get_database_limits',
     {
       description:
-        'Instance-wide limits for managed databases, currently just maxReplicas: the largest number of Postgres instances a single cluster may run on this Orchard instance. Self-hosters can change it, so read it rather than assuming the default of 5.',
+        'Instance-wide limits for managed databases, currently just maxReplicas: the largest number of Postgres instances a single cluster may run on this Espalier instance. Self-hosters can change it, so read it rather than assuming the default of 5.',
       inputSchema: {}
     },
     async () => {
@@ -345,7 +345,7 @@ Use it to park a database you are not using without losing it. \`delete_database
     'rename_database',
     {
       description:
-        'Rename a database. This is the Orchard display name only. The Postgres database name, cluster name, credentials and connection endpoints are unchanged, so nothing connected to it needs updating.',
+        'Rename a database. This is the Espalier display name only. The Postgres database name, cluster name, credentials and connection endpoints are unchanged, so nothing connected to it needs updating.',
       inputSchema: {
         databaseId: z.guid().describe('The database UUID'),
         name: z.string().describe('The new name')

@@ -17,25 +17,25 @@ import { join, resolve } from 'node:path';
 import { toolAvailable } from './support/tools';
 
 const installer = resolve(__dirname, '../../../install/install.sh');
-const chart = resolve(__dirname, '../../../infra/charts/orchard');
+const chart = resolve(__dirname, '../../../infra/charts/espalier');
 
 function has(tool: string, flag: string): boolean {
   return toolAvailable(tool, [flag]);
 }
 
 const preamble = `
-export ORCHARD_LIB_ONLY=1 NO_COLOR=1 ORCHARD_NO_PACING=1
+export ESPALIER_LIB_ONLY=1 NO_COLOR=1 ESPALIER_NO_PACING=1
 source "${installer}"
 set +e
 step() { :; }
 HTTP_SUFFIX= HTTPS_SUFFIX= USE_TLS=true INGRESS_MODE=public CERT_ISSUER=letsencrypt
 HTTP_PORT=80 HTTPS_PORT=443 IMAGE_TAG= IMAGE_PULL_POLICY=
-ORCHARD_APP_DOMAIN=apps.example.com ORCHARD_DOMAIN=orchard.example.com
-ORCHARD_MCP_DOMAIN=mcp.example.com MAX_BUILDS=2 DB_DEFAULT_MEMORY_MB=1024 APP_DEFAULT_MEMORY_MB=1024 ARCH=amd64
-REGISTRY_HOST=registry.local REGISTRY_PORT=5000 REGISTRY_USER=orchard REGISTRY_PASSWORD=sekret
+ESPALIER_APP_DOMAIN=apps.example.com ESPALIER_DOMAIN=espalier.example.com
+ESPALIER_MCP_DOMAIN=mcp.example.com MAX_BUILDS=2 DB_DEFAULT_MEMORY_MB=1024 APP_DEFAULT_MEMORY_MB=1024 ARCH=amd64
+REGISTRY_HOST=registry.local REGISTRY_PORT=5000 REGISTRY_USER=espalier REGISTRY_PASSWORD=sekret
 BUILD_CACHE_GB=5 LOGS_SIZE_GB=5 LOGS_MAX_DISK_GB=4 OBJECT_STORAGE_GB=5 SMALL_BOX=false
-ORCHARD_METRICS=true ORCHARD_LOGS=true ORCHARD_IMAGE_SCANNING=true
-ORCHARD_OBJECT_STORAGE=true ORCHARD_MCP=true INGRESS_EXTRA_HOSTS='[]'
+ESPALIER_METRICS=true ESPALIER_LOGS=true ESPALIER_IMAGE_SCANNING=true
+ESPALIER_OBJECT_STORAGE=true ESPALIER_MCP=true INGRESS_EXTRA_HOSTS='[]'
 `;
 
 function backups(state: string) {
@@ -93,9 +93,9 @@ exit 0
         ...process.env,
         PATH: `${dir}:${process.env.PATH}`,
         KUBECONFIG: '/dev/null',
-        ORCHARD_STATE_DIR: state,
-        ORCHARD_REGISTRIES_FILE: registries,
-        ORCHARD_DMI_DIR: join(dir, 'no-dmi')
+        ESPALIER_STATE_DIR: state,
+        ESPALIER_REGISTRIES_FILE: registries,
+        ESPALIER_DMI_DIR: join(dir, 'no-dmi')
       }
     });
   const run = (script: string) => {
@@ -148,8 +148,8 @@ test('a restart that never finished is retried on the next run', () => {
         env: {
           ...process.env,
           PATH: `${box.dir}:${process.env.PATH}`,
-          ORCHARD_STATE_DIR: box.state,
-          ORCHARD_REGISTRIES_FILE: box.registries
+          ESPALIER_STATE_DIR: box.state,
+          ESPALIER_REGISTRIES_FILE: box.registries
         }
       }
     );
@@ -173,7 +173,7 @@ test('image garbage collection is set before k3s starts and never overwritten', 
       'agent',
       'etc',
       'kubelet.conf.d',
-      '05-orchard-image-gc.conf'
+      '05-espalier-image-gc.conf'
     );
     const order = join(box.dir, 'order');
     const install = `IMAGE_GC_FILE=${gc}
@@ -364,9 +364,9 @@ function readValues(box: ReturnType<typeof sandbox>) {
 
 const handEdits = `yq -i '
   .signupMode = "open" |
-  .tenant.ingressNamespaces = "traefik,orchard,mine" |
+  .tenant.ingressNamespaces = "traefik,espalier,mine" |
   .custom.chart.key = "kept" |
-  .builders.httpRegistries = ["zot.orchard.svc.cluster.local:5000", "extra.local:5000"] |
+  .builders.httpRegistries = ["zot.espalier.svc.cluster.local:5000", "extra.local:5000"] |
   .server.env += [
     {"name":"HAND_ADDED","value":"kept"},
     {"name":"SMTP_PASS","valueFrom":{"secretKeyRef":{"name":"smtp","key":"pass"}}}
@@ -401,9 +401,9 @@ test(
       assert.ok(!output.includes('HAND_ADDED'), 'env the installer never wrote is not a conflict');
       assert.equal(readFileSync(values, 'utf8'), edited);
 
-      box.run(`load_previous_answers; ORCHARD_MCP_DOMAIN=agents.example.com; write_values`);
+      box.run(`load_previous_answers; ESPALIER_MCP_DOMAIN=agents.example.com; write_values`);
       assert.equal(read('.signupMode'), 'open');
-      assert.equal(read('.tenant.ingressNamespaces'), 'traefik,orchard,mine');
+      assert.equal(read('.tenant.ingressNamespaces'), 'traefik,espalier,mine');
       assert.equal(read('.custom.chart.key'), 'kept');
       assert.equal(read('.objectStorage.local.enabled'), 'false');
       assert.equal(read('.server.image.tag'), 'v1.2.3');
@@ -444,7 +444,7 @@ test(
         box.run(
           'set -euo pipefail; parse_args --domain new.example.com; load_previous_answers; write_values'
         ),
-        /ingress\.host: orchard\.example\.com -> new\.example\.com/
+        /ingress\.host: espalier\.example\.com -> new\.example\.com/
       );
       assert.equal(read('.signupMode'), 'open');
     } finally {
@@ -485,7 +485,7 @@ test(
         before
       );
 
-      assert.match(output, /ingress\.host: orchard\.example\.com -> new\.example\.com/);
+      assert.match(output, /ingress\.host: espalier\.example\.com -> new\.example\.com/);
       assert.match(
         output,
         /server\.env\.FRONTEND_URL: https:\/\/hand\.example\.com -> https:\/\/new\.example\.com/
@@ -574,7 +574,7 @@ test(
     const box = sandbox();
     try {
       const { read, env } = readValues(box);
-      box.run(`mkdir -p "${box.state}"; ORCHARD_LIMITS=on; write_values`);
+      box.run(`mkdir -p "${box.state}"; ESPALIER_LIMITS=on; write_values`);
       box.run(`yq -i '.tenant.publicIp = "198.51.100.7"' "$VALUES_FILE"`);
 
       box.run('load_previous_answers; write_values');
@@ -582,12 +582,12 @@ test(
       assert.equal(env('INSTANCE_RESOURCE_LIMITS_CHOICE'), 'on');
 
       box.run(
-        'parse_args --limits off; load_previous_answers; ORCHARD_PUBLIC_IP=203.0.113.9; write_values'
+        'parse_args --limits off; load_previous_answers; ESPALIER_PUBLIC_IP=203.0.113.9; write_values'
       );
       assert.equal(read('.tenant.publicIp'), '203.0.113.9');
       assert.equal(env('INSTANCE_RESOURCE_LIMITS_CHOICE'), 'off');
 
-      box.run('load_previous_answers; ORCHARD_PUBLIC_IP=; write_values');
+      box.run('load_previous_answers; ESPALIER_PUBLIC_IP=; write_values');
       assert.equal(read('.tenant.publicIp'), 'null');
       assert.equal(env('INSTANCE_RESOURCE_LIMITS_CHOICE'), 'off');
     } finally {
@@ -619,7 +619,7 @@ for (const [mode, setup, host] of [
         assert.equal(env('FRONTEND_URL'), host);
         const out = execFileSync(
           'helm',
-          ['template', 'orchard', chart, '--namespace', 'orchard', '-f', values],
+          ['template', 'espalier', chart, '--namespace', 'espalier', '-f', values],
           { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
         );
         assert.ok(out.includes('Host(`new.example.com`)'), 'the route follows the new domain');
@@ -643,14 +643,14 @@ test(
       box.run(`mkdir -p "${box.state}"; write_values`);
       const out = execFileSync(
         'helm',
-        ['template', 'orchard', chart, '--namespace', 'orchard', '-f', values],
+        ['template', 'espalier', chart, '--namespace', 'espalier', '-f', values],
         { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
       );
       const server =
         out.split(/^---$/m).find((d) => /kind: Deployment/.test(d) && /name: server\n/.test(d)) ??
         '';
       assert.match(server, /name: CERT_CLUSTER_ISSUER, value: "letsencrypt"/);
-      assert.match(server, /name: PLATFORM_NAMESPACE, value: "orchard"/);
+      assert.match(server, /name: PLATFORM_NAMESPACE, value: "espalier"/);
       assert.match(server, /name: PLATFORM_SERVICE_NAME, value: "frontend"/);
       assert.match(server, /name: PLATFORM_SERVICE_PORT, value: "3000"/);
     } finally {
@@ -676,8 +676,8 @@ test(
         (.server.env[] | select(.name == "APP_DOMAIN") | .value) = "kept-apps.example.com"
       ' "${values}"`;
       box.run(`mkdir -p "${box.state}"; write_values; ${edit}`);
-      const answers = `printf '%s|' "$ORCHARD_INGRESS_MODE" "$ORCHARD_DOMAIN" "$ORCHARD_APP_DOMAIN" "$ORCHARD_MCP_DOMAIN" "$ORCHARD_MCP" "$ORCHARD_METRICS" "$PREVIOUS_INSTALL" "$PREVIOUS_EXTRA_HOSTS"`;
-      const clean = `ORCHARD_INGRESS_MODE= ORCHARD_DOMAIN= ORCHARD_APP_DOMAIN= ORCHARD_MCP_DOMAIN= ORCHARD_MCP=true ORCHARD_METRICS=true`;
+      const answers = `printf '%s|' "$ESPALIER_INGRESS_MODE" "$ESPALIER_DOMAIN" "$ESPALIER_APP_DOMAIN" "$ESPALIER_MCP_DOMAIN" "$ESPALIER_MCP" "$ESPALIER_METRICS" "$PREVIOUS_INSTALL" "$PREVIOUS_EXTRA_HOSTS"`;
+      const clean = `ESPALIER_INGRESS_MODE= ESPALIER_DOMAIN= ESPALIER_APP_DOMAIN= ESPALIER_MCP_DOMAIN= ESPALIER_MCP=true ESPALIER_METRICS=true`;
 
       assert.match(
         box.run(`${clean}; load_previous_answers; ${answers}`),
@@ -686,7 +686,7 @@ test(
 
       assert.match(
         box.run(
-          `${clean}; parse_args --domain new.example.com --mcp true; ORCHARD_DOMAIN=new.example.com; load_previous_answers; ${answers}`
+          `${clean}; parse_args --domain new.example.com --mcp true; ESPALIER_DOMAIN=new.example.com; load_previous_answers; ${answers}`
         ),
         /public\|new\.example\.com\|kept-apps\.example\.com\|agents\.example\.com\|true\|false\|/
       );
@@ -722,7 +722,7 @@ test(
         rmSync(box.state, { recursive: true, force: true });
         box.run(`mkdir -p "${box.state}"; ${setup}; write_values`);
         const out = box.run(
-          'ORCHARD_INGRESS_MODE=; load_previous_answers; printf "mode=%s" "$ORCHARD_INGRESS_MODE"'
+          'ESPALIER_INGRESS_MODE=; load_previous_answers; printf "mode=%s" "$ESPALIER_INGRESS_MODE"'
         );
         assert.ok(out.includes(`mode=${want}`), `${want}: ${out}`);
       }
@@ -737,20 +737,20 @@ test('the update policy defaults to manual and rejects anything else', () => {
   try {
     assert.match(
       box.run(
-        'ORCHARD_UPDATE_POLICY=; choose_update_policy; printf "got=%s" "$ORCHARD_UPDATE_POLICY"'
+        'ESPALIER_UPDATE_POLICY=; choose_update_policy; printf "got=%s" "$ESPALIER_UPDATE_POLICY"'
       ),
       /got=manual/
     );
     assert.match(
       box.run(
-        'ORCHARD_UPDATE_POLICY=; PREVIOUS_INSTALL=true; choose_update_policy; printf "got=%s" "$ORCHARD_UPDATE_POLICY"'
+        'ESPALIER_UPDATE_POLICY=; PREVIOUS_INSTALL=true; choose_update_policy; printf "got=%s" "$ESPALIER_UPDATE_POLICY"'
       ),
       /got=automatic/,
       'a timer already enabled on this box is kept'
     );
     const refused = spawnSync(
       'bash',
-      ['-c', `${preamble}\nORCHARD_UPDATE_POLICY=sometimes; choose_update_policy`],
+      ['-c', `${preamble}\nESPALIER_UPDATE_POLICY=sometimes; choose_update_policy`],
       { encoding: 'utf8' }
     );
     assert.notEqual(refused.status, 0);
@@ -764,25 +764,25 @@ test('the default domains follow the dashboard until someone types one', () => {
   try {
     const derive = (domain: string, extra = '') =>
       box.run(`
-        INGRESS_MODE=public ORCHARD_PUBLIC_IP=203.0.113.10
-        ORCHARD_DOMAIN=${domain} ORCHARD_APP_DOMAIN= ORCHARD_MCP_DOMAIN=
+        INGRESS_MODE=public ESPALIER_PUBLIC_IP=203.0.113.10
+        ESPALIER_DOMAIN=${domain} ESPALIER_APP_DOMAIN= ESPALIER_MCP_DOMAIN=
         ${extra}
         mark_given_answers
         derive_answers
-        printf 'apps=%s mcp=%s cname=%s\\n' "$ORCHARD_APP_DOMAIN" "$ORCHARD_MCP_DOMAIN" "$ORCHARD_INGRESS_CNAME"
+        printf 'apps=%s mcp=%s cname=%s\\n' "$ESPALIER_APP_DOMAIN" "$ESPALIER_MCP_DOMAIN" "$ESPALIER_INGRESS_CNAME"
       `);
     assert.match(
-      derive('orchard.example.com'),
-      /apps=apps\.example\.com mcp=mcp\.example\.com cname=orchard\.example\.com/
+      derive('espalier.example.com'),
+      /apps=apps\.example\.com mcp=mcp\.example\.com cname=espalier\.example\.com/
     );
     assert.match(derive('example.com'), /apps=apps\.example\.com mcp=mcp\.example\.com/);
     assert.match(derive('example.co.uk'), /apps=apps\.example\.co\.uk/);
-    assert.match(derive('orchard.example.co.uk'), /apps=apps\.example\.co\.uk/);
+    assert.match(derive('espalier.example.co.uk'), /apps=apps\.example\.co\.uk/);
     assert.match(derive('mcp.example.com'), /mcp=agents\.example\.com/);
     assert.match(
       derive(
-        'orchard.example.com',
-        'ORCHARD_MCP_DOMAIN=ai.other.dev ORCHARD_APP_DOMAIN=run.other.dev'
+        'espalier.example.com',
+        'ESPALIER_MCP_DOMAIN=ai.other.dev ESPALIER_APP_DOMAIN=run.other.dev'
       ),
       /apps=run\.other\.dev mcp=ai\.other\.dev/
     );
@@ -803,10 +803,10 @@ test('the Lets Encrypt issuer is valid with and without an email', () => {
       box.run(`CERT_ISSUER=letsencrypt; ${setup}; install_cluster_issuer`);
       return readFileSync(log, 'utf8');
     };
-    assert.ok(!issuer('ORCHARD_ACME_EMAIL=').includes('email:'));
-    assert.match(issuer('ORCHARD_ACME_EMAIL=me@example.com'), /\n {4}email: me@example\.com\n/);
+    assert.ok(!issuer('ESPALIER_ACME_EMAIL=').includes('email:'));
+    assert.match(issuer('ESPALIER_ACME_EMAIL=me@example.com'), /\n {4}email: me@example\.com\n/);
     assert.match(
-      issuer('export LIVE_EMAIL=kept@example.com; ORCHARD_ACME_EMAIL='),
+      issuer('export LIVE_EMAIL=kept@example.com; ESPALIER_ACME_EMAIL='),
       /email: kept@example\.com/,
       'a re-run keeps the address the account was registered with'
     );
@@ -829,11 +829,11 @@ for (const [mode, setup, mcpHost] of [
         try {
           const values = join(box.state, 'values.yaml');
           box.run(`mkdir -p "${box.state}"
-            ${setup} INGRESS_MODE=${mode} ORCHARD_MCP=${mcp} ORCHARD_MCP_DOMAIN=${mcpHost}
+            ${setup} INGRESS_MODE=${mode} ESPALIER_MCP=${mcp} ESPALIER_MCP_DOMAIN=${mcpHost}
             write_values`);
           const out = execFileSync(
             'helm',
-            ['template', 'orchard', chart, '--namespace', 'orchard', '-f', values],
+            ['template', 'espalier', chart, '--namespace', 'espalier', '-f', values],
             { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
           );
           if (mcp === 'true') {
@@ -868,7 +868,7 @@ test(
           { encoding: 'utf8' }
         ).trim();
 
-      box.run(`mkdir -p "${box.state}"; ORCHARD_INGRESS_CNAME=orchard.example.com; write_values`);
+      box.run(`mkdir -p "${box.state}"; ESPALIER_INGRESS_CNAME=espalier.example.com; write_values`);
       assert.equal(cname(), '', 'a new install does not pin it');
 
       execFileSync('yq', [
@@ -876,30 +876,30 @@ test(
         '.server.env += [{"name":"INGRESS_CNAME","value":"edge.example.com"}]',
         values
       ]);
-      box.run('load_previous_answers; ORCHARD_DOMAIN=other.example.com; write_values');
+      box.run('load_previous_answers; ESPALIER_DOMAIN=other.example.com; write_values');
       assert.equal(cname(), 'edge.example.com', 'one pinned by hand is left alone');
 
-      box.run('load_previous_answers; ORCHARD_INGRESS_CNAME=new.example.com; write_values');
+      box.run('load_previous_answers; ESPALIER_INGRESS_CNAME=new.example.com; write_values');
       assert.equal(cname(), 'new.example.com', 'changing a pinned one updates the pin');
 
-      box.run('load_previous_answers; ORCHARD_INGRESS_CNAME=; write_values');
+      box.run('load_previous_answers; ESPALIER_INGRESS_CNAME=; write_values');
       assert.equal(cname(), '', 'clearing a pinned one removes the pin');
 
       const tokenOut = box.run(
-        `USE_TLS=false CERT_ISSUER= INGRESS_MODE=tunnel ORCHARD_TUNNEL_TOKEN=${Buffer.from(
+        `USE_TLS=false CERT_ISSUER= INGRESS_MODE=tunnel ESPALIER_TUNNEL_TOKEN=${Buffer.from(
           JSON.stringify({ t: '8a1b2c3d-0000-4000-8000-000000000001' })
         ).toString('base64')}; printf 'got=%s' "$(ingress_cname)"`
       );
       assert.match(tokenOut, /got=8a1b2c3d-0000-4000-8000-000000000001\.cfargotunnel\.com/);
       assert.match(
         box.run(
-          'INGRESS_MODE=tunnel ORCHARD_TUNNEL_TOKEN=not-a-token; printf "got=[%s]" "$(ingress_cname)"'
+          'INGRESS_MODE=tunnel ESPALIER_TUNNEL_TOKEN=not-a-token; printf "got=[%s]" "$(ingress_cname)"'
         ),
         /got=\[\]/
       );
       assert.match(
         box.run('INGRESS_MODE=lan PRIMARY_IP=192.168.1.5; printf "got=%s" "$(ingress_cname)"'),
-        /got=orchard\.192-168-1-5\.sslip\.io/
+        /got=espalier\.192-168-1-5\.sslip\.io/
       );
     } finally {
       box.cleanup();
@@ -914,7 +914,7 @@ test('the public IP and custom domains target are saved where the admin page can
       const log = join(box.dir, 'restarts');
       rmSync(log, { force: true });
       box.run(
-        `mkdir -p "${box.state}"; ORCHARD_PUBLIC_IP=203.0.113.10 ORCHARD_INGRESS_CNAME=orchard.example.com; ${setup}; save_install_settings`
+        `mkdir -p "${box.state}"; ESPALIER_PUBLIC_IP=203.0.113.10 ESPALIER_INGRESS_CNAME=espalier.example.com; ${setup}; save_install_settings`
       );
       return existsSync(log) ? readFileSync(log, 'utf8') : '';
     };
@@ -923,33 +923,33 @@ test('the public IP and custom domains target are saved where the admin page can
 
     assert.match(
       save(arm),
-      /install-settings\.js seed --public-ip 203\.0\.113\.10 --cname orchard\.example\.com/,
+      /install-settings\.js seed --public-ip 203\.0\.113\.10 --cname espalier\.example\.com/,
       'a new install seeds both'
     );
     assert.ok(!existsSync(pending));
 
-    const noChange = save('PREV_PUBLIC_IP=203.0.113.10 PREV_CNAME=orchard.example.com');
+    const noChange = save('PREV_PUBLIC_IP=203.0.113.10 PREV_CNAME=espalier.example.com');
     assert.ok(!/install-settings/.test(noChange), 'a re-run with no change writes nothing');
 
     assert.match(
-      save('PREV_PUBLIC_IP=198.51.100.1 PREV_CNAME=orchard.example.com'),
+      save('PREV_PUBLIC_IP=198.51.100.1 PREV_CNAME=espalier.example.com'),
       /seed --force --public-ip 203\.0\.113\.10\n/,
       'a change overwrites, and only what changed'
     );
     assert.match(
-      save('PREV_PUBLIC_IP=198.51.100.1 PREV_CNAME=orchard.example.com ORCHARD_PUBLIC_IP='),
+      save('PREV_PUBLIC_IP=198.51.100.1 PREV_CNAME=espalier.example.com ESPALIER_PUBLIC_IP='),
       /seed --force --public-ip \n/,
       'clearing it clears it'
     );
     assert.ok(
-      !/install-settings/.test(save(`${arm}; ORCHARD_PUBLIC_IP= ORCHARD_INGRESS_CNAME=`)),
+      !/install-settings/.test(save(`${arm}; ESPALIER_PUBLIC_IP= ESPALIER_INGRESS_CNAME=`)),
       'blank answers on a new install seed nothing'
     );
     assert.ok(!existsSync(pending));
 
     writeFileSync(join(box.dir, 'kubectl'), '#!/bin/sh\nexit 1\n');
     const failed = box.run(
-      `mkdir -p "${box.state}"; ORCHARD_PUBLIC_IP=203.0.113.10; ${arm}; save_install_settings`
+      `mkdir -p "${box.state}"; ESPALIER_PUBLIC_IP=203.0.113.10; ${arm}; save_install_settings`
     );
     assert.match(failed, /Instance admin > Configuration/);
     assert.ok(existsSync(pending), 'a failure stays pending for the next run');
@@ -962,15 +962,15 @@ test('sslip.io names work for IPv4 and need no records', () => {
   const box = sandbox();
   try {
     const out = box.run(`
-      INGRESS_MODE=public ORCHARD_PUBLIC_IP=203.0.113.10
-      ORCHARD_DOMAIN= ORCHARD_APP_DOMAIN= ORCHARD_MCP_DOMAIN=
+      INGRESS_MODE=public ESPALIER_PUBLIC_IP=203.0.113.10
+      ESPALIER_DOMAIN= ESPALIER_APP_DOMAIN= ESPALIER_MCP_DOMAIN=
       PUBLIC_IP_SET=true
       derive_answers
-      printf 'ui=%s apps=%s mcp=%s\\n' "$ORCHARD_DOMAIN" "$ORCHARD_APP_DOMAIN" "$ORCHARD_MCP_DOMAIN"
+      printf 'ui=%s apps=%s mcp=%s\\n' "$ESPALIER_DOMAIN" "$ESPALIER_APP_DOMAIN" "$ESPALIER_MCP_DOMAIN"
     `);
     assert.match(
       out,
-      /ui=orchard\.203-0-113-10\.sslip\.io apps=apps\.203-0-113-10\.sslip\.io mcp=mcp\.203-0-113-10\.sslip\.io/
+      /ui=espalier\.203-0-113-10\.sslip\.io apps=apps\.203-0-113-10\.sslip\.io mcp=mcp\.203-0-113-10\.sslip\.io/
     );
   } finally {
     box.cleanup();
@@ -984,28 +984,28 @@ test(
     const box = sandbox();
     try {
       box.run(`mkdir -p "${box.state}"
-      ORCHARD_DOMAIN=orchard.203-0-113-10.sslip.io
-      ORCHARD_APP_DOMAIN=apps.203-0-113-10.sslip.io
-      ORCHARD_MCP_DOMAIN=mcp.203-0-113-10.sslip.io
+      ESPALIER_DOMAIN=espalier.203-0-113-10.sslip.io
+      ESPALIER_APP_DOMAIN=apps.203-0-113-10.sslip.io
+      ESPALIER_MCP_DOMAIN=mcp.203-0-113-10.sslip.io
       write_values`);
       const moved = box.run(`
-      ORCHARD_DOMAIN= ORCHARD_APP_DOMAIN= ORCHARD_MCP_DOMAIN= ASSUME_YES=true
-      ORCHARD_PUBLIC_IP=203.0.113.10
-      parse_args --domain orchard.example.com
+      ESPALIER_DOMAIN= ESPALIER_APP_DOMAIN= ESPALIER_MCP_DOMAIN= ASSUME_YES=true
+      ESPALIER_PUBLIC_IP=203.0.113.10
+      parse_args --domain espalier.example.com
       load_previous_answers
       collect_answers
       dns_step
       write_values
-      printf 'apps=%s mcp=%s cname=%s' "$ORCHARD_APP_DOMAIN" "$ORCHARD_MCP_DOMAIN" "$ORCHARD_INGRESS_CNAME"
+      printf 'apps=%s mcp=%s cname=%s' "$ESPALIER_APP_DOMAIN" "$ESPALIER_MCP_DOMAIN" "$ESPALIER_INGRESS_CNAME"
     `);
       assert.match(
         moved,
-        /apps=apps\.example\.com mcp=mcp\.example\.com cname=orchard\.example\.com/
+        /apps=apps\.example\.com mcp=mcp\.example\.com cname=espalier\.example\.com/
       );
       assert.match(moved, /Create these DNS records/);
       assert.match(
         moved,
-        /Dashboard moves from orchard\.203-0-113-10\.sslip\.io to orchard\.example\.com/
+        /Dashboard moves from espalier\.203-0-113-10\.sslip\.io to espalier\.example\.com/
       );
       const env = (name: string) =>
         execFileSync(
@@ -1017,7 +1017,7 @@ test(
           ],
           { encoding: 'utf8' }
         ).trim();
-      assert.equal(env('FRONTEND_URL'), 'https://orchard.example.com');
+      assert.equal(env('FRONTEND_URL'), 'https://espalier.example.com');
       assert.equal(env('APP_DOMAIN'), 'apps.example.com');
     } finally {
       box.cleanup();
@@ -1039,18 +1039,18 @@ esac
 `
     );
     const out = box.run(`
-      ORCHARD_DOMAIN=orchard.example.com ORCHARD_APP_DOMAIN=apps.example.com ORCHARD_MCP_DOMAIN=mcp.apps.example.com
-      ORCHARD_PUBLIC_IP=203.0.113.10 ORCHARD_INGRESS_CNAME=orchard.example.com
-      ORCHARD_UPDATE_POLICY=manual STEP_N=0 CLOUD=aws
-      orchard-claim() { return 1; }
+      ESPALIER_DOMAIN=espalier.example.com ESPALIER_APP_DOMAIN=apps.example.com ESPALIER_MCP_DOMAIN=mcp.apps.example.com
+      ESPALIER_PUBLIC_IP=203.0.113.10 ESPALIER_INGRESS_CNAME=espalier.example.com
+      ESPALIER_UPDATE_POLICY=manual STEP_N=0 CLOUD=aws
+      espalier-claim() { return 1; }
       summary
     `);
-    assert.match(out, /Orchard is installed/);
+    assert.match(out, /Espalier is installed/);
     assert.match(out, /Configured/);
     assert.match(out, /Public IP: 203\.0\.113\.10/);
-    assert.match(out, /Custom domains target: orchard\.example\.com/);
+    assert.match(out, /Custom domains target: espalier\.example\.com/);
     assert.match(out, /Still pending/);
-    assert.match(out, /DNS: orchard\.example\.com \(waiting\)/);
+    assert.match(out, /DNS: espalier\.example\.com \(waiting\)/);
     assert.match(out, /DNS: \*\.apps\.example\.com \(waiting\)/);
     assert.match(out, /Certificate: not issued yet/);
     assert.match(out, /security group/, 'a firewall failure names the provider firewall');
@@ -1067,12 +1067,12 @@ esac
 
     writeFileSync(join(box.dir, 'kubectl'), '#!/bin/sh\nprintf True\n');
     const ready = box.run(`
-      ORCHARD_DOMAIN=orchard.203-0-113-10.sslip.io ORCHARD_APP_DOMAIN=apps.203-0-113-10.sslip.io
-      ORCHARD_MCP_DOMAIN=mcp.203-0-113-10.sslip.io ORCHARD_UPDATE_POLICY=manual STEP_N=0
-      orchard-claim() { return 1; }
+      ESPALIER_DOMAIN=espalier.203-0-113-10.sslip.io ESPALIER_APP_DOMAIN=apps.203-0-113-10.sslip.io
+      ESPALIER_MCP_DOMAIN=mcp.203-0-113-10.sslip.io ESPALIER_UPDATE_POLICY=manual STEP_N=0
+      espalier-claim() { return 1; }
       summary
     `);
-    assert.match(ready, /Orchard is ready/);
+    assert.match(ready, /Espalier is ready/);
     assert.ok(!/Still pending/.test(ready));
     assert.match(ready, /--domain <host>/);
   } finally {
@@ -1088,7 +1088,7 @@ test(
     try {
       box.run(`mkdir -p "${box.state}"; write_values`);
       const out = box.run(`
-        ORCHARD_DOMAIN= ORCHARD_APP_DOMAIN= ORCHARD_MCP_DOMAIN= ASSUME_YES=true
+        ESPALIER_DOMAIN= ESPALIER_APP_DOMAIN= ESPALIER_MCP_DOMAIN= ASSUME_YES=true
         load_previous_answers
         collect_answers
         dns_step
@@ -1120,8 +1120,8 @@ ${answerByMethod}
   return box;
 }
 
-const S3_FLAGS = `ORCHARD_S3_ENDPOINT=https://s3.example.com ORCHARD_S3_BUCKET=mine ORCHARD_S3_REGION=eu
-ORCHARD_S3_ACCESS_KEY=AK ORCHARD_S3_SECRET_KEY=very-secret ASSUME_YES=true`;
+const S3_FLAGS = `ESPALIER_S3_ENDPOINT=https://s3.example.com ESPALIER_S3_BUCKET=mine ESPALIER_S3_REGION=eu
+ESPALIER_S3_ACCESS_KEY=AK ESPALIER_S3_SECRET_KEY=very-secret ASSUME_YES=true`;
 
 test('--yes with no S3 settings asks nothing and keeps backups local', () => {
   const box = sandbox();
@@ -1131,7 +1131,7 @@ test('--yes with no S3 settings asks nothing and keeps backups local', () => {
 
 test('--no-s3 skips storage even with settings present', () => {
   const box = sandbox();
-  const out = box.run(`${S3_FLAGS} ORCHARD_S3=false; choose_s3_storage; echo "ready=$S3_READY"`);
+  const out = box.run(`${S3_FLAGS} ESPALIER_S3=false; choose_s3_storage; echo "ready=$S3_READY"`);
   assert.match(out, /ready=false/);
 });
 
@@ -1144,13 +1144,13 @@ test('working S3 settings pass the live test, and the secret never reaches argv'
   assert.doesNotMatch(args, /secret not on stdin/);
   assert.match(args, /aws:amz:eu:s3/);
   assert.match(args, /https:\/\/s3\.example\.com\/mine\/\?list-type=2/);
-  assert.match(args, /-X PUT .*mine\/\.orchard-connection-test/);
+  assert.match(args, /-X PUT .*mine\/\.espalier-connection-test/);
   assert.match(args, /-X DELETE/);
 });
 
 test('virtual-host style moves the bucket into the hostname', () => {
   const box = fakeCurlBox(`printf 200`);
-  box.run(`${S3_FLAGS} ORCHARD_S3_PATH_STYLE=false; choose_s3_storage`);
+  box.run(`${S3_FLAGS} ESPALIER_S3_PATH_STYLE=false; choose_s3_storage`);
   const args = readFileSync(join(box.dir, 'curl.args'), 'utf8');
   assert.match(args, /https:\/\/mine\.s3\.example\.com\/\?list-type=2/);
 });
@@ -1179,9 +1179,9 @@ test('an unreachable endpoint is reported and skipped', () => {
 
 test('the store bucket name and missing fields are refused before any request', () => {
   const box = fakeCurlBox(`printf 200`);
-  const named = box.run(`${S3_FLAGS} ORCHARD_S3_BUCKET=orchard-backups; choose_s3_storage`);
+  const named = box.run(`${S3_FLAGS} ESPALIER_S3_BUCKET=espalier-backups; choose_s3_storage`);
   assert.match(named, /used by the store on this server/);
-  const missing = box.run(`${S3_FLAGS} ORCHARD_S3_SECRET_KEY=; choose_s3_storage`);
+  const missing = box.run(`${S3_FLAGS} ESPALIER_S3_SECRET_KEY=; choose_s3_storage`);
   assert.match(missing, /no secret key/);
   assert.equal(existsSync(join(box.dir, 'curl.args')), false);
 });
@@ -1192,8 +1192,8 @@ test('a secret key file is read, and an old curl does not block the install', ()
   chmodSync(join(box.dir, 'curl'), 0o755);
   writeFileSync(join(box.dir, 'secret'), 'from-file\n');
   const out = box.run(
-    `ORCHARD_S3_ENDPOINT=https://s3.example.com ORCHARD_S3_BUCKET=mine ORCHARD_S3_ACCESS_KEY=AK ASSUME_YES=true
-ORCHARD_S3_SECRET_KEY_FILE=${join(box.dir, 'secret')}; choose_s3_storage; echo "secret=$ORCHARD_S3_SECRET_KEY ready=$S3_READY"`
+    `ESPALIER_S3_ENDPOINT=https://s3.example.com ESPALIER_S3_BUCKET=mine ESPALIER_S3_ACCESS_KEY=AK ASSUME_YES=true
+ESPALIER_S3_SECRET_KEY_FILE=${join(box.dir, 'secret')}; choose_s3_storage; echo "secret=$ESPALIER_S3_SECRET_KEY ready=$S3_READY"`
   );
   assert.match(out, /secret=from-file ready=true/);
   assert.match(out, /too old to test/);
@@ -1201,8 +1201,8 @@ ORCHARD_S3_SECRET_KEY_FILE=${join(box.dir, 'secret')}; choose_s3_storage; echo "
 
 test('a failure saving S3 settings only warns', () => {
   const box = sandbox();
-  writeFileSync(join(box.dir, 'orchardctl'), '#!/bin/sh\nexit 1\n');
-  chmodSync(join(box.dir, 'orchardctl'), 0o755);
+  writeFileSync(join(box.dir, 'espalierctl'), '#!/bin/sh\nexit 1\n');
+  chmodSync(join(box.dir, 'espalierctl'), 0o755);
   const out = box.run(`${S3_FLAGS} S3_READY=true; apply_s3_storage; echo "ready=$S3_READY rc=$?"`);
   assert.match(out, /couldn't save the S3 settings/);
   assert.match(out, /ready=false rc=0/);
@@ -1211,11 +1211,11 @@ test('a failure saving S3 settings only warns', () => {
 test('saving passes the secret through the environment, not the arguments', () => {
   const box = sandbox();
   writeFileSync(
-    join(box.dir, 'orchardctl'),
-    `#!/bin/sh\necho "$* key=$ORCHARD_S3_SECRET_KEY" > "${box.dir}/ctl.args"\n`
+    join(box.dir, 'espalierctl'),
+    `#!/bin/sh\necho "$* key=$ESPALIER_S3_SECRET_KEY" > "${box.dir}/ctl.args"\n`
   );
-  chmodSync(join(box.dir, 'orchardctl'), 0o755);
-  box.run(`${S3_FLAGS} ORCHARD_S3_PATH_STYLE=false S3_READY=true; apply_s3_storage`);
+  chmodSync(join(box.dir, 'espalierctl'), 0o755);
+  box.run(`${S3_FLAGS} ESPALIER_S3_PATH_STYLE=false S3_READY=true; apply_s3_storage`);
   const args = readFileSync(join(box.dir, 'ctl.args'), 'utf8');
   assert.match(
     args,
@@ -1227,12 +1227,12 @@ test('a fresh install keeps a daily control-plane dump in the local store, an ol
   const box = sandbox();
   const fresh = box.run(`PREVIOUS_INSTALL=false; control_plane_dump_values`);
   assert.match(fresh, /prefix: _control-plane/);
-  assert.match(fresh, /name: orchard-db-app/);
+  assert.match(fresh, /name: espalier-db-app/);
   assert.match(fresh, /keep: 7/);
   const old = box.run(`PREVIOUS_INSTALL=true; control_plane_dump_values`);
   assert.doesNotMatch(old, /_control-plane/);
   const none = box.run(
-    `PREVIOUS_INSTALL=false ORCHARD_OBJECT_STORAGE=false; control_plane_dump_values`
+    `PREVIOUS_INSTALL=false ESPALIER_OBJECT_STORAGE=false; control_plane_dump_values`
   );
   assert.doesNotMatch(none, /_control-plane/);
 });
@@ -1253,8 +1253,8 @@ const CF_TOKEN = Buffer.from(
 ).toString('base64');
 
 const PUBLIC_BOX = `
-ORCHARD_PUBLIC_IP=203.0.113.10 ORCHARD_INGRESS_CNAME=orchard.example.com
-ORCHARD_APP_DOMAIN=apps.example.com ORCHARD_MCP_DOMAIN=mcp.apps.example.com
+ESPALIER_PUBLIC_IP=203.0.113.10 ESPALIER_INGRESS_CNAME=espalier.example.com
+ESPALIER_APP_DOMAIN=apps.example.com ESPALIER_MCP_DOMAIN=mcp.apps.example.com
 LOCAL_IPS=203.0.113.10 PRIMARY_IP=203.0.113.10 BEHIND_NAT=false ASSUME_YES=true
 port_state() { printf refused; }
 `;
@@ -1275,29 +1275,29 @@ function dnsOutput(table: string, extra = '', localTable = '') {
   }
 }
 
-const GOOD = `A orchard.example.com 203.0.113.10
-A orchard-dns-probe.apps.example.com 203.0.113.10
+const GOOD = `A espalier.example.com 203.0.113.10
+A espalier-dns-probe.apps.example.com 203.0.113.10
 NS example.com ns1.example.net
 `;
 
 test('--help lists every answer with its flag and variable', () => {
   const out = spawnSync('bash', [installer, '--help'], {
     encoding: 'utf8',
-    env: { ...process.env, KUBECONFIG: '/dev/null', ORCHARD_STATE_DIR: '/nonexistent' }
+    env: { ...process.env, KUBECONFIG: '/dev/null', ESPALIER_STATE_DIR: '/nonexistent' }
   }).stdout;
   for (const [flag, env] of [
-    ['--mode', 'ORCHARD_INGRESS_MODE'],
-    ['--tunnel-token', 'ORCHARD_TUNNEL_TOKEN'],
-    ['--public-ip', 'ORCHARD_PUBLIC_IP'],
-    ['--domain', 'ORCHARD_DOMAIN'],
-    ['--app-domain', 'ORCHARD_APP_DOMAIN'],
-    ['--ingress-cname', 'ORCHARD_INGRESS_CNAME'],
-    ['--mcp-domain', 'ORCHARD_MCP_DOMAIN'],
-    ['--mcp', 'ORCHARD_MCP'],
-    ['--email', 'ORCHARD_ACME_EMAIL'],
-    ['--updates', 'ORCHARD_UPDATE_POLICY'],
-    ['--limits', 'ORCHARD_LIMITS'],
-    ['--yes', 'ORCHARD_ASSUME_YES']
+    ['--mode', 'ESPALIER_INGRESS_MODE'],
+    ['--tunnel-token', 'ESPALIER_TUNNEL_TOKEN'],
+    ['--public-ip', 'ESPALIER_PUBLIC_IP'],
+    ['--domain', 'ESPALIER_DOMAIN'],
+    ['--app-domain', 'ESPALIER_APP_DOMAIN'],
+    ['--ingress-cname', 'ESPALIER_INGRESS_CNAME'],
+    ['--mcp-domain', 'ESPALIER_MCP_DOMAIN'],
+    ['--mcp', 'ESPALIER_MCP'],
+    ['--email', 'ESPALIER_ACME_EMAIL'],
+    ['--updates', 'ESPALIER_UPDATE_POLICY'],
+    ['--limits', 'ESPALIER_LIMITS'],
+    ['--yes', 'ESPALIER_ASSUME_YES']
   ]) {
     assert.ok(out.includes(flag), flag);
     assert.ok(out.includes(env), env);
@@ -1311,12 +1311,12 @@ test('records come from the answers, with a wildcard line', () => {
       build_dns_records
       print_dns_records
     `);
-    assert.match(out, /A\s+orchard\.example\.com\s+203\.0\.113\.10/);
+    assert.match(out, /A\s+espalier\.example\.com\s+203\.0\.113\.10/);
     assert.match(out, /A\s+\*\.apps\.example\.com\s+203\.0\.113\.10/);
     assert.ok(!/mcp\.apps/.test(out), 'the wildcard covers the MCP');
 
     const own = box.run(`${PUBLIC_BOX}
-      ORCHARD_MCP_DOMAIN=agents.other.dev ORCHARD_INGRESS_CNAME=edge.example.com
+      ESPALIER_MCP_DOMAIN=agents.other.dev ESPALIER_INGRESS_CNAME=edge.example.com
       build_dns_records
       print_dns_records
     `);
@@ -1324,29 +1324,29 @@ test('records come from the answers, with a wildcard line', () => {
     assert.match(own, /A\s+edge\.example\.com/, 'so does a custom CNAME target');
 
     const nested = box.run(`${PUBLIC_BOX}
-      ORCHARD_MCP_DOMAIN=a.b.apps.example.com
+      ESPALIER_MCP_DOMAIN=a.b.apps.example.com
       build_dns_records
       print_dns_records
     `);
     assert.match(nested, /A\s+a\.b\.apps\.example\.com/, 'a wildcard covers one label only');
 
     const off = box.run(`${PUBLIC_BOX}
-      ORCHARD_MCP=false ORCHARD_MCP_DOMAIN=agents.other.dev
+      ESPALIER_MCP=false ESPALIER_MCP_DOMAIN=agents.other.dev
       build_dns_records
       print_dns_records
     `);
     assert.ok(!/agents\.other\.dev/.test(off), 'no record with the MCP off');
 
     const v6 = box.run(`${PUBLIC_BOX}
-      ORCHARD_PUBLIC_IP=2001:db8::10
+      ESPALIER_PUBLIC_IP=2001:db8::10
       build_dns_records
       print_dns_records
     `);
-    assert.match(v6, /AAAA\s+orchard\.example\.com\s+2001:db8::10/);
+    assert.match(v6, /AAAA\s+espalier\.example\.com\s+2001:db8::10/);
 
     const sslip = box.run(`${PUBLIC_BOX}
-      ORCHARD_DOMAIN=orchard.203-0-113-10.sslip.io ORCHARD_APP_DOMAIN=apps.203-0-113-10.sslip.io
-      ORCHARD_MCP_DOMAIN=mcp.203-0-113-10.sslip.io ORCHARD_INGRESS_CNAME=orchard.203-0-113-10.sslip.io
+      ESPALIER_DOMAIN=espalier.203-0-113-10.sslip.io ESPALIER_APP_DOMAIN=apps.203-0-113-10.sslip.io
+      ESPALIER_MCP_DOMAIN=mcp.203-0-113-10.sslip.io ESPALIER_INGRESS_CNAME=espalier.203-0-113-10.sslip.io
       build_dns_records
       printf 'count=%s' "\${#RECORD_NAMES[@]}"
     `);
@@ -1358,13 +1358,13 @@ test('records come from the answers, with a wildcard line', () => {
 
 test('a record that points at this box resolves', () => {
   const out = dnsOutput(GOOD);
-  assert.match(out, /resolves\s+orchard\.example\.com/);
+  assert.match(out, /resolves\s+espalier\.example\.com/);
   assert.match(out, /resolves\s+\*\.apps\.example\.com/);
   assert.match(out, /PENDING=$/m);
 });
 
 test('a missing record is waiting, and says what to do about wildcards', () => {
-  const out = dnsOutput('A orchard.example.com 203.0.113.10\n');
+  const out = dnsOutput('A espalier.example.com 203.0.113.10\n');
   assert.match(out, /waiting\s+\*\.apps\.example\.com/);
   assert.match(out, /doesn't allow wildcard records/);
   assert.match(out, /one record for each app/);
@@ -1372,20 +1372,20 @@ test('a missing record is waiting, and says what to do about wildcards', () => {
 });
 
 test('a record pointing elsewhere is a wrong value, with the address it found', () => {
-  const out = dnsOutput(`A orchard.example.com 198.51.100.4
-A orchard-dns-probe.apps.example.com 203.0.113.10
+  const out = dnsOutput(`A espalier.example.com 198.51.100.4
+A espalier-dns-probe.apps.example.com 203.0.113.10
 `);
-  assert.match(out, /wrong value\s+orchard\.example\.com/);
+  assert.match(out, /wrong value\s+espalier\.example\.com/);
   assert.match(out, /points at 198\.51\.100\.4, not 203\.0\.113\.10/);
   assert.match(out, /old TTL/);
 });
 
 test('an orange cloud is recognised as the proxy, not a wrong record', () => {
-  const out = dnsOutput(`A orchard.example.com 104.21.3.4
-A orchard.example.com 172.67.1.2
-A orchard-dns-probe.apps.example.com 104.21.3.4
+  const out = dnsOutput(`A espalier.example.com 104.21.3.4
+A espalier.example.com 172.67.1.2
+A espalier-dns-probe.apps.example.com 104.21.3.4
 `);
-  assert.match(out, /proxied\s+orchard\.example\.com/);
+  assert.match(out, /proxied\s+espalier\.example\.com/);
   assert.match(out, /orange cloud/);
   assert.match(out, /Always Use HTTPS/);
   assert.match(out, /DNS only/);
@@ -1394,26 +1394,26 @@ A orchard-dns-probe.apps.example.com 104.21.3.4
 });
 
 test('a private target is called out, public DNS or not', () => {
-  const out = dnsOutput(`A orchard.example.com 10.0.0.5
-A orchard-dns-probe.apps.example.com 203.0.113.10
+  const out = dnsOutput(`A espalier.example.com 10.0.0.5
+A espalier-dns-probe.apps.example.com 203.0.113.10
 `);
-  assert.match(out, /wrong value\s+orchard\.example\.com/);
+  assert.match(out, /wrong value\s+espalier\.example\.com/);
   assert.match(out, /private address/);
   assert.match(out, /lan mode/);
 });
 
 test('split-horizon DNS shows both answers, and public DNS decides', () => {
-  const splitPublicOk = dnsOutput(GOOD, '', 'orchard.example.com 10.0.0.5\n');
-  assert.match(splitPublicOk, /resolves\s+orchard\.example\.com/);
+  const splitPublicOk = dnsOutput(GOOD, '', 'espalier.example.com 10.0.0.5\n');
+  assert.match(splitPublicOk, /resolves\s+espalier\.example\.com/);
   assert.match(splitPublicOk, /still resolves it to 10\.0\.0\.5/);
   assert.match(splitPublicOk, /cached answer or split-horizon/);
 
   const onlyLocal = dnsOutput(
-    'A orchard-dns-probe.apps.example.com 203.0.113.10\n',
+    'A espalier-dns-probe.apps.example.com 203.0.113.10\n',
     '',
-    'orchard.example.com 10.0.0.5\n'
+    'espalier.example.com 10.0.0.5\n'
   );
-  assert.match(onlyLocal, /waiting\s+orchard\.example\.com/);
+  assert.match(onlyLocal, /waiting\s+espalier\.example\.com/);
   assert.match(onlyLocal, /public DNS has no answer/);
   assert.match(onlyLocal, /Let's Encrypt only sees public DNS/);
 });
@@ -1422,42 +1422,42 @@ test('an apex that already has a site warns before moving it', () => {
   const out = dnsOutput(
     `A example.com 198.51.100.9
 NS example.com ns1.example.net
-A orchard-dns-probe.apps.example.com 203.0.113.10
+A espalier-dns-probe.apps.example.com 203.0.113.10
 `,
-    'ORCHARD_DOMAIN=example.com ORCHARD_INGRESS_CNAME=example.com'
+    'ESPALIER_DOMAIN=example.com ESPALIER_INGRESS_CNAME=example.com'
   );
   assert.match(out, /wrong value\s+example\.com/);
   assert.match(out, /top of its zone/);
   assert.match(out, /probably a website/);
-  assert.match(out, /orchard\.example\.com/);
+  assert.match(out, /espalier\.example\.com/);
 });
 
 test('extra addresses on a right record are reported', () => {
-  const out = dnsOutput(`A orchard.example.com 203.0.113.10
-A orchard.example.com 198.51.100.9
-A orchard-dns-probe.apps.example.com 203.0.113.10
+  const out = dnsOutput(`A espalier.example.com 203.0.113.10
+A espalier.example.com 198.51.100.9
+A espalier-dns-probe.apps.example.com 203.0.113.10
 `);
-  assert.match(out, /resolves\s+orchard\.example\.com/);
+  assert.match(out, /resolves\s+espalier\.example\.com/);
   assert.match(out, /other addresses/);
 });
 
 test('an IPv6-only box checks AAAA and explains a stray A record', () => {
   const ok = dnsOutput(
-    `AAAA orchard.example.com 2001:db8::10
-AAAA orchard-dns-probe.apps.example.com 2001:db8::10
+    `AAAA espalier.example.com 2001:db8::10
+AAAA espalier-dns-probe.apps.example.com 2001:db8::10
 `,
-    'ORCHARD_PUBLIC_IP=2001:db8::10'
+    'ESPALIER_PUBLIC_IP=2001:db8::10'
   );
-  assert.match(ok, /resolves\s+orchard\.example\.com/);
+  assert.match(ok, /resolves\s+espalier\.example\.com/);
   assert.match(ok, /PENDING=$/m);
 
   const stray = dnsOutput(
-    `A orchard.example.com 203.0.113.10
-AAAA orchard-dns-probe.apps.example.com 2001:db8::10
+    `A espalier.example.com 203.0.113.10
+AAAA espalier-dns-probe.apps.example.com 2001:db8::10
 `,
-    'ORCHARD_PUBLIC_IP=2001:db8::10'
+    'ESPALIER_PUBLIC_IP=2001:db8::10'
   );
-  assert.match(stray, /wrong value\s+orchard\.example\.com/);
+  assert.match(stray, /wrong value\s+espalier\.example\.com/);
   assert.match(stray, /has an A record/);
 });
 
@@ -1478,7 +1478,7 @@ esac
       build_dns_records
       dns_check_all
     `);
-    assert.match(out, /resolves\s+orchard\.example\.com/, out);
+    assert.match(out, /resolves\s+espalier\.example\.com/, out);
 
     writeFileSync(join(box.dir, 'curl'), '#!/bin/sh\nexit 7\n');
     const blind = box.run(`${PUBLIC_BOX}
@@ -1486,7 +1486,7 @@ esac
       dns_check_all
       printf 'PENDING=%s' "$(one_line "$DNS_PENDING")"
     `);
-    assert.match(blind, /not checked\s+orchard\.example\.com/);
+    assert.match(blind, /not checked\s+espalier\.example\.com/);
     assert.match(blind, /No public resolver could be reached/);
     assert.match(blind, /PENDING=.*not checked/);
   } finally {
@@ -1501,8 +1501,8 @@ CAA lab.example.com 0 issue "digicert.com"
 `);
   try {
     const out = box.run(`${PUBLIC_BOX}
-      ORCHARD_DOMAIN=orchard.lab.example.com ORCHARD_APP_DOMAIN=apps.lab.example.com
-      ORCHARD_INGRESS_CNAME=orchard.lab.example.com
+      ESPALIER_DOMAIN=espalier.lab.example.com ESPALIER_APP_DOMAIN=apps.lab.example.com
+      ESPALIER_INGRESS_CNAME=espalier.lab.example.com
       build_dns_records
       dns_zone_report
       dns_caa_report
@@ -1513,8 +1513,8 @@ CAA lab.example.com 0 issue "digicert.com"
     assert.match(out, /CAA records that don't allow Let's Encrypt/);
 
     const unregistered = box.run(`${PUBLIC_BOX}
-      ORCHARD_DOMAIN=orchard.nothing.test ORCHARD_APP_DOMAIN=apps.nothing.test
-      ORCHARD_INGRESS_CNAME=orchard.nothing.test
+      ESPALIER_DOMAIN=espalier.nothing.test ESPALIER_APP_DOMAIN=apps.nothing.test
+      ESPALIER_INGRESS_CNAME=espalier.nothing.test
       build_dns_records
       dns_zone_report
     `);
@@ -1531,13 +1531,13 @@ CAA ok.example.com 0 issue "letsencrypt.org"
 `);
   try {
     const blocked = box.run(`${PUBLIC_BOX}
-      RECORD_NAMES=(orchard.dev.example.com)
+      RECORD_NAMES=(espalier.dev.example.com)
       dns_caa_report
     `);
     assert.match(blocked, /example\.com has CAA records that don't allow Let's Encrypt/);
 
     const allowed = box.run(`${PUBLIC_BOX}
-      RECORD_NAMES=(orchard.ok.example.com)
+      RECORD_NAMES=(espalier.ok.example.com)
       dns_caa_report
     `);
     assert.ok(!/CAA records/.test(allowed), allowed);
@@ -1552,16 +1552,16 @@ test('tunnel mode warns about names the free certificate does not cover', () => 
   try {
     const deep = box.run(`
       INGRESS_MODE=tunnel
-      RECORD_NAMES=(orchard.dev.example.com '*.apps.example.com')
+      RECORD_NAMES=(espalier.dev.example.com '*.apps.example.com')
       dns_tunnel_cert_report
     `);
-    assert.match(deep, /orchard\.dev\.example\.com is more than one level under example\.com/);
+    assert.match(deep, /espalier\.dev\.example\.com is more than one level under example\.com/);
     assert.match(deep, /\*\.apps\.example\.com is more than one level under example\.com/);
     assert.match(deep, /Advanced Certificate Manager/);
 
     const covered = box.run(`
       INGRESS_MODE=tunnel
-      RECORD_NAMES=(orchard.example.com '*.example.com' example.com)
+      RECORD_NAMES=(espalier.example.com '*.example.com' example.com)
       dns_tunnel_cert_report
     `);
     assert.ok(!/more than one level/.test(covered), covered);
@@ -1577,14 +1577,17 @@ test('the tunnel HTTPS probe only reports a refused handshake', () => {
     chmodSync(join(box.dir, 'curl'), 0o755);
     const refused = box.run(`
       sleep() { :; }
-      ORCHARD_DOMAIN=orchard.dev.example.com ORCHARD_APP_DOMAIN=dev.example.com ORCHARD_MCP=false
+      ESPALIER_DOMAIN=espalier.dev.example.com ESPALIER_APP_DOMAIN=dev.example.com ESPALIER_MCP=false
       printf 'FAILED=%s\n' "$(tunnel_tls_failures)"
     `);
-    assert.match(refused, /FAILED=orchard\.dev\.example\.com orchard-dns-probe\.dev\.example\.com/);
+    assert.match(
+      refused,
+      /FAILED=espalier\.dev\.example\.com espalier-dns-probe\.dev\.example\.com/
+    );
 
     writeFileSync(join(box.dir, 'curl'), '#!/bin/sh\nexit 28\n');
     const slow = box.run(`
-      ORCHARD_DOMAIN=orchard.dev.example.com ORCHARD_APP_DOMAIN=dev.example.com ORCHARD_MCP=false
+      ESPALIER_DOMAIN=espalier.dev.example.com ESPALIER_APP_DOMAIN=dev.example.com ESPALIER_MCP=false
       printf 'FAILED=%s\n' "$(tunnel_tls_failures)"
     `);
     assert.match(slow, /FAILED=$/m);
@@ -1672,8 +1675,8 @@ test('address helpers cover the edges', () => {
     yes('is_cloudflare_ip', '172.67.1.2');
     yes('is_cloudflare_ip', '2606:4700:3030::1');
     no('is_cloudflare_ip', '203.0.113.10');
-    yes('valid_host', 'orchard.example.com');
-    no('valid_host', 'orchard');
+    yes('valid_host', 'espalier.example.com');
+    no('valid_host', 'espalier');
     no('valid_host', '-bad.example.com');
     no('valid_host', '203.0.113.10');
     no('valid_host', 'under_score.example.com');
@@ -1681,20 +1684,20 @@ test('address helpers cover the edges', () => {
     yes('valid_lan_host', '192.168.1.5');
     yes('valid_lan_host', 'mango.tail.ts.net');
     assert.match(
-      box.run(`printf 'got=%s' "$(clean_host 'HTTPS://Orchard.Example.com/')"`),
-      /got=orchard\.example\.com/
+      box.run(`printf 'got=%s' "$(clean_host 'HTTPS://Espalier.Example.com/')"`),
+      /got=espalier\.example\.com/
     );
     assert.match(
       box.run(`printf 'got=%s' "$(clean_host '*.apps.example.com.')"`),
       /got=apps\.example\.com/
     );
     assert.match(
-      box.run(`printf 'got=%s' "$(sslip_name orchard 2001:db8::10)"`),
-      /got=orchard\.2001-db8--10\.sslip\.io/
+      box.run(`printf 'got=%s' "$(sslip_name espalier 2001:db8::10)"`),
+      /got=espalier\.2001-db8--10\.sslip\.io/
     );
     assert.match(
-      box.run(`printf 'got=%s' "$(sslip_name orchard 2001:db8::)"`),
-      /got=orchard\.2001-db8--0\.sslip\.io/
+      box.run(`printf 'got=%s' "$(sslip_name espalier 2001:db8::)"`),
+      /got=espalier\.2001-db8--0\.sslip\.io/
     );
     assert.match(
       box.run(`printf 'got=%s' "$(email_problem me@example.com)"`),
@@ -1726,7 +1729,7 @@ function flow(
     'bash',
     [
       '-c',
-      `export ORCHARD_LIB_ONLY=1 NO_COLOR=1 ORCHARD_NO_PACING=1
+      `export ESPALIER_LIB_ONLY=1 NO_COLOR=1 ESPALIER_NO_PACING=1
       source "${installer}"
       step() { :; }
       port_state() { printf refused; }
@@ -1738,8 +1741,8 @@ function flow(
       collect_answers
       dns_step
       printf '\\nRESULT mode=%s ip=%s ui=%s apps=%s cname=%s mcp=%s host=%s email=%s updates=%s limits=%s tls=%s issuer=%s\\n' \
-        "$INGRESS_MODE" "$ORCHARD_PUBLIC_IP" "$ORCHARD_DOMAIN" "$ORCHARD_APP_DOMAIN" "$ORCHARD_INGRESS_CNAME" \
-        "$ORCHARD_MCP" "$ORCHARD_MCP_DOMAIN" "$ORCHARD_ACME_EMAIL" "$ORCHARD_UPDATE_POLICY" "$ORCHARD_LIMITS" "$USE_TLS" "$CERT_ISSUER"
+        "$INGRESS_MODE" "$ESPALIER_PUBLIC_IP" "$ESPALIER_DOMAIN" "$ESPALIER_APP_DOMAIN" "$ESPALIER_INGRESS_CNAME" \
+        "$ESPALIER_MCP" "$ESPALIER_MCP_DOMAIN" "$ESPALIER_ACME_EMAIL" "$ESPALIER_UPDATE_POLICY" "$ESPALIER_LIMITS" "$USE_TLS" "$CERT_ISSUER"
       printf 'SKIPPED=%s PENDING=%s\\n' "$DNS_SKIPPED" "$(one_line "$DNS_PENDING")"`
     ],
     {
@@ -1748,9 +1751,9 @@ function flow(
         ...process.env,
         PATH: `${box.dir}:${process.env.PATH}`,
         KUBECONFIG: '/dev/null',
-        ORCHARD_STATE_DIR: box.state,
-        ORCHARD_REGISTRIES_FILE: box.registries,
-        ORCHARD_DMI_DIR: join(box.dir, 'no-dmi')
+        ESPALIER_STATE_DIR: box.state,
+        ESPALIER_REGISTRIES_FILE: box.registries,
+        ESPALIER_DMI_DIR: join(box.dir, 'no-dmi')
       }
     }
   );
@@ -1785,7 +1788,7 @@ test('every question runs in order and Enter accepts each default', () => {
     assert.match(out, /share one Let's Encrypt limit/);
     assert.match(
       out,
-      /RESULT mode=public ip=203\.0\.113\.10 ui=orchard\.203-0-113-10\.sslip\.io apps=apps\.203-0-113-10\.sslip\.io cname=orchard\.203-0-113-10\.sslip\.io mcp=true host=mcp\.203-0-113-10\.sslip\.io email= updates=manual limits= tls=true issuer=letsencrypt/
+      /RESULT mode=public ip=203\.0\.113\.10 ui=espalier\.203-0-113-10\.sslip\.io apps=apps\.203-0-113-10\.sslip\.io cname=espalier\.203-0-113-10\.sslip\.io mcp=true host=mcp\.203-0-113-10\.sslip\.io email= updates=manual limits= tls=true issuer=letsencrypt/
     );
     assert.match(out, /no DNS records to add/);
     assert.ok(!existsSync(join(box.state, 'values.yaml')), 'nothing is written before the install');
@@ -1795,14 +1798,14 @@ test('every question runs in order and Enter accepts each default', () => {
 });
 
 test('typed answers land where they should, and domains follow until someone types one', () => {
-  const table = `A orchard.example.com 198.51.100.20
-A orchard-dns-probe.apps.example.com 198.51.100.20
+  const table = `A espalier.example.com 198.51.100.20
+A espalier-dns-probe.apps.example.com 198.51.100.20
 `;
   const { status, out, box } = flow(
     [
       'public',
       '198.51.100.20',
-      'orchard.example.com',
+      'espalier.example.com',
       '',
       'edge.example.com',
       'y',
@@ -1821,7 +1824,7 @@ A orchard-dns-probe.apps.example.com 198.51.100.20
     assert.equal(status, 0, out);
     assert.match(
       out,
-      /RESULT mode=public ip=198\.51\.100\.20 ui=orchard\.example\.com apps=apps\.example\.com cname=edge\.example\.com mcp=true host=agents\.other\.dev email=me@real\.dev updates=automatic/
+      /RESULT mode=public ip=198\.51\.100\.20 ui=espalier\.example\.com apps=apps\.example\.com cname=edge\.example\.com mcp=true host=agents\.other\.dev email=me@real\.dev updates=automatic/
     );
     assert.match(out, /that isn't an email address/);
     assert.match(out, /A\s+agents\.other\.dev\s+198\.51\.100\.20/);
@@ -1837,7 +1840,7 @@ A orchard-dns-probe.apps.example.com 198.51.100.20
 
 test('MCP can be declined, and a name under the wildcard says so', () => {
   const off = flow(
-    ['public', '', 'orchard.example.com', '', '', 'n', '', '', '', '', '2'],
+    ['public', '', 'espalier.example.com', '', '', 'n', '', '', '', '', '2'],
     FRESH_NET
   );
   try {
@@ -1852,7 +1855,7 @@ test('MCP can be declined, and a name under the wildcard says so', () => {
   const under = flow([
     'public',
     '',
-    'orchard.example.com',
+    'espalier.example.com',
     '',
     '',
     'y',
@@ -1866,7 +1869,7 @@ test('MCP can be declined, and a name under the wildcard says so', () => {
   try {
     assert.equal(under.status, 0, under.out);
     assert.match(under.out, /host=ai\.apps\.example\.com/);
-    assert.match(under.out, /No extra DNS record\. Orchard reserves this name/);
+    assert.match(under.out, /No extra DNS record\. Espalier reserves this name/);
     assert.ok(!/A\s+ai\.apps\.example\.com/.test(under.out));
   } finally {
     under.box.cleanup();
@@ -1886,7 +1889,7 @@ test('the review screen edits one answer, and domains re-derive around it', () =
     '',
     '',
     '3',
-    'orchard.example.com',
+    'espalier.example.com',
     '',
     '2'
   ]);
@@ -1894,7 +1897,7 @@ test('the review screen edits one answer, and domains re-derive around it', () =
     assert.equal(status, 0, out);
     assert.match(
       out,
-      /ui=orchard\.example\.com apps=apps\.example\.com cname=orchard\.example\.com mcp=true host=mcp\.example\.com/
+      /ui=espalier\.example\.com apps=apps\.example\.com cname=espalier\.example\.com mcp=true host=mcp\.example\.com/
     );
     assert.equal(out.match(/\n {2}Review\n/g)?.length, 2, 'it comes back to the review');
   } finally {
@@ -1914,8 +1917,8 @@ test('cancel on the review screen installs nothing', () => {
 });
 
 test('the DNS step re-checks, and running out of input continues rather than aborts', () => {
-  const table = 'A orchard.example.com 203.0.113.10\n';
-  const answers = ['public', '', 'orchard.example.com', '', '', '', '', '', '', '', '', '1'];
+  const table = 'A espalier.example.com 203.0.113.10\n';
+  const answers = ['public', '', 'espalier.example.com', '', '', '', '', '', '', '', '', '1'];
   const { status, out, box } = flow(answers, FRESH_NET, table);
   try {
     assert.equal(status, 0, out);
@@ -1928,7 +1931,7 @@ test('the DNS step re-checks, and running out of input continues rather than abo
 });
 
 test('skipping DNS says what breaks and records it', () => {
-  const answers = ['public', '', 'orchard.example.com', '', '', '', '', '', '', '', '', '3'];
+  const answers = ['public', '', 'espalier.example.com', '', '', '', '', '', '', '', '', '3'];
   const { status, out, box } = flow(answers);
   try {
     assert.equal(status, 0, out);
@@ -1944,7 +1947,7 @@ test('option 4 on the DNS step goes back to the answers', () => {
   const answers = [
     'public',
     '',
-    'orchard.example.com',
+    'espalier.example.com',
     '',
     '',
     '',
@@ -1955,13 +1958,13 @@ test('option 4 on the DNS step goes back to the answers', () => {
     '',
     '4',
     '3',
-    'orchard.203-0-113-10.sslip.io',
+    'espalier.203-0-113-10.sslip.io',
     ''
   ];
   const { status, out, box } = flow(answers);
   try {
     assert.equal(status, 0, out);
-    assert.match(out, /ui=orchard\.203-0-113-10\.sslip\.io/);
+    assert.match(out, /ui=espalier\.203-0-113-10\.sslip\.io/);
     assert.match(out, /PENDING=\s*$/m);
   } finally {
     box.cleanup();
@@ -1969,9 +1972,9 @@ test('option 4 on the DNS step goes back to the answers', () => {
 });
 
 test('tunnel mode prints routes and CNAMEs to the tunnel, and defaults to it', () => {
-  const answers = ['tunnel', CF_TOKEN, '', 'orchard.example.com', '', '', '', '', '', '', '', '2'];
-  const table = `A orchard.example.com 104.21.3.4
-A orchard-dns-probe.example.com 198.51.100.4
+  const answers = ['tunnel', CF_TOKEN, '', 'espalier.example.com', '', '', '', '', '', '', '', '2'];
+  const table = `A espalier.example.com 104.21.3.4
+A espalier-dns-probe.example.com 198.51.100.4
 `;
   const { status, out, box } = flow(answers, FRESH_NET, table);
   try {
@@ -1979,7 +1982,7 @@ A orchard-dns-probe.example.com 198.51.100.4
     assert.match(out, /Tunnel mode carries web traffic only/);
     assert.match(
       out,
-      /CNAME\s+orchard\.example\.com\s+8a1b2c3d-0000-4000-8000-000000000001\.cfargotunnel\.com/
+      /CNAME\s+espalier\.example\.com\s+8a1b2c3d-0000-4000-8000-000000000001\.cfargotunnel\.com/
     );
     assert.match(out, /CNAME\s+\*\.example\.com\s+8a1b2c3d/);
     assert.match(out, /Public Hostname/);
@@ -1989,7 +1992,7 @@ A orchard-dns-probe.example.com 198.51.100.4
     assert.match(out, /cname=8a1b2c3d-0000-4000-8000-000000000001\.cfargotunnel\.com/);
     assert.match(out, /ip= /);
     assert.match(out, /tls=false issuer=/);
-    assert.match(out, /resolves\s+orchard\.example\.com/);
+    assert.match(out, /resolves\s+espalier\.example\.com/);
     assert.match(out, /Cloudflare hides the target/);
     assert.match(out, /wrong value\s+\*\.example\.com/);
     assert.ok(!/Let's Encrypt email/.test(out), 'tunnel mode has no Lets Encrypt');
@@ -2007,7 +2010,7 @@ test('lan mode explains Tailscale and .local and needs no public DNS', () => {
     assert.match(out, /Recommended: lan/);
     assert.match(
       out,
-      /ui=192\.168\.1\.5 apps=apps\.192-168-1-5\.sslip\.io cname=orchard\.192-168-1-5\.sslip\.io mcp=true host=mcp\.192-168-1-5\.sslip\.io/
+      /ui=192\.168\.1\.5 apps=apps\.192-168-1-5\.sslip\.io cname=espalier\.192-168-1-5\.sslip\.io mcp=true host=mcp\.192-168-1-5\.sslip\.io/
     );
     assert.match(out, /ip=192\.168\.1\.5/);
     assert.match(out, /no public DNS/i);
@@ -2037,7 +2040,7 @@ test('NAT, several interfaces, none detected and IPv6-only each get their own wo
   }
 
   const home = flow(
-    ['', CF_TOKEN, '', 'orchard.example.com', '', '', '', '', '', '', '', '2'],
+    ['', CF_TOKEN, '', 'espalier.example.com', '', '', '', '', '', '', '', '2'],
     'PUBLIC_IP=203.0.113.10 LOCAL_IPS=192.168.1.5 PRIMARY_IP=192.168.1.5 BEHIND_NAT=true'
   );
   try {
@@ -2048,14 +2051,14 @@ test('NAT, several interfaces, none detected and IPv6-only each get their own wo
   }
 
   const none = flow(
-    ['public', '', 'orchard.example.com', '', '', '', '', '', '', '', '', '2'],
+    ['public', '', 'espalier.example.com', '', '', '', '', '', '', '', '', '2'],
     'PUBLIC_IP= LOCAL_IPS=10.0.0.5 PRIMARY_IP=10.0.0.5 BEHIND_NAT=true'
   );
   try {
     assert.equal(none.status, 0, none.out);
     assert.match(none.out, /No public address was found/);
     assert.match(none.out, /stay unavailable until you set it under Instance admin/);
-    assert.match(none.out, /ip= ui=orchard\.example\.com/);
+    assert.match(none.out, /ip= ui=espalier\.example\.com/);
     assert.match(none.out, /not set, public ports and databases are unavailable/);
     assert.match(none.out, /<your public IP>/);
   } finally {
@@ -2070,13 +2073,13 @@ test('NAT, several interfaces, none detected and IPv6-only each get their own wo
     assert.equal(v6.status, 0, v6.out);
     assert.match(v6.out, /No public IPv4 address was found/);
     assert.match(v6.out, /listens on IPv4 only/);
-    assert.match(v6.out, /ip=2001:db8::10 ui=orchard\.2001-db8--10\.sslip\.io/);
+    assert.match(v6.out, /ip=2001:db8::10 ui=espalier\.2001-db8--10\.sslip\.io/);
   } finally {
     v6.box.cleanup();
   }
 
   const dual = flow(
-    ['public', '', 'orchard.example.com', '', '', '', '', '', '', '', '', '2'],
+    ['public', '', 'espalier.example.com', '', '', '', '', '', '', '', '', '2'],
     'PUBLIC_IP=203.0.113.10 PUBLIC_IP6=2001:db8::10 LOCAL_IPS=203.0.113.10 LOCAL_IPS6=2001:db8::10 PRIMARY_IP=203.0.113.10 BEHIND_NAT=false'
   );
   try {
@@ -2097,7 +2100,7 @@ function ipv4Check(setup: string, args = '') {
       'bash',
       [
         '-c',
-        `export ORCHARD_LIB_ONLY=1 NO_COLOR=1 ORCHARD_NO_PACING=1
+        `export ESPALIER_LIB_ONLY=1 NO_COLOR=1 ESPALIER_NO_PACING=1
         source "${installer}"
         parse_args ${args}
         ${setup}
@@ -2110,7 +2113,7 @@ function ipv4Check(setup: string, args = '') {
           ...process.env,
           PATH: `${box.dir}:${process.env.PATH}`,
           KUBECONFIG: '/dev/null',
-          ORCHARD_STATE_DIR: box.state
+          ESPALIER_STATE_DIR: box.state
         }
       }
     );
@@ -2176,7 +2179,7 @@ test('the IPv4 check runs before any question and before anything is installed',
 test('--help names the flag for IPv6-only servers', () => {
   const out = spawnSync('bash', [installer, '--help'], { encoding: 'utf8' }).stdout;
   assert.match(out, /--allow-ipv6-only/);
-  assert.match(out, /ORCHARD_ALLOW_IPV6_ONLY/);
+  assert.match(out, /ESPALIER_ALLOW_IPV6_ONLY/);
   assert.match(out, /--yes doesn't imply it/);
 });
 
@@ -2187,19 +2190,19 @@ test('--yes never prompts, never waits on DNS, and required answers name their f
     assert.equal(yes.status, 0, yes.out);
     assert.match(
       yes.out,
-      /RESULT mode=public ip=203\.0\.113\.10 ui=orchard\.203-0-113-10\.sslip\.io/
+      /RESULT mode=public ip=203\.0\.113\.10 ui=espalier\.203-0-113-10\.sslip\.io/
     );
     assert.ok(!/Enter installs/.test(yes.out));
 
     const own = flow(
       [],
-      `${FRESH_NET} ASSUME_YES=true; parse_args --domain orchard.example.com`,
+      `${FRESH_NET} ASSUME_YES=true; parse_args --domain espalier.example.com`,
       '',
       box
     );
     assert.equal(own.status, 0, own.out);
     assert.match(own.out, /doesn't wait for DNS/);
-    assert.match(own.out, /waiting\s+orchard\.example\.com/);
+    assert.match(own.out, /waiting\s+espalier\.example\.com/);
     assert.ok(!/Check again/.test(own.out));
 
     const refuse = (setup: string, pattern: RegExp) => {
@@ -2239,13 +2242,13 @@ test('--yes never prompts, never waits on DNS, and required answers name their f
 test('flags skip their questions and still show on the review screen', () => {
   const { status, out, box } = flow(
     ['', '', '', '', '', '2'],
-    `${FRESH_NET}; parse_args --mode public --domain orchard.example.com --public-ip 198.51.100.20 --app-domain a.example.com --mcp false --updates manual`
+    `${FRESH_NET}; parse_args --mode public --domain espalier.example.com --public-ip 198.51.100.20 --app-domain a.example.com --mcp false --updates manual`
   );
   try {
     assert.equal(status, 0, out);
     assert.ok(!/How should traffic reach/.test(out));
     assert.ok(!/Dashboard domain/.test(out));
-    assert.match(out, /Dashboard\s+https:\/\/orchard\.example\.com/);
+    assert.match(out, /Dashboard\s+https:\/\/espalier\.example\.com/);
     assert.match(out, /Public IP\s+198\.51\.100\.20/);
     assert.match(out, /Apps\s+\*\.a\.example\.com/);
   } finally {
@@ -2261,7 +2264,7 @@ test(
     try {
       const values = join(box.state, 'values.yaml');
       box.run(`mkdir -p "${box.state}"
-        ORCHARD_MCP_DOMAIN=agents.other.dev ORCHARD_APP_DOMAIN=kept.example.com
+        ESPALIER_MCP_DOMAIN=agents.other.dev ESPALIER_APP_DOMAIN=kept.example.com
         write_values`);
       writeFileSync(
         join(box.dir, 'kubectl'),
@@ -2281,7 +2284,7 @@ exit 0
       assert.ok(!/How should traffic reach/.test(interactive.out));
       assert.match(
         interactive.out,
-        /RESULT mode=public ip=198\.51\.100\.20 ui=orchard\.example\.com apps=kept\.example\.com cname=edge\.example\.com mcp=true host=agents\.other\.dev email=me@real\.dev/
+        /RESULT mode=public ip=198\.51\.100\.20 ui=espalier\.example\.com apps=kept\.example\.com cname=edge\.example\.com mcp=true host=agents\.other\.dev email=me@real\.dev/
       );
       assert.ok(!/What changes on this machine/.test(interactive.out));
       assert.ok(!/Create these DNS records/.test(interactive.out));
@@ -2291,7 +2294,7 @@ exit 0
       assert.equal(yes.status, 0, yes.out);
       assert.match(
         yes.out,
-        /ip=198\.51\.100\.20 ui=orchard\.example\.com apps=kept\.example\.com cname=edge\.example\.com/
+        /ip=198\.51\.100\.20 ui=espalier\.example\.com apps=kept\.example\.com cname=edge\.example\.com/
       );
       assert.ok(!/What changes/.test(yes.out));
     } finally {
@@ -2308,7 +2311,7 @@ test('a changed answer on a re-run says what it affects', { skip: !has('yq', '--
       join(box.dir, 'kubectl'),
       `#!/bin/sh
 case "$*" in
-  *install-settings.js\\ show*) printf 'publicIp=198.51.100.20\\ncname=orchard.example.com\\n' ;;
+  *install-settings.js\\ show*) printf 'publicIp=198.51.100.20\\ncname=espalier.example.com\\n' ;;
 esac
 exit 0
 `
@@ -2321,7 +2324,7 @@ exit 0
     );
     assert.equal(out.status, 0, out.out);
     assert.match(out.out, /What changes on this machine/);
-    assert.match(out.out, /Dashboard moves from orchard\.example\.com to new\.example\.com/);
+    assert.match(out.out, /Dashboard moves from espalier\.example\.com to new\.example\.com/);
     assert.match(out.out, /Passkeys belong to the old name/);
     assert.match(out.out, /GitHub App and any SSO provider/);
     assert.match(out.out, /Only new apps use it/);
@@ -2427,10 +2430,10 @@ test('the server and frontend run the chart versions unless a tag is given', () 
   const frontendTag = (tag: string) =>
     new RegExp(`^frontend:\\n  replicas: 1\\n  image:\\n    tag: ${tag}`, 'm');
   assert.doesNotMatch(rendered('settle_image_tag'), frontendTag('.'));
-  assert.doesNotMatch(rendered('ORCHARD_VERSION=2.85.0; settle_image_tag'), frontendTag('.'));
+  assert.doesNotMatch(rendered('ESPALIER_VERSION=2.85.0; settle_image_tag'), frontendTag('.'));
   assert.match(
     rendered(
-      'ORCHARD_VERSION=2.85.0; FLAGS_GIVEN=" --image-tag "; IMAGE_TAG=main; settle_image_tag'
+      'ESPALIER_VERSION=2.85.0; FLAGS_GIVEN=" --image-tag "; IMAGE_TAG=main; settle_image_tag'
     ),
     frontendTag('main')
   );
@@ -2447,7 +2450,7 @@ test('a saved latest tag gives way to the chart versions once', () => {
         .trim();
     assert.equal(settle(':'), 'tag=', 'the old installer default goes');
     assert.equal(settle(':', '3'), 'tag=latest', 'a latest set after the change stays');
-    assert.equal(settle('ORCHARD_VERSION=2.85.0', '3'), 'tag=', 'a pinned chart pins its images');
+    assert.equal(settle('ESPALIER_VERSION=2.85.0', '3'), 'tag=', 'a pinned chart pins its images');
     assert.equal(settle('FLAGS_GIVEN=" --image-tag "'), 'tag=latest', 'an answer wins');
     assert.equal(
       settle('IMAGE_REGISTRY=registry.example.com'),
@@ -2494,7 +2497,7 @@ test(
       assert.equal(read('.server.image.tag'), 'latest', 'latest chosen after the change stays');
       assert.equal(read('.image.pullPolicy'), 'Always', 'latest pulls on every start');
 
-      box.run(`ORCHARD_VERSION=2.85.0; ${settle}`);
+      box.run(`ESPALIER_VERSION=2.85.0; ${settle}`);
       assert.equal(read('.server.image.tag // ""'), '', 'a pinned chart version pins the images');
     } finally {
       box.cleanup();
@@ -2719,7 +2722,7 @@ test('a tiny box starts lean and keeps what was asked for', () => {
     const defaults = (setup: string) =>
       box
         .run(
-          `MEMINFO_FILE=${meminfo}; ${setup}; check_memory >/dev/null 2>&1; tiny_box_defaults; echo "mcp=$ORCHARD_MCP scan=$ORCHARD_IMAGE_SCANNING"`
+          `MEMINFO_FILE=${meminfo}; ${setup}; check_memory >/dev/null 2>&1; tiny_box_defaults; echo "mcp=$ESPALIER_MCP scan=$ESPALIER_IMAGE_SCANNING"`
         )
         .trim()
         .split('\n')
@@ -2753,21 +2756,21 @@ test('a re-run keeps the host settings the installer does not own', () => {
     mkdirSync(box.state, { recursive: true });
     writeFileSync(
       env,
-      'ORCHARD_VALUES=/old/values.yaml\nORCHARD_K3S_UPDATES=off\nORCHARD_ADDON_UPDATES=off\n\nORCHARD_CUSTOM=kept\n'
+      'ESPALIER_VALUES=/old/values.yaml\nESPALIER_K3S_UPDATES=off\nESPALIER_ADDON_UPDATES=off\n\nESPALIER_CUSTOM=kept\n'
     );
     box.run('K3S_VERSION=; write_host_env');
     const written = readFileSync(env, 'utf8');
-    assert.match(written, new RegExp(`^ORCHARD_VALUES=${box.state}/values.yaml$`, 'm'));
+    assert.match(written, new RegExp(`^ESPALIER_VALUES=${box.state}/values.yaml$`, 'm'));
     assert.doesNotMatch(written, /\/old\/values\.yaml/);
-    assert.match(written, /^ORCHARD_K3S_UPDATES=off$/m);
-    assert.match(written, /^ORCHARD_ADDON_UPDATES=off$/m);
-    assert.match(written, /^ORCHARD_CUSTOM=kept$/m);
-    assert.equal(written.match(/^ORCHARD_VALUES=/gm)?.length, 1);
+    assert.match(written, /^ESPALIER_K3S_UPDATES=off$/m);
+    assert.match(written, /^ESPALIER_ADDON_UPDATES=off$/m);
+    assert.match(written, /^ESPALIER_CUSTOM=kept$/m);
+    assert.equal(written.match(/^ESPALIER_VALUES=/gm)?.length, 1);
     assert.equal(statSync(env).mode & 0o777, 0o600);
 
     rmSync(env);
     box.run('K3S_VERSION=; write_host_env');
-    assert.match(readFileSync(env, 'utf8'), /^ORCHARD_K3S_UPDATES=on$/m);
+    assert.match(readFileSync(env, 'utf8'), /^ESPALIER_K3S_UPDATES=on$/m);
   } finally {
     box.cleanup();
   }
@@ -2843,7 +2846,7 @@ test(
       assert.doesNotMatch(readFileSync(values, 'utf8'), /CNPG_BARMAN_PLUGIN/);
       assert.match(rerun, /1 database\(s\) back up with CloudNativePG's built-in Barman Cloud/);
       assert.match(rerun, /This run did not change that/);
-      assert.match(rerun, /orchardctl env set CNPG_BARMAN_PLUGIN on --apply/);
+      assert.match(rerun, /espalierctl env set CNPG_BARMAN_PLUGIN on --apply/);
       assert.match(rerun, /Move backups to the Barman Cloud plugin/);
     } finally {
       box.cleanup();

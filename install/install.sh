@@ -4,17 +4,17 @@ set -euo pipefail
 ENV_AT_START=" $(compgen -e | tr '\n' ' ') "
 FLAGS_GIVEN=' '
 
-ORCHARD_VERSION=${ORCHARD_VERSION:-}
-CHART_REF=${ORCHARD_CHART:-oci://ghcr.io/hackclub/orchard/charts/orchard}
-IMAGE_REGISTRY=${ORCHARD_IMAGE_REGISTRY:-ghcr.io}
-IMAGE_REPOSITORY=${ORCHARD_IMAGE_REPOSITORY:-hackclub/orchard}
-STATE_DIR=${ORCHARD_STATE_DIR:-/etc/orchard}
+ESPALIER_VERSION=${ESPALIER_VERSION:-}
+CHART_REF=${ESPALIER_CHART:-oci://ghcr.io/espalier-sys/espalier/charts/espalier}
+IMAGE_REGISTRY=${ESPALIER_IMAGE_REGISTRY:-ghcr.io}
+IMAGE_REPOSITORY=${ESPALIER_IMAGE_REPOSITORY:-espalier-sys/espalier}
+STATE_DIR=${ESPALIER_STATE_DIR:-/etc/espalier}
 VALUES_FILE="$STATE_DIR/values.yaml"
-SYSCTL_CONF=${ORCHARD_SYSCTL_CONF:-/etc/sysctl.d/90-orchard-builds.conf}
-REGISTRIES_FILE=${ORCHARD_REGISTRIES_FILE:-/etc/rancher/k3s/registries.yaml}
-APPARMOR_DIR=${ORCHARD_APPARMOR_DIR:-/etc/apparmor.d}
-APPARMOR_STACKING_PROC=${ORCHARD_APPARMOR_STACKING_PROC:-/proc/sys/kernel/apparmor_restrict_unprivileged_unconfined}
-IMAGE_GC_FILE=${ORCHARD_IMAGE_GC_FILE:-/var/lib/rancher/k3s/agent/etc/kubelet.conf.d/05-orchard-image-gc.conf}
+SYSCTL_CONF=${ESPALIER_SYSCTL_CONF:-/etc/sysctl.d/90-espalier-builds.conf}
+REGISTRIES_FILE=${ESPALIER_REGISTRIES_FILE:-/etc/rancher/k3s/registries.yaml}
+APPARMOR_DIR=${ESPALIER_APPARMOR_DIR:-/etc/apparmor.d}
+APPARMOR_STACKING_PROC=${ESPALIER_APPARMOR_STACKING_PROC:-/proc/sys/kernel/apparmor_restrict_unprivileged_unconfined}
+IMAGE_GC_FILE=${ESPALIER_IMAGE_GC_FILE:-/var/lib/rancher/k3s/agent/etc/kubelet.conf.d/05-espalier-image-gc.conf}
 
 K3S_VERSION=${K3S_VERSION:-}
 K3S_CHANNEL=${K3S_CHANNEL:-v1.36}
@@ -24,44 +24,44 @@ BARMAN_PLUGIN_PINNED=0.9.0
 BARMAN_PLUGIN_CHART_VERSION=${BARMAN_PLUGIN_CHART_VERSION:-$BARMAN_PLUGIN_PINNED}
 BARMAN_PLUGIN=''
 IN_TREE_BACKUPS=0
-NODE_PORT_RANGE=${ORCHARD_NODE_PORT_RANGE:-30000-30100}
-HTTP_PORT=${ORCHARD_HTTP_PORT:-80}
-HTTPS_PORT=${ORCHARD_HTTPS_PORT:-443}
+NODE_PORT_RANGE=${ESPALIER_NODE_PORT_RANGE:-30000-30100}
+HTTP_PORT=${ESPALIER_HTTP_PORT:-80}
+HTTPS_PORT=${ESPALIER_HTTPS_PORT:-443}
 HTTP_SUFFIX=''
 HTTPS_SUFFIX=''
 INGRESS_EXTRA_HOSTS='[]'
-REGISTRY_PORT=${ORCHARD_REGISTRY_PORT:-5000}
-REGISTRY_USER=orchard
+REGISTRY_PORT=${ESPALIER_REGISTRY_PORT:-5000}
+REGISTRY_USER=espalier
 REGISTRY_PASSWORD=''
-REGISTRY_HOST=${ORCHARD_REGISTRY_HOST:-registry.orchard.local}
+REGISTRY_HOST=${ESPALIER_REGISTRY_HOST:-registry.espalier.local}
 
-ORCHARD_DOMAIN=${ORCHARD_DOMAIN:-}
-ORCHARD_APP_DOMAIN=${ORCHARD_APP_DOMAIN:-}
-ORCHARD_ACME_EMAIL=${ORCHARD_ACME_EMAIL:-}
-ORCHARD_INGRESS_MODE=${ORCHARD_INGRESS_MODE:-}
-ORCHARD_TUNNEL_TOKEN=${ORCHARD_TUNNEL_TOKEN:-}
-ORCHARD_UPDATE_POLICY=${ORCHARD_UPDATE_POLICY:-}
-ORCHARD_METRICS=${ORCHARD_METRICS:-true}
-ORCHARD_LOGS=${ORCHARD_LOGS:-true}
-ORCHARD_IMAGE_SCANNING=${ORCHARD_IMAGE_SCANNING:-true}
-ORCHARD_OBJECT_STORAGE=${ORCHARD_OBJECT_STORAGE:-true}
-ORCHARD_MCP=${ORCHARD_MCP:-true}
-ORCHARD_LIMITS=${ORCHARD_LIMITS:-}
-ORCHARD_MCP_DOMAIN=${ORCHARD_MCP_DOMAIN:-}
-ORCHARD_S3=${ORCHARD_S3:-}
-ORCHARD_S3_ENDPOINT=${ORCHARD_S3_ENDPOINT:-}
-ORCHARD_S3_BUCKET=${ORCHARD_S3_BUCKET:-}
-ORCHARD_S3_REGION=${ORCHARD_S3_REGION:-}
-ORCHARD_S3_PATH_STYLE=${ORCHARD_S3_PATH_STYLE:-}
-ORCHARD_S3_ACCESS_KEY=${ORCHARD_S3_ACCESS_KEY:-}
-ORCHARD_S3_SECRET_KEY=${ORCHARD_S3_SECRET_KEY:-}
-ORCHARD_S3_SECRET_KEY_FILE=${ORCHARD_S3_SECRET_KEY_FILE:-}
+ESPALIER_DOMAIN=${ESPALIER_DOMAIN:-}
+ESPALIER_APP_DOMAIN=${ESPALIER_APP_DOMAIN:-}
+ESPALIER_ACME_EMAIL=${ESPALIER_ACME_EMAIL:-}
+ESPALIER_INGRESS_MODE=${ESPALIER_INGRESS_MODE:-}
+ESPALIER_TUNNEL_TOKEN=${ESPALIER_TUNNEL_TOKEN:-}
+ESPALIER_UPDATE_POLICY=${ESPALIER_UPDATE_POLICY:-}
+ESPALIER_METRICS=${ESPALIER_METRICS:-true}
+ESPALIER_LOGS=${ESPALIER_LOGS:-true}
+ESPALIER_IMAGE_SCANNING=${ESPALIER_IMAGE_SCANNING:-true}
+ESPALIER_OBJECT_STORAGE=${ESPALIER_OBJECT_STORAGE:-true}
+ESPALIER_MCP=${ESPALIER_MCP:-true}
+ESPALIER_LIMITS=${ESPALIER_LIMITS:-}
+ESPALIER_MCP_DOMAIN=${ESPALIER_MCP_DOMAIN:-}
+ESPALIER_S3=${ESPALIER_S3:-}
+ESPALIER_S3_ENDPOINT=${ESPALIER_S3_ENDPOINT:-}
+ESPALIER_S3_BUCKET=${ESPALIER_S3_BUCKET:-}
+ESPALIER_S3_REGION=${ESPALIER_S3_REGION:-}
+ESPALIER_S3_PATH_STYLE=${ESPALIER_S3_PATH_STYLE:-}
+ESPALIER_S3_ACCESS_KEY=${ESPALIER_S3_ACCESS_KEY:-}
+ESPALIER_S3_SECRET_KEY=${ESPALIER_S3_SECRET_KEY:-}
+ESPALIER_S3_SECRET_KEY_FILE=${ESPALIER_S3_SECRET_KEY_FILE:-}
 S3_READY=false
 S3_PROBE_ERROR=''
-ASSUME_YES=${ORCHARD_ASSUME_YES:-false}
-ALLOW_IPV6_ONLY=${ORCHARD_ALLOW_IPV6_ONLY:-false}
-INSTALL_URL=${ORCHARD_INSTALL_URL:-https://assets.orchard.my/install.sh}
-PROMPT_TIMEOUT=${ORCHARD_PROMPT_TIMEOUT:-900}
+ASSUME_YES=${ESPALIER_ASSUME_YES:-false}
+ALLOW_IPV6_ONLY=${ESPALIER_ALLOW_IPV6_ONLY:-false}
+INSTALL_URL=${ESPALIER_INSTALL_URL:-https://assets.espalier.systems/install.sh}
+PROMPT_TIMEOUT=${ESPALIER_PROMPT_TIMEOUT:-900}
 PROMPT_FD_OPEN=false
 PORTS_BUSY=''
 PORTS_BUSY_DETAIL=''
@@ -76,11 +76,11 @@ LOCAL_IPS=''
 LOCAL_IPS6=''
 BEHIND_NAT=true
 CLOUD=''
-DMI_DIR=${ORCHARD_DMI_DIR:-/sys/class/dmi/id}
-MEMINFO_FILE=${ORCHARD_MEMINFO_FILE:-/proc/meminfo}
+DMI_DIR=${ESPALIER_DMI_DIR:-/sys/class/dmi/id}
+MEMINFO_FILE=${ESPALIER_MEMINFO_FILE:-/proc/meminfo}
 TINY_BOX_MB=3500
-ORCHARD_PUBLIC_IP=${ORCHARD_PUBLIC_IP:-}
-ORCHARD_INGRESS_CNAME=${ORCHARD_INGRESS_CNAME:-}
+ESPALIER_PUBLIC_IP=${ESPALIER_PUBLIC_IP:-}
+ESPALIER_INGRESS_CNAME=${ESPALIER_INGRESS_CNAME:-}
 INGRESS_MODE=''
 DOMAIN_SET=false
 APP_DOMAIN_SET=false
@@ -100,8 +100,8 @@ PREV_UPDATES=''
 
 HOST_DEFAULTS_VERSION=5
 
-IMAGE_TAG=${ORCHARD_IMAGE_TAG:-}
-IMAGE_PULL_POLICY=${ORCHARD_IMAGE_PULL_POLICY:-}
+IMAGE_TAG=${ESPALIER_IMAGE_TAG:-}
+IMAGE_PULL_POLICY=${ESPALIER_IMAGE_PULL_POLICY:-}
 
 START_TS=$(date +%s)
 IS_TTY=false
@@ -127,7 +127,7 @@ else
 fi
 
 pace() {
-  if [ "$IS_TTY" = true ] && [ "${ORCHARD_NO_PACING:-}" != "1" ]; then sleep "$1"; fi
+  if [ "$IS_TTY" = true ] && [ "${ESPALIER_NO_PACING:-}" != "1" ]; then sleep "$1"; fi
 }
 
 WIDTH=68
@@ -147,7 +147,7 @@ PLAN_TITLES=(
   "Install the container registry"
   "Install the Cloudflare tunnel"
   "Write the configuration"
-  "Install Orchard"
+  "Install Espalier"
   "Install the updater"
   "Finish"
 )
@@ -185,7 +185,7 @@ banner() {
   box_top
   pad_line ""
   pace 0.2
-  pad_line "$C_BRIGHT$C_BOLD  ORCHARD$C_RESET$C_DIM   self-hosted app platform$C_RESET"
+  pad_line "$C_BRIGHT$C_BOLD  ESPALIER$C_RESET$C_DIM   self-hosted app platform$C_RESET"
   pad_line ""
   pace 0.35
   pad_line "$C_DIM  One box, one command. A few minutes on a clean machine.$C_RESET"
@@ -289,7 +289,7 @@ run_step() {
 usage() {
   cat <<'EOF'
 
-  Orchard installer
+  Espalier installer
 
   Usage:
     install.sh [flags]
@@ -297,92 +297,92 @@ usage() {
   Every flag has an environment variable equivalent. Flags win.
 
   How traffic gets in
-    --mode <public|tunnel|lan>   ORCHARD_INGRESS_MODE   how the internet reaches this box
-    --public-ip <ip|none>        ORCHARD_PUBLIC_IP      address for raw ports and public databases
+    --mode <public|tunnel|lan>   ESPALIER_INGRESS_MODE   how the internet reaches this box
+    --public-ip <ip|none>        ESPALIER_PUBLIC_IP      address for raw ports and public databases
                                                         (default: detected. In tunnel mode: none)
-    --domain <host>              ORCHARD_DOMAIN         the dashboard (public mode default: an
+    --domain <host>              ESPALIER_DOMAIN         the dashboard (public mode default: an
                                                         sslip.io name. lan default: this address)
-    --app-domain <host>          ORCHARD_APP_DOMAIN     parent of app URLs, needs a wildcard record
+    --app-domain <host>          ESPALIER_APP_DOMAIN     parent of app URLs, needs a wildcard record
                                                         (default: apps.<parent of your domain>)
-    --ingress-cname <host|none>  ORCHARD_INGRESS_CNAME  what custom domains CNAME to (default: the
+    --ingress-cname <host|none>  ESPALIER_INGRESS_CNAME  what custom domains CNAME to (default: the
                                                         dashboard. In tunnel mode: the tunnel)
-    --mcp-domain <host>          ORCHARD_MCP_DOMAIN     where agents connect over MCP
+    --mcp-domain <host>          ESPALIER_MCP_DOMAIN     where agents connect over MCP
                                                         (default: mcp.<parent of your domain>)
-    --email <address|none>       ORCHARD_ACME_EMAIL     Let's Encrypt contact, optional
-    --tunnel-token <token>       ORCHARD_TUNNEL_TOKEN   Cloudflare Tunnel token, tunnel mode
-    --http-port <port>           ORCHARD_HTTP_PORT      where Traefik listens, lan mode only
+    --email <address|none>       ESPALIER_ACME_EMAIL     Let's Encrypt contact, optional
+    --tunnel-token <token>       ESPALIER_TUNNEL_TOKEN   Cloudflare Tunnel token, tunnel mode
+    --http-port <port>           ESPALIER_HTTP_PORT      where Traefik listens, lan mode only
                                                         (default: 80)
-    --https-port <port>          ORCHARD_HTTPS_PORT     the same for TLS (default: 443)
+    --https-port <port>          ESPALIER_HTTPS_PORT     the same for TLS (default: 443)
 
   Behaviour
-    --updates <manual|automatic> ORCHARD_UPDATE_POLICY  update yourself, or nightly
+    --updates <manual|automatic> ESPALIER_UPDATE_POLICY  update yourself, or nightly
                                                         (default: manual)
-    --metrics <true|false>       ORCHARD_METRICS        built-in metrics stack (default: on,
+    --metrics <true|false>       ESPALIER_METRICS        built-in metrics stack (default: on,
                                                         trimmed below 8G RAM)
-    --logs <true|false>          ORCHARD_LOGS           searchable log store (default: on)
+    --logs <true|false>          ESPALIER_LOGS           searchable log store (default: on)
     --image-scanning <true|false>
-                                 ORCHARD_IMAGE_SCANNING vulnerability scans of built images
+                                 ESPALIER_IMAGE_SCANNING vulnerability scans of built images
                                                         (default: on)
     --object-storage <true|false>
-                                 ORCHARD_OBJECT_STORAGE local S3 store for database backups
+                                 ESPALIER_OBJECT_STORAGE local S3 store for database backups
                                                         (default: on; same disk, not DR)
-    --mcp <true|false>           ORCHARD_MCP            the MCP endpoint agents connect to
+    --mcp <true|false>           ESPALIER_MCP            the MCP endpoint agents connect to
                                                         (default: on)
 
   S3-compatible storage, optional. Backups stay on this box without it.
-    --s3-endpoint <url>          ORCHARD_S3_ENDPOINT    for example https://s3.eu-west-1.amazonaws.com
-    --s3-bucket <name>           ORCHARD_S3_BUCKET      holds backups, uploads and build contexts
-    --s3-region <name>           ORCHARD_S3_REGION      default: auto
-    --s3-path-style              ORCHARD_S3_PATH_STYLE  <endpoint>/<bucket> (default). Set the
+    --s3-endpoint <url>          ESPALIER_S3_ENDPOINT    for example https://s3.eu-west-1.amazonaws.com
+    --s3-bucket <name>           ESPALIER_S3_BUCKET      holds backups, uploads and build contexts
+    --s3-region <name>           ESPALIER_S3_REGION      default: auto
+    --s3-path-style              ESPALIER_S3_PATH_STYLE  <endpoint>/<bucket> (default). Set the
     --no-s3-path-style                                  variable to false for <bucket>.<endpoint>
-    --s3-access-key <id>         ORCHARD_S3_ACCESS_KEY
-    --s3-secret-key-file <path>  ORCHARD_S3_SECRET_KEY_FILE
-                                 ORCHARD_S3_SECRET_KEY  the secret key. Prefer one of these
+    --s3-access-key <id>         ESPALIER_S3_ACCESS_KEY
+    --s3-secret-key-file <path>  ESPALIER_S3_SECRET_KEY_FILE
+                                 ESPALIER_S3_SECRET_KEY  the secret key. Prefer one of these
     --s3-secret-key <secret>                            stays in your shell history
-    --no-s3                      ORCHARD_S3=false       skip the question
+    --no-s3                      ESPALIER_S3=false       skip the question
 
-    --limits <on|off>            ORCHARD_LIMITS         resource limits on apps and databases.
+    --limits <on|off>            ESPALIER_LIMITS         resource limits on apps and databases.
                                                         Unset, the setup page asks. Either way,
                                                         you can change it later in the dashboard
-    --yes, -y                    ORCHARD_ASSUME_YES     never prompt and never wait for DNS: use
+    --yes, -y                    ESPALIER_ASSUME_YES     never prompt and never wait for DNS: use
                                                         flags, then current values, then defaults.
                                                         A required answer with no default stops
                                                         the run and names its flag
-                                 ORCHARD_PROMPT_TIMEOUT seconds to wait on a question before
+                                 ESPALIER_PROMPT_TIMEOUT seconds to wait on a question before
                                                         giving up (default: 900, 0 waits forever)
-    --allow-ipv6-only            ORCHARD_ALLOW_IPV6_ONLY=true
+    --allow-ipv6-only            ESPALIER_ALLOW_IPV6_ONLY=true
                                                         continue on a server with no IPv4 address.
                                                         IPv6-only servers are not supported yet, so
                                                         this is untested. --yes doesn't imply it
     --help, -h                                         show this and exit
 
   Versions and images
-    --chart <ref>                ORCHARD_CHART          helm chart, OCI ref or local path
-    --chart-version <semver>     ORCHARD_VERSION        pin the chart version and its images
-    --image-tag <tag>            ORCHARD_IMAGE_TAG      tag for server and frontend, such as latest.
+    --chart <ref>                ESPALIER_CHART          helm chart, OCI ref or local path
+    --chart-version <semver>     ESPALIER_VERSION        pin the chart version and its images
+    --image-tag <tag>            ESPALIER_IMAGE_TAG      tag for server and frontend, such as latest.
                                                         Unset, they run the chart's release versions
-    --image-pull-policy <policy> ORCHARD_IMAGE_PULL_POLICY
+    --image-pull-policy <policy> ESPALIER_IMAGE_PULL_POLICY
                                                         Unset, Always for latest and IfNotPresent otherwise
-    --image-registry <host>      ORCHARD_IMAGE_REGISTRY
-    --image-repository <path>    ORCHARD_IMAGE_REPOSITORY
+    --image-registry <host>      ESPALIER_IMAGE_REGISTRY
+    --image-repository <path>    ESPALIER_IMAGE_REPOSITORY
 
   Cluster
     --k3s-channel <channel>      K3S_CHANNEL            k3s release channel (default: v1.36)
     --k3s-version <version>      K3S_VERSION            pin k3s, and turn off its automatic patches
                                  HELM_VERSION           helm release to install (default: v4.3.1)
-    --node-port-range <lo-hi>    ORCHARD_NODE_PORT_RANGE  ports apps can claim
-    --registry-port <port>       ORCHARD_REGISTRY_PORT    loopback port the kubelet pulls through
-    --registry-host <host>       ORCHARD_REGISTRY_HOST    name the kubelet pulls by
-    --state-dir <path>           ORCHARD_STATE_DIR        where values.yaml is written
+    --node-port-range <lo-hi>    ESPALIER_NODE_PORT_RANGE  ports apps can claim
+    --registry-port <port>       ESPALIER_REGISTRY_PORT    loopback port the kubelet pulls through
+    --registry-host <host>       ESPALIER_REGISTRY_HOST    name the kubelet pulls by
+    --state-dir <path>           ESPALIER_STATE_DIR        where values.yaml is written
 
-  Also honoured: NO_COLOR disables all colour, ORCHARD_NO_PACING=1 removes the
+  Also honoured: NO_COLOR disables all colour, ESPALIER_NO_PACING=1 removes the
   brief pauses in the opening screen.
 
   Fully non-interactive example:
 
-    ORCHARD_ASSUME_YES=true install.sh \
+    ESPALIER_ASSUME_YES=true install.sh \
       --mode public \
-      --domain orchard.example.com
+      --domain espalier.example.com
 
 EOF
 }
@@ -395,32 +395,32 @@ parse_args() {
   while [ $# -gt 0 ]; do
     FLAGS_GIVEN="$FLAGS_GIVEN$1 "
     case "$1" in
-      --mode) need_value "$1" "${2:-}"; ORCHARD_INGRESS_MODE=$2; shift 2 ;;
-      --public-ip) need_value "$1" "${2:-}"; ORCHARD_PUBLIC_IP=$2; shift 2 ;;
-      --domain) need_value "$1" "${2:-}"; ORCHARD_DOMAIN=$2; shift 2 ;;
-      --app-domain) need_value "$1" "${2:-}"; ORCHARD_APP_DOMAIN=$2; shift 2 ;;
-      --ingress-cname) need_value "$1" "${2:-}"; ORCHARD_INGRESS_CNAME=$2; shift 2 ;;
-      --mcp-domain) need_value "$1" "${2:-}"; ORCHARD_MCP_DOMAIN=$2; shift 2 ;;
-      --mcp) need_value "$1" "${2:-}"; ORCHARD_MCP=$2; shift 2 ;;
-      --limits) need_value "$1" "${2:-}"; ORCHARD_LIMITS=$2; shift 2 ;;
-      --s3-endpoint) need_value "$1" "${2:-}"; ORCHARD_S3_ENDPOINT=$2; shift 2 ;;
-      --s3-bucket) need_value "$1" "${2:-}"; ORCHARD_S3_BUCKET=$2; shift 2 ;;
-      --s3-region) need_value "$1" "${2:-}"; ORCHARD_S3_REGION=$2; shift 2 ;;
-      --s3-access-key) need_value "$1" "${2:-}"; ORCHARD_S3_ACCESS_KEY=$2; shift 2 ;;
-      --s3-secret-key) need_value "$1" "${2:-}"; ORCHARD_S3_SECRET_KEY=$2; warn "a secret on the command line stays in your shell history; prefer --s3-secret-key-file or ORCHARD_S3_SECRET_KEY"; shift 2 ;;
-      --s3-secret-key-file) need_value "$1" "${2:-}"; ORCHARD_S3_SECRET_KEY_FILE=$2; shift 2 ;;
-      --s3-path-style) ORCHARD_S3_PATH_STYLE=true; shift ;;
-      --no-s3-path-style) ORCHARD_S3_PATH_STYLE=false; shift ;;
-      --no-s3) ORCHARD_S3=false; shift ;;
-      --email) need_value "$1" "${2:-}"; ORCHARD_ACME_EMAIL=$2; shift 2 ;;
-      --tunnel-token) need_value "$1" "${2:-}"; ORCHARD_TUNNEL_TOKEN=$2; shift 2 ;;
-      --updates) need_value "$1" "${2:-}"; ORCHARD_UPDATE_POLICY=$2; shift 2 ;;
-      --metrics) need_value "$1" "${2:-}"; ORCHARD_METRICS=$2; shift 2 ;;
-      --logs) need_value "$1" "${2:-}"; ORCHARD_LOGS=$2; shift 2 ;;
-      --image-scanning) need_value "$1" "${2:-}"; ORCHARD_IMAGE_SCANNING=$2; shift 2 ;;
-      --object-storage) need_value "$1" "${2:-}"; ORCHARD_OBJECT_STORAGE=$2; shift 2 ;;
+      --mode) need_value "$1" "${2:-}"; ESPALIER_INGRESS_MODE=$2; shift 2 ;;
+      --public-ip) need_value "$1" "${2:-}"; ESPALIER_PUBLIC_IP=$2; shift 2 ;;
+      --domain) need_value "$1" "${2:-}"; ESPALIER_DOMAIN=$2; shift 2 ;;
+      --app-domain) need_value "$1" "${2:-}"; ESPALIER_APP_DOMAIN=$2; shift 2 ;;
+      --ingress-cname) need_value "$1" "${2:-}"; ESPALIER_INGRESS_CNAME=$2; shift 2 ;;
+      --mcp-domain) need_value "$1" "${2:-}"; ESPALIER_MCP_DOMAIN=$2; shift 2 ;;
+      --mcp) need_value "$1" "${2:-}"; ESPALIER_MCP=$2; shift 2 ;;
+      --limits) need_value "$1" "${2:-}"; ESPALIER_LIMITS=$2; shift 2 ;;
+      --s3-endpoint) need_value "$1" "${2:-}"; ESPALIER_S3_ENDPOINT=$2; shift 2 ;;
+      --s3-bucket) need_value "$1" "${2:-}"; ESPALIER_S3_BUCKET=$2; shift 2 ;;
+      --s3-region) need_value "$1" "${2:-}"; ESPALIER_S3_REGION=$2; shift 2 ;;
+      --s3-access-key) need_value "$1" "${2:-}"; ESPALIER_S3_ACCESS_KEY=$2; shift 2 ;;
+      --s3-secret-key) need_value "$1" "${2:-}"; ESPALIER_S3_SECRET_KEY=$2; warn "a secret on the command line stays in your shell history; prefer --s3-secret-key-file or ESPALIER_S3_SECRET_KEY"; shift 2 ;;
+      --s3-secret-key-file) need_value "$1" "${2:-}"; ESPALIER_S3_SECRET_KEY_FILE=$2; shift 2 ;;
+      --s3-path-style) ESPALIER_S3_PATH_STYLE=true; shift ;;
+      --no-s3-path-style) ESPALIER_S3_PATH_STYLE=false; shift ;;
+      --no-s3) ESPALIER_S3=false; shift ;;
+      --email) need_value "$1" "${2:-}"; ESPALIER_ACME_EMAIL=$2; shift 2 ;;
+      --tunnel-token) need_value "$1" "${2:-}"; ESPALIER_TUNNEL_TOKEN=$2; shift 2 ;;
+      --updates) need_value "$1" "${2:-}"; ESPALIER_UPDATE_POLICY=$2; shift 2 ;;
+      --metrics) need_value "$1" "${2:-}"; ESPALIER_METRICS=$2; shift 2 ;;
+      --logs) need_value "$1" "${2:-}"; ESPALIER_LOGS=$2; shift 2 ;;
+      --image-scanning) need_value "$1" "${2:-}"; ESPALIER_IMAGE_SCANNING=$2; shift 2 ;;
+      --object-storage) need_value "$1" "${2:-}"; ESPALIER_OBJECT_STORAGE=$2; shift 2 ;;
       --chart) need_value "$1" "${2:-}"; CHART_REF=$2; shift 2 ;;
-      --chart-version) need_value "$1" "${2:-}"; ORCHARD_VERSION=$2; shift 2 ;;
+      --chart-version) need_value "$1" "${2:-}"; ESPALIER_VERSION=$2; shift 2 ;;
       --image-tag) need_value "$1" "${2:-}"; IMAGE_TAG=$2; shift 2 ;;
       --image-pull-policy) need_value "$1" "${2:-}"; IMAGE_PULL_POLICY=$2; shift 2 ;;
       --image-registry) need_value "$1" "${2:-}"; IMAGE_REGISTRY=$2; shift 2 ;;
@@ -494,11 +494,11 @@ open_prompt_fd() {
 
 prompt_hint() {
   {
-    printf '\n      %sOrchard has a few questions before it installs anything.%s\n' "$C_GREY" "$C_RESET"
+    printf '\n      %sEspalier has a few questions before it installs anything.%s\n' "$C_GREY" "$C_RESET"
     printf '      %sRun it with your terminal attached:%s\n' "$C_GREY" "$C_RESET"
-    printf '        curl -fsSL %s -o orchard-install.sh && sudo bash orchard-install.sh\n' "$INSTALL_URL"
+    printf '        curl -fsSL %s -o espalier-install.sh && sudo bash espalier-install.sh\n' "$INSTALL_URL"
     printf '      %sor pass the answers as flags. --yes takes the default for the rest:%s\n' "$C_GREY" "$C_RESET"
-    printf '        curl -fsSL %s | sudo bash -s -- --yes --mode public --domain orchard.example.com\n' "$INSTALL_URL"
+    printf '        curl -fsSL %s | sudo bash -s -- --yes --mode public --domain espalier.example.com\n' "$INSTALL_URL"
     printf '\n'
   } >&2
 }
@@ -564,9 +564,9 @@ detect_arch() {
 check_memory() {
   MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' "$MEMINFO_FILE")
   if [ "$MEM_MB" -lt 1800 ]; then
-    warn "${MEM_MB}Mi of memory is below 2Gi, so Orchard will leave little or no room for apps."
+    warn "${MEM_MB}Mi of memory is below 2Gi, so Espalier will leave little or no room for apps."
   elif [ "$MEM_MB" -lt "$TINY_BOX_MB" ]; then
-    warn "${MEM_MB}Mi of memory: Orchard runs its smallest profile. MCP and image scanning start off, and big builds may run out of memory."
+    warn "${MEM_MB}Mi of memory: Espalier runs its smallest profile. MCP and image scanning start off, and big builds may run out of memory."
   fi
   info "memory: ${MEM_MB}Mi"
 }
@@ -574,20 +574,20 @@ check_memory() {
 tiny_box_defaults() {
   [ "$MEM_MB" -lt "$TINY_BOX_MB" ] || return 0
   [ "$PREVIOUS_INSTALL" = true ] && return 0
-  if ! answer_given --mcp ORCHARD_MCP && ! answer_given --mcp-domain ORCHARD_MCP_DOMAIN; then
-    ORCHARD_MCP=false
+  if ! answer_given --mcp ESPALIER_MCP && ! answer_given --mcp-domain ESPALIER_MCP_DOMAIN; then
+    ESPALIER_MCP=false
   fi
-  answer_given --image-scanning ORCHARD_IMAGE_SCANNING || ORCHARD_IMAGE_SCANNING=false
+  answer_given --image-scanning ESPALIER_IMAGE_SCANNING || ESPALIER_IMAGE_SCANNING=false
 }
 
 settle_image_tag() {
   local round
-  if answer_given --image-tag ORCHARD_IMAGE_TAG; then return 0; fi
+  if answer_given --image-tag ESPALIER_IMAGE_TAG; then return 0; fi
   if [ "$IMAGE_TAG" = latest ] && [ "$PREVIOUS_INSTALL" = true ]; then
     round=$(reuse_value '.hostDefaults')
     case "$round" in ''|*[!0-9]*) round=0 ;; esac
-    if [ -n "$ORCHARD_VERSION" ] \
-       || { [ "$round" -lt 3 ] && [ "$IMAGE_REGISTRY" = ghcr.io ] && [ "$IMAGE_REPOSITORY" = hackclub/orchard ] && [ ! -d "$CHART_REF" ]; }; then
+    if [ -n "$ESPALIER_VERSION" ] \
+       || { [ "$round" -lt 3 ] && [ "$IMAGE_REGISTRY" = ghcr.io ] && [ "$IMAGE_REPOSITORY" = espalier-sys/espalier ] && [ ! -d "$CHART_REF" ]; }; then
       IMAGE_TAG=''
     fi
   fi
@@ -596,7 +596,7 @@ settle_image_tag() {
 
 settle_pull_policy() {
   local round
-  if answer_given --image-pull-policy ORCHARD_IMAGE_PULL_POLICY; then return 0; fi
+  if answer_given --image-pull-policy ESPALIER_IMAGE_PULL_POLICY; then return 0; fi
   if [ "$IMAGE_PULL_POLICY" = Always ] && [ "$PREVIOUS_INSTALL" = true ]; then
     round=$(reuse_value '.hostDefaults')
     case "$round" in ''|*[!0-9]*) round=0 ;; esac
@@ -606,7 +606,7 @@ settle_pull_policy() {
 }
 
 check_image_tag() {
-  answer_given --image-tag ORCHARD_IMAGE_TAG || return 0
+  answer_given --image-tag ESPALIER_IMAGE_TAG || return 0
   [[ "$IMAGE_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 0
   die "--image-tag $IMAGE_TAG is a release version, and the server and frontend are versioned separately. To install that release, use --chart-version ${IMAGE_TAG#v}"
 }
@@ -645,7 +645,7 @@ read_live_settings() {
   PREV_CNAME=$(reuse_secret INGRESS_CNAME)
   PREV_EMAIL=$(KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl --request-timeout=10s get clusterissuer letsencrypt \
     -o jsonpath='{.spec.acme.email}' 2>/dev/null || true)
-  live=$(KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl -n orchard exec deploy/server --request-timeout=20s -- \
+  live=$(KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl -n espalier exec deploy/server --request-timeout=20s -- \
     node dist/scripts/install-settings.js show 2>/dev/null || true)
   while IFS= read -r line; do
     case "$line" in
@@ -658,23 +658,23 @@ EOF
 }
 
 keep_previous_answers() {
-  keep_answer --domain ORCHARD_DOMAIN ORCHARD_DOMAIN '.ingress.host'
+  keep_answer --domain ESPALIER_DOMAIN ESPALIER_DOMAIN '.ingress.host'
   if [ "$MOVING_OFF_SSLIP" = false ]; then
-    keep_answer --app-domain ORCHARD_APP_DOMAIN ORCHARD_APP_DOMAIN '.server.env[]? | select(.name == "APP_DOMAIN") | .value'
-    keep_answer --mcp-domain ORCHARD_MCP_DOMAIN ORCHARD_MCP_DOMAIN '.mcp.ingress.host'
+    keep_answer --app-domain ESPALIER_APP_DOMAIN ESPALIER_APP_DOMAIN '.server.env[]? | select(.name == "APP_DOMAIN") | .value'
+    keep_answer --mcp-domain ESPALIER_MCP_DOMAIN ESPALIER_MCP_DOMAIN '.mcp.ingress.host'
   fi
-  keep_answer --mcp ORCHARD_MCP ORCHARD_MCP '.mcp.enabled'
-  keep_answer --metrics ORCHARD_METRICS ORCHARD_METRICS '.metrics.enabled'
-  keep_answer --logs ORCHARD_LOGS ORCHARD_LOGS '.logs.enabled'
-  keep_answer --image-scanning ORCHARD_IMAGE_SCANNING ORCHARD_IMAGE_SCANNING '.trivy.enabled'
-  keep_answer --object-storage ORCHARD_OBJECT_STORAGE ORCHARD_OBJECT_STORAGE '.objectStorage.local.enabled'
-  keep_answer --http-port ORCHARD_HTTP_PORT HTTP_PORT '.server.env[]? | select(.name == "PUBLIC_HTTP_PORT") | .value'
-  keep_answer --https-port ORCHARD_HTTPS_PORT HTTPS_PORT '.server.env[]? | select(.name == "PUBLIC_HTTPS_PORT") | .value'
-  keep_answer --registry-host ORCHARD_REGISTRY_HOST REGISTRY_HOST '.server.env[]? | select(.name == "DOCKER_REGISTRY_PULL") | .value'
-  keep_answer --image-registry ORCHARD_IMAGE_REGISTRY IMAGE_REGISTRY '.image.registry'
-  keep_answer --image-repository ORCHARD_IMAGE_REPOSITORY IMAGE_REPOSITORY '.image.repository'
-  keep_answer --image-pull-policy ORCHARD_IMAGE_PULL_POLICY IMAGE_PULL_POLICY '.image.pullPolicy'
-  keep_answer --image-tag ORCHARD_IMAGE_TAG IMAGE_TAG '.server.image.tag'
+  keep_answer --mcp ESPALIER_MCP ESPALIER_MCP '.mcp.enabled'
+  keep_answer --metrics ESPALIER_METRICS ESPALIER_METRICS '.metrics.enabled'
+  keep_answer --logs ESPALIER_LOGS ESPALIER_LOGS '.logs.enabled'
+  keep_answer --image-scanning ESPALIER_IMAGE_SCANNING ESPALIER_IMAGE_SCANNING '.trivy.enabled'
+  keep_answer --object-storage ESPALIER_OBJECT_STORAGE ESPALIER_OBJECT_STORAGE '.objectStorage.local.enabled'
+  keep_answer --http-port ESPALIER_HTTP_PORT HTTP_PORT '.server.env[]? | select(.name == "PUBLIC_HTTP_PORT") | .value'
+  keep_answer --https-port ESPALIER_HTTPS_PORT HTTPS_PORT '.server.env[]? | select(.name == "PUBLIC_HTTPS_PORT") | .value'
+  keep_answer --registry-host ESPALIER_REGISTRY_HOST REGISTRY_HOST '.server.env[]? | select(.name == "DOCKER_REGISTRY_PULL") | .value'
+  keep_answer --image-registry ESPALIER_IMAGE_REGISTRY IMAGE_REGISTRY '.image.registry'
+  keep_answer --image-repository ESPALIER_IMAGE_REPOSITORY IMAGE_REPOSITORY '.image.repository'
+  keep_answer --image-pull-policy ESPALIER_IMAGE_PULL_POLICY IMAGE_PULL_POLICY '.image.pullPolicy'
+  keep_answer --image-tag ESPALIER_IMAGE_TAG IMAGE_TAG '.server.image.tag'
 }
 
 load_previous_answers() {
@@ -688,31 +688,31 @@ load_previous_answers() {
   require_readable_values
 
   PREV_MODE=$(previous_ingress_mode)
-  if ! answer_given --mode ORCHARD_INGRESS_MODE; then
-    ORCHARD_INGRESS_MODE=$PREV_MODE
+  if ! answer_given --mode ESPALIER_INGRESS_MODE; then
+    ESPALIER_INGRESS_MODE=$PREV_MODE
   fi
 
   PREV_DOMAIN=$(reuse_value '.ingress.host')
   PREV_APP_DOMAIN=$(reuse_secret APP_DOMAIN)
   PREV_MCP=$(reuse_value '.mcp.enabled')
   PREV_MCP_DOMAIN=$(reuse_value '.mcp.ingress.host')
-  if answer_given --domain ORCHARD_DOMAIN && is_sslip "$PREV_DOMAIN" && ! is_sslip "$ORCHARD_DOMAIN"; then
+  if answer_given --domain ESPALIER_DOMAIN && is_sslip "$PREV_DOMAIN" && ! is_sslip "$ESPALIER_DOMAIN"; then
     MOVING_OFF_SSLIP=true
   fi
   PREV_UPDATES=manual
-  if systemctl is-enabled --quiet orchard-update.timer 2>/dev/null; then PREV_UPDATES=automatic; fi
+  if systemctl is-enabled --quiet espalier-update.timer 2>/dev/null; then PREV_UPDATES=automatic; fi
 
   read_live_settings
-  if ! answer_given --public-ip ORCHARD_PUBLIC_IP; then ORCHARD_PUBLIC_IP=$PREV_PUBLIC_IP; fi
-  if ! answer_given --ingress-cname ORCHARD_INGRESS_CNAME; then ORCHARD_INGRESS_CNAME=$PREV_CNAME; fi
-  if ! answer_given --email ORCHARD_ACME_EMAIL; then ORCHARD_ACME_EMAIL=$PREV_EMAIL; fi
+  if ! answer_given --public-ip ESPALIER_PUBLIC_IP; then ESPALIER_PUBLIC_IP=$PREV_PUBLIC_IP; fi
+  if ! answer_given --ingress-cname ESPALIER_INGRESS_CNAME; then ESPALIER_INGRESS_CNAME=$PREV_CNAME; fi
+  if ! answer_given --email ESPALIER_ACME_EMAIL; then ESPALIER_ACME_EMAIL=$PREV_EMAIL; fi
 
   keep_previous_answers
 
   PREVIOUS_EXTRA_HOSTS=$(yq -r '.ingress.extraHosts[]?' "$VALUES_FILE" 2>/dev/null | tr '\n' ' ')
 
-  if [ "$ORCHARD_INGRESS_MODE" = tunnel ] && [ -z "$ORCHARD_TUNNEL_TOKEN" ]; then
-    ORCHARD_TUNNEL_TOKEN=$(KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl -n cloudflared get secret tunnel-token \
+  if [ "$ESPALIER_INGRESS_MODE" = tunnel ] && [ -z "$ESPALIER_TUNNEL_TOKEN" ]; then
+    ESPALIER_TUNNEL_TOKEN=$(KUBECONFIG=/etc/rancher/k3s/k3s.yaml kubectl -n cloudflared get secret tunnel-token \
       -o jsonpath='{.data.token}' 2>/dev/null | base64 -d 2>/dev/null || true)
   fi
 }
@@ -729,7 +729,7 @@ preflight() {
   command -v openssl >/dev/null 2>&1 \
     || die "the installer needs openssl to create the database backup plugin's certificates. Install it and run the installer again"
   if [ -n "$RELEASE_KEYS" ] && [ "$(unsigned_commands_allowed)" != true ] && ! openssl_checks_signatures; then
-    die "the installer checks release signatures and needs OpenSSL 3 or newer. Upgrade it, or set ORCHARD_ALLOW_UNSIGNED_COMMANDS=true to install without the check"
+    die "the installer checks release signatures and needs OpenSSL 3 or newer. Upgrade it, or set ESPALIER_ALLOW_UNSIGNED_COMMANDS=true to install without the check"
   fi
 
   check_memory
@@ -775,7 +775,7 @@ preflight() {
   if [ ! -d "$STATE_DIR" ] && command -v kubectl >/dev/null 2>&1 && kubectl cluster-info >/dev/null 2>&1; then
     warn "an existing Kubernetes cluster is reachable from this shell."
     warn "This installer creates its own k3s cluster and won't touch it."
-    warn "To install into that cluster instead, use the Helm chart: https://docs.orchard.hackclub.com/start/install/#install-on-an-existing-cluster"
+    warn "To install into that cluster instead, use the Helm chart: https://docs.espalier.systems/start/install/#install-on-an-existing-cluster"
     if [ "$(ask 'Continue and create a new k3s cluster? (yes/no)' no)" != yes ]; then
       die "stopped so the existing cluster is left alone"
     fi
@@ -786,17 +786,17 @@ preflight() {
   fi
 
   if [ -w /dev/kvm ]; then
-    info "KVM present: after install, 'orchardctl fast-builder enable --apply' turns on the fast builder"
+    info "KVM present: after install, 'espalierctl fast-builder enable --apply' turns on the fast builder"
   fi
 
   local lo=${NODE_PORT_RANGE%-*} hi=${NODE_PORT_RANGE#*-}
   for port in "$HTTP_PORT" "$HTTPS_PORT" "$REGISTRY_PORT"; do
     if [ "$port" -ge "$lo" ] && [ "$port" -le "$hi" ]; then
-      die "port $port falls inside ORCHARD_NODE_PORT_RANGE ($NODE_PORT_RANGE), where Kubernetes hands out its own"
+      die "port $port falls inside ESPALIER_NODE_PORT_RANGE ($NODE_PORT_RANGE), where Kubernetes hands out its own"
     fi
   done
   if command -v ss >/dev/null 2>&1 && ss -lnt "sport = :$REGISTRY_PORT" 2>/dev/null | grep -q LISTEN; then
-    if ! kubectl -n orchard get deploy zot >/dev/null 2>&1; then
+    if ! kubectl -n espalier get deploy zot >/dev/null 2>&1; then
       die "port $REGISTRY_PORT is already in use on this machine; pick another with --registry-port"
     fi
   fi
@@ -1008,8 +1008,8 @@ require_ipv4() {
 
   warn "IPv6-only servers aren't supported yet. This server has no IPv4 address."
   note "GitHub and ghcr.io have no IPv6 addresses, so this server can't download k3s"
-  note "or the Orchard images, and Orchard can't clone or build from GitHub."
-  note "k3s runs with IPv4 inside the cluster, and Orchard listens on IPv4 only, so"
+  note "or the Espalier images, and Espalier can't clone or build from GitHub."
+  note "k3s runs with IPv4 inside the cluster, and Espalier listens on IPv4 only, so"
   note "traffic to the IPv6 address of this server doesn't reach it."
   printf '\n'
   note "Use a server with an IPv4 address. NAT64 in front of an IPv4 server also works"
@@ -1079,7 +1079,7 @@ check_mode_constraints() {
 lan_alt_hosts() {
   local short sslip=''
   short=$(hostname 2>/dev/null | cut -d. -f1 || true)
-  if [ -n "$PRIMARY_IP" ]; then sslip=$(sslip_name orchard "$PRIMARY_IP"); fi
+  if [ -n "$PRIMARY_IP" ]; then sslip=$(sslip_name espalier "$PRIMARY_IP"); fi
   # shellcheck disable=SC2086  # each of these is a list of names
   extra_hosts_list $PREVIOUS_EXTRA_HOSTS $LOCAL_IPS $short ${short:+$short.local} $sslip
 }
@@ -1088,7 +1088,7 @@ extra_hosts_list() {
   local out='' seen=' ' candidate
   for candidate in "$@"; do
     [ -n "$candidate" ] || continue
-    [ "$candidate" != "$ORCHARD_DOMAIN" ] || continue
+    [ "$candidate" != "$ESPALIER_DOMAIN" ] || continue
     case "$seen" in *" $candidate "*) continue ;; esac
     seen="$seen$candidate "
     out="${out:+$out, }\"$candidate\""
@@ -1107,27 +1107,27 @@ parent_domain() {
 }
 
 covered_by_app_wildcard() {
-  local label=${1%".$ORCHARD_APP_DOMAIN"}
+  local label=${1%".$ESPALIER_APP_DOMAIN"}
   [ "$label" != "$1" ] || return 1
   case "$label" in *.*) return 1 ;; esac
   return 0
 }
 
 tunnel_id() {
-  printf '%s' "$ORCHARD_TUNNEL_TOKEN" | base64 -d 2>/dev/null \
+  printf '%s' "$ESPALIER_TUNNEL_TOKEN" | base64 -d 2>/dev/null \
     | sed -n 's/.*"t":"\([0-9a-fA-F-]*\)".*/\1/p' || true
 }
 
 ingress_cname() {
   local id
   case "$INGRESS_MODE" in
-    public) printf '%s' "$ORCHARD_DOMAIN" ;;
+    public) printf '%s' "$ESPALIER_DOMAIN" ;;
     tunnel)
       id=$(tunnel_id)
       if [ -n "$id" ]; then printf '%s.cfargotunnel.com' "$id"; fi
       ;;
     lan)
-      if [ -n "$PRIMARY_IP" ]; then sslip_name orchard "$PRIMARY_IP"; fi
+      if [ -n "$PRIMARY_IP" ]; then sslip_name espalier "$PRIMARY_IP"; fi
       ;;
   esac
 }
@@ -1136,7 +1136,7 @@ lan_name_base() {
   if [ -n "$PRIMARY_IP" ]; then
     sslip_name x "$PRIMARY_IP" | cut -d. -f2-
   else
-    parent_domain "$ORCHARD_DOMAIN"
+    parent_domain "$ESPALIER_DOMAIN"
   fi
 }
 
@@ -1144,31 +1144,31 @@ default_domain() {
   case "$INGRESS_MODE" in
     lan) printf '%s' "${PRIMARY_IP:-localhost}" ;;
     public)
-      if [ -n "$ORCHARD_PUBLIC_IP" ] && ! is_private_ip "$ORCHARD_PUBLIC_IP"; then
-        sslip_name orchard "$ORCHARD_PUBLIC_IP"
+      if [ -n "$ESPALIER_PUBLIC_IP" ] && ! is_private_ip "$ESPALIER_PUBLIC_IP"; then
+        sslip_name espalier "$ESPALIER_PUBLIC_IP"
       fi
       ;;
   esac
 }
 
 default_app_domain() {
-  [ -n "$ORCHARD_DOMAIN" ] || return 0
+  [ -n "$ESPALIER_DOMAIN" ] || return 0
   case "$INGRESS_MODE" in
     lan) printf 'apps.%s' "$(lan_name_base)" ;;
-    tunnel) parent_domain "$ORCHARD_DOMAIN" ;;
-    *) printf 'apps.%s' "$(parent_domain "$ORCHARD_DOMAIN")" ;;
+    tunnel) parent_domain "$ESPALIER_DOMAIN" ;;
+    *) printf 'apps.%s' "$(parent_domain "$ESPALIER_DOMAIN")" ;;
   esac
 }
 
 default_mcp_domain() {
-  [ -n "$ORCHARD_DOMAIN" ] || return 0
+  [ -n "$ESPALIER_DOMAIN" ] || return 0
   local base
   if [ "$INGRESS_MODE" = lan ]; then
     base=$(lan_name_base)
   else
-    base=$(parent_domain "$ORCHARD_DOMAIN")
+    base=$(parent_domain "$ESPALIER_DOMAIN")
   fi
-  if [ "mcp.$base" = "$ORCHARD_DOMAIN" ]; then
+  if [ "mcp.$base" = "$ESPALIER_DOMAIN" ]; then
     printf 'agents.%s' "$base"
   else
     printf 'mcp.%s' "$base"
@@ -1183,34 +1183,34 @@ default_public_ip() {
 }
 
 mark_given_answers() {
-  if [ "$ORCHARD_PUBLIC_IP" = none ]; then ORCHARD_PUBLIC_IP=''; PUBLIC_IP_SET=true; fi
-  if [ "$ORCHARD_INGRESS_CNAME" = none ]; then ORCHARD_INGRESS_CNAME=''; CNAME_SET=true; fi
-  if [ "$ORCHARD_ACME_EMAIL" = none ]; then ORCHARD_ACME_EMAIL=''; fi
-  if [ -n "$ORCHARD_PUBLIC_IP" ]; then PUBLIC_IP_SET=true; fi
-  if [ -n "$ORCHARD_DOMAIN" ]; then
+  if [ "$ESPALIER_PUBLIC_IP" = none ]; then ESPALIER_PUBLIC_IP=''; PUBLIC_IP_SET=true; fi
+  if [ "$ESPALIER_INGRESS_CNAME" = none ]; then ESPALIER_INGRESS_CNAME=''; CNAME_SET=true; fi
+  if [ "$ESPALIER_ACME_EMAIL" = none ]; then ESPALIER_ACME_EMAIL=''; fi
+  if [ -n "$ESPALIER_PUBLIC_IP" ]; then PUBLIC_IP_SET=true; fi
+  if [ -n "$ESPALIER_DOMAIN" ]; then
     DOMAIN_SET=true
-    ORCHARD_DOMAIN=$(clean_host "$ORCHARD_DOMAIN")
+    ESPALIER_DOMAIN=$(clean_host "$ESPALIER_DOMAIN")
   fi
-  if [ -n "$ORCHARD_APP_DOMAIN" ]; then
+  if [ -n "$ESPALIER_APP_DOMAIN" ]; then
     APP_DOMAIN_SET=true
-    ORCHARD_APP_DOMAIN=$(clean_host "$ORCHARD_APP_DOMAIN")
+    ESPALIER_APP_DOMAIN=$(clean_host "$ESPALIER_APP_DOMAIN")
   fi
-  if [ -n "$ORCHARD_MCP_DOMAIN" ]; then
+  if [ -n "$ESPALIER_MCP_DOMAIN" ]; then
     MCP_DOMAIN_SET=true
-    ORCHARD_MCP_DOMAIN=$(clean_host "$ORCHARD_MCP_DOMAIN")
+    ESPALIER_MCP_DOMAIN=$(clean_host "$ESPALIER_MCP_DOMAIN")
   fi
-  if [ -n "$ORCHARD_INGRESS_CNAME" ]; then
+  if [ -n "$ESPALIER_INGRESS_CNAME" ]; then
     CNAME_SET=true
-    ORCHARD_INGRESS_CNAME=$(clean_host "$ORCHARD_INGRESS_CNAME")
+    ESPALIER_INGRESS_CNAME=$(clean_host "$ESPALIER_INGRESS_CNAME")
   fi
 }
 
 derive_answers() {
-  if [ "$PUBLIC_IP_SET" != true ]; then ORCHARD_PUBLIC_IP=$(default_public_ip); fi
-  if [ "$DOMAIN_SET" != true ]; then ORCHARD_DOMAIN=$(default_domain); fi
-  if [ "$APP_DOMAIN_SET" != true ]; then ORCHARD_APP_DOMAIN=$(default_app_domain); fi
-  if [ "$MCP_DOMAIN_SET" != true ]; then ORCHARD_MCP_DOMAIN=$(default_mcp_domain); fi
-  if [ "$CNAME_SET" != true ]; then ORCHARD_INGRESS_CNAME=$(ingress_cname); fi
+  if [ "$PUBLIC_IP_SET" != true ]; then ESPALIER_PUBLIC_IP=$(default_public_ip); fi
+  if [ "$DOMAIN_SET" != true ]; then ESPALIER_DOMAIN=$(default_domain); fi
+  if [ "$APP_DOMAIN_SET" != true ]; then ESPALIER_APP_DOMAIN=$(default_app_domain); fi
+  if [ "$MCP_DOMAIN_SET" != true ]; then ESPALIER_MCP_DOMAIN=$(default_mcp_domain); fi
+  if [ "$CNAME_SET" != true ]; then ESPALIER_INGRESS_CNAME=$(ingress_cname); fi
 }
 
 apply_mode_settings() {
@@ -1229,58 +1229,58 @@ apply_mode_settings() {
 
 host_problem() {
   local value=$1 flag=$2
-  if ! valid_host "$value"; then printf '%s is not a hostname. %s takes a name such as orchard.example.com' "$value" "$flag"; fi
+  if ! valid_host "$value"; then printf '%s is not a hostname. %s takes a name such as espalier.example.com' "$value" "$flag"; fi
 }
 
 validate_answers() {
-  case "$ORCHARD_LIMITS" in
+  case "$ESPALIER_LIMITS" in
     ''|on|off) ;;
-    *) die "--limits takes on or off, not: $ORCHARD_LIMITS" ;;
+    *) die "--limits takes on or off, not: $ESPALIER_LIMITS" ;;
   esac
-  case "$ORCHARD_MCP" in
+  case "$ESPALIER_MCP" in
     true|false) ;;
-    *) die "--mcp takes true or false, not: $ORCHARD_MCP" ;;
+    *) die "--mcp takes true or false, not: $ESPALIER_MCP" ;;
   esac
-  case "$ORCHARD_UPDATE_POLICY" in
+  case "$ESPALIER_UPDATE_POLICY" in
     manual|automatic|'') ;;
-    *) die "--updates takes manual or automatic, not: $ORCHARD_UPDATE_POLICY" ;;
+    *) die "--updates takes manual or automatic, not: $ESPALIER_UPDATE_POLICY" ;;
   esac
-  if [ -n "$ORCHARD_PUBLIC_IP" ] && ! is_ip "$ORCHARD_PUBLIC_IP"; then
-    die "--public-ip takes an IP address or none, not: $ORCHARD_PUBLIC_IP"
+  if [ -n "$ESPALIER_PUBLIC_IP" ] && ! is_ip "$ESPALIER_PUBLIC_IP"; then
+    die "--public-ip takes an IP address or none, not: $ESPALIER_PUBLIC_IP"
   fi
 
-  if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ORCHARD_TUNNEL_TOKEN" ]; then
-    die "tunnel mode needs a token: pass --tunnel-token or set ORCHARD_TUNNEL_TOKEN"
+  if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ESPALIER_TUNNEL_TOKEN" ]; then
+    die "tunnel mode needs a token: pass --tunnel-token or set ESPALIER_TUNNEL_TOKEN"
   fi
-  if [ -z "$ORCHARD_DOMAIN" ]; then
+  if [ -z "$ESPALIER_DOMAIN" ]; then
     case "$INGRESS_MODE" in
-      tunnel) die "tunnel mode needs a domain: pass --domain or set ORCHARD_DOMAIN" ;;
+      tunnel) die "tunnel mode needs a domain: pass --domain or set ESPALIER_DOMAIN" ;;
       public) die "public mode needs a domain, or an address to name one after: pass --domain or --public-ip" ;;
     esac
   fi
 
   local problem
   if [ "$INGRESS_MODE" = lan ]; then
-    if ! valid_lan_host "$ORCHARD_DOMAIN"; then die "$ORCHARD_DOMAIN is not an address or a hostname: check --domain"; fi
+    if ! valid_lan_host "$ESPALIER_DOMAIN"; then die "$ESPALIER_DOMAIN is not an address or a hostname: check --domain"; fi
   else
-    problem=$(host_problem "$ORCHARD_DOMAIN" --domain)
+    problem=$(host_problem "$ESPALIER_DOMAIN" --domain)
     if [ -n "$problem" ]; then die "$problem"; fi
   fi
-  problem=$(host_problem "$ORCHARD_APP_DOMAIN" --app-domain)
+  problem=$(host_problem "$ESPALIER_APP_DOMAIN" --app-domain)
   if [ -n "$problem" ]; then die "$problem"; fi
-  if [ "$ORCHARD_MCP" = true ]; then
-    problem=$(host_problem "$ORCHARD_MCP_DOMAIN" --mcp-domain)
+  if [ "$ESPALIER_MCP" = true ]; then
+    problem=$(host_problem "$ESPALIER_MCP_DOMAIN" --mcp-domain)
     if [ -n "$problem" ]; then die "$problem"; fi
-    if [ "$ORCHARD_MCP_DOMAIN" = "$ORCHARD_DOMAIN" ]; then
-      die "the MCP endpoint and the dashboard can't share $ORCHARD_DOMAIN: change --mcp-domain"
+    if [ "$ESPALIER_MCP_DOMAIN" = "$ESPALIER_DOMAIN" ]; then
+      die "the MCP endpoint and the dashboard can't share $ESPALIER_DOMAIN: change --mcp-domain"
     fi
   fi
-  if [ -n "$ORCHARD_INGRESS_CNAME" ]; then
-    problem=$(host_problem "$ORCHARD_INGRESS_CNAME" --ingress-cname)
+  if [ -n "$ESPALIER_INGRESS_CNAME" ]; then
+    problem=$(host_problem "$ESPALIER_INGRESS_CNAME" --ingress-cname)
     if [ -n "$problem" ]; then die "$problem"; fi
   fi
-  if [ -n "$ORCHARD_ACME_EMAIL" ]; then
-    problem=$(email_problem "$ORCHARD_ACME_EMAIL")
+  if [ -n "$ESPALIER_ACME_EMAIL" ]; then
+    problem=$(email_problem "$ESPALIER_ACME_EMAIL")
     if [ -n "$problem" ]; then die "--email: $problem"; fi
   fi
 }
@@ -1316,16 +1316,16 @@ ask_yes_no() {
 }
 
 on_mode_changed() {
-  if [ "$PUBLIC_IP_SET" != true ]; then ORCHARD_PUBLIC_IP=$(default_public_ip); fi
-  if [ "$DOMAIN_SET" = true ] && [ "$INGRESS_MODE" != lan ] && is_ip "$ORCHARD_DOMAIN"; then
+  if [ "$PUBLIC_IP_SET" != true ]; then ESPALIER_PUBLIC_IP=$(default_public_ip); fi
+  if [ "$DOMAIN_SET" = true ] && [ "$INGRESS_MODE" != lan ] && is_ip "$ESPALIER_DOMAIN"; then
     DOMAIN_SET=false
-    ORCHARD_DOMAIN=''
+    ESPALIER_DOMAIN=''
   fi
   CNAME_SET=false
   derive_answers
   [ "$FIRST_PASS" != true ] || return 0
-  if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ORCHARD_TUNNEL_TOKEN" ]; then q_tunnel_token; fi
-  if [ -z "$ORCHARD_DOMAIN" ]; then q_domain; fi
+  if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ESPALIER_TUNNEL_TOKEN" ]; then q_tunnel_token; fi
+  if [ -z "$ESPALIER_DOMAIN" ]; then q_domain; fi
 }
 
 q_mode() {
@@ -1353,7 +1353,7 @@ q_mode() {
   done
   [ -n "$INGRESS_MODE" ] || die "no mode chosen; nothing has been installed"
   check_mode_constraints
-  ORCHARD_INGRESS_MODE=$INGRESS_MODE
+  ESPALIER_INGRESS_MODE=$INGRESS_MODE
   if [ "$INGRESS_MODE" != "$previous" ]; then on_mode_changed; fi
 }
 
@@ -1363,15 +1363,15 @@ q_tunnel_token() {
   note "In Cloudflare, go to Zero Trust > Networks > Tunnels, create a tunnel, and copy its token."
   while [ "$attempt" -lt 5 ]; do
     attempt=$((attempt + 1))
-    ORCHARD_TUNNEL_TOKEN=$(ask "      Token" "$ORCHARD_TUNNEL_TOKEN")
-    if [ -n "$ORCHARD_TUNNEL_TOKEN" ]; then break; fi
+    ESPALIER_TUNNEL_TOKEN=$(ask "      Token" "$ESPALIER_TUNNEL_TOKEN")
+    if [ -n "$ESPALIER_TUNNEL_TOKEN" ]; then break; fi
     warn "tunnel mode can't run without a token"
   done
-  [ -n "$ORCHARD_TUNNEL_TOKEN" ] || die "--tunnel-token is required for tunnel mode"
+  [ -n "$ESPALIER_TUNNEL_TOKEN" ] || die "--tunnel-token is required for tunnel mode"
   if [ -z "$(tunnel_id)" ]; then
     warn "That doesn't look like a tunnel token, so the tunnel ID is unknown."
   fi
-  if [ "$CNAME_SET" != true ]; then ORCHARD_INGRESS_CNAME=$(ingress_cname); fi
+  if [ "$CNAME_SET" != true ]; then ESPALIER_INGRESS_CNAME=$(ingress_cname); fi
 }
 
 q_public_ip() {
@@ -1399,7 +1399,7 @@ q_public_ip() {
     *' '*) note "Addresses on this machine: ${addresses% }" ;;
   esac
   if [ -z "$PUBLIC_IP" ] && [ -n "$PUBLIC_IP6" ]; then
-    warn "No public IPv4 address was found, only ${PUBLIC_IP6}. Orchard listens on IPv4 only."
+    warn "No public IPv4 address was found, only ${PUBLIC_IP6}. Espalier listens on IPv4 only."
     note "Type a public IPv4 address if this machine has one."
   fi
   if [ -z "$PUBLIC_IP$PUBLIC_IP6" ] && [ "$INGRESS_MODE" = public ]; then
@@ -1407,13 +1407,13 @@ q_public_ip() {
   fi
   note "Press Enter to accept. Type none to leave it blank: public ports and databases"
   note "stay unavailable until you set it under Instance admin."
-  default=$ORCHARD_PUBLIC_IP
+  default=$ESPALIER_PUBLIC_IP
   while [ "$attempt" -lt 5 ]; do
     attempt=$((attempt + 1))
     answer=$(ask "      Public IP" "$default")
     case "$answer" in
       none|'')
-        ORCHARD_PUBLIC_IP=''
+        ESPALIER_PUBLIC_IP=''
         PUBLIC_IP_SET=true
         derive_answers
         return
@@ -1421,7 +1421,7 @@ q_public_ip() {
     esac
     if is_ip "$answer"; then
       if [ "$answer" != "$default" ]; then PUBLIC_IP_SET=true; fi
-      ORCHARD_PUBLIC_IP=$answer
+      ESPALIER_PUBLIC_IP=$answer
       if [ "$INGRESS_MODE" = public ] && is_private_ip "$answer"; then
         warn "$answer is a private address. Let's Encrypt can't reach it, so certificates won't issue."
       fi
@@ -1443,7 +1443,7 @@ ask_host() {
       printf '%s' "$cleaned"
       return
     fi
-    warn "enter a full name, such as orchard.example.com"
+    warn "enter a full name, such as espalier.example.com"
   done
   die "no valid hostname; nothing has been installed"
 }
@@ -1452,21 +1452,21 @@ on_domain_changed() {
   local old=$1 base=''
   if [ -n "$old" ] && ! is_ip "$old"; then base=$(parent_domain "$old"); fi
   if [ -n "$base" ]; then
-    if [ "$ORCHARD_APP_DOMAIN" = "apps.$base" ]; then APP_DOMAIN_SET=false; fi
-    if [ "$INGRESS_MODE" = tunnel ] && [ "$ORCHARD_APP_DOMAIN" = "$base" ]; then APP_DOMAIN_SET=false; fi
-    if [ "$ORCHARD_MCP_DOMAIN" = "mcp.$base" ] || [ "$ORCHARD_MCP_DOMAIN" = "mcp.apps.$base" ]; then MCP_DOMAIN_SET=false; fi
+    if [ "$ESPALIER_APP_DOMAIN" = "apps.$base" ]; then APP_DOMAIN_SET=false; fi
+    if [ "$INGRESS_MODE" = tunnel ] && [ "$ESPALIER_APP_DOMAIN" = "$base" ]; then APP_DOMAIN_SET=false; fi
+    if [ "$ESPALIER_MCP_DOMAIN" = "mcp.$base" ] || [ "$ESPALIER_MCP_DOMAIN" = "mcp.apps.$base" ]; then MCP_DOMAIN_SET=false; fi
   fi
-  if [ -n "$old" ] && [ "$ORCHARD_INGRESS_CNAME" = "$old" ]; then CNAME_SET=false; fi
+  if [ -n "$old" ] && [ "$ESPALIER_INGRESS_CNAME" = "$old" ]; then CNAME_SET=false; fi
   derive_answers
 }
 
 q_domain() {
-  local old=$ORCHARD_DOMAIN default answer attempt=0
+  local old=$ESPALIER_DOMAIN default answer attempt=0
   q_head "Dashboard domain"
   case "$INGRESS_MODE" in
     public)
-      note "Where people open Orchard, such as orchard.example.com."
-      default=${ORCHARD_DOMAIN:-$(default_domain)}
+      note "Where people open Espalier, such as espalier.example.com."
+      default=${ESPALIER_DOMAIN:-$(default_domain)}
       if is_sslip "$default"; then
         note "Press Enter to use $default: sslip.io answers for the IP in the name,"
         note "so you add no DNS records. All sslip.io users share one Let's Encrypt limit, so"
@@ -1474,19 +1474,19 @@ q_domain() {
       fi
       ;;
     tunnel)
-      note "Where people open Orchard. It must be in a zone on your Cloudflare account."
-      default=$ORCHARD_DOMAIN
+      note "Where people open Espalier. It must be in a zone on your Cloudflare account."
+      default=$ESPALIER_DOMAIN
       ;;
     lan)
       note "How people on your network reach this machine: an address, a machine name, or a"
       note "Tailscale name. Its other addresses and names work as well."
-      default=${ORCHARD_DOMAIN:-$(default_domain)}
+      default=${ESPALIER_DOMAIN:-$(default_domain)}
       while [ "$attempt" -lt 5 ]; do
         attempt=$((attempt + 1))
         answer=$(clean_host "$(ask "      Dashboard" "$default")")
         if [ -n "$answer" ] && valid_lan_host "$answer"; then
           if [ "$answer" != "$default" ]; then DOMAIN_SET=true; fi
-          ORCHARD_DOMAIN=$answer
+          ESPALIER_DOMAIN=$answer
           on_domain_changed "$old"
           return
         fi
@@ -1497,30 +1497,30 @@ q_domain() {
   esac
   answer=$(ask_host "      Dashboard" "$default")
   if [ "$answer" != "$(default_domain)" ]; then DOMAIN_SET=true; fi
-  ORCHARD_DOMAIN=$answer
+  ESPALIER_DOMAIN=$answer
   if [ "$answer" != "$old" ]; then on_domain_changed "$old"; fi
 }
 
 q_app_domain() {
   local answer
   q_head "Apps domain"
-  note "Each app gets a URL under this domain, such as myapp.$ORCHARD_APP_DOMAIN."
-  if is_sslip "$ORCHARD_APP_DOMAIN"; then
+  note "Each app gets a URL under this domain, such as myapp.$ESPALIER_APP_DOMAIN."
+  if is_sslip "$ESPALIER_APP_DOMAIN"; then
     note "sslip.io answers for every name under it, so it needs no DNS record."
   elif [ "$INGRESS_MODE" = lan ]; then
-    note "It needs a wildcard record your clients can resolve: *.$ORCHARD_APP_DOMAIN."
+    note "It needs a wildcard record your clients can resolve: *.$ESPALIER_APP_DOMAIN."
   else
-    note "It needs a wildcard DNS record: *.$ORCHARD_APP_DOMAIN."
+    note "It needs a wildcard DNS record: *.$ESPALIER_APP_DOMAIN."
   fi
   if [ "$INGRESS_MODE" = tunnel ]; then
     note "Cloudflare's free certificate covers your domain and one level under it, such as"
     note "*.example.com but not *.apps.example.com. A deeper name needs Advanced Certificate"
     note "Manager, and without it HTTPS fails at Cloudflare."
   fi
-  answer=$(ask_host "      Apps domain" "$ORCHARD_APP_DOMAIN")
-  if [ "$answer" != "$ORCHARD_APP_DOMAIN" ]; then APP_DOMAIN_SET=true; fi
-  ORCHARD_APP_DOMAIN=$answer
-  if [ "$MCP_DOMAIN_SET" != true ]; then ORCHARD_MCP_DOMAIN=$(default_mcp_domain); fi
+  answer=$(ask_host "      Apps domain" "$ESPALIER_APP_DOMAIN")
+  if [ "$answer" != "$ESPALIER_APP_DOMAIN" ]; then APP_DOMAIN_SET=true; fi
+  ESPALIER_APP_DOMAIN=$answer
+  if [ "$MCP_DOMAIN_SET" != true ]; then ESPALIER_MCP_DOMAIN=$(default_mcp_domain); fi
 }
 
 q_cname() {
@@ -1535,14 +1535,14 @@ q_cname() {
       note "On a private network this only helps clients that can resolve the name."
       ;;
   esac
-  note "Type none to skip: Orchard then can't check custom domains before it requests a certificate."
-  default=$ORCHARD_INGRESS_CNAME
+  note "Type none to skip: Espalier then can't check custom domains before it requests a certificate."
+  default=$ESPALIER_INGRESS_CNAME
   while [ "$attempt" -lt 5 ]; do
     attempt=$((attempt + 1))
     answer=$(ask "      CNAME target" "$default")
     case "$answer" in
       none|'')
-        ORCHARD_INGRESS_CNAME=''
+        ESPALIER_INGRESS_CNAME=''
         CNAME_SET=true
         return
         ;;
@@ -1550,7 +1550,7 @@ q_cname() {
     cleaned=$(clean_host "$answer")
     if valid_host "$cleaned"; then
       if [ "$cleaned" != "$default" ]; then CNAME_SET=true; fi
-      ORCHARD_INGRESS_CNAME=$cleaned
+      ESPALIER_INGRESS_CNAME=$cleaned
       return
     fi
     warn "enter a full name, such as edge.example.com, or none"
@@ -1560,36 +1560,36 @@ q_cname() {
 
 q_mcp() {
   local default=yes
-  if [ "$ORCHARD_MCP" = false ]; then default=no; fi
+  if [ "$ESPALIER_MCP" = false ]; then default=no; fi
   q_head "MCP endpoint"
   note "Lets AI agents such as Claude manage this instance through the same API as the dashboard."
   if [ "$(ask_yes_no "      Serve an MCP endpoint so AI agents can connect?" "$default")" = no ]; then
-    ORCHARD_MCP=false
+    ESPALIER_MCP=false
     return
   fi
-  ORCHARD_MCP=true
+  ESPALIER_MCP=true
   q_mcp_host
 }
 
 q_mcp_host() {
   local answer attempt=0
   note "Any name works. Press Enter to use the name shown, or type your own."
-  if ! is_sslip "$ORCHARD_APP_DOMAIN"; then
-    note "A name directly under *.$ORCHARD_APP_DOMAIN needs no extra DNS record."
+  if ! is_sslip "$ESPALIER_APP_DOMAIN"; then
+    note "A name directly under *.$ESPALIER_APP_DOMAIN needs no extra DNS record."
   fi
   while [ "$attempt" -lt 5 ]; do
     attempt=$((attempt + 1))
-    answer=$(ask_host "      MCP hostname" "$ORCHARD_MCP_DOMAIN")
-    if [ "$answer" != "$ORCHARD_DOMAIN" ]; then break; fi
+    answer=$(ask_host "      MCP hostname" "$ESPALIER_MCP_DOMAIN")
+    if [ "$answer" != "$ESPALIER_DOMAIN" ]; then break; fi
     warn "the dashboard already uses $answer"
     answer=''
   done
   [ -n "$answer" ] || die "no valid hostname; nothing has been installed"
-  if [ "$answer" != "$ORCHARD_MCP_DOMAIN" ]; then MCP_DOMAIN_SET=true; fi
-  ORCHARD_MCP_DOMAIN=$answer
-  if covered_by_app_wildcard "$ORCHARD_MCP_DOMAIN"; then
-    info "No extra DNS record. Orchard reserves this name, so no app can take it."
-  elif is_sslip "$ORCHARD_MCP_DOMAIN"; then
+  if [ "$answer" != "$ESPALIER_MCP_DOMAIN" ]; then MCP_DOMAIN_SET=true; fi
+  ESPALIER_MCP_DOMAIN=$answer
+  if covered_by_app_wildcard "$ESPALIER_MCP_DOMAIN"; then
+    info "No extra DNS record. Espalier reserves this name, so no app can take it."
+  elif is_sslip "$ESPALIER_MCP_DOMAIN"; then
     info "No DNS record: sslip.io answers for this name."
   else
     info "This name needs its own DNS record. The DNS step lists it."
@@ -1602,14 +1602,14 @@ q_email() {
   note "Optional. Let's Encrypt uses it for notices about your account. Press Enter to skip."
   while [ "$attempt" -lt 5 ]; do
     attempt=$((attempt + 1))
-    answer=$(ask "      Email" "$ORCHARD_ACME_EMAIL")
+    answer=$(ask "      Email" "$ESPALIER_ACME_EMAIL")
     if [ "$answer" = none ] || [ -z "$answer" ]; then
-      ORCHARD_ACME_EMAIL=''
+      ESPALIER_ACME_EMAIL=''
       return
     fi
     problem=$(email_problem "$answer")
     if [ -z "$problem" ]; then
-      ORCHARD_ACME_EMAIL=$answer
+      ESPALIER_ACME_EMAIL=$answer
       return
     fi
     warn "$problem"
@@ -1620,14 +1620,14 @@ q_email() {
 q_updates() {
   local answer attempt=0
   q_head "Updates"
-  note "manual     Run sudo orchardctl update when you choose."
+  note "manual     Run sudo espalierctl update when you choose."
   note "automatic  Install new versions every night. Apps stay up, the dashboard restarts."
   while [ "$attempt" -lt 5 ]; do
     attempt=$((attempt + 1))
-    answer=$(ask "      Updates" "$ORCHARD_UPDATE_POLICY")
+    answer=$(ask "      Updates" "$ESPALIER_UPDATE_POLICY")
     case "$answer" in
-      1|m|manual) ORCHARD_UPDATE_POLICY=manual; return ;;
-      2|a|auto|automatic) ORCHARD_UPDATE_POLICY=automatic; return ;;
+      1|m|manual) ESPALIER_UPDATE_POLICY=manual; return ;;
+      2|a|auto|automatic) ESPALIER_UPDATE_POLICY=automatic; return ;;
     esac
     warn "answer manual or automatic"
   done
@@ -1648,10 +1648,10 @@ q_limits() {
   note "ask   Choose in the dashboard setup. Either way, you can change it later in the dashboard."
   while [ "$attempt" -lt 5 ]; do
     attempt=$((attempt + 1))
-    answer=$(ask "      Limits" "${ORCHARD_LIMITS:-ask}")
+    answer=$(ask "      Limits" "${ESPALIER_LIMITS:-ask}")
     case "$answer" in
-      on|off) ORCHARD_LIMITS=$answer; return ;;
-      ask) ORCHARD_LIMITS=''; return ;;
+      on|off) ESPALIER_LIMITS=$answer; return ;;
+      ask) ESPALIER_LIMITS=''; return ;;
     esac
     warn "answer on, off or ask"
   done
@@ -1661,22 +1661,22 @@ q_limits() {
 first_pass_questions() {
   local ids='' given_mcp=false
   if [ -z "$INGRESS_MODE" ]; then ids="$ids mode"; fi
-  if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ORCHARD_TUNNEL_TOKEN" ]; then ids="$ids tunnel_token"; fi
+  if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ESPALIER_TUNNEL_TOKEN" ]; then ids="$ids tunnel_token"; fi
   if [ "$PUBLIC_IP_SET" != true ]; then ids="$ids public_ip"; fi
   if [ "$DOMAIN_SET" != true ]; then ids="$ids domain"; fi
   if [ "$APP_DOMAIN_SET" != true ]; then ids="$ids app_domain"; fi
   if [ "$CNAME_SET" != true ]; then ids="$ids cname"; fi
-  if answer_given --mcp ORCHARD_MCP || [ "$MCP_DOMAIN_SET" = true ]; then given_mcp=true; fi
+  if answer_given --mcp ESPALIER_MCP || [ "$MCP_DOMAIN_SET" = true ]; then given_mcp=true; fi
   if [ "$given_mcp" = false ]; then
     ids="$ids mcp"
-  elif [ "$ORCHARD_MCP" = true ] && [ "$MCP_DOMAIN_SET" != true ]; then
+  elif [ "$ESPALIER_MCP" = true ] && [ "$MCP_DOMAIN_SET" != true ]; then
     ids="$ids mcp_host"
   fi
-  if [ "$INGRESS_MODE" != lan ] && [ "$INGRESS_MODE" != tunnel ] && ! answer_given --email ORCHARD_ACME_EMAIL; then
+  if [ "$INGRESS_MODE" != lan ] && [ "$INGRESS_MODE" != tunnel ] && ! answer_given --email ESPALIER_ACME_EMAIL; then
     ids="$ids email"
   fi
-  if ! answer_given --updates ORCHARD_UPDATE_POLICY; then ids="$ids updates"; fi
-  if [ "$ORCHARD_S3" != false ] && [ -z "$ORCHARD_S3_ENDPOINT$ORCHARD_S3_BUCKET$ORCHARD_S3_ACCESS_KEY" ]; then
+  if ! answer_given --updates ESPALIER_UPDATE_POLICY; then ids="$ids updates"; fi
+  if [ "$ESPALIER_S3" != false ] && [ -z "$ESPALIER_S3_ENDPOINT$ESPALIER_S3_BUCKET$ESPALIER_S3_ACCESS_KEY" ]; then
     ids="$ids s3"
   fi
   printf '%s' "$ids"
@@ -1717,35 +1717,35 @@ review_value() {
       if [ -n "$(tunnel_id)" ]; then printf 'set, tunnel %s' "$(tunnel_id)"; else printf 'set'; fi
       ;;
     public_ip)
-      if [ -n "$ORCHARD_PUBLIC_IP" ]; then
-        printf '%s' "$ORCHARD_PUBLIC_IP"
+      if [ -n "$ESPALIER_PUBLIC_IP" ]; then
+        printf '%s' "$ESPALIER_PUBLIC_IP"
       else
         printf 'not set, public ports and databases are unavailable'
       fi
       ;;
-    domain) public_scheme "$ORCHARD_DOMAIN" ;;
-    app_domain) printf '*.%s' "$ORCHARD_APP_DOMAIN" ;;
+    domain) public_scheme "$ESPALIER_DOMAIN" ;;
+    app_domain) printf '*.%s' "$ESPALIER_APP_DOMAIN" ;;
     cname)
-      if [ -n "$ORCHARD_INGRESS_CNAME" ]; then
-        printf 'CNAME to %s' "$ORCHARD_INGRESS_CNAME"
+      if [ -n "$ESPALIER_INGRESS_CNAME" ]; then
+        printf 'CNAME to %s' "$ESPALIER_INGRESS_CNAME"
       else
         printf 'not set, custom domains are not checked'
       fi
       ;;
     mcp)
-      if [ "$ORCHARD_MCP" = true ]; then
-        public_scheme "$ORCHARD_MCP_DOMAIN"
+      if [ "$ESPALIER_MCP" = true ]; then
+        public_scheme "$ESPALIER_MCP_DOMAIN"
       else
         printf 'off'
       fi
       ;;
     email)
-      if [ -n "$ORCHARD_ACME_EMAIL" ]; then printf '%s' "$ORCHARD_ACME_EMAIL"; else printf 'none'; fi
+      if [ -n "$ESPALIER_ACME_EMAIL" ]; then printf '%s' "$ESPALIER_ACME_EMAIL"; else printf 'none'; fi
       ;;
-    updates) printf '%s' "$ORCHARD_UPDATE_POLICY" ;;
+    updates) printf '%s' "$ESPALIER_UPDATE_POLICY" ;;
     s3)
       if [ "$S3_READY" = true ]; then
-        printf '%s at %s' "$ORCHARD_S3_BUCKET" "$ORCHARD_S3_ENDPOINT"
+        printf '%s at %s' "$ESPALIER_S3_BUCKET" "$ESPALIER_S3_ENDPOINT"
       elif [ "$PREVIOUS_INSTALL" = true ]; then
         printf 'no change'
       else
@@ -1753,8 +1753,8 @@ review_value() {
       fi
       ;;
     limits)
-      if [ -n "$ORCHARD_LIMITS" ]; then
-        printf '%s' "$ORCHARD_LIMITS"
+      if [ -n "$ESPALIER_LIMITS" ]; then
+        printf '%s' "$ESPALIER_LIMITS"
       elif [ "$PREVIOUS_INSTALL" = true ]; then
         printf 'no change'
       else
@@ -1787,39 +1787,39 @@ describe_changes() {
   if [ "$INGRESS_MODE" != "$PREV_MODE" ] && [ -n "$PREV_MODE" ]; then
     change_line "Traffic moves from $PREV_MODE to $INGRESS_MODE. Your DNS records have to change with it."
   fi
-  if [ "$ORCHARD_DOMAIN" != "$PREV_DOMAIN" ] && [ -n "$PREV_DOMAIN" ]; then
-    change_line "Dashboard moves from $PREV_DOMAIN to $ORCHARD_DOMAIN. Everyone signs in again."
-    change_line "  Passkeys belong to the old name and stop working. Use a password or 'sudo orchardctl login'."
+  if [ "$ESPALIER_DOMAIN" != "$PREV_DOMAIN" ] && [ -n "$PREV_DOMAIN" ]; then
+    change_line "Dashboard moves from $PREV_DOMAIN to $ESPALIER_DOMAIN. Everyone signs in again."
+    change_line "  Passkeys belong to the old name and stop working. Use a password or 'sudo espalierctl login'."
     change_line "  The GitHub App and any SSO provider keep the old URL until you update them."
   fi
-  if [ "$ORCHARD_APP_DOMAIN" != "$PREV_APP_DOMAIN" ] && [ -n "$PREV_APP_DOMAIN" ]; then
-    change_line "Apps domain moves from $PREV_APP_DOMAIN to $ORCHARD_APP_DOMAIN. Only new apps use it."
+  if [ "$ESPALIER_APP_DOMAIN" != "$PREV_APP_DOMAIN" ] && [ -n "$PREV_APP_DOMAIN" ]; then
+    change_line "Apps domain moves from $PREV_APP_DOMAIN to $ESPALIER_APP_DOMAIN. Only new apps use it."
     change_line "  Deployed apps keep their URLs, also after a redeploy, while DNS for the old name points here."
     change_line "  To move an app, add a domain to it."
   fi
-  if [ "$ORCHARD_MCP" != "$PREV_MCP" ] && [ -n "$PREV_MCP" ]; then
-    if [ "$ORCHARD_MCP" = true ]; then
+  if [ "$ESPALIER_MCP" != "$PREV_MCP" ] && [ -n "$PREV_MCP" ]; then
+    if [ "$ESPALIER_MCP" = true ]; then
       change_line "The MCP endpoint turns on."
     else
       change_line "The MCP endpoint turns off. Connected agents stop working."
     fi
   fi
-  if [ "$ORCHARD_MCP" = true ] && [ "$PREV_MCP" = true ] && [ "$ORCHARD_MCP_DOMAIN" != "$PREV_MCP_DOMAIN" ] && [ -n "$PREV_MCP_DOMAIN" ]; then
-    change_line "MCP moves from $PREV_MCP_DOMAIN to $ORCHARD_MCP_DOMAIN. Reconnect every agent at the new URL."
+  if [ "$ESPALIER_MCP" = true ] && [ "$PREV_MCP" = true ] && [ "$ESPALIER_MCP_DOMAIN" != "$PREV_MCP_DOMAIN" ] && [ -n "$PREV_MCP_DOMAIN" ]; then
+    change_line "MCP moves from $PREV_MCP_DOMAIN to $ESPALIER_MCP_DOMAIN. Reconnect every agent at the new URL."
   fi
-  if [ "$ORCHARD_INGRESS_CNAME" != "$PREV_CNAME" ]; then
-    change_line "Custom domains target is now ${ORCHARD_INGRESS_CNAME:-not set}. Domains already added keep working"
+  if [ "$ESPALIER_INGRESS_CNAME" != "$PREV_CNAME" ]; then
+    change_line "Custom domains target is now ${ESPALIER_INGRESS_CNAME:-not set}. Domains already added keep working"
     change_line "  while their CNAME still reaches this machine. New ones are checked against the new target."
   fi
-  if [ "$ORCHARD_PUBLIC_IP" != "$PREV_PUBLIC_IP" ]; then
-    change_line "Public IP is now ${ORCHARD_PUBLIC_IP:-not set}. Ports and databases already published stay on the"
+  if [ "$ESPALIER_PUBLIC_IP" != "$PREV_PUBLIC_IP" ]; then
+    change_line "Public IP is now ${ESPALIER_PUBLIC_IP:-not set}. Ports and databases already published stay on the"
     change_line "  old address until you turn public access off and on again."
   fi
-  if [ "$ORCHARD_ACME_EMAIL" != "$PREV_EMAIL" ] && [ "$INGRESS_MODE" = public ]; then
-    change_line "Let's Encrypt email is now ${ORCHARD_ACME_EMAIL:-none}. Certificates are not affected."
+  if [ "$ESPALIER_ACME_EMAIL" != "$PREV_EMAIL" ] && [ "$INGRESS_MODE" = public ]; then
+    change_line "Let's Encrypt email is now ${ESPALIER_ACME_EMAIL:-none}. Certificates are not affected."
   fi
-  if [ "$ORCHARD_UPDATE_POLICY" != "$PREV_UPDATES" ] && [ -n "$PREV_UPDATES" ]; then
-    change_line "Updates change to $ORCHARD_UPDATE_POLICY."
+  if [ "$ESPALIER_UPDATE_POLICY" != "$PREV_UPDATES" ] && [ -n "$PREV_UPDATES" ]; then
+    change_line "Updates change to $ESPALIER_UPDATE_POLICY."
   fi
   if [ "$any" = true ]; then printf '\n'; fi
   unset -f change_line
@@ -1839,9 +1839,9 @@ edit_answer() {
     email) q_email ;;
     updates) q_updates ;;
     s3)
-      ORCHARD_S3=''
+      ESPALIER_S3=''
       S3_READY=false
-      ORCHARD_S3_ENDPOINT='' ORCHARD_S3_BUCKET='' ORCHARD_S3_ACCESS_KEY='' ORCHARD_S3_SECRET_KEY='' ORCHARD_S3_SECRET_KEY_FILE=''
+      ESPALIER_S3_ENDPOINT='' ESPALIER_S3_BUCKET='' ESPALIER_S3_ACCESS_KEY='' ESPALIER_S3_SECRET_KEY='' ESPALIER_S3_SECRET_KEY_FILE=''
       q_s3
       ;;
     limits) q_limits ;;
@@ -1894,7 +1894,7 @@ review_answers() {
 }
 
 probe_given_s3() {
-  if [ "$ORCHARD_S3" != false ] && [ -n "$ORCHARD_S3_ENDPOINT$ORCHARD_S3_BUCKET$ORCHARD_S3_ACCESS_KEY" ]; then
+  if [ "$ESPALIER_S3" != false ] && [ -n "$ESPALIER_S3_ENDPOINT$ESPALIER_S3_BUCKET$ESPALIER_S3_ACCESS_KEY" ]; then
     choose_s3_storage
   fi
 }
@@ -1902,8 +1902,8 @@ probe_given_s3() {
 collect_answers() {
   step
 
-  if [ -n "$ORCHARD_INGRESS_MODE" ]; then
-    INGRESS_MODE=$ORCHARD_INGRESS_MODE
+  if [ -n "$ESPALIER_INGRESS_MODE" ]; then
+    INGRESS_MODE=$ESPALIER_INGRESS_MODE
   elif [ "$ASSUME_YES" = true ] || [ "$PREVIOUS_INSTALL" = true ]; then
     INGRESS_MODE=$(recommended_mode)
     info "mode: $INGRESS_MODE. $(recommended_reason)"
@@ -1918,10 +1918,10 @@ collect_answers() {
     CNAME_SET=true
     if [ "$MOVING_OFF_SSLIP" = true ]; then
       CNAME_SET=false
-      if answer_given --ingress-cname ORCHARD_INGRESS_CNAME; then CNAME_SET=true; fi
+      if answer_given --ingress-cname ESPALIER_INGRESS_CNAME; then CNAME_SET=true; fi
     fi
   fi
-  if [ -z "$ORCHARD_UPDATE_POLICY" ]; then choose_update_policy; fi
+  if [ -z "$ESPALIER_UPDATE_POLICY" ]; then choose_update_policy; fi
 
   if [ "$ASSUME_YES" = true ]; then
     derive_answers
@@ -1940,7 +1940,7 @@ collect_answers() {
 
   if [ "$PREVIOUS_INSTALL" = true ]; then
     printf '\n'
-    note "Orchard is already installed here. These are its current settings."
+    note "Espalier is already installed here. These are its current settings."
     note "Change what you need. Anything you leave alone stays as it is."
     probe_given_s3
     validate_answers
@@ -1963,7 +1963,7 @@ collect_answers() {
   for question in $questions; do
     if [ "$question" != mode ] && [ -z "$INGRESS_MODE" ]; then die "no mode chosen; nothing has been installed"; fi
     case "$question" in
-      tunnel_token) if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ORCHARD_TUNNEL_TOKEN" ]; then q_tunnel_token; fi ;;
+      tunnel_token) if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ESPALIER_TUNNEL_TOKEN" ]; then q_tunnel_token; fi ;;
       email) if [ "$INGRESS_MODE" = public ]; then q_email; fi ;;
       domain) if [ "$DOMAIN_SET" != true ]; then q_domain; fi ;;
       mcp_host) q_mcp_host ;;
@@ -1971,7 +1971,7 @@ collect_answers() {
         q_mode
         Q_TOTAL=1
         for extra in $(first_pass_questions); do Q_TOTAL=$((Q_TOTAL + 1)); done
-        if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ORCHARD_TUNNEL_TOKEN" ]; then q_tunnel_token; fi
+        if [ "$INGRESS_MODE" = tunnel ] && [ -z "$ESPALIER_TUNNEL_TOKEN" ]; then q_tunnel_token; fi
         ;;
       *) "q_$question" ;;
     esac
@@ -1983,8 +1983,8 @@ collect_answers() {
   review_answers
 }
 
-DNS_PROBE_LABEL=orchard-dns-probe
-PUBLIC_RESOLVERS=${ORCHARD_DNS_RESOLVERS:-1.1.1.1 8.8.8.8 2606:4700:4700::1111}
+DNS_PROBE_LABEL=espalier-dns-probe
+PUBLIC_RESOLVERS=${ESPALIER_DNS_RESOLVERS:-1.1.1.1 8.8.8.8 2606:4700:4700::1111}
 RECORD_TYPES=()
 RECORD_NAMES=()
 RECORD_VALUES=()
@@ -2121,11 +2121,11 @@ tunnel_tls_refused() {
 
 tunnel_tls_failures() {
   local host out=''
-  for host in "$ORCHARD_DOMAIN" "$DNS_PROBE_LABEL.$ORCHARD_APP_DOMAIN"; do
+  for host in "$ESPALIER_DOMAIN" "$DNS_PROBE_LABEL.$ESPALIER_APP_DOMAIN"; do
     if tunnel_tls_refused "$host"; then out="$out$host "; fi
   done
-  if [ "$ORCHARD_MCP" = true ] && tunnel_tls_refused "$ORCHARD_MCP_DOMAIN"; then
-    out="$out$ORCHARD_MCP_DOMAIN "
+  if [ "$ESPALIER_MCP" = true ] && tunnel_tls_refused "$ESPALIER_MCP_DOMAIN"; then
+    out="$out$ESPALIER_MCP_DOMAIN "
   fi
   printf '%s' "${out% }"
 }
@@ -2205,7 +2205,7 @@ build_dns_records() {
   RECORD_PROBES=()
   [ "$INGRESS_MODE" != lan ] || return 0
 
-  local type=A value=$ORCHARD_PUBLIC_IP
+  local type=A value=$ESPALIER_PUBLIC_IP
   if [ "$INGRESS_MODE" = tunnel ]; then
     type=CNAME
     value="$(tunnel_id)"
@@ -2214,21 +2214,21 @@ build_dns_records() {
     type=AAAA
   fi
 
-  if ! is_sslip "$ORCHARD_DOMAIN"; then
-    add_record "$type" "$ORCHARD_DOMAIN" "$value" "$ORCHARD_DOMAIN"
+  if ! is_sslip "$ESPALIER_DOMAIN"; then
+    add_record "$type" "$ESPALIER_DOMAIN" "$value" "$ESPALIER_DOMAIN"
   fi
-  if ! is_sslip "$ORCHARD_APP_DOMAIN"; then
-    add_record "$type" "*.$ORCHARD_APP_DOMAIN" "$value" "$DNS_PROBE_LABEL.$ORCHARD_APP_DOMAIN"
+  if ! is_sslip "$ESPALIER_APP_DOMAIN"; then
+    add_record "$type" "*.$ESPALIER_APP_DOMAIN" "$value" "$DNS_PROBE_LABEL.$ESPALIER_APP_DOMAIN"
   fi
-  if [ "$ORCHARD_MCP" = true ] && ! is_sslip "$ORCHARD_MCP_DOMAIN" && ! covered_by_app_wildcard "$ORCHARD_MCP_DOMAIN"; then
-    add_record "$type" "$ORCHARD_MCP_DOMAIN" "$value" "$ORCHARD_MCP_DOMAIN"
+  if [ "$ESPALIER_MCP" = true ] && ! is_sslip "$ESPALIER_MCP_DOMAIN" && ! covered_by_app_wildcard "$ESPALIER_MCP_DOMAIN"; then
+    add_record "$type" "$ESPALIER_MCP_DOMAIN" "$value" "$ESPALIER_MCP_DOMAIN"
   fi
-  if [ -n "$ORCHARD_INGRESS_CNAME" ] && [ "$ORCHARD_INGRESS_CNAME" != "$ORCHARD_DOMAIN" ] \
-    && [ "$ORCHARD_INGRESS_CNAME" != "$ORCHARD_MCP_DOMAIN" ] \
-    && ! is_sslip "$ORCHARD_INGRESS_CNAME" && ! covered_by_app_wildcard "$ORCHARD_INGRESS_CNAME"; then
-    case "$ORCHARD_INGRESS_CNAME" in
+  if [ -n "$ESPALIER_INGRESS_CNAME" ] && [ "$ESPALIER_INGRESS_CNAME" != "$ESPALIER_DOMAIN" ] \
+    && [ "$ESPALIER_INGRESS_CNAME" != "$ESPALIER_MCP_DOMAIN" ] \
+    && ! is_sslip "$ESPALIER_INGRESS_CNAME" && ! covered_by_app_wildcard "$ESPALIER_INGRESS_CNAME"; then
+    case "$ESPALIER_INGRESS_CNAME" in
       *.cfargotunnel.com) ;;
-      *) add_record "$type" "$ORCHARD_INGRESS_CNAME" "$value" "$ORCHARD_INGRESS_CNAME" ;;
+      *) add_record "$type" "$ESPALIER_INGRESS_CNAME" "$value" "$ESPALIER_INGRESS_CNAME" ;;
     esac
   fi
 }
@@ -2375,7 +2375,7 @@ Point it at $value. If this machine is only for a private network, choose lan mo
   zone=$(dns_zone_of "${name#\*.}" 2>/dev/null | head -1 || true)
   if [ "$zone" = "$name" ]; then
     CHECK_NOTE="$CHECK_NOTE
-$name is the top of its zone, and that address is probably a website. Pointing it here moves that site. To keep the site, change the dashboard to a subdomain such as orchard.$name."
+$name is the top of its zone, and that address is probably a website. Pointing it here moves that site. To keep the site, change the dashboard to a subdomain such as espalier.$name."
   fi
 }
 
@@ -2437,26 +2437,26 @@ port_state() {
 
 check_reachability() {
   [ "$INGRESS_MODE" = public ] || return 0
-  [ -n "$ORCHARD_PUBLIC_IP" ] || return 0
-  if is_private_ip "$ORCHARD_PUBLIC_IP"; then return 0; fi
-  if ip_is_local "$ORCHARD_PUBLIC_IP"; then
-    note "$ORCHARD_PUBLIC_IP is on this machine, so a test from here can't check the firewall. If 80 and 443"
+  [ -n "$ESPALIER_PUBLIC_IP" ] || return 0
+  if is_private_ip "$ESPALIER_PUBLIC_IP"; then return 0; fi
+  if ip_is_local "$ESPALIER_PUBLIC_IP"; then
+    note "$ESPALIER_PUBLIC_IP is on this machine, so a test from here can't check the firewall. If 80 and 443"
     note "are blocked upstream, the summary reports it when the certificate fails."
     note "$(firewall_hint)"
     return 0
   fi
   local port state blocked=''
   for port in 80 443; do
-    state=$(port_state "$ORCHARD_PUBLIC_IP" "$port")
+    state=$(port_state "$ESPALIER_PUBLIC_IP" "$port")
     if [ "$state" = unknown ]; then return 0; fi
     if [ "$state" = blocked ]; then blocked="${blocked:+$blocked and }$port"; fi
   done
   if [ -n "$blocked" ]; then
-    warn "Nothing answered on $ORCHARD_PUBLIC_IP port $blocked from this machine. A firewall may be in the way."
+    warn "Nothing answered on $ESPALIER_PUBLIC_IP port $blocked from this machine. A firewall may be in the way."
     note "DNS can be right and Let's Encrypt still fail. $(firewall_hint)"
     note "Some routers can't loop back to their own address, so this warning can be wrong on a home network."
   else
-    info "Connections to $ORCHARD_PUBLIC_IP on 80 and 443 get through from this machine."
+    info "Connections to $ESPALIER_PUBLIC_IP on 80 and 443 get through from this machine."
   fi
 }
 
@@ -2473,21 +2473,21 @@ print_tunnel_instructions() {
 }
 
 print_lan_instructions() {
-  note "LAN mode needs no public DNS. People reach this machine at $(public_scheme "$ORCHARD_DOMAIN")."
+  note "LAN mode needs no public DNS. People reach this machine at $(public_scheme "$ESPALIER_DOMAIN")."
   note "Tailscale: MagicDNS gives the machine a name such as box.tailnet.ts.net. It has no wildcards,"
   note "so generated app URLs stay on sslip.io, and sslip.io needs internet DNS on each client."
   note ".local names come from mDNS. They cover this machine only, and no subdomains."
-  note "To add another name later: sudo orchardctl hostname add <name> --apply"
+  note "To add another name later: sudo espalierctl hostname add <name> --apply"
 }
 
 dns_settings_unchanged() {
   [ "$PREVIOUS_INSTALL" = true ] || return 1
-  [ "$ORCHARD_DOMAIN" = "$PREV_DOMAIN" ] || return 1
-  [ "$ORCHARD_APP_DOMAIN" = "$PREV_APP_DOMAIN" ] || return 1
+  [ "$ESPALIER_DOMAIN" = "$PREV_DOMAIN" ] || return 1
+  [ "$ESPALIER_APP_DOMAIN" = "$PREV_APP_DOMAIN" ] || return 1
   [ "$INGRESS_MODE" = "$PREV_MODE" ] || return 1
-  [ "$ORCHARD_MCP" = "$PREV_MCP" ] || return 1
-  [ "$ORCHARD_MCP" = false ] || [ "$ORCHARD_MCP_DOMAIN" = "$PREV_MCP_DOMAIN" ] || return 1
-  [ "$ORCHARD_INGRESS_CNAME" = "$PREV_CNAME" ] || return 1
+  [ "$ESPALIER_MCP" = "$PREV_MCP" ] || return 1
+  [ "$ESPALIER_MCP" = false ] || [ "$ESPALIER_MCP_DOMAIN" = "$PREV_MCP_DOMAIN" ] || return 1
+  [ "$ESPALIER_INGRESS_CNAME" = "$PREV_CNAME" ] || return 1
 }
 
 dns_step() {
@@ -2521,13 +2521,13 @@ dns_step() {
   else
     bold "Create these DNS records"
     print_dns_records
-    if is_ipv6 "$ORCHARD_PUBLIC_IP"; then
-      warn "These are AAAA records because $ORCHARD_PUBLIC_IP is an IPv6 address, and Orchard listens on IPv4 only."
-      note "They reach Orchard only through a proxy that you run in front of it. Orchard hasn't tested this."
+    if is_ipv6 "$ESPALIER_PUBLIC_IP"; then
+      warn "These are AAAA records because $ESPALIER_PUBLIC_IP is an IPv6 address, and Espalier listens on IPv4 only."
+      note "They reach Espalier only through a proxy that you run in front of it. Espalier hasn't tested this."
     elif [ -n "$PUBLIC_IP6" ]; then
       note "This machine also has $PUBLIC_IP6. Don't add AAAA records: this install listens on IPv4 only."
     fi
-    if [ -z "$ORCHARD_PUBLIC_IP" ]; then
+    if [ -z "$ESPALIER_PUBLIC_IP" ]; then
       note "You left the public IP blank, so the check below only looks for an answer."
     fi
   fi
@@ -2551,7 +2551,7 @@ dns_step() {
     fi
     printf '\n'
     note "1) Check again. New records usually appear in a few minutes."
-    note "2) Continue anyway. Orchard installs now, and the dashboard opens once DNS is right."
+    note "2) Continue anyway. Espalier installs now, and the dashboard opens once DNS is right."
     note "3) Skip DNS for now. Until these records exist, the dashboard, the first sign-in link"
     note "   and certificates don't work. Certificates retry on their own once DNS is right."
     note "4) Change an answer."
@@ -2587,15 +2587,15 @@ dns_step() {
 }
 
 choose_update_policy() {
-  if [ -z "$ORCHARD_UPDATE_POLICY" ]; then
-    ORCHARD_UPDATE_POLICY=manual
-    if [ "$PREVIOUS_INSTALL" = true ] && systemctl is-enabled --quiet orchard-update.timer 2>/dev/null; then
-      ORCHARD_UPDATE_POLICY=automatic
+  if [ -z "$ESPALIER_UPDATE_POLICY" ]; then
+    ESPALIER_UPDATE_POLICY=manual
+    if [ "$PREVIOUS_INSTALL" = true ] && systemctl is-enabled --quiet espalier-update.timer 2>/dev/null; then
+      ESPALIER_UPDATE_POLICY=automatic
     fi
   fi
-  case "$ORCHARD_UPDATE_POLICY" in
+  case "$ESPALIER_UPDATE_POLICY" in
     manual|automatic) ;;
-    *) die "--updates takes manual or automatic, not: $ORCHARD_UPDATE_POLICY" ;;
+    *) die "--updates takes manual or automatic, not: $ESPALIER_UPDATE_POLICY" ;;
   esac
 }
 
@@ -2610,9 +2610,9 @@ curl_can_sign() {
 
 s3_request() {
   local method=$1 url=$2 code rc=0
-  code=$(printf 'user = "%s:%s"\n' "$ORCHARD_S3_ACCESS_KEY" "$ORCHARD_S3_SECRET_KEY" | curl -sS -K - \
+  code=$(printf 'user = "%s:%s"\n' "$ESPALIER_S3_ACCESS_KEY" "$ESPALIER_S3_SECRET_KEY" | curl -sS -K - \
     --max-time 10 -o /dev/null -w '%{http_code}' -X "$method" \
-    --aws-sigv4 "aws:amz:${ORCHARD_S3_REGION:-auto}:s3" \
+    --aws-sigv4 "aws:amz:${ESPALIER_S3_REGION:-auto}:s3" \
     -H 'x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' \
     -H 'Content-Length: 0' "$url" 2>/dev/null) || rc=$?
   if [ "$rc" -ne 0 ]; then S3_LAST_CODE=000; else S3_LAST_CODE=$code; fi
@@ -2620,28 +2620,28 @@ s3_request() {
 
 s3_explain_failure() {
   case "$S3_LAST_CODE" in
-    000) S3_PROBE_ERROR="couldn't connect to $ORCHARD_S3_ENDPOINT" ;;
-    404) S3_PROBE_ERROR="the bucket $ORCHARD_S3_BUCKET does not exist at $ORCHARD_S3_ENDPOINT" ;;
-    401|403) S3_PROBE_ERROR="the key was refused; check it can list, read, write and delete in $ORCHARD_S3_BUCKET" ;;
+    000) S3_PROBE_ERROR="couldn't connect to $ESPALIER_S3_ENDPOINT" ;;
+    404) S3_PROBE_ERROR="the bucket $ESPALIER_S3_BUCKET does not exist at $ESPALIER_S3_ENDPOINT" ;;
+    401|403) S3_PROBE_ERROR="the key was refused; check it can list, read, write and delete in $ESPALIER_S3_BUCKET" ;;
     301|400) S3_PROBE_ERROR="the region or the addressing style looks wrong for this bucket" ;;
     *) S3_PROBE_ERROR="the storage answered with HTTP $S3_LAST_CODE" ;;
   esac
 }
 
 s3_probe() {
-  local base key=.orchard-connection-test scheme host
+  local base key=.espalier-connection-test scheme host
   S3_PROBE_ERROR=''
   if ! curl_can_sign; then
     S3_PROBE_ERROR='this curl is too old to test the connection'
     return 2
   fi
-  base=${ORCHARD_S3_ENDPOINT%/}
-  if [ "$ORCHARD_S3_PATH_STYLE" = false ]; then
+  base=${ESPALIER_S3_ENDPOINT%/}
+  if [ "$ESPALIER_S3_PATH_STYLE" = false ]; then
     scheme=${base%%://*}
     host=${base#*://}
-    base="$scheme://$ORCHARD_S3_BUCKET.$host"
+    base="$scheme://$ESPALIER_S3_BUCKET.$host"
   else
-    base="$base/$ORCHARD_S3_BUCKET"
+    base="$base/$ESPALIER_S3_BUCKET"
   fi
   s3_request GET "$base/?list-type=2&max-keys=1"
   case "$S3_LAST_CODE" in 2*) ;; *) s3_explain_failure; return 1 ;; esac
@@ -2652,18 +2652,18 @@ s3_probe() {
 }
 
 s3_values_problem() {
-  case "$ORCHARD_S3_ENDPOINT" in
+  case "$ESPALIER_S3_ENDPOINT" in
     http://?*|https://?*) ;;
     '') printf 'no endpoint'; return ;;
     *) printf 'the endpoint must start with https://'; return ;;
   esac
-  if [ -z "$ORCHARD_S3_BUCKET" ]; then printf 'no bucket'; return; fi
-  if [ "$ORCHARD_OBJECT_STORAGE" = true ] && [ "$ORCHARD_S3_BUCKET" = orchard-backups ]; then
-    printf 'the bucket name orchard-backups is used by the store on this server'
+  if [ -z "$ESPALIER_S3_BUCKET" ]; then printf 'no bucket'; return; fi
+  if [ "$ESPALIER_OBJECT_STORAGE" = true ] && [ "$ESPALIER_S3_BUCKET" = espalier-backups ]; then
+    printf 'the bucket name espalier-backups is used by the store on this server'
     return
   fi
-  if [ -z "$ORCHARD_S3_ACCESS_KEY" ]; then printf 'no access key'; return; fi
-  if [ -z "$ORCHARD_S3_SECRET_KEY" ]; then printf 'no secret key'; return; fi
+  if [ -z "$ESPALIER_S3_ACCESS_KEY" ]; then printf 'no access key'; return; fi
+  if [ -z "$ESPALIER_S3_SECRET_KEY" ]; then printf 'no secret key'; return; fi
 }
 
 ask_secret() {
@@ -2688,36 +2688,36 @@ s3_ask_settings() {
   echo "  5) MinIO, or another S3-compatible service"
   case "$(ask 'Provider' 1)" in
     1|aws|s3)
-      ORCHARD_S3_REGION=$(ask 'Region' "${ORCHARD_S3_REGION:-us-east-1}")
-      ORCHARD_S3_ENDPOINT="https://s3.$ORCHARD_S3_REGION.amazonaws.com"
-      ORCHARD_S3_PATH_STYLE=false
+      ESPALIER_S3_REGION=$(ask 'Region' "${ESPALIER_S3_REGION:-us-east-1}")
+      ESPALIER_S3_ENDPOINT="https://s3.$ESPALIER_S3_REGION.amazonaws.com"
+      ESPALIER_S3_PATH_STYLE=false
       ;;
     2|r2)
       account=$(ask 'Account ID')
-      ORCHARD_S3_ENDPOINT="https://$account.r2.cloudflarestorage.com"
-      ORCHARD_S3_REGION=auto
-      ORCHARD_S3_PATH_STYLE=true
+      ESPALIER_S3_ENDPOINT="https://$account.r2.cloudflarestorage.com"
+      ESPALIER_S3_REGION=auto
+      ESPALIER_S3_PATH_STYLE=true
       ;;
     3|b2)
-      ORCHARD_S3_REGION=$(ask 'Region' "${ORCHARD_S3_REGION:-us-west-004}")
-      ORCHARD_S3_ENDPOINT="https://s3.$ORCHARD_S3_REGION.backblazeb2.com"
-      ORCHARD_S3_PATH_STYLE=true
+      ESPALIER_S3_REGION=$(ask 'Region' "${ESPALIER_S3_REGION:-us-west-004}")
+      ESPALIER_S3_ENDPOINT="https://s3.$ESPALIER_S3_REGION.backblazeb2.com"
+      ESPALIER_S3_PATH_STYLE=true
       ;;
     4|hetzner)
-      location=$(ask 'Location' "${ORCHARD_S3_REGION:-fsn1}")
-      ORCHARD_S3_REGION=$location
-      ORCHARD_S3_ENDPOINT="https://$location.your-objectstorage.com"
-      ORCHARD_S3_PATH_STYLE=true
+      location=$(ask 'Location' "${ESPALIER_S3_REGION:-fsn1}")
+      ESPALIER_S3_REGION=$location
+      ESPALIER_S3_ENDPOINT="https://$location.your-objectstorage.com"
+      ESPALIER_S3_PATH_STYLE=true
       ;;
     *)
-      ORCHARD_S3_ENDPOINT=$(ask 'Endpoint' "$ORCHARD_S3_ENDPOINT")
-      ORCHARD_S3_REGION=$(ask 'Region' "${ORCHARD_S3_REGION:-us-east-1}")
-      ORCHARD_S3_PATH_STYLE=true
+      ESPALIER_S3_ENDPOINT=$(ask 'Endpoint' "$ESPALIER_S3_ENDPOINT")
+      ESPALIER_S3_REGION=$(ask 'Region' "${ESPALIER_S3_REGION:-us-east-1}")
+      ESPALIER_S3_PATH_STYLE=true
       ;;
   esac
-  ORCHARD_S3_BUCKET=$(ask 'Bucket' "$ORCHARD_S3_BUCKET")
-  ORCHARD_S3_ACCESS_KEY=$(ask 'Access key' "$ORCHARD_S3_ACCESS_KEY")
-  ORCHARD_S3_SECRET_KEY=$(ask_secret 'Secret key')
+  ESPALIER_S3_BUCKET=$(ask 'Bucket' "$ESPALIER_S3_BUCKET")
+  ESPALIER_S3_ACCESS_KEY=$(ask 'Access key' "$ESPALIER_S3_ACCESS_KEY")
+  ESPALIER_S3_SECRET_KEY=$(ask_secret 'Secret key')
 }
 
 s3_try_settings() {
@@ -2729,23 +2729,23 @@ s3_try_settings() {
   fi
   s3_probe || rc=$?
   if [ "$rc" -eq 2 ]; then
-    info "$S3_PROBE_ERROR here; Orchard tests it again when it starts"
+    info "$S3_PROBE_ERROR here; Espalier tests it again when it starts"
     rc=0
   fi
   return "$rc"
 }
 
 choose_s3_storage() {
-  if [ "$ORCHARD_S3" = false ]; then return 0; fi
-  if [ -n "$ORCHARD_S3_SECRET_KEY_FILE" ]; then
-    if ! ORCHARD_S3_SECRET_KEY=$(tr -d '\r\n' < "$ORCHARD_S3_SECRET_KEY_FILE" 2>/dev/null); then
-      warn "couldn't read $ORCHARD_S3_SECRET_KEY_FILE"
-      ORCHARD_S3_SECRET_KEY=''
+  if [ "$ESPALIER_S3" = false ]; then return 0; fi
+  if [ -n "$ESPALIER_S3_SECRET_KEY_FILE" ]; then
+    if ! ESPALIER_S3_SECRET_KEY=$(tr -d '\r\n' < "$ESPALIER_S3_SECRET_KEY_FILE" 2>/dev/null); then
+      warn "couldn't read $ESPALIER_S3_SECRET_KEY_FILE"
+      ESPALIER_S3_SECRET_KEY=''
     fi
   fi
   local given=false interactive=true
   [ "$ASSUME_YES" = true ] && interactive=false
-  if [ -n "$ORCHARD_S3_ENDPOINT$ORCHARD_S3_BUCKET$ORCHARD_S3_ACCESS_KEY" ]; then given=true; fi
+  if [ -n "$ESPALIER_S3_ENDPOINT$ESPALIER_S3_BUCKET$ESPALIER_S3_ACCESS_KEY" ]; then given=true; fi
 
   if [ "$given" = false ]; then
     [ "$interactive" = true ] || return 0
@@ -2758,18 +2758,18 @@ choose_s3_storage() {
   while true; do
     if s3_try_settings; then
       S3_READY=true
-      info "S3 storage: $ORCHARD_S3_BUCKET at $ORCHARD_S3_ENDPOINT"
+      info "S3 storage: $ESPALIER_S3_BUCKET at $ESPALIER_S3_ENDPOINT"
       return 0
     fi
     warn "S3 storage: $S3_PROBE_ERROR"
     if [ "$interactive" = false ]; then
-      info "continuing without S3; add it later with 'sudo orchardctl backups s3 set'"
+      info "continuing without S3; add it later with 'sudo espalierctl backups s3 set'"
       return 0
     fi
     case "$(ask 'Try again, or skip S3 for now? (retry/skip)' retry)" in
       r|retry) s3_ask_settings ;;
       *)
-        info "skipped; add it later with 'sudo orchardctl backups s3 set'"
+        info "skipped; add it later with 'sudo espalierctl backups s3 set'"
         return 0
         ;;
     esac
@@ -2778,53 +2778,53 @@ choose_s3_storage() {
 
 apply_s3_storage() {
   if [ "$S3_READY" != true ]; then return 0; fi
-  if ORCHARD_S3_ACCESS_KEY="$ORCHARD_S3_ACCESS_KEY" ORCHARD_S3_SECRET_KEY="$ORCHARD_S3_SECRET_KEY" \
-    orchardctl backups s3 set \
-    --endpoint "$ORCHARD_S3_ENDPOINT" \
-    --bucket "$ORCHARD_S3_BUCKET" \
-    --region "${ORCHARD_S3_REGION:-auto}" \
-    --path-style "${ORCHARD_S3_PATH_STYLE:-true}" >/dev/null 2>&1; then
+  if ESPALIER_S3_ACCESS_KEY="$ESPALIER_S3_ACCESS_KEY" ESPALIER_S3_SECRET_KEY="$ESPALIER_S3_SECRET_KEY" \
+    espalierctl backups s3 set \
+    --endpoint "$ESPALIER_S3_ENDPOINT" \
+    --bucket "$ESPALIER_S3_BUCKET" \
+    --region "${ESPALIER_S3_REGION:-auto}" \
+    --path-style "${ESPALIER_S3_PATH_STYLE:-true}" >/dev/null 2>&1; then
     info "S3 storage saved"
   else
     S3_READY=false
-    warn "couldn't save the S3 settings; add them with 'sudo orchardctl backups s3 set' or under Instance admin"
+    warn "couldn't save the S3 settings; add them with 'sudo espalierctl backups s3 set' or under Instance admin"
   fi
 }
 
 control_plane_dump_values() {
-  if [ "$ORCHARD_OBJECT_STORAGE" != true ]; then return 0; fi
+  if [ "$ESPALIER_OBJECT_STORAGE" != true ]; then return 0; fi
   if [ "$PREVIOUS_INSTALL" = true ] && [ "$(reuse_value '.databaseDumps.enabled')" != true ]; then return 0; fi
   cat <<EOF
 
-# A daily dump of Orchard's own database, kept in the store on this box. That is
+# A daily dump of Espalier's own database, kept in the store on this box. That is
 # undo, not disaster recovery: the dumps share a disk with the database.
 databaseDumps:
   enabled: true
   image: postgres:18.7-alpine@sha256:75dcac3dfb1cd01ca3536910bbc84128759362f8b118bf8c55b38a94f68f3b73
   destination:
-    bucket: orchard-backups
+    bucket: espalier-backups
     prefix: _control-plane
-    endpointURL: http://object-storage.orchard-object-storage.svc.cluster.local:9000
-    secretName: orchard-object-storage
+    endpointURL: http://object-storage.espalier-object-storage.svc.cluster.local:9000
+    secretName: espalier-object-storage
     keep: 7
   targets:
-    - name: orchard
-      host: orchard-db-rw
-      database: orchard
-      user: orchard
+    - name: espalier
+      host: espalier-db-rw
+      database: espalier
+      user: espalier
       passwordSecret:
-        name: orchard-db-app
+        name: espalier-db-app
 EOF
 }
 
 RELEASE_KEYS="MCowBQYDK2VwAyEAGZ/AMiI95EFw93YNrsui6YQg3FMqdUVZ1FQh/+k92co="
 
-# Images from anywhere but a published Orchard release have no signature to check.
+# Images from anywhere but a published Espalier release have no signature to check.
 unsigned_commands_allowed() {
-  if [ "${ORCHARD_ALLOW_UNSIGNED_COMMANDS:-}" = true ] \
-     || grep -qs '^ORCHARD_ALLOW_UNSIGNED_COMMANDS=true$' "$STATE_DIR/env" \
+  if [ "${ESPALIER_ALLOW_UNSIGNED_COMMANDS:-}" = true ] \
+     || grep -qs '^ESPALIER_ALLOW_UNSIGNED_COMMANDS=true$' "$STATE_DIR/env" \
      || [ "$IMAGE_REGISTRY" != ghcr.io ] \
-     || [ "$IMAGE_REPOSITORY" != hackclub/orchard ] \
+     || [ "$IMAGE_REPOSITORY" != espalier-sys/espalier ] \
      || ! [[ "$IMAGE_TAG" =~ ^(latest|v?[0-9]+\.[0-9]+\.[0-9]+.*)?$ ]]; then
     echo true
   else
@@ -2845,8 +2845,8 @@ verify_bootstrap() {
     return 1
   fi
   dir=$(mktemp -d)
-  kubectl -n orchard exec deploy/server -- cat /app/hostbin/hostbin.manifest > "$dir/manifest" 2>/dev/null || true
-  kubectl -n orchard exec deploy/server -- cat /app/hostbin/hostbin.sig 2>/dev/null | base64 -d > "$dir/sig" 2>/dev/null || true
+  kubectl -n espalier exec deploy/server -- cat /app/hostbin/hostbin.manifest > "$dir/manifest" 2>/dev/null || true
+  kubectl -n espalier exec deploy/server -- cat /app/hostbin/hostbin.sig 2>/dev/null | base64 -d > "$dir/sig" 2>/dev/null || true
   for key in $RELEASE_KEYS; do
     printf -- '-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n' "$key" > "$dir/key.pem"
     if openssl pkeyutl -verify -pubin -inkey "$dir/key.pem" -rawin -in "$dir/manifest" -sigfile "$dir/sig" >/dev/null 2>&1; then
@@ -2855,9 +2855,9 @@ verify_bootstrap() {
     fi
   done
   sum=$(sha256sum "$script" | cut -d' ' -f1)
-  if [ "$verified" != true ] || ! grep -qx "sha256 $sum orchard-sync-commands" "$dir/manifest"; then
+  if [ "$verified" != true ] || ! grep -qx "sha256 $sum espalier-sync-commands" "$dir/manifest"; then
     rm -rf "$dir"
-    warn "the host commands in the server image aren't signed by an Orchard release; not installing them"
+    warn "the host commands in the server image aren't signed by an Espalier release; not installing them"
     return 1
   fi
   rm -rf "$dir"
@@ -2878,7 +2878,7 @@ metadata:
   name: coredns-custom
   namespace: kube-system
 data:
-  orchard-reverse-dns.override: |
+  espalier-reverse-dns.override: |
     acl in-addr.arpa ip6.arpa {
       block type PTR
     }
@@ -2931,10 +2931,10 @@ ufw_rules() {
   ufw deny 9100/tcp comment 'node-exporter, cluster only'
   ufw deny 8472/udp comment 'flannel vxlan, single node'
   if [ "$INGRESS_MODE" != tunnel ]; then
-    ufw_port_denied "$HTTP_PORT" || ufw allow "$HTTP_PORT/tcp" comment 'orchard http'
-    ufw_port_denied "$HTTPS_PORT" || ufw allow "$HTTPS_PORT/tcp" comment 'orchard https'
-    ufw allow "$lo:$hi/tcp" comment 'orchard app ports'
-    ufw allow "$lo:$hi/udp" comment 'orchard app ports'
+    ufw_port_denied "$HTTP_PORT" || ufw allow "$HTTP_PORT/tcp" comment 'espalier http'
+    ufw_port_denied "$HTTPS_PORT" || ufw allow "$HTTPS_PORT/tcp" comment 'espalier https'
+    ufw allow "$lo:$hi/tcp" comment 'espalier app ports'
+    ufw allow "$lo:$hi/udp" comment 'espalier app ports'
   fi
 }
 
@@ -2960,7 +2960,7 @@ firewalld_rules() {
 configure_firewall() {
   local lo=${NODE_PORT_RANGE%-*} hi=${NODE_PORT_RANGE#*-} port
   if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; then
-    run_step "configuring ufw for k3s and Orchard" 10s ufw_rules "$lo" "$hi"
+    run_step "configuring ufw for k3s and Espalier" 10s ufw_rules "$lo" "$hi"
     if [ "$INGRESS_MODE" != tunnel ]; then
       for port in "$HTTP_PORT" "$HTTPS_PORT"; do
         if ufw_port_denied "$port"; then
@@ -2971,7 +2971,7 @@ configure_firewall() {
       done
     fi
   elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
-    run_step "configuring firewalld for k3s and Orchard" 20s firewalld_rules "$lo" "$hi"
+    run_step "configuring firewalld for k3s and Espalier" 20s firewalld_rules "$lo" "$hi"
   else
     info "no host firewall active; install/README.md lists what this machine will listen on"
     note "Close 9100/tcp (node metrics) and 8472/udp (flannel) to the internet in your provider's firewall."
@@ -3144,7 +3144,7 @@ yq_download() {
   rm -f "$tmp"
 }
 
-# Backs orchard-config. Editing the values file by hand is the alternative, and
+# Backs espalier-config. Editing the values file by hand is the alternative, and
 # a stray indent there breaks the next upgrade rather than the edit.
 ensure_yq() {
   if command -v yq >/dev/null 2>&1; then
@@ -3428,7 +3428,7 @@ EOF
     return
   fi
 
-  local email=$ORCHARD_ACME_EMAIL email_line=''
+  local email=$ESPALIER_ACME_EMAIL email_line=''
   if [ -z "$email" ] && [ -z "$PREV_EMAIL" ] && [ "$PREVIOUS_INSTALL" != true ]; then
     email=$(kubectl get clusterissuer letsencrypt -o jsonpath='{.spec.acme.email}' 2>/dev/null || true)
   fi
@@ -3472,7 +3472,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: zot-auth
-  namespace: orchard
+  namespace: espalier
 stringData:
   htpasswd: "$line"
 EOF
@@ -3481,7 +3481,7 @@ EOF
 install_registry() {
   step
 
-  kubectl create namespace orchard >/dev/null 2>&1 || true
+  kubectl create namespace espalier >/dev/null 2>&1 || true
 
   REGISTRY_PASSWORD=$(reuse_value '.builders.harbor.password')
   [ -n "$REGISTRY_PASSWORD" ] || REGISTRY_PASSWORD=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
@@ -3492,7 +3492,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: zot-data
-  namespace: orchard
+  namespace: espalier
 spec:
   accessModes: [ReadWriteOnce]
   storageClassName: local-path
@@ -3504,7 +3504,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: zot-config
-  namespace: orchard
+  namespace: espalier
 data:
   config.json: |
     {
@@ -3529,7 +3529,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: zot
-  namespace: orchard
+  namespace: espalier
 spec:
   replicas: 1
   strategy: { type: Recreate }
@@ -3566,7 +3566,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: zot
-  namespace: orchard
+  namespace: espalier
 spec:
   type: ClusterIP
   selector: { app: zot }
@@ -3577,7 +3577,7 @@ EOF
 
   ensure_registry_mirror
   run_step "starting the registry" 2m \
-    kubectl -n orchard rollout status deploy/zot --timeout=5m
+    kubectl -n espalier rollout status deploy/zot --timeout=5m
   info "registry ready at $REGISTRY_HOST, mirrored to 127.0.0.1:$REGISTRY_PORT, loopback only"
 }
 
@@ -3626,7 +3626,7 @@ install_tunnel() {
   fi
 
   kubectl create namespace cloudflared >/dev/null 2>&1 || true
-  printf '%s' "$ORCHARD_TUNNEL_TOKEN" | kubectl -n cloudflared create secret generic tunnel-token \
+  printf '%s' "$ESPALIER_TUNNEL_TOKEN" | kubectl -n cloudflared create secret generic tunnel-token \
     --from-file=token=/dev/stdin \
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 
@@ -3685,7 +3685,7 @@ spec:
         - namespaceSelector:
             matchLabels: { kubernetes.io/metadata.name: cloudflared }
         - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: orchard }
+            matchLabels: { kubernetes.io/metadata.name: espalier }
       ports:
         - { protocol: TCP, port: 8000 }
         - { protocol: TCP, port: 8443 }
@@ -3715,23 +3715,23 @@ size_workloads() {
   BUILD_CACHE_GB=$((DISK_GB / 5))
   if [ "$BUILD_CACHE_GB" -gt 60 ]; then BUILD_CACHE_GB=60; fi
   if [ "$BUILD_CACHE_GB" -lt 5 ]; then BUILD_CACHE_GB=5; fi
-  BUILD_CACHE_GB=$(live_volume_gb orchard-builders buildkit-cache "$BUILD_CACHE_GB")
+  BUILD_CACHE_GB=$(live_volume_gb espalier-builders buildkit-cache "$BUILD_CACHE_GB")
 
   REGISTRY_SIZE_GB=$((DISK_GB / 5))
   if [ "$REGISTRY_SIZE_GB" -gt 50 ]; then REGISTRY_SIZE_GB=50; fi
   if [ "$REGISTRY_SIZE_GB" -lt 5 ]; then REGISTRY_SIZE_GB=5; fi
-  REGISTRY_SIZE_GB=$(live_volume_gb orchard zot-data "$REGISTRY_SIZE_GB")
+  REGISTRY_SIZE_GB=$(live_volume_gb espalier zot-data "$REGISTRY_SIZE_GB")
 
   LOGS_SIZE_GB=$((DISK_GB / 10))
   if [ "$LOGS_SIZE_GB" -gt 20 ]; then LOGS_SIZE_GB=20; fi
   if [ "$LOGS_SIZE_GB" -lt 5 ]; then LOGS_SIZE_GB=5; fi
-  LOGS_SIZE_GB=$(live_volume_gb orchard-metrics data-victorialogs-0 "$LOGS_SIZE_GB")
+  LOGS_SIZE_GB=$(live_volume_gb espalier-metrics data-victorialogs-0 "$LOGS_SIZE_GB")
   LOGS_MAX_DISK_GB=$((LOGS_SIZE_GB * 4 / 5))
 
   OBJECT_STORAGE_GB=$((DISK_GB / 5))
   if [ "$OBJECT_STORAGE_GB" -gt 50 ]; then OBJECT_STORAGE_GB=50; fi
   if [ "$OBJECT_STORAGE_GB" -lt 5 ]; then OBJECT_STORAGE_GB=5; fi
-  OBJECT_STORAGE_GB=$(live_volume_gb orchard-object-storage object-storage-data "$OBJECT_STORAGE_GB")
+  OBJECT_STORAGE_GB=$(live_volume_gb espalier-object-storage object-storage-data "$OBJECT_STORAGE_GB")
 
   SMALL_BOX=false
   if [ "$MEM_MB" -lt 7500 ]; then SMALL_BOX=true; fi
@@ -3747,7 +3747,7 @@ size_workloads() {
 
   info "concurrent builds: $MAX_BUILDS, build cache: ${BUILD_CACHE_GB}G, registry: ${REGISTRY_SIZE_GB}G, backups: ${OBJECT_STORAGE_GB}G, logs: ${LOGS_SIZE_GB}G"
   if [ "$TINY_BOX" = true ]; then
-    info "under 3.5G of RAM: Orchard itself runs on its smallest footprint to leave room for apps"
+    info "under 3.5G of RAM: Espalier itself runs on its smallest footprint to leave room for apps"
   elif [ "$SMALL_BOX" = true ]; then
     info "under 8G of RAM: metrics, logs and scanning run trimmed, with a week of logs"
   fi
@@ -3796,7 +3796,7 @@ observability_values() {
 
   cat <<EOF
 metrics:
-  enabled: $ORCHARD_METRICS
+  enabled: $ESPALIER_METRICS
   victoriametrics:
     retention: 7d$vm_res
     storage:
@@ -3804,7 +3804,7 @@ metrics:
       storageClass: local-path$vmagent_res$ksm_res$node_res
 
 logs:
-  enabled: $ORCHARD_LOGS
+  enabled: $ESPALIER_LOGS
   retention: $logs_retention
   maxDiskSpaceUsage: ${LOGS_MAX_DISK_GB}GiB
   victorialogs:$vl_res
@@ -3812,10 +3812,10 @@ logs:
       size: ${LOGS_SIZE_GB}Gi
       storageClass: local-path$vector_res
 
-# The Orchard scanner. It pulls each image from zot with the registry
+# The Espalier scanner. It pulls each image from zot with the registry
 # credentials above, so scans need nothing else configured.
 trivy:
-  enabled: $ORCHARD_IMAGE_SCANNING
+  enabled: $ESPALIER_IMAGE_SCANNING
   maxConcurrentScans: $scans
   storage:
     storageClass: local-path$trivy_res
@@ -3823,10 +3823,10 @@ trivy:
 # Database backups, checkpoints, point-in-time restore, forks and the trash
 # land in an S3 store on this box. That is undo, not disaster recovery: the
 # copies share a disk with the databases. To add S3 storage, run
-# 'orchardctl backups s3 set' or use Instance admin.
+# 'espalierctl backups s3 set' or use Instance admin.
 objectStorage:
   local:
-    enabled: $ORCHARD_OBJECT_STORAGE
+    enabled: $ESPALIER_OBJECT_STORAGE
     storage:
       size: ${OBJECT_STORAGE_GB}Gi
       storageClass: local-path
@@ -3918,15 +3918,15 @@ render_values() {
 
   local cname_env='' pinned_cname
   pinned_cname=$(reuse_secret INGRESS_CNAME)
-  if [ -n "$pinned_cname" ] && [ -n "$ORCHARD_INGRESS_CNAME" ]; then
+  if [ -n "$pinned_cname" ] && [ -n "$ESPALIER_INGRESS_CNAME" ]; then
     cname_env="
-    - { name: INGRESS_CNAME, value: $ORCHARD_INGRESS_CNAME }"
+    - { name: INGRESS_CNAME, value: $ESPALIER_INGRESS_CNAME }"
   fi
 
   local public_ip_pin=''
   public_ip_pin=$(reuse_value '.tenant.publicIp')
-  if [ -n "$public_ip_pin" ] && [ "$ORCHARD_PUBLIC_IP" != "$PREV_PUBLIC_IP" ]; then
-    public_ip_pin=$ORCHARD_PUBLIC_IP
+  if [ -n "$public_ip_pin" ] && [ "$ESPALIER_PUBLIC_IP" != "$PREV_PUBLIC_IP" ]; then
+    public_ip_pin=$ESPALIER_PUBLIC_IP
   fi
   if [ -n "$public_ip_pin" ]; then
     public_ip_pin="
@@ -3991,9 +3991,9 @@ clientIp:
     - { name: TENANT_QUOTA_FLOOR_PVCS, value: \"1000\" }
     - { name: TENANT_QUOTA_FLOOR_STORAGE_BYTES, value: \"109951162777600\" }"
   fi
-  if [ -n "$ORCHARD_LIMITS" ]; then
+  if [ -n "$ESPALIER_LIMITS" ]; then
     db_memory_env="$db_memory_env
-    - { name: INSTANCE_RESOURCE_LIMITS_CHOICE, value: \"$ORCHARD_LIMITS\" }"
+    - { name: INSTANCE_RESOURCE_LIMITS_CHOICE, value: \"$ESPALIER_LIMITS\" }"
   fi
 
   local backup_method_env=
@@ -4021,9 +4021,9 @@ clientIp:
   fi
 
   cat <<EOF
-# Generated by install/install.sh. Edit and run 'orchardctl update' to apply.
+# Generated by install/install.sh. Edit and run 'espalierctl update' to apply.
 createNamespace: false
-# The round of new defaults this file already has. 'orchardctl update' applies
+# The round of new defaults this file already has. 'espalierctl update' applies
 # later rounds to an older file and bumps this.
 hostDefaults: $HOST_DEFAULTS_VERSION
 
@@ -4052,31 +4052,31 @@ $image_block
     - { name: SECRETS_ENCRYPTION_KEY, value: "$ENCRYPTION_KEY" }
     - { name: SSO_ENCRYPTION_KEY, value: "$SSO_KEY" }
     - { name: MCP_SERVICE_TOKEN, value: "$MCP_TOKEN" }
-    - { name: APP_DOMAIN, value: $ORCHARD_APP_DOMAIN }$cname_env
+    - { name: APP_DOMAIN, value: $ESPALIER_APP_DOMAIN }$cname_env
     - { name: INSTALL_INGRESS_MODE, value: $INGRESS_MODE }
     - { name: CNPG_OPERATOR_NAMESPACE, value: cnpg-system }$backup_method_env
     - { name: PUBLIC_HTTP_PORT, value: "$HTTP_PORT" }
     - { name: PUBLIC_HTTPS_PORT, value: "$HTTPS_PORT" }
-    - { name: FRONTEND_URL, value: $scheme://$ORCHARD_DOMAIN$url_suffix }
+    - { name: FRONTEND_URL, value: $scheme://$ESPALIER_DOMAIN$url_suffix }
     - { name: SESSION_COOKIE_SECURE, value: "$cookie_secure" }
     - { name: MAX_CONCURRENT_BUILDS, value: "$MAX_BUILDS" }$db_memory_env
-    - { name: DOCKER_REGISTRY_PUSH, value: zot.orchard.svc.cluster.local:5000 }
+    - { name: DOCKER_REGISTRY_PUSH, value: zot.espalier.svc.cluster.local:5000 }
     - { name: DOCKER_REGISTRY_PULL, value: $REGISTRY_HOST }
-    - { name: REGISTRY_HTTP_HOSTS, value: zot.orchard.svc.cluster.local:5000 }
-    - { name: REGISTRY_PROJECT, value: orchard }
+    - { name: REGISTRY_HTTP_HOSTS, value: zot.espalier.svc.cluster.local:5000 }
+    - { name: REGISTRY_PROJECT, value: espalier }
     - { name: REGISTRY_IMAGE_POLICY, value: enforce }
     - { name: HARBOR_USERNAME, value: $REGISTRY_USER }
     - { name: HARBOR_PASSWORD, value: "$REGISTRY_PASSWORD" }
     - { name: BUILDER_SCRATCH_STORAGE_CLASS, value: local-path }$server_tiny_env
 
 protection:
-  orchardLogin: true
+  espalierLogin: true
 
 tenant:
   # Traefik, not the HAProxy this project runs in network. Tenant namespaces
   # are default-deny, so the ingress controller has to be named or the ACME
   # HTTP-01 solver is unreachable and certificates never issue.
-  ingressNamespaces: "traefik,orchard"
+  ingressNamespaces: "traefik,espalier"
   storageClass: local-path
   ingressClass: traefik
   certClusterIssuer: "$CERT_ISSUER"
@@ -4084,7 +4084,7 @@ tenant:
 
 ingress:
   enabled: true
-  host: $ORCHARD_DOMAIN
+  host: $ESPALIER_DOMAIN
   extraHosts: $INGRESS_EXTRA_HOSTS
   entryPoints: [$entrypoint]
   tls:
@@ -4092,7 +4092,7 @@ ingress:
 
 gateway:$gateway_line
   http:
-    appDomain: $ORCHARD_APP_DOMAIN
+    appDomain: $ESPALIER_APP_DOMAIN
 
 postgres:
   enabled: true
@@ -4113,14 +4113,14 @@ builders:
     username: $REGISTRY_USER
     password: "$REGISTRY_PASSWORD"
     hosts:
-      - zot.orchard.svc.cluster.local:5000
+      - zot.espalier.svc.cluster.local:5000
   httpRegistries:
-    - zot.orchard.svc.cluster.local:5000
+    - zot.espalier.svc.cluster.local:5000
   # Builds are firewalled off from the rest of the cluster, so the registry they
   # push to has to be named or the push is refused. This installer runs zot in
-  # the orchard namespace; the chart's defaults describe a different cluster.
+  # the espalier namespace; the chart's defaults describe a different cluster.
   registryEgress:
-    - namespace: orchard
+    - namespace: espalier
       podLabels:
         app: zot
       ports:
@@ -4137,16 +4137,16 @@ $(observability_values)
 # Agents connect here. The chart derives MCP_BASE_URL, the frontend's
 # PUBLIC_MCP_URL and the API it calls from the hostname below, so this is the
 # whole of pointing an MCP client at this instance. Turn it off at install with
-# --mcp false, or later with 'orchardctl mcp disable --apply'.
+# --mcp false, or later with 'espalierctl mcp disable --apply'.
 mcp:
-  enabled: $ORCHARD_MCP
+  enabled: $ESPALIER_MCP
   # Stated rather than derived from the route: in tunnel mode Traefik answers
   # plaintext in-cluster while the world connects over https, and an OAuth
   # issuer that disagrees with the URL the client typed is rejected.
-  url: $scheme://$ORCHARD_MCP_DOMAIN$url_suffix
+  url: $scheme://$ESPALIER_MCP_DOMAIN$url_suffix
   ingress:
     enabled: true
-    host: $ORCHARD_MCP_DOMAIN
+    host: $ESPALIER_MCP_DOMAIN
     entryPoints: [$entrypoint]
     tls:
       enabled: $tls_enabled$mcp_tls_issuer
@@ -4158,7 +4158,7 @@ certificates:
   enabled: false
 
 # Sandboxed builds and tenant isolation need gVisor or Kata on the node.
-# Follow install/README.md, then turn these on and run 'orchardctl update'.
+# Follow install/README.md, then turn these on and run 'espalierctl update'.
 tenantSandbox:
   enabled: false
 builderSandbox:
@@ -4180,7 +4180,7 @@ backup_values() {
 refuse_values() {
   local backup
   backup=$(backup_values) || die "$1 The installer did not change the file, and it could not save a copy of it."
-  die "$1 The installer stopped and didn't change the file. A copy is at $backup. Fix the problem, then run the installer again. Don't delete $VALUES_FILE: a new file means new secrets, and Orchard can't read data encrypted with the old ones."
+  die "$1 The installer stopped and didn't change the file. A copy is at $backup. Fix the problem, then run the installer again. Don't delete $VALUES_FILE: a new file means new secrets, and Espalier can't read data encrypted with the old ones."
 }
 
 require_readable_values() {
@@ -4203,9 +4203,9 @@ previous_answers_values() {
     HTTP_SUFFIX='' HTTPS_SUFFIX=''
     if [ "$HTTP_PORT" != 80 ]; then HTTP_SUFFIX=":$HTTP_PORT"; fi
     if [ "$HTTPS_PORT" != 443 ]; then HTTPS_SUFFIX=":$HTTPS_PORT"; fi
-    ORCHARD_PUBLIC_IP=$PREV_PUBLIC_IP
-    ORCHARD_INGRESS_CNAME=$PREV_CNAME
-    ORCHARD_LIMITS=''
+    ESPALIER_PUBLIC_IP=$PREV_PUBLIC_IP
+    ESPALIER_INGRESS_CNAME=$PREV_CNAME
+    ESPALIER_LIMITS=''
     HOST_DEFAULTS_VERSION=$(reuse_value '.hostDefaults')
     HOST_DEFAULTS_VERSION=${HOST_DEFAULTS_VERSION:-0}
     render_values
@@ -4362,15 +4362,15 @@ wait_for_cnpg_webhook() {
 
 release_unbound_volume() {
   local sts=$1 claim=$2 want=$3 live phase
-  live=$(kubectl -n orchard-metrics get statefulset "$sts" --ignore-not-found \
+  live=$(kubectl -n espalier-metrics get statefulset "$sts" --ignore-not-found \
     -o jsonpath='{.metadata.name}|{.spec.volumeClaimTemplates[0].spec.storageClassName}') || return 0
   [ -n "${live%%|*}" ] || return 0
   [ "${live#*|}" != "$want" ] || return 0
-  phase=$(kubectl -n orchard-metrics get pvc "$claim" --ignore-not-found -o jsonpath='{.status.phase}') || return 0
+  phase=$(kubectl -n espalier-metrics get pvc "$claim" --ignore-not-found -o jsonpath='{.status.phase}') || return 0
   case "$phase" in
     ''|Pending)
-      kubectl -n orchard-metrics delete statefulset "$sts" --wait=true >/dev/null
-      [ -z "$phase" ] || kubectl -n orchard-metrics delete pvc "$claim" --wait=false >/dev/null
+      kubectl -n espalier-metrics delete statefulset "$sts" --wait=true >/dev/null
+      [ -z "$phase" ] || kubectl -n espalier-metrics delete pvc "$claim" --wait=false >/dev/null
       ;;
   esac
 }
@@ -4404,22 +4404,22 @@ save_install_settings() {
     save_ip=true
     save_cname=true
   else
-    if [ "$ORCHARD_PUBLIC_IP" != "$PREV_PUBLIC_IP" ]; then save_ip=true; force=true; fi
-    if [ "$ORCHARD_INGRESS_CNAME" != "$PREV_CNAME" ]; then save_cname=true; force=true; fi
+    if [ "$ESPALIER_PUBLIC_IP" != "$PREV_PUBLIC_IP" ]; then save_ip=true; force=true; fi
+    if [ "$ESPALIER_INGRESS_CNAME" != "$PREV_CNAME" ]; then save_cname=true; force=true; fi
   fi
   if [ -n "$(reuse_value '.tenant.publicIp')" ]; then save_ip=false; fi
   if [ -n "$(reuse_secret INGRESS_CNAME)" ]; then save_cname=false; fi
 
   if [ "$force" = true ]; then args+=(--force); fi
-  if [ "$save_ip" = true ] && { [ "$force" = true ] || [ -n "$ORCHARD_PUBLIC_IP" ]; }; then
-    args+=(--public-ip "$ORCHARD_PUBLIC_IP")
+  if [ "$save_ip" = true ] && { [ "$force" = true ] || [ -n "$ESPALIER_PUBLIC_IP" ]; }; then
+    args+=(--public-ip "$ESPALIER_PUBLIC_IP")
   fi
-  if [ "$save_cname" = true ] && { [ "$force" = true ] || [ -n "$ORCHARD_INGRESS_CNAME" ]; }; then
-    args+=(--cname "$ORCHARD_INGRESS_CNAME")
+  if [ "$save_cname" = true ] && { [ "$force" = true ] || [ -n "$ESPALIER_INGRESS_CNAME" ]; }; then
+    args+=(--cname "$ESPALIER_INGRESS_CNAME")
   fi
 
   if [ "${#args[@]}" -gt 1 ] && [ "${args[*]}" != "seed --force" ]; then
-    if ! kubectl -n orchard exec deploy/server -- node dist/scripts/install-settings.js "${args[@]}" >/dev/null 2>&1; then
+    if ! kubectl -n espalier exec deploy/server -- node dist/scripts/install-settings.js "${args[@]}" >/dev/null 2>&1; then
       warn "couldn't save the public IP and custom domains target. Set them under Instance admin > Configuration."
       return 0
     fi
@@ -4429,7 +4429,7 @@ save_install_settings() {
 }
 
 dashboard_cert_ready() {
-  [ "$(kubectl -n orchard get certificate orchard-tls \
+  [ "$(kubectl -n espalier get certificate espalier-tls \
     -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null)" = True ]
 }
 
@@ -4461,30 +4461,30 @@ wait_for_dashboard_cert() {
   done
 }
 
-install_orchard() {
+install_espalier() {
   step
 
   if [ "$PREVIOUS_INSTALL" = false ]; then : > "$STATE_DIR/settings-pending"; fi
 
   kubectl create namespace network >/dev/null 2>&1 || true
 
-  local args=(upgrade --install orchard "$CHART_REF"
-    --namespace orchard --create-namespace)
+  local args=(upgrade --install espalier "$CHART_REF"
+    --namespace espalier --create-namespace)
   if [ -f "$STATE_DIR/images.yaml" ]; then args+=(-f "$STATE_DIR/images.yaml"); fi
   args+=(-f "$VALUES_FILE" --timeout 20m)
-  if [ -n "$ORCHARD_VERSION" ]; then args+=(--version "$ORCHARD_VERSION"); fi
+  if [ -n "$ESPALIER_VERSION" ]; then args+=(--version "$ESPALIER_VERSION"); fi
 
   run_step "CloudNativePG webhook" 1m wait_for_cnpg_webhook
   run_step "checking existing volumes" 10s release_unbound_volumes
   if helm version --short 2>/dev/null | grep -q '^v4\.'; then args+=(--server-side=false); fi
   run_step "applying the chart" 40s apply_chart "${args[@]}"
-  run_step "postgres" 3m kubectl -n orchard wait --for=condition=Ready \
-    cluster.postgresql.cnpg.io/orchard-db --timeout=10m
-  run_step "redis" 30s kubectl -n orchard rollout status deploy/redis --timeout=5m
-  run_step "the api" 3m kubectl -n orchard rollout status deploy/server --timeout=10m
-  run_step "the web app" 1m kubectl -n orchard rollout status deploy/frontend --timeout=5m
-  if [ "$ORCHARD_MCP" = true ]; then
-    run_step "the agent endpoint" 1m kubectl -n orchard rollout status deploy/mcp --timeout=5m
+  run_step "postgres" 3m kubectl -n espalier wait --for=condition=Ready \
+    cluster.postgresql.cnpg.io/espalier-db --timeout=10m
+  run_step "redis" 30s kubectl -n espalier rollout status deploy/redis --timeout=5m
+  run_step "the api" 3m kubectl -n espalier rollout status deploy/server --timeout=10m
+  run_step "the web app" 1m kubectl -n espalier rollout status deploy/frontend --timeout=5m
+  if [ "$ESPALIER_MCP" = true ]; then
+    run_step "the agent endpoint" 1m kubectl -n espalier rollout status deploy/mcp --timeout=5m
   fi
   save_install_settings
   if [ "$USE_TLS" = true ]; then
@@ -4498,21 +4498,21 @@ install_orchard() {
 
 write_host_env() {
   local env_file="$STATE_DIR/env" k3s_updates=on kept=''
-  if [ -n "$K3S_VERSION" ] || grep -qs '^ORCHARD_K3S_UPDATES=off$' "$env_file"; then
+  if [ -n "$K3S_VERSION" ] || grep -qs '^ESPALIER_K3S_UPDATES=off$' "$env_file"; then
     k3s_updates=off
   fi
   if [ -f "$env_file" ]; then
-    kept=$(grep -vE '^(ORCHARD_VALUES|ORCHARD_CHART|ORCHARD_NAMESPACE|ORCHARD_K3S_UPDATES|ORCHARD_ALLOW_UNSIGNED_COMMANDS)=' "$env_file" | grep -v '^[[:space:]]*$' || true)
+    kept=$(grep -vE '^(ESPALIER_VALUES|ESPALIER_CHART|ESPALIER_NAMESPACE|ESPALIER_K3S_UPDATES|ESPALIER_ALLOW_UNSIGNED_COMMANDS)=' "$env_file" | grep -v '^[[:space:]]*$' || true)
   fi
   mkdir -p "$STATE_DIR"
   (
     umask 077
     {
-      printf 'ORCHARD_VALUES=%s\n' "$VALUES_FILE"
-      printf 'ORCHARD_CHART=%s\n' "$CHART_REF"
-      printf 'ORCHARD_NAMESPACE=orchard\n'
-      printf 'ORCHARD_K3S_UPDATES=%s\n' "$k3s_updates"
-      printf 'ORCHARD_ALLOW_UNSIGNED_COMMANDS=%s\n' "$(unsigned_commands_allowed)"
+      printf 'ESPALIER_VALUES=%s\n' "$VALUES_FILE"
+      printf 'ESPALIER_CHART=%s\n' "$CHART_REF"
+      printf 'ESPALIER_NAMESPACE=espalier\n'
+      printf 'ESPALIER_K3S_UPDATES=%s\n' "$k3s_updates"
+      printf 'ESPALIER_ALLOW_UNSIGNED_COMMANDS=%s\n' "$(unsigned_commands_allowed)"
       if [ -n "$kept" ]; then printf '%s\n' "$kept"; fi
     } > "$env_file.tmp"
   )
@@ -4531,32 +4531,32 @@ install_updater() {
   # out of the image and let it install the rest.
   local boot
   boot=$(mktemp)
-  if kubectl -n orchard exec deploy/server -- cat /app/hostbin/orchard-sync-commands > "$boot" 2>/dev/null \
+  if kubectl -n espalier exec deploy/server -- cat /app/hostbin/espalier-sync-commands > "$boot" 2>/dev/null \
      && [ -s "$boot" ] && bash -n "$boot" 2>/dev/null \
      && verify_bootstrap "$boot"; then
-    install -m 0755 "$boot" /usr/local/bin/orchard-sync-commands
+    install -m 0755 "$boot" /usr/local/bin/espalier-sync-commands
     rm -f "$boot"
-    if ORCHARD_STATE_DIR="$STATE_DIR" orchard-sync-commands >/dev/null; then
-      info "host commands installed (orchardctl)"
+    if ESPALIER_STATE_DIR="$STATE_DIR" espalier-sync-commands >/dev/null; then
+      info "host commands installed (espalierctl)"
     else
-      warn "couldn't install the host commands; run orchard-sync-commands later"
+      warn "couldn't install the host commands; run espalier-sync-commands later"
     fi
   else
     rm -f "$boot"
     warn "couldn't read the host commands from the server pod; skipping"
   fi
 
-  if [ "$ORCHARD_UPDATE_POLICY" = automatic ]; then
-    cat > /etc/systemd/system/orchard-update.service <<'EOF'
+  if [ "$ESPALIER_UPDATE_POLICY" = automatic ]; then
+    cat > /etc/systemd/system/espalier-update.service <<'EOF'
 [Unit]
-Description=Update Orchard
+Description=Update Espalier
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/orchard-update
+ExecStart=/usr/local/bin/espalier-update
 EOF
-    cat > /etc/systemd/system/orchard-update.timer <<'EOF'
+    cat > /etc/systemd/system/espalier-update.timer <<'EOF'
 [Unit]
-Description=Nightly Orchard update
+Description=Nightly Espalier update
 [Timer]
 OnCalendar=daily
 RandomizedDelaySec=2h
@@ -4565,11 +4565,11 @@ Persistent=true
 WantedBy=timers.target
 EOF
     systemctl daemon-reload
-    systemctl enable --now orchard-update.timer >/dev/null
-    info "nightly updates enabled (systemctl disable orchard-update.timer to stop)"
+    systemctl enable --now espalier-update.timer >/dev/null
+    info "nightly updates enabled (systemctl disable espalier-update.timer to stop)"
   else
-    systemctl disable --now orchard-update.timer >/dev/null 2>&1 || true
-    info "run 'sudo orchardctl update' to upgrade"
+    systemctl disable --now espalier-update.timer >/dev/null 2>&1 || true
+    info "run 'sudo espalierctl update' to upgrade"
   fi
 }
 
@@ -4590,10 +4590,10 @@ backup_method_notice() {
   fi
   note "support, which CloudNativePG 1.31 removes. This run did not change that."
   note "To move them to the Barman Cloud plugin, run:"
-  note "sudo orchardctl env set CNPG_BARMAN_PLUGIN on --apply"
+  note "sudo espalierctl env set CNPG_BARMAN_PLUGIN on --apply"
   note "Then turn on Instance admin > Configuration > Databases >"
   note "Move backups to the Barman Cloud plugin."
-  note "https://docs.orchard.hackclub.com/operate/upgrades/#move-database-backups-to-the-barman-cloud-plugin"
+  note "https://docs.espalier.systems/operate/upgrades/#move-database-backups-to-the-barman-cloud-plugin"
 }
 
 sandbox_notice() {
@@ -4602,7 +4602,7 @@ sandbox_notice() {
   note "This install is not safe for tenants you don't trust. Without the sandboxes,"
   note "code deployed here shares this machine's kernel with your data and secrets."
   note "Turn on tenantSandbox and builderSandbox first:"
-  note "https://github.com/hackclub/orchard/blob/main/install/README.md"
+  note "https://github.com/espalier-sys/espalier/blob/main/install/README.md"
 }
 
 summary() {
@@ -4617,33 +4617,33 @@ summary() {
   build_dns_records
   dns_check_all true
 
-  local cert_pending=false headline='Orchard is ready' line problem tunnel_tls_failed=''
+  local cert_pending=false headline='Espalier is ready' line problem tunnel_tls_failed=''
   if [ "$USE_TLS" = true ] && ! dashboard_cert_ready; then cert_pending=true; fi
   if [ "$INGRESS_MODE" = tunnel ] && [ -z "$DNS_PENDING" ]; then tunnel_tls_failed=$(tunnel_tls_failures); fi
-  if [ -n "$DNS_PENDING" ] || [ "$cert_pending" = true ] || [ -n "$tunnel_tls_failed" ]; then headline='Orchard is installed'; fi
+  if [ -n "$DNS_PENDING" ] || [ "$cert_pending" = true ] || [ -n "$tunnel_tls_failed" ]; then headline='Espalier is installed'; fi
 
   printf '\n'
   box_top
   pad_line ""
   pad_line "$C_BRIGHT$C_BOLD  $headline$C_RESET$C_GREY   took $(elapsed)$C_RESET"
   pad_line ""
-  pad_line "  ${C_GREY}Dashboard${C_RESET}  $scheme://$ORCHARD_DOMAIN$suffix"
-  pad_line "  ${C_GREY}Your apps${C_RESET}  *.$ORCHARD_APP_DOMAIN$HTTPS_SUFFIX"
-  if [ "$ORCHARD_MCP" = true ]; then
-    pad_line "  ${C_GREY}Agents${C_RESET}     $scheme://$ORCHARD_MCP_DOMAIN$suffix"
+  pad_line "  ${C_GREY}Dashboard${C_RESET}  $scheme://$ESPALIER_DOMAIN$suffix"
+  pad_line "  ${C_GREY}Your apps${C_RESET}  *.$ESPALIER_APP_DOMAIN$HTTPS_SUFFIX"
+  if [ "$ESPALIER_MCP" = true ]; then
+    pad_line "  ${C_GREY}Agents${C_RESET}     $scheme://$ESPALIER_MCP_DOMAIN$suffix"
   fi
   pad_line ""
   box_bottom
 
   printf '\n  %sConfigured%s\n' "$C_BOLD" "$C_RESET"
-  note "Public IP: ${ORCHARD_PUBLIC_IP:-not set}"
-  note "Custom domains target: ${ORCHARD_INGRESS_CNAME:-not set}"
-  if [ "$ORCHARD_MCP" = false ]; then note "MCP endpoint: off"; fi
-  if [ "$INGRESS_MODE" = public ]; then note "Let's Encrypt email: ${ORCHARD_ACME_EMAIL:-none}"; fi
-  note "Updates: $ORCHARD_UPDATE_POLICY"
+  note "Public IP: ${ESPALIER_PUBLIC_IP:-not set}"
+  note "Custom domains target: ${ESPALIER_INGRESS_CNAME:-not set}"
+  if [ "$ESPALIER_MCP" = false ]; then note "MCP endpoint: off"; fi
+  if [ "$INGRESS_MODE" = public ]; then note "Let's Encrypt email: ${ESPALIER_ACME_EMAIL:-none}"; fi
+  note "Updates: $ESPALIER_UPDATE_POLICY"
   if [ "$S3_READY" = true ]; then
-    note "Storage: $ORCHARD_S3_BUCKET at $ORCHARD_S3_ENDPOINT"
-  elif [ "$ORCHARD_OBJECT_STORAGE" = true ]; then
+    note "Storage: $ESPALIER_S3_BUCKET at $ESPALIER_S3_ENDPOINT"
+  elif [ "$ESPALIER_OBJECT_STORAGE" = true ]; then
     note "Storage: on this server. If you lose the server, you lose the backups."
   fi
   backup_method_notice
@@ -4678,11 +4678,11 @@ EOF
           note "Let's Encrypt is rate limiting this domain. That clears on its own."
           ;;
       esac
-      if is_sslip "$ORCHARD_DOMAIN"; then
+      if is_sslip "$ESPALIER_DOMAIN"; then
         note "All sslip.io users share one Let's Encrypt limit. Your own domain avoids it."
       fi
       note "cert-manager retries on its own, first after about an hour. To see why it hasn't"
-      note "issued yet: sudo kubectl -n orchard describe certificate orchard-tls"
+      note "issued yet: sudo kubectl -n espalier describe certificate espalier-tls"
     fi
   fi
 
@@ -4693,34 +4693,34 @@ EOF
     note "It opens once the dashboard's DNS record is right."
   fi
   printf '\n'
-  if claim_link=$(orchard-claim 2>/dev/null | grep -E '^\s+http'); then
+  if claim_link=$(espalier-claim 2>/dev/null | grep -E '^\s+http'); then
     printf '      %s%s%s\n' "$C_BRIGHT" "$(echo "$claim_link" | tr -d ' ')" "$C_RESET"
   else
-    printf '      %ssudo orchardctl claim%s\n' "$C_BRIGHT" "$C_RESET"
+    printf '      %ssudo espalierctl claim%s\n' "$C_BRIGHT" "$C_RESET"
   fi
   printf '\n'
   note "Setup then asks for a passkey or a password. With no email configured there"
-  note "are no sign-in codes. If you get locked out, run: sudo orchardctl login"
+  note "are no sign-in codes. If you get locked out, run: sudo espalierctl login"
 
   sandbox_notice
 
   printf '\n  %sNext, in the dashboard%s\n' "$C_BOLD" "$C_RESET"
   note "Setup walks you through what is left: your organization, the GitHub App,"
   note "storage, resource limits and email. Then deploy an app:"
-  note "https://docs.orchard.hackclub.com/start/first-deploy/"
+  note "https://docs.espalier.systems/start/first-deploy/"
 
   printf '\n  %sChange these later%s\n' "$C_BOLD" "$C_RESET"
   note "Public IP, custom domains target, SMTP, storage: Instance admin > Configuration"
-  note "MCP hostname: sudo orchardctl mcp enable <host> --apply"
-  if is_sslip "$ORCHARD_DOMAIN"; then
+  note "MCP hostname: sudo espalierctl mcp enable <host> --apply"
+  if is_sslip "$ESPALIER_DOMAIN"; then
     note "Your own domain: run the installer again with --domain <host>"
   else
     note "Dashboard or apps domain, Let's Encrypt email: run the installer again"
   fi
-  if [ "$ORCHARD_UPDATE_POLICY" = automatic ]; then
-    note "Updates run nightly. To update now: sudo orchardctl update"
+  if [ "$ESPALIER_UPDATE_POLICY" = automatic ]; then
+    note "Updates run nightly. To update now: sudo espalierctl update"
   else
-    note "Updates: sudo orchardctl update. For nightly updates, run the installer with --updates automatic"
+    note "Updates: sudo espalierctl update. For nightly updates, run the installer with --updates automatic"
   fi
   printf '\n'
 
@@ -4745,7 +4745,7 @@ main() {
     # The mode question is the first one and it is unconditional, so there is no
     # point walking through the machine checks to arrive at a question that
     # cannot be answered.
-    if [ -z "$ORCHARD_INGRESS_MODE" ]; then
+    if [ -z "$ESPALIER_INGRESS_MODE" ]; then
       die "stopping before the first question; nothing has been installed"
     fi
   fi
@@ -4772,12 +4772,12 @@ main() {
   install_registry
   install_tunnel
   write_values
-  install_orchard
+  install_espalier
   install_updater
   apply_s3_storage
   summary
 }
 
-if [ "${ORCHARD_LIB_ONLY:-}" != "1" ]; then
+if [ "${ESPALIER_LIB_ONLY:-}" != "1" ]; then
   main "$@"
 fi

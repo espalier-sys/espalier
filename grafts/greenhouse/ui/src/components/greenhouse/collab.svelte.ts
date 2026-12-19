@@ -151,7 +151,7 @@ export class CollabFile implements CollabBinding {
     if (monaco) {
       disposables.push(
         editor.addAction({
-          id: 'orchard.collab.undo',
+          id: 'espalier.collab.undo',
           label: 'Undo',
           keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyZ],
           run: () => {
@@ -159,7 +159,7 @@ export class CollabFile implements CollabBinding {
           }
         }),
         editor.addAction({
-          id: 'orchard.collab.redo',
+          id: 'espalier.collab.redo',
           label: 'Redo',
           keybindings: [
             monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyZ,

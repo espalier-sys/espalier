@@ -15,13 +15,13 @@ func TestPackHonorsIgnores(t *testing.T) {
 	os.MkdirAll(filepath.Join(dir, "src"), 0o755)
 	os.MkdirAll(filepath.Join(dir, "node_modules/x"), 0o755)
 	os.MkdirAll(filepath.Join(dir, ".git"), 0o755)
-	os.MkdirAll(filepath.Join(dir, ".orchard"), 0o755)
+	os.MkdirAll(filepath.Join(dir, ".espalier"), 0o755)
 	os.WriteFile(filepath.Join(dir, ".dockerignore"), []byte("node_modules\ndist\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "src/index.js"), []byte("console.log(1)"), 0o644)
 	os.WriteFile(filepath.Join(dir, "node_modules/x/big.js"), []byte("x"), 0o644)
 	os.WriteFile(filepath.Join(dir, ".git/config"), []byte("secret"), 0o644)
-	os.WriteFile(filepath.Join(dir, ".orchard/project.json"), []byte("{}"), 0o644)
-	os.WriteFile(filepath.Join(dir, ".env.orchard"), []byte("KEY=1"), 0o644)
+	os.WriteFile(filepath.Join(dir, ".espalier/project.json"), []byte("{}"), 0o644)
+	os.WriteFile(filepath.Join(dir, ".env.espalier"), []byte("KEY=1"), 0o644)
 	os.WriteFile(filepath.Join(dir, "package.json"), []byte("{}"), 0o644)
 
 	data, files, err := Pack(dir)
@@ -44,7 +44,7 @@ func TestPackHonorsIgnores(t *testing.T) {
 		}
 		names[h.Name] = true
 	}
-	for _, banned := range []string{".git/config", ".orchard/project.json", "node_modules/x/big.js", ".env.orchard"} {
+	for _, banned := range []string{".git/config", ".espalier/project.json", "node_modules/x/big.js", ".env.espalier"} {
 		if names[banned] {
 			t.Errorf("banned file %s in archive", banned)
 		}

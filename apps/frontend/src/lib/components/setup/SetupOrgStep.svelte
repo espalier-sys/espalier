@@ -75,7 +75,7 @@
 
 <section class="setup-step">
 	<h2>Name your organization</h2>
-	<p>Orchard created one for you. Rename it, or keep this name.</p>
+	<p>Espalier created one for you. Rename it, or keep this name.</p>
 
 	<div class="setup-body setup-fields">
 		<Field label="Organization name" for="{uid}-name">

@@ -80,7 +80,7 @@ function png(width: number, height: number, paint: (x: number, y: number) => num
 
 const mix = (a: number, b: number, t: number) => Math.round(a + (b - a) * t);
 
-const ORCHARD_PNG = () =>
+const ESPALIER_PNG = () =>
 	png(480, 300, (x, y) => {
 		const t = y / 300;
 		const sky = [mix(255, 236, t), mix(214, 120, t), mix(170, 120, t)];
@@ -442,7 +442,7 @@ class MockFs {
 		});
 		file('/data/app.sqlite-wal', Buffer.alloc(8240, 0), 'node', 1);
 		dir('/data/uploads', 'node', 40);
-		file('/data/uploads/orchard-sunset.png', ORCHARD_PNG(), 'node', 40);
+		file('/data/uploads/espalier-sunset.png', ESPALIER_PNG(), 'node', 40);
 		file('/data/uploads/avatar.png', AVATAR_PNG(), 'node', 60 * 24 * 3);
 		dir('/data/backups', 'node', 60 * 24);
 		file(

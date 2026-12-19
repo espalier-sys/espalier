@@ -41,8 +41,8 @@ func domainTestServer(t *testing.T, routes map[string]string) (*httptest.Server,
 func runDomain(t *testing.T, srv *httptest.Server, args ...string) error {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	// silence the JSON the commands print for non-TTY stdout
 	origStdout := os.Stdout
@@ -98,7 +98,7 @@ func TestDomainListProjectScope(t *testing.T) {
 			"ingresses":[{"id":"i1","host":"a.example.com"},{"id":"i2","host":"b.example.com"}]
 		}`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runDomain(t, srv, "domain", "list"); err != nil {
 		t.Fatalf("domain list: %v", err)
 	}
@@ -251,7 +251,7 @@ func TestDomainProtectionSetBody(t *testing.T) {
 		wantPass any
 	}{
 		{"password", "password", []string{"--password", "hunter2"}, "password", "hunter2"},
-		{"orchard-auth alias", "orchard-auth", nil, "orchard", nil},
+		{"espalier-auth alias", "espalier-auth", nil, "espalier", nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -291,7 +291,7 @@ func TestDomainProtectionSetRejectsBadMode(t *testing.T) {
 func TestDomainProtectionGet(t *testing.T) {
 	srv, calls := domainTestServer(t, map[string]string{
 		"GET /apiv1/ingresses/i1":                        `{"id":"i1","projectId":"p1"}`,
-		"GET /apiv1/projects/p1/ingresses/i1/protection": `{"protectionMode":"orchard","protectionBypassSecret":"s3cret"}`,
+		"GET /apiv1/projects/p1/ingresses/i1/protection": `{"protectionMode":"espalier","protectionBypassSecret":"s3cret"}`,
 	})
 	if err := runDomain(t, srv, "domain", "protection", "get", "i1"); err != nil {
 		t.Fatalf("protection get: %v", err)
@@ -307,7 +307,7 @@ func TestDomainValidateDNS(t *testing.T) {
 		"GET /apiv1/projects/p1":                      `{"id":"p1"}`,
 		"POST /apiv1/projects/ingresses/validate-dns": `{"valid":true,"message":"CNAME record is correctly configured"}`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runDomain(t, srv, "domain", "validate-dns", "foo.example.com"); err != nil {
 		t.Fatalf("validate-dns: %v", err)
 	}
@@ -326,7 +326,7 @@ func TestDomainValidateDNSInvalidExitsNonzero(t *testing.T) {
 		"GET /apiv1/projects/p1":                      `{"id":"p1"}`,
 		"POST /apiv1/projects/ingresses/validate-dns": `{"valid":false,"message":"DNS records do not point to the configured target."}`,
 	})
-	t.Setenv("ORCHARD_PROJECT", "p1")
+	t.Setenv("ESPALIER_PROJECT", "p1")
 	if err := runDomain(t, srv, "domain", "validate-dns", "foo.example.com"); err == nil {
 		t.Fatal("expected an error for an invalid DNS verdict")
 	}

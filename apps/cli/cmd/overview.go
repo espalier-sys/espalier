@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -38,7 +38,7 @@ func overviewCmd() *cobra.Command {
 			}
 			scope := scopedOrg(cfg)
 			if scope == "" {
-				return errors.New("no organization scope: pass --org or run `orchard use org <slug>`")
+				return errors.New("no organization scope: pass --org or run `espalier use org <slug>`")
 			}
 			org, err := resolveOrg(cmd.Context(), cl, scope)
 			if err != nil {

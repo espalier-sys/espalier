@@ -121,7 +121,7 @@
 		ingress: {
 			title: 'Custom domains',
 			description:
-				"The hostname people point their own domains at with a CNAME. Without it, Orchard can't check DNS before issuing a certificate.",
+				"The hostname people point their own domains at with a CNAME. Without it, Espalier can't check DNS before issuing a certificate.",
 			fields: { cname: 'CNAME target' }
 		},
 		wildcard: {
@@ -170,8 +170,8 @@
 		secure: 'Turn on for port 465.',
 		accountId: 'Cloudflare R2 only. Fills in a blank endpoint.',
 		bucketName: 'Uploads and cached images. Can be the backup bucket.',
-		buildContextBucket: 'Used by orchard up. Empty uses the uploads bucket.',
-		publicUrl: 'Empty serves uploads through Orchard, so the bucket stays private.',
+		buildContextBucket: 'Used by espalier up. Empty uses the uploads bucket.',
+		publicUrl: 'Empty serves uploads through Espalier, so the bucket stays private.',
 		region: 'Empty means auto, which Cloudflare R2 expects.',
 		pathStyle: 'On sends requests to <endpoint>/<bucket>, off to <bucket>.<endpoint>.',
 		publicIp: 'Leave blank to require one per organization.',

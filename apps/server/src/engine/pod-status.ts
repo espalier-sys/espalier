@@ -46,7 +46,7 @@ export function podBackoffReason(
 
 /**
  * The one place a pod's phase, conditions and container states turn into the
- * status Orchard shows. Every read path goes through this: the mirror, the
+ * status Espalier shows. Every read path goes through this: the mirror, the
  * legacy informer and the live workload lookups, so the stored `pods` rows and
  * a live cluster query can never disagree.
  *
@@ -165,7 +165,7 @@ export function podFacts(pod: k8s.V1Pod): PodFacts {
   return {
     phase: pod.status?.phase ?? null,
     reason: pod.status?.reason ?? null,
-    slot: pod.metadata?.labels?.['orchard.my/slot'] ?? null,
+    slot: pod.metadata?.labels?.['espalier.my/slot'] ?? null,
     disruption: disruption?.reason ?? null,
     probes: {
       liveness: !!main?.livenessProbe,

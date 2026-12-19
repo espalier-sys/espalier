@@ -3,8 +3,8 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-ORCHARD_LIB_ONLY=1
-export ORCHARD_LIB_ONLY
+ESPALIER_LIB_ONLY=1
+export ESPALIER_LIB_ONLY
 # shellcheck source=install.sh
 source "$HERE/install.sh"
 
@@ -27,7 +27,7 @@ fake_fail() {
   pause 1
   cat >&2 <<'EOF'
 Error: UPGRADE FAILED: another operation (install/upgrade/rollback) is in progress
-Release "orchard" does not exist. Installing it now.
+Release "espalier" does not exist. Installing it now.
   namespaces "network" not found
 EOF
   return 1
@@ -43,23 +43,23 @@ maybe() {
 }
 
 # shellcheck disable=SC2034  # consumed by summary() from install.sh
-ORCHARD_DOMAIN=orchard.example.com
+ESPALIER_DOMAIN=espalier.example.com
 # shellcheck disable=SC2034
-ORCHARD_APP_DOMAIN=apps.example.com
+ESPALIER_APP_DOMAIN=apps.example.com
 # shellcheck disable=SC2034
-ORCHARD_MCP_DOMAIN=mcp.example.com
+ESPALIER_MCP_DOMAIN=mcp.example.com
 # shellcheck disable=SC2034
-ORCHARD_PUBLIC_IP=203.0.113.44
+ESPALIER_PUBLIC_IP=203.0.113.44
 # shellcheck disable=SC2034
-ORCHARD_INGRESS_CNAME=orchard.example.com
+ESPALIER_INGRESS_CNAME=espalier.example.com
 # shellcheck disable=SC2034
-ORCHARD_UPDATE_POLICY=manual
+ESPALIER_UPDATE_POLICY=manual
 # shellcheck disable=SC2034
 INGRESS_MODE=public
 # shellcheck disable=SC2034
 USE_TLS=true
 # shellcheck disable=SC2034
-VALUES_FILE=/etc/orchard/values.yaml
+VALUES_FILE=/etc/espalier/values.yaml
 
 demo() {
   local i=0
@@ -112,7 +112,7 @@ demo() {
   maybe "generating registry credentials" 30s 2
   maybe "reloading k3s with the registry mirror" 45s 3
   maybe "starting the registry" 2m 5
-  info "registry ready at registry.orchard.local, mirrored to 127.0.0.1:5000, loopback only"
+  info "registry ready at registry.espalier.local, mirrored to 127.0.0.1:5000, loopback only"
 
   step
   info "not needed in public mode"
@@ -127,7 +127,7 @@ demo() {
   maybe "the web app" 1m 3
 
   step
-  info "run 'orchard-update' to upgrade"
+  info "run 'espalier-update' to upgrade"
 
   summary
 }
@@ -136,7 +136,7 @@ case "${1:-}" in
   -h|--help)
     cat <<'EOF'
 
-  Orchard installer demo
+  Espalier installer demo
 
   Runs the real installer's interface against fake work, so you can see exactly
   what an install looks like without touching the machine.

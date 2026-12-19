@@ -22,7 +22,7 @@ export const CHANNEL_TYPE_META: Record<
 	webhook: {
 		label: 'Webhook',
 		icon: Webhook,
-		placeholder: 'https://example.com/orchard-hook',
+		placeholder: 'https://example.com/espalier-hook',
 		hue: 'var(--hue-slate)',
 		hint: 'Signed JSON POST to any HTTPS endpoint'
 	},

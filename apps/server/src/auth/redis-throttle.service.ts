@@ -70,7 +70,7 @@ if count >= max then ttl = windowMs + blockMs end
 redis.call('PEXPIRE', key, ttl + 60000)
 return count`;
 
-const KEY_PREFIX = 'orchard:throttle:';
+const KEY_PREFIX = 'espalier:throttle:';
 
 @Injectable()
 export class RedisThrottleService implements OnModuleInit, OnModuleDestroy {

@@ -55,7 +55,7 @@ const PATTERN_SETTINGS: Partial<Record<keyof ClusterSettings, { pattern: RegExp;
     },
     registryProject: {
       pattern: REGISTRY_PROJECT_PATTERN,
-      hint: 'a registry project name of 1 to 255 lowercase letters, digits, dots, dashes or underscores, starting with a letter or digit, such as orchard-fra'
+      hint: 'a registry project name of 1 to 255 lowercase letters, digits, dots, dashes or underscores, starting with a letter or digit, such as espalier-fra'
     }
   };
 const LOWERCASE_SETTINGS = new Set<keyof ClusterSettings>([
@@ -68,7 +68,7 @@ export function validateClusterId(raw: unknown): string {
   const id = typeof raw === 'string' ? raw.trim() : '';
   if (!id) throw new BadRequestException('Cluster id is required');
   if (id === HOME_CLUSTER) {
-    throw new BadRequestException(`"${HOME_CLUSTER}" is reserved for the cluster Orchard runs in`);
+    throw new BadRequestException(`"${HOME_CLUSTER}" is reserved for the cluster Espalier runs in`);
   }
   if (!CLUSTER_ID_PATTERN.test(id)) {
     throw new BadRequestException(

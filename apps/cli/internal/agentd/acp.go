@@ -138,7 +138,7 @@ func (d *Daemon) spawnAgent(ctx context.Context, spec AgentSpec, opts spawnOptio
 	params := map[string]any{
 		"protocolVersion":    ProtocolVersion,
 		"clientCapabilities": map[string]any{"fs": map[string]bool{"readTextFile": false, "writeTextFile": false}, "terminal": false},
-		"clientInfo":         map[string]string{"name": "orchard", "title": "Orchard Greenhouse", "version": Version},
+		"clientInfo":         map[string]string{"name": "espalier", "title": "Espalier Greenhouse", "version": Version},
 	}
 	if err := p.peer.call(initCtx, "initialize", params, &p.init); err != nil {
 		p.Kill()

@@ -732,7 +732,7 @@ export class ProjectsController {
     @Param('id') id: string,
     @Param('ingressId') ingressId: string,
     @Body() body: {
-      mode: 'none' | 'basic' | 'password' | 'orchard';
+      mode: 'none' | 'basic' | 'password' | 'espalier';
       username?: string;
       password?: string;
       bypassPaths?: string[];

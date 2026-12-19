@@ -8,11 +8,9 @@
 	import PromptCopy from './PromptCopy.svelte';
 	import WaveEdge from './WaveEdge.svelte';
 	import ScrollChip from './ScrollChip.svelte';
-	import CreditPill from './CreditPill.svelte';
 	import { links } from '$lib/links';
 	import { transition } from '$lib/motion.svelte';
 	import { finishIntro, introMode } from '$lib/intro';
-	import boldOblique from '$lib/assets/fonts/Allo/Allo-BoldOblique.woff2?url';
 
 	let root = $state<HTMLElement | null>(null);
 	let box = $state<{ size: number; left: number; top: number } | null>(null);
@@ -94,10 +92,6 @@
 	}
 </script>
 
-<svelte:head>
-	<link rel="preload" href={boldOblique} as="font" type="font/woff2" crossorigin="anonymous" />
-</svelte:head>
-
 <header
 	id="hero"
 	bind:this={root}
@@ -119,51 +113,46 @@
 		<nav class="relative flex items-center justify-between gap-4" aria-label="Main">
 			<a
 				href="/"
-				aria-label="Orchard home"
+				aria-label="Espalier home"
 				data-intro-hide
 				data-cascade="nav"
 				class="rounded-sm focus-visible:outline-3 focus-visible:outline-cream focus-visible:outline-offset-4"
 			>
 				<Logo />
 			</a>
-			<CreditPill
-				explain="#hackclub"
+			<span
 				data-intro-hide
 				data-cascade="nav"
-				class="absolute left-1/2 inline-flex -translate-x-1/2 items-center max-lg:hidden"
-			/>
+				class="absolute left-1/2 hidden -translate-x-1/2 items-center rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-white/65 uppercase lg:inline-flex"
+			>
+				Self-hosted PaaS
+			</span>
 			<div class="flex items-center gap-2" data-intro-hide data-cascade="nav">
 				<a
 					href={links.github}
-					aria-label="Orchard on GitHub"
-					title="Orchard on GitHub"
+					aria-label="Espalier on GitHub"
+					title="Espalier on GitHub"
 					class="gh inline-flex size-11 items-center justify-center rounded-lg text-white"
 				>
 					<Github size={20} strokeWidth={2} aria-hidden="true" />
 				</a>
-				<a href={links.install} class="pill pill-sm">Install Orchard</a>
+				<a href={links.install} class="pill pill-sm">Install Espalier</a>
 			</div>
 		</nav>
-		<CreditPill
-			explain="#hackclub"
-			data-intro-hide
-			data-cascade="nav"
-			class="mt-5 inline-flex items-center justify-center self-center text-center lg:hidden"
-		/>
 
 		<div class="my-auto pt-10 pb-20 max-md:my-0">
 			<h1
-				aria-label="Your own cloud in one command"
+				aria-label="Your sites, your cluster, your terms"
 				class="text-[clamp(2.5rem,5.2vw,4rem)] leading-[1.26] font-medium"
 			>
 				<span class="block overflow-hidden" aria-hidden="true">
 					<span data-line data-intro-hide class="block" style="--intro-delay: 0.05s">
-						Your <span class="font-extrabold"><RoundWave text="own" playAfter={1400} /></span> cloud
+						Your <span class="font-extrabold"><RoundWave text="sites" playAfter={1400} /></span>.
 					</span>
 				</span>
 				<span class="block overflow-hidden" aria-hidden="true">
 					<span data-line data-intro-hide class="block" style="--intro-delay: 0.14s">
-						in <em class="pr-[0.04em] font-extrabold">one</em> command
+						Your cluster. Your <em class="pr-[0.04em] font-extrabold">terms</em>.
 					</span>
 				</span>
 			</h1>
@@ -175,7 +164,8 @@
 				data-measure
 				class="mt-2 max-w-[728px] text-[clamp(1.5rem,2.2vw,2rem)] text-balance text-cream"
 			>
-				Turn a Linux box into a private hosting platform.
+				Espalier turns Linux and Kubernetes into a private platform for deploying, observing and
+				recovering the sites you own.
 			</p>
 
 			<div
@@ -191,7 +181,7 @@
 	</div>
 
 	<div class="absolute inset-x-0 bottom-0 h-[90px]">
-		<WaveEdge fill="#ffdfe3" />
+		<WaveEdge fill="#eef1fb" />
 		<div class="h-[55px] bg-blush"></div>
 		<div
 			data-intro-hide
@@ -206,7 +196,7 @@
 
 <style>
 	.gh {
-		background: rgb(195 16 38 / 0.35);
+		background: rgb(31 111 120 / 0.35);
 		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
 		transition: background-color 0.18s ease;
 	}

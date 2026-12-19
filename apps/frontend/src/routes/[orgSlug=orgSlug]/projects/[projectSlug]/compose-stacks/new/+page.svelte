@@ -290,7 +290,7 @@
 		<div class="cs-hero">
 			<h1 class="cs-page-title">Deploy Compose from GitHub</h1>
 			<p class="cs-page-subtitle">
-				Deploy a <code>docker-compose.yml</code> from a repository. Orchard builds services with
+				Deploy a <code>docker-compose.yml</code> from a repository. Espalier builds services with
 				<code>build:</code>
 				and pulls services with <code>image:</code>.
 			</p>

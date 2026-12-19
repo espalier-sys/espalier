@@ -331,7 +331,7 @@ function clampIntoContent(origin: Point, content: Element | null): Point {
 /**
  * Marks that a value describing real cluster state has changed.
  *
- * Orchard's state mostly is not typed in by the user: it arrives from SSE and
+ * Espalier's state mostly is not typed in by the user: it arrives from SSE and
  * the pod informer, describing something that already happened on the cluster.
  * Animating *into* such a state adds latency to information: a pod that died
  * 200ms ago should not spend another 350ms springing a red dot into view. So
@@ -1348,7 +1348,7 @@ function ensureGoo() {
 	svg.setAttribute('aria-hidden', 'true');
 	svg.style.position = 'absolute';
 	svg.innerHTML =
-		'<filter id="orchard-goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>';
+		'<filter id="espalier-goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>';
 	document.body.appendChild(svg);
 }
 
@@ -1375,7 +1375,7 @@ export function droplet(
 	const pad = 36;
 
 	const nest = document.createElement('div');
-	nest.style.cssText = `position:fixed;left:${a.x - pad}px;top:${a.y - pad}px;width:${pad * 2}px;height:${pad * 2}px;z-index:var(--z-toast);pointer-events:none;filter:url(#orchard-goo)`;
+	nest.style.cssText = `position:fixed;left:${a.x - pad}px;top:${a.y - pad}px;width:${pad * 2}px;height:${pad * 2}px;z-index:var(--z-toast);pointer-events:none;filter:url(#espalier-goo)`;
 	const source = blob(size, color);
 	const bud = blob(size, color);
 	source.style.left = source.style.top = bud.style.left = bud.style.top = `${pad}px`;

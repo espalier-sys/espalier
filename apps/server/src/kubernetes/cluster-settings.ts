@@ -49,7 +49,7 @@ export const CLUSTER_SETTING_KEYS = Object.keys(SETTING_ENV) as ClusterSettingKe
 export const HOME_SETTING_DEFAULTS: Readonly<Partial<Record<ClusterSettingKey, string>>> =
   Object.freeze({
     ingressClass: 'haproxy',
-    ingressNamespaces: 'network,orchard',
+    ingressNamespaces: 'network,espalier',
     certIssuer: 'letsencrypt-prod',
     cnpgOperatorNamespace: 'postgresql'
   });

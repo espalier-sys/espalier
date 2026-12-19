@@ -1,13 +1,13 @@
 ---
 title: Create alert rules
-description: Create an Orchard alert rule that fires when an app metric crosses a threshold for a set period of time.
+description: Create an Espalier alert rule that fires when an app metric crosses a threshold for a set period of time.
 sidebar:
   order: 7
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-An alert rule tells you when an app is in trouble before your users do. Each rule watches one metric on an app, such as CPU or the 5xx rate, and fires when the metric stays past a threshold for the period you set. Orchard then sends an `alert.firing` notification, so you can route the alert to a team channel.
+An alert rule tells you when an app is in trouble before your users do. Each rule watches one metric on an app, such as CPU or the 5xx rate, and fires when the metric stays past a threshold for the period you set. Espalier then sends an `alert.firing` notification, so you can route the alert to a team channel.
 
 ## Prerequisites
 
@@ -38,10 +38,10 @@ The rule appears in the **Alerts** list with the status **OK**.
 Run the following command:
 
 ```sh
-orchard alert create --deployment <deploymentId> --metric cpu_percent --threshold 85 --for 300
+espalier alert create --deployment <deploymentId> --metric cpu_percent --threshold 85 --for 300
 ```
 
-To list the available metric IDs, run `orchard alert metrics`.
+To list the available metric IDs, run `espalier alert metrics`.
 
 </TabItem>
 </Tabs>
@@ -59,11 +59,11 @@ To list the available metric IDs, run `orchard alert metrics`.
 | CPU throttling            | `cpu_throttled_percent` | %     | Above          | 25                | 10 minutes     |
 | Hours until out of memory | `memory_forecast_hours` | h     | Below          | 6                 | 30 minutes     |
 
-CPU and memory percentages compare usage across all replicas with the total limit of those replicas. If an app has no limit of its own, Orchard uses the organization default.
+CPU and memory percentages compare usage across all replicas with the total limit of those replicas. If an app has no limit of its own, Espalier uses the organization default.
 
-**Requests**, **5xx rate**, **Average latency**, and **Max latency** need [a domain](/deploy/domains/) on the app. Orchard skips apps without a domain.
+**Requests**, **5xx rate**, **Average latency**, and **Max latency** need [a domain](/deploy/domains/) on the app. Espalier skips apps without a domain.
 
-**5xx rate**, **Average latency**, and **Max latency** use a request rate guard. Below the minimum request rate, Orchard does not compare the metric with the threshold. The default minimum is 0.2 requests per second.
+**5xx rate**, **Average latency**, and **Max latency** use a request rate guard. Below the minimum request rate, Espalier does not compare the metric with the threshold. The default minimum is 0.2 requests per second.
 
 ## Rule status
 
@@ -76,9 +76,9 @@ CPU and memory percentages compare usage across all replicas with the total limi
 | **No data**        | The metrics store did not answer while the rule was active.                     |
 | **Off**            | The rule is paused.                                                             |
 
-Orchard evaluates rules every 30 seconds.
+Espalier evaluates rules every 30 seconds.
 
-The recovery period equals the rule's period, with a minimum of 2 minutes and a maximum of 10 minutes. When the recovery period ends, Orchard sends an `alert.resolved` notification.
+The recovery period equals the rule's period, with a minimum of 2 minutes and a maximum of 10 minutes. When the recovery period ends, Espalier sends an `alert.resolved` notification.
 
 A firing rule also appears above the app's tabs and on the project's **Overview** tab. If the app is a component of a [status page](/run/status-pages/), the component shows **Degraded**.
 
@@ -93,7 +93,7 @@ A rule does not contact a team channel by itself. To send alerts to a channel:
 5. Under **App and database health**, select **Alert firing** and **Alert resolved**.
 6. Select **Add rule**. If you are adding a new destination, select **Add destination**.
 
-Orchard also sends alert events to [personal notifications](/run/notifications/#personal-notifications), in the **App and database health** category.
+Espalier also sends alert events to [personal notifications](/run/notifications/#personal-notifications), in the **App and database health** category.
 
 ## Pause or delete a rule
 
@@ -113,13 +113,13 @@ To start a paused rule, select **Resume**.
 To pause a rule:
 
 ```sh
-orchard alert update <ruleId> --disabled
+espalier alert update <ruleId> --disabled
 ```
 
 To delete a rule:
 
 ```sh
-orchard alert delete <ruleId>
+espalier alert delete <ruleId>
 ```
 
 </TabItem>
@@ -134,23 +134,23 @@ A project rule applies to every app in the project. An organization rule applies
 To create a project rule:
 
 ```sh
-orchard alert create --project <projectId> --metric memory_percent --threshold 90 --for 600
+espalier alert create --project <projectId> --metric memory_percent --threshold 90 --for 600
 ```
 
 To create an organization rule, omit `--project` and `--deployment`:
 
 ```sh
-orchard alert create --metric error_rate --threshold 5 --for 300
+espalier alert create --metric error_rate --threshold 5 --for 300
 ```
 
 ## Limits
 
 - Each app, project, or organization can have 25 rules.
 - The period must be between 60 seconds and 24 hours. The dashboard offers periods from 1 minute to 1 hour.
-- Orchard evaluates a rule only for apps that are not stopped and that have a ready replica or a running status.
+- Espalier evaluates a rule only for apps that are not stopped and that have a ready replica or a running status.
 
 ## Related resources
 
 - [Set up notifications](/run/notifications/) - Add destinations and rules that deliver alert events to Slack, Discord, email, or a webhook.
 - [Scale an app and set resources](/deploy/scaling/) - Set the CPU and memory limits that the CPU and memory percentages compare against.
-- [`orchard alert` reference](/reference/cli/#alert) - Every `orchard alert` command and flag.
+- [`espalier alert` reference](/reference/cli/#alert) - Every `espalier alert` command and flag.

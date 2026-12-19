@@ -1,4 +1,4 @@
-// Translation layer between Orchard's stored build settings and the RAILPACK_*
+// Translation layer between Espalier's stored build settings and the RAILPACK_*
 // environment variables Railpack reads when it generates a build plan.
 //
 // Railpack merges its config as Merge(cliOptions, env, railpack.json) with the
@@ -17,7 +17,7 @@
  * railpack-info.json behind, so the server can recover what Railpack actually
  * detected from an otherwise human-oriented build log.
  */
-export const RAILPACK_INFO_MARKER = '::orchard-railpack-info::';
+export const RAILPACK_INFO_MARKER = '::espalier-railpack-info::';
 
 /** The subset of railpack-info.json worth surfacing to users. */
 export interface RailpackDetection {
@@ -103,7 +103,7 @@ export function normalizeRootDirectory(raw?: string | null): string | null {
 }
 
 /** Filename we hand to `railpack prepare --config-file`, inside the build dir. */
-export const ORCHARD_RAILPACK_CONFIG = '.orchard-railpack.json';
+export const ESPALIER_RAILPACK_CONFIG = '.espalier-railpack.json';
 
 /**
  * The same overrides as a Railpack *config* object.

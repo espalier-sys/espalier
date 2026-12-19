@@ -1,11 +1,11 @@
 ---
 title: Schedule database dumps
-description: Configure the Orchard Helm chart to run pg_dump on a schedule and upload the result to S3-compatible storage.
+description: Configure the Espalier Helm chart to run pg_dump on a schedule and upload the result to S3-compatible storage.
 sidebar:
   order: 10
 ---
 
-The Helm chart can run `pg_dump` on a schedule and upload each dump to S3-compatible storage. Use it for Postgres databases that Orchard does not back up itself, such as the [control-plane database](/operate/production/#5-back-up-the-control-plane-database), so that you have a copy off the cluster. Databases that Orchard manages have their own [backups and point-in-time restore](/data/backups/).
+The Helm chart can run `pg_dump` on a schedule and upload each dump to S3-compatible storage. Use it for Postgres databases that Espalier does not back up itself, such as the [control-plane database](/operate/production/#5-back-up-the-control-plane-database), so that you have a copy off the cluster. Databases that Espalier manages have their own [backups and point-in-time restore](/data/backups/).
 
 The chart creates one CronJob for each target.
 
@@ -30,12 +30,12 @@ The chart creates one CronJob for each target.
        bucket: my-dumps
        endpointURL: https://s3.example.com
      targets:
-       - name: orchard
-         host: postgres.orchard.svc.cluster.local
-         database: orchard
-         user: orchard
+       - name: espalier
+         host: postgres.espalier.svc.cluster.local
+         database: espalier
+         user: espalier
          passwordSecret:
-           name: orchard-postgres
+           name: espalier-postgres
    ```
 
 4. Apply the chart.
@@ -65,7 +65,7 @@ Each CronJob is named `dump-<target name>`. Each dump uses the `pg_dump` custom 
 | `databaseDumps.destination.keep`        | `0`                     | The number of dumps to keep for each target. `0` keeps every dump.        |
 | `databaseDumps.targets`                 | Empty                   | The databases to dump.                                                    |
 
-Each target needs `name`, `host`, `database`, `user`, and `passwordSecret.name`. The optional keys are `port` (default `5432`), `namespace` (default the top-level `namespace` value, `orchard`), `schedule`, and `passwordSecret.key` (default `password`).
+Each target needs `name`, `host`, `database`, `user`, and `passwordSecret.name`. The optional keys are `port` (default `5432`), `namespace` (default the top-level `namespace` value, `espalier`), `schedule`, and `passwordSecret.key` (default `password`).
 
 Each dump goes to `<prefix>/<target name>/<UTC timestamp>.dump` in the bucket.
 

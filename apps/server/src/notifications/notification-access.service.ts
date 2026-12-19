@@ -6,7 +6,7 @@ const TTL_MS = 15_000;
 const MAX_ENTRIES = 5_000;
 const PUBLIC_FIELDS = new Set(['Branch', 'Trigger']);
 
-export const REDACTED_BODY = 'Open Orchard to see the details.';
+export const REDACTED_BODY = 'Open Espalier to see the details.';
 
 export function redactForViewer(message: NotificationMessage): NotificationMessage {
   return {

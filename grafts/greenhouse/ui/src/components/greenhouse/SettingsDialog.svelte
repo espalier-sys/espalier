@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { BookOpen, X } from 'lucide-svelte';
-	import { Avatar, Button, Select } from '@orchardlabs/graft-ui';
-	import { iconAnimation, motion, motionPopover } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	import { Avatar, Button, Select } from '@espalierlabs/graft-ui';
+	import { iconAnimation, motion, motionPopover } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import { getGreenhouseApp } from './app.svelte';
 	import { ago, runnerLabel } from './format';
 	import MachineUsagePanel from './MachineUsagePanel.svelte';
@@ -32,7 +32,7 @@
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
-	const DOCS = 'https://docs.orchard.hackclub.com/greenhouse/';
+	const DOCS = 'https://docs.espalier.systems/greenhouse/';
 	const ACCOUNT = '/user/settings?tab=profile';
 
 	const app = getGreenhouseApp();
@@ -76,7 +76,7 @@
 			{
 				general: facts,
 				setup: 'Runs once, on first boot',
-				projects: 'Variables from Orchard projects',
+				projects: 'Variables from Espalier projects',
 				usage: machine?.name ?? '',
 				danger: machine?.name ?? '',
 				preferences: 'Saved on this device',

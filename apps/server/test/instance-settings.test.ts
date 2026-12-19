@@ -197,7 +197,7 @@ test('drop checkpoints and restore tests are unavailable without any backup stor
 test('a backup route needs a backup bucket, an org bucket, or nothing counts', async () => {
   const env = {
     R2_ACCOUNT_ID: undefined,
-    R2_ENDPOINT: 'http://object-storage.orchard-object-storage.svc.cluster.local:9000',
+    R2_ENDPOINT: 'http://object-storage.espalier-object-storage.svc.cluster.local:9000',
     R2_ACCESS_KEY_ID: 'ak',
     R2_SECRET_ACCESS_KEY: 'sk',
     R2_BUCKET_NAME: 'assets',
@@ -218,11 +218,11 @@ test('a backup route needs a backup bucket, an org bucket, or nothing counts', a
     );
   });
   await withEnv(
-    { ...env, R2_BACKUP_BUCKET: 'orchard-backups', R2_REGION: 'us-east-1' },
+    { ...env, R2_BACKUP_BUCKET: 'espalier-backups', R2_REGION: 'us-east-1' },
     async () => {
       assert.deepEqual(platformBackupTarget(), {
-        endpoint: 'http://object-storage.orchard-object-storage.svc.cluster.local:9000',
-        bucket: 'orchard-backups',
+        endpoint: 'http://object-storage.espalier-object-storage.svc.cluster.local:9000',
+        bucket: 'espalier-backups',
         region: 'us-east-1',
         accessKey: 'ak',
         secretKey: 'sk',

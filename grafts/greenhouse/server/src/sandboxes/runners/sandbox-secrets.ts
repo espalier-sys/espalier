@@ -1,6 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { createHash, createHmac } from 'crypto';
-import { Doors, type AuthDoor } from '@orchardlabs/graft-sdk/server';
+import { Doors, type AuthDoor } from '@espalierlabs/graft-sdk/server';
 import { PrismaService } from '../../prisma.service';
 import { SecretCryptoService } from '../../core/secret-crypto.service';
 import { GitHubService } from '../../core/github.service';
@@ -34,8 +34,8 @@ export function deriveSandboxSecret(
   if (!key) return null;
   const input =
     epoch > 0
-      ? `orchard-sandbox:${purpose}:${sandboxId}:${epoch}`
-      : `orchard-sandbox:${purpose}:${sandboxId}`;
+      ? `espalier-sandbox:${purpose}:${sandboxId}:${epoch}`
+      : `espalier-sandbox:${purpose}:${sandboxId}`;
   return createHmac('sha256', key).update(input).digest('base64url');
 }
 

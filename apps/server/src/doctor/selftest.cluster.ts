@@ -68,7 +68,7 @@ export function selfTestPod(input: SelfTestPodInput, env = process.env): k8s.V1P
     kind: 'Pod',
     metadata: {
       name: input.name,
-      labels: { [SELFTEST_LABEL]: 'true', 'app.kubernetes.io/managed-by': 'orchard' }
+      labels: { [SELFTEST_LABEL]: 'true', 'app.kubernetes.io/managed-by': 'espalier' }
     },
     spec: {
       restartPolicy: 'Never',
@@ -169,7 +169,7 @@ export class KubeSelfTestCluster implements SelfTestCluster {
     const labels = ns.body.metadata?.labels ?? {};
     const quotaNames = quotas.body.items.map((q) => q.metadata?.name);
     return {
-      managed: labels['orchard.my/managed'] === 'true',
+      managed: labels['espalier.my/managed'] === 'true',
       denyPolicy: policies.body.items.some((p) => p.metadata?.name === DENY_POLICY_NAME),
       quota: quotaNames.includes(ORG_QUOTA_NAME) && quotaNames.includes(ABUSE_QUOTA_NAME),
       podSecurity: labels['pod-security.kubernetes.io/enforce'] ?? null
@@ -290,7 +290,7 @@ export class KubeSelfTestCluster implements SelfTestCluster {
       configured.length
         ? configured
         : [
-            process.env.ORCHARD_SERVER_NAMESPACE || 'orchard',
+            process.env.ESPALIER_SERVER_NAMESPACE || 'espalier',
             r2ProxyNamespace(),
             platformMetricsNamespace()
           ]

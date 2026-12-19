@@ -285,7 +285,7 @@ export class K8sJobInformerService implements OnModuleInit, OnModuleDestroy {
       ctx,
       step.runId,
       'failed',
-      'The Kubernetes job was deleted outside Orchard',
+      'The Kubernetes job was deleted outside Espalier',
       step.stepOrder
     );
   }

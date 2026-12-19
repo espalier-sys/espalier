@@ -2,8 +2,8 @@ import * as k8s from '@kubernetes/client-node';
 import { X509Certificate } from 'node:crypto';
 import { rootCertificates } from 'node:tls';
 
-export const TLS_SOURCE_RV_LABEL = 'orchard.my/tls-source-rv';
-const LEGACY_TLS_SOURCE_RV_LABEL = 'orchard.dev/tls-source-rv';
+export const TLS_SOURCE_RV_LABEL = 'espalier.my/tls-source-rv';
+const LEGACY_TLS_SOURCE_RV_LABEL = 'espalier.dev/tls-source-rv';
 
 /**
  * Copy a TLS Secret from one namespace into another.
@@ -49,7 +49,7 @@ export async function syncTlsSecret(
       name: target.name,
       namespace: target.namespace,
       labels: {
-        'app.kubernetes.io/managed-by': 'orchard',
+        'app.kubernetes.io/managed-by': 'espalier',
         [TLS_SOURCE_RV_LABEL]: srcRv
       }
     },

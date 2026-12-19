@@ -6,10 +6,10 @@ import { isPlainHost, normalizeHost } from './detect';
 
 const API = 'https://api.vercel.com';
 const TIMEOUT_MS = 15_000;
-export const VERCEL_PROJECT_PREFIX = 'orchard-edge-';
-export const VERCEL_TOKEN_ENV = 'ORCHARD_ORIGIN_TOKEN';
-export const VERCEL_HEADER = 'x-orchard-origin';
-export const VERCEL_HOST_HEADER = 'x-orchard-host';
+export const VERCEL_PROJECT_PREFIX = 'espalier-edge-';
+export const VERCEL_TOKEN_ENV = 'ESPALIER_ORIGIN_TOKEN';
+export const VERCEL_HEADER = 'x-espalier-origin';
+export const VERCEL_HOST_HEADER = 'x-espalier-host';
 export const VERCEL_CACHE_HEADER = 'x-vercel-enable-rewrite-caching';
 export const VERCEL_CNAME = 'cname.vercel-dns.com';
 

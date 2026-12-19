@@ -50,7 +50,7 @@
 			id="{uid}-title"
 			{mark}
 			tone="neutral"
-			title={mode === 'cloudflare' ? 'Add this record' : 'Point it at Orchard'}
+			title={mode === 'cloudflare' ? 'Add this record' : 'Point it at Espalier'}
 			description={where}
 		/>
 		{#if hint}

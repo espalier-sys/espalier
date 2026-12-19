@@ -1,8 +1,8 @@
 import type * as k8s from '@kubernetes/client-node';
 import { truncateK8sName } from '../projects/projects.utils';
 
-export const TENANT_KEY_LABEL = 'orchard.my/tenant-key';
-export const DAEMON_LABEL = 'orchard.my/buildkit-daemon';
+export const TENANT_KEY_LABEL = 'espalier.my/tenant-key';
+export const DAEMON_LABEL = 'espalier.my/buildkit-daemon';
 export const DAEMON_PORT = 1234;
 export const LEGACY_DAEMON_INGRESS_POLICY = 'buildkit-daemon-ingress';
 
@@ -27,7 +27,7 @@ export function daemonTenantIngressPolicy(opts: {
       namespace: opts.namespace,
       labels: {
         'app.kubernetes.io/name': 'buildkit-daemon',
-        'app.kubernetes.io/managed-by': 'orchard'
+        'app.kubernetes.io/managed-by': 'espalier'
       }
     },
     spec: {

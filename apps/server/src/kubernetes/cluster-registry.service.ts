@@ -51,7 +51,7 @@ const PLATFORM_NAMESPACES = new Set([
   'kube-public',
   'kube-node-lease',
   'default',
-  'orchard'
+  'espalier'
 ]);
 
 export function credentialFingerprint(stored: string | null | undefined): string | null {

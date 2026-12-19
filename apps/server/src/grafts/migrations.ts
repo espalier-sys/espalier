@@ -26,7 +26,7 @@ export function graftSchema(graftId: string): string {
 }
 
 export function graftRole(graftId: string): string {
-  return `orchard_ext_${graftId.replace(/-/g, '_')}`;
+  return `espalier_ext_${graftId.replace(/-/g, '_')}`;
 }
 
 export function readMigrations(graftDir: string): GraftMigration[] {
@@ -71,7 +71,7 @@ export async function planMigrations(
   const vanished = [...applied.keys()].filter((name) => !known.has(name));
   if (vanished.length) {
     throw new Error(
-      `applied migrations are missing from this version: ${vanished.join(', ')}; downgrades must use orchardctl graft rollback`
+      `applied migrations are missing from this version: ${vanished.join(', ')}; downgrades must use espalierctl graft rollback`
     );
   }
   return {
@@ -83,7 +83,7 @@ export async function planMigrations(
 
 function lockKey(graftId: string): string {
   return createHash('sha256')
-    .update(`orchard-graft:${graftId}`)
+    .update(`espalier-graft:${graftId}`)
     .digest()
     .readBigInt64BE(0)
     .toString();

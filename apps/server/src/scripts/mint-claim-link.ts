@@ -8,11 +8,11 @@ import {
   recoveryState
 } from '../setup/setup-token';
 
-// Backs `orchard-claim` on the host. The claim token is only ever stored
+// Backs `espalier-claim` on the host. The claim token is only ever stored
 // hashed, so a lost one cannot be recovered: this mints a replacement and
 // prints it. Reaching this means having exec on the server pod, which is
 // already equivalent to owning the instance, so it grants nothing new.
-// `orchardctl claim --url` passes the address the operator can actually reach,
+// `espalierctl claim --url` passes the address the operator can actually reach,
 // which is not always the one links are generated with: a LAN box answers on
 // its IP, its machine name and whatever else Traefik was told about.
 function baseFromArgs(argv: string[]): string | undefined {
@@ -33,7 +33,7 @@ async function main() {
       if (state.blockedBy === 'passkey') {
         console.log('Use your passkey. This only mints a link when there is no other way in.');
       } else if (state.blockedBy === 'password') {
-        console.log('Sign in with the superadmin password, or run: orchardctl login');
+        console.log('Sign in with the superadmin password, or run: espalierctl login');
       } else if (state.blockedBy === 'smtp') {
         console.log('Sign in with an email code. Email is configured on this instance.');
       } else {

@@ -1,16 +1,16 @@
 ---
 title: Manage API tokens
-description: Create, use, rename, and revoke Orchard personal API tokens for scripts, CI jobs, and MCP clients.
+description: Create, use, rename, and revoke Espalier personal API tokens for scripts, CI jobs, and MCP clients.
 sidebar:
   order: 3
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-A personal API token lets a script, a CI job, or an MCP client call Orchard without a browser. The token acts as your account, so it can never do more than you can, and you can limit it further with an access level, a lifetime, and a list of projects.
+A personal API token lets a script, a CI job, or an MCP client call Espalier without a browser. The token acts as your account, so it can never do more than you can, and you can limit it further with an access level, a lifetime, and a list of projects.
 
 :::note
-Interactive use of the [CLI](/cli/) does not need a token. `orchard auth login` creates and stores one for you.
+Interactive use of the [CLI](/cli/) does not need a token. `espalier auth login` creates and stores one for you.
 :::
 
 ## Token access levels
@@ -45,7 +45,7 @@ Owners of the organization are exempt.
 3. In **Name**, enter a name that describes where you use the token.
 4. In **Access**, select **Read**, **Deploy**, or **Exec**.
 5. Select **Create token**.
-6. Copy the token. Orchard does not show it again.
+6. Copy the token. Espalier does not show it again.
 7. Select **Done**.
 
 </TabItem>
@@ -54,7 +54,7 @@ Owners of the organization are exempt.
 Run the following command:
 
 ```bash
-orchard auth token create --name ci --scope deploy
+espalier auth token create --name ci --scope deploy
 ```
 
 The command prints the token once. Copy it before you close the terminal.
@@ -76,15 +76,15 @@ A token expires after 90 days unless you set a shorter lifetime. The dashboard a
 Send the token in the `Authorization` header:
 
 ```bash
-curl "https://orchard.example.com/apiv1/auth/me" \
+curl "https://espalier.example.com/apiv1/auth/me" \
   --header "Authorization: Bearer <API_TOKEN>"
 ```
 
-To use a token with the CLI, set the `ORCHARD_API_URL` and `ORCHARD_API_TOKEN` environment variables:
+To use a token with the CLI, set the `ESPALIER_API_URL` and `ESPALIER_API_TOKEN` environment variables:
 
 ```bash
-export ORCHARD_API_URL=https://orchard.example.com
-export ORCHARD_API_TOKEN=<API_TOKEN>
+export ESPALIER_API_URL=https://espalier.example.com
+export ESPALIER_API_TOKEN=<API_TOKEN>
 ```
 
 To use a token with an MCP client, refer to [Connect an MCP client](/mcp/#connect-with-an-api-token).
@@ -113,13 +113,13 @@ Requests that use a revoked token fail immediately.
 1. List your tokens to find the token ID:
 
    ```bash
-   orchard auth token list
+   espalier auth token list
    ```
 
 2. Revoke the token:
 
    ```bash
-   orchard auth token revoke <TOKEN_ID>
+   espalier auth token revoke <TOKEN_ID>
    ```
 
 </TabItem>
@@ -139,4 +139,4 @@ Requests that use a revoked token fail immediately.
 
 - [Update an app with a webhook](/run/webhooks/) - Redeploy an app from CI with a deploy webhook token instead of a personal token.
 - [Set up SCIM provisioning](/teams/scim/) - Sync people from your identity provider with an organization token.
-- [`orchard auth` reference](/reference/cli/#auth) - Every flag of the sign-in, session, and token commands.
+- [`espalier auth` reference](/reference/cli/#auth) - Every flag of the sign-in, session, and token commands.

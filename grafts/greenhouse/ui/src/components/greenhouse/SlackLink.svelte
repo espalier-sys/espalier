@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { CircleCheck, MessageSquare } from 'lucide-svelte';
-	import { Alert, Button, Skeleton } from '@orchardlabs/graft-ui';
+	import { Alert, Button, Skeleton } from '@espalierlabs/graft-ui';
 	import { user } from '../../host/stores';
 	import { forgetUrlSecret } from '../../lib/utils/url-secrets';
 	import {
@@ -116,7 +116,7 @@
 				</div>
 			{/if}
 			<p class="text">
-				This Slack account asked to act as {who ? `${who} on Orchard` : 'your Orchard account'}.
+				This Slack account asked to act as {who ? `${who} on Espalier` : 'your Espalier account'}.
 				Sessions it starts with <span class="code">/greenhouse</span> run on your machines and as you.
 			</p>
 			<p class="note">

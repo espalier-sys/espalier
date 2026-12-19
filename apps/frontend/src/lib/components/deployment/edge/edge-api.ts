@@ -6,7 +6,7 @@ export type LockMode = 'off' | 'observe' | 'enforce';
 export type RateLimitTier = 'off' | 'standard' | 'strict';
 export type GateAdapterId = 'haproxy' | 'traefik' | 'none';
 export type EdgeProvider = 'direct' | 'cloudflare' | 'vercel';
-export type EdgeOrigin = 'orchard' | 'vercel' | 'other' | 'unknown';
+export type EdgeOrigin = 'espalier' | 'vercel' | 'other' | 'unknown';
 
 export const EDGE_PROVIDERS: readonly EdgeProvider[] = ['direct', 'cloudflare', 'vercel'];
 

@@ -65,7 +65,7 @@ export class SetupController {
 
   /**
    * Claim and sign in in one step, for an instance that has no way to deliver
-   * an OTP yet. The token comes from the server log or `orchard-claim` on the
+   * an OTP yet. The token comes from the server log or `espalier-claim` on the
    * host, so this is only reachable by whoever already runs the box.
    */
   @Public()

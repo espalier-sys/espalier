@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -18,11 +18,11 @@ func linkCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:     "link",
 		GroupID: groupCore,
-		Short:   "Link this directory to an Orchard project",
-		Long: "Writes .orchard/project.json so commands run from this directory (or below)\n" +
-			"target the linked project without --project flags or a global `orchard use`\n" +
-			"context. Resolution order: flags > ORCHARD_* env vars > directory link >\n" +
-			"`orchard use`. The link stores ids and slugs only, never a token.",
+		Short:   "Link this directory to an Espalier project",
+		Long: "Writes .espalier/project.json so commands run from this directory (or below)\n" +
+			"target the linked project without --project flags or a global `espalier use`\n" +
+			"context. Resolution order: flags > ESPALIER_* env vars > directory link >\n" +
+			"`espalier use`. The link stores ids and slugs only, never a token.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cwd, err := os.Getwd()
@@ -57,7 +57,7 @@ func linkCmd() *cobra.Command {
 			}
 			scope := scopedProject(cfg)
 			if scope == "" {
-				return &exitcode.UsageError{Err: errors.New("tell me which project to link: orchard link --project <slug>")}
+				return &exitcode.UsageError{Err: errors.New("tell me which project to link: espalier link --project <slug>")}
 			}
 			proj, err := resolveProject(cmd.Context(), cl, scope)
 			if err != nil {
@@ -90,7 +90,7 @@ func linkCmd() *cobra.Command {
 			output.Warnf("wrote %s", p)
 
 			if !noGitignore {
-				if note := ensureGitignored(cwd, ".orchard/"); note != "" {
+				if note := ensureGitignored(cwd, ".espalier/"); note != "" {
 					output.Warnf("%s", note)
 				}
 			}
@@ -98,7 +98,7 @@ func linkCmd() *cobra.Command {
 		},
 	}
 	c.Flags().BoolVar(&status, "status", false, "show the link in effect for this directory")
-	c.Flags().BoolVar(&noGitignore, "no-gitignore", false, "skip adding .orchard/ to the repo .gitignore")
+	c.Flags().BoolVar(&noGitignore, "no-gitignore", false, "skip adding .espalier/ to the repo .gitignore")
 	return c
 }
 
@@ -106,7 +106,7 @@ func unlinkCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "unlink",
 		GroupID: groupCore,
-		Short:   "Remove the directory link created by `orchard link`",
+		Short:   "Remove the directory link created by `espalier link`",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cwd, err := os.Getwd()

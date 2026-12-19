@@ -1,19 +1,19 @@
 ---
 title: FAQ
-description: Answers to common questions about Orchard, including production use, adding servers, running untrusted code, databases, telemetry, and licensing.
+description: Answers to common questions about Espalier, including production use, adding servers, running untrusted code, databases, telemetry, and licensing.
 sidebar:
   order: 5
 ---
 
 ## Should I use the one-command installer for production?
 
-No. The installer builds a single-node k3s cluster, so that one machine is a single point of failure. It suits a home lab, a side project, a small team, or a trial. For production, Orchard recommends the [Helm chart](/start/install/#install-on-an-existing-cluster) on a multi-node cluster. For the differences, refer to [Choose a layout](/operate/production/#choose-a-layout).
+No. The installer builds a single-node k3s cluster, so that one machine is a single point of failure. It suits a home lab, a side project, a small team, or a trial. For production, Espalier recommends the [Helm chart](/start/install/#install-on-an-existing-cluster) on a multi-node cluster. For the differences, refer to [Choose a layout](/operate/production/#choose-a-layout).
 
 Whichever setup you choose, work through [Go to production](/operate/production/) before you go live.
 
 ## Can I add more servers to my instance?
 
-Yes, if you installed Orchard with the Helm chart. Join the node with your distribution's tools, then sync nodes in **Instance admin**.
+Yes, if you installed Espalier with the Helm chart. Join the node with your distribution's tools, then sync nodes in **Instance admin**.
 
 Not yet, if you used the one-command installer. An installer host is single-node, and support for adding nodes is planned for a later release. If you need more than one node, use the Helm chart. For both cases, refer to [Add and remove nodes](/operate/nodes/#add-and-remove-nodes).
 
@@ -25,31 +25,31 @@ Before you open an instance to people you do not trust, install gVisor and Kata,
 
 ## Do I need to know Kubernetes?
 
-No. The installer sets up k3s and every component that Orchard needs, and you deploy from the dashboard, the CLI, or an agent. Orchard does use some Kubernetes words where they matter, such as pods, replicas, and namespaces.
+No. The installer sets up k3s and every component that Espalier needs, and you deploy from the dashboard, the CLI, or an agent. Espalier does use some Kubernetes words where they matter, such as pods, replicas, and namespaces.
 
-To install Orchard with the Helm chart, you do need to operate the cluster yourself. For the list of components the chart expects, refer to [Install on an existing cluster](/start/install/#install-on-an-existing-cluster).
+To install Espalier with the Helm chart, you do need to operate the cluster yourself. For the list of components the chart expects, refer to [Install on an existing cluster](/start/install/#install-on-an-existing-cluster).
 
 ## Can I run databases other than Postgres?
 
-Yes, but Orchard manages only Postgres. A [managed database](/data/databases/) runs on CloudNativePG, with backups, point-in-time restore, failover, and read replicas. You can run other databases, such as MariaDB or MongoDB, as apps with a volume from [templates](/run/templates/). Orchard does not give those databases managed backups or point-in-time restore.
+Yes, but Espalier manages only Postgres. A [managed database](/data/databases/) runs on CloudNativePG, with backups, point-in-time restore, failover, and read replicas. You can run other databases, such as MariaDB or MongoDB, as apps with a volume from [templates](/run/templates/). Espalier does not give those databases managed backups or point-in-time restore.
 
-## Is there a hosted version of Orchard?
+## Is there a hosted version of Espalier?
 
-No. Orchard is self-hosted only. You run the instance on your own server or cluster. To start, refer to [Install](/start/install/).
+No. Espalier is self-hosted only. You run the instance on your own server or cluster. To start, refer to [Install](/start/install/).
 
-## Does Orchard send data about my instance?
+## Does Espalier send data about my instance?
 
-No, not unless you opt in. Anonymous usage reports are off until a superadmin turns them on, or an operator sets `ORCHARD_TELEMETRY` to `true`. For exactly what a report contains, refer to [Manage anonymous usage reports](/operate/telemetry/). For every host that an instance contacts, refer to [Outbound connections](/operate/outbound-connections/).
+No, not unless you opt in. Anonymous usage reports are off until a superadmin turns them on, or an operator sets `ESPALIER_TELEMETRY` to `true`. For exactly what a report contains, refer to [Manage anonymous usage reports](/operate/telemetry/). For every host that an instance contacts, refer to [Outbound connections](/operate/outbound-connections/).
 
-## How does Orchard compare to Coolify, Dokku, and similar tools?
+## How does Espalier compare to Coolify, Dokku, and similar tools?
 
-Coolify, Dokploy, and CapRover run apps as Docker containers and manage them from a web dashboard. Dokku gives you git-push deploys on a Docker host. Orchard runs on Kubernetes, with k3s set up for you by the installer. Because of this, apps get default-deny network isolation on a network plugin (CNI) that enforces NetworkPolicy, managed Postgres runs on CloudNativePG with point-in-time restore, builds run in rootless BuildKit, and the Helm chart can run Orchard on a multi-node cluster. The cost is weight: the cluster, the operators, and the metrics and logs stack use memory before your first app runs. Orchard runs on 2 GiB of RAM, and 8 GiB is recommended.
+Coolify, Dokploy, and CapRover run apps as Docker containers and manage them from a web dashboard. Dokku gives you git-push deploys on a Docker host. Espalier runs on Kubernetes, with k3s set up for you by the installer. Because of this, apps get default-deny network isolation on a network plugin (CNI) that enforces NetworkPolicy, managed Postgres runs on CloudNativePG with point-in-time restore, builds run in rootless BuildKit, and the Helm chart can run Espalier on a multi-node cluster. The cost is weight: the cluster, the operators, and the metrics and logs stack use memory before your first app runs. Espalier runs on 2 GiB of RAM, and 8 GiB is recommended.
 
-For a feature-by-feature table with sources, refer to [Compare](https://orchard.hackclub.com/compare).
+For a feature-by-feature table with sources, refer to [Compare](https://espalier.systems/compare).
 
-## What license is Orchard under?
+## What license is Espalier under?
 
-Orchard is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). The SDK for building grafts, which are Orchard extensions, is `@orchardlabs/graft-sdk` and is licensed under MIT. The graft UI kit, `@orchardlabs/graft-ui`, is licensed under AGPL-3.0, like the rest of Orchard. If other people use a modified version of Orchard over a network, the AGPL requires you to offer them its source code. For details, refer to [Licenses](/operate/licenses/).
+Espalier is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). The SDK for building grafts, which are Espalier extensions, is `@espalierlabs/graft-sdk` and is licensed under MIT. The graft UI kit, `@espalierlabs/graft-ui`, is licensed under AGPL-3.0, like the rest of Espalier. If other people use a modified version of Espalier over a network, the AGPL requires you to offer them its source code. For details, refer to [Licenses](/operate/licenses/).
 
 ## Can I replace components such as the registry?
 

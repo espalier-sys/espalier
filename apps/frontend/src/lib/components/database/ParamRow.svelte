@@ -55,9 +55,9 @@
 			{#if hasDrift}
 				<span class="drift">
 					{#if drift == null}
-						Running the default, changed outside Orchard
+						Running the default, changed outside Espalier
 					{:else}
-						Running <span class="drift-value">{drift}</span>, changed outside Orchard
+						Running <span class="drift-value">{drift}</span>, changed outside Espalier
 					{/if}
 				</span>
 			{/if}

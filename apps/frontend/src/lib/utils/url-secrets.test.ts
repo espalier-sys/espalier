@@ -5,8 +5,8 @@ import { scrubUrlSecrets } from './url-secrets';
 test('an invite token never reaches analytics', () => {
 	const token = 'a'.repeat(64);
 	assert.equal(
-		scrubUrlSecrets(`https://orchard.test/invite/${token}`),
-		'https://orchard.test/invite/redacted'
+		scrubUrlSecrets(`https://espalier.test/invite/${token}`),
+		'https://espalier.test/invite/redacted'
 	);
 	assert.equal(
 		scrubUrlSecrets(`/apiv1/invitations/${token}/sign-up`),

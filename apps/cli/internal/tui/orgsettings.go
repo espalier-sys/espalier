@@ -9,7 +9,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 var orgTabs = []string{"General", "Members", "Notifications", "Backups", "Audit"}
@@ -646,7 +646,7 @@ func (s *orgSettingsScreen) viewBackups() string {
 	}
 	kv("Secret key", secret)
 	kv("Public IP", s.backup.DatabasePublicIP)
-	b.WriteString("\n" + stFooter.Render("edit with `orchard org backup-settings set`"))
+	b.WriteString("\n" + stFooter.Render("edit with `espalier org backup-settings set`"))
 	return b.String()
 }
 

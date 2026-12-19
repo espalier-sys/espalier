@@ -1,10 +1,10 @@
 # Community grafts
 
-List a graft in the Extension Marketplace at `https://assets.orchard.my/registry`.
+List a graft in the Extension Marketplace at `https://assets.espalier.systems/registry`.
 
-Grafts are Orchard's extensions. Official grafts live in this repository, and Orchard signs them. Community grafts live in their author's GitHub repository, and the author signs them.
+Grafts are Espalier's extensions. Official grafts live in this repository, and Espalier signs them. Community grafts live in their author's GitHub repository, and the author signs them.
 
-Orchard shows a community graft as "Community · by" followed by your publisher name. Before an admin installs it, Orchard states that you published it, not Orchard. Instances with the trust policy `listed` (the default), `taps`, or `any` can install it. Instances with `official` cannot.
+Espalier shows a community graft as "Community · by" followed by your publisher name. Before an admin installs it, Espalier states that you published it, not Espalier. Instances with the trust policy `listed` (the default), `taps`, or `any` can install it. Instances with `official` cannot.
 
 ## Add a listing
 
@@ -13,10 +13,10 @@ Open a pull request that adds one file, `registry/community/<id>.json`:
 ```json
 {
   "id": "notes",
-  "repo": "acme/orchard-notes",
+  "repo": "acme/espalier-notes",
   "publisher": "acme",
   "publicKey": "q1Wb0n1y8bWkS3xAq6v0n3vY1R4m8jYJb0nq8l2hX0E=",
-  "homepage": "https://github.com/acme/orchard-notes"
+  "homepage": "https://github.com/acme/espalier-notes"
 }
 ```
 
@@ -41,7 +41,7 @@ go run -C apps/registry . validate-community -listings ../../registry/community 
 1. Create a signing key:
 
    ```sh
-   npx -p @orchardlabs/graft-sdk graft keygen graft-signing-key.pem
+   npx -p @espalierlabs/graft-sdk graft keygen graft-signing-key.pem
    ```
 
    The command prints the public key for your listing. Keep the private key secret.
@@ -66,7 +66,7 @@ go run -C apps/registry . validate-community -listings ../../registry/community 
        runs-on: ubuntu-latest
        steps:
          - uses: actions/checkout@v4
-         - uses: hackclub/orchard/.github/actions/graft-release@main
+         - uses: espalier-sys/espalier/.github/actions/graft-release@main
            with:
              key: ${{ secrets.GRAFT_SIGNING_KEY }}
              path: .
@@ -76,7 +76,7 @@ The release must have an asset named `<id>-<version>.graft`, for example `notes-
 
 ## Review and updates
 
-An Orchard maintainer reviews the first listing before merging it. The review covers who you are, what the graft does, and whether the ID is suitable.
+An Espalier maintainer reviews the first listing before merging it. The review covers who you are, what the graft does, and whether the ID is suitable.
 
 About once an hour, the marketplace reads your newest 20 releases and publishes each version it has not seen. No one reviews updates, and instances state this when they install your graft.
 
@@ -86,7 +86,7 @@ The marketplace checks each new version, and skips a version that fails:
 - `engines.platform` and `engines.sdk` are set.
 - Each file matches its hash in `MANIFEST.json`, with no missing files, extra files, or symlinks.
 - `MANIFEST.sig` verifies against the `publicKey` in your listing.
-- `database.adopts` is empty. Only official grafts can take over Orchard's tables.
+- `database.adopts` is empty. Only official grafts can take over Espalier's tables.
 - No migration changes the `public` schema. Run `graft doctor` to check.
 - The file is at most 64 MiB.
 

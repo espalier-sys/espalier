@@ -1,6 +1,6 @@
 ---
 title: Configure high availability
-description: Add standby instances to an Orchard managed database and choose when a write counts as saved.
+description: Add standby instances to an Espalier managed database and choose when a write counts as saved.
 sidebar:
   order: 8
 ---
@@ -39,19 +39,19 @@ The replication mode controls when Postgres treats a write as saved.
 
 1. Open the database.
 2. Go to **Settings** > **High availability**.
-3. Select a mode. Orchard saves the mode immediately.
+3. Select a mode. Espalier saves the mode immediately.
 
 </TabItem>
 <TabItem label="CLI">
 
 ```sh
-orchard db replication set <dbId> --mode preferred
+espalier db replication set <dbId> --mode preferred
 ```
 
 To read the current mode, run the following command:
 
 ```sh
-orchard db replication get <dbId>
+espalier db replication get <dbId>
 ```
 
 </TabItem>
@@ -76,4 +76,4 @@ Standbys also serve read-only traffic. To send reads to them, refer to [Read rep
 ## Related resources
 
 - [Monitor a database](/data/monitoring/) - Watch the **Replication lag** panel.
-- [`orchard db replication` reference](/reference/cli/#db) - Review the replication commands.
+- [`espalier db replication` reference](/reference/cli/#db) - Review the replication commands.

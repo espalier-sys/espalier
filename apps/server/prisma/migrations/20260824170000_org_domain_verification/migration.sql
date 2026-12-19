@@ -36,7 +36,7 @@ SELECT
     gen_random_uuid(),
     s."organization_id",
     d,
-    'orchard-verify-' || encode(gen_random_bytes(16), 'hex'),
+    'espalier-verify-' || encode(gen_random_bytes(16), 'hex'),
     NOW(),
     NOW()
 FROM "org_sso_settings" s, unnest(s."email_domains") AS d

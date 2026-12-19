@@ -16,7 +16,7 @@ test('rendezvous ranking matches the shared vectors', () => {
   const vectors: Record<string, string[]> = {
     'proj-fudge': ['fc-builder-0', 'fc-builder-2', 'fc-builder-1'],
     'ysws-attend': ['fc-builder-0', 'fc-builder-2', 'fc-builder-1'],
-    'orchard-landing': ['fc-builder-2', 'fc-builder-1', 'fc-builder-0'],
+    'espalier-landing': ['fc-builder-1', 'fc-builder-2', 'fc-builder-0'],
     a: ['fc-builder-1', 'fc-builder-0', 'fc-builder-2']
   };
   for (const [key, want] of Object.entries(vectors)) {
@@ -42,7 +42,7 @@ test('ranking is stable when a host is removed', () => {
 
 test('parseHosts derives ids from statefulset pod hostnames', () => {
   const parsed = parseHosts(
-    'http://fc-builder-0.fc-builder.orchard-fc-builders.svc.cluster.local:8080/, http://fc-builder-1.fc-builder.orchard-fc-builders.svc.cluster.local:8080'
+    'http://fc-builder-0.fc-builder.espalier-fc-builders.svc.cluster.local:8080/, http://fc-builder-1.fc-builder.espalier-fc-builders.svc.cluster.local:8080'
   );
   assert.deepEqual(
     parsed.map((h) => h.id),

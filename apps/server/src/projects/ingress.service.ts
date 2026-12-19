@@ -59,13 +59,13 @@ export function ingressServesTls(profile: IngressProfile, host: string, requeste
   return requested && (!!profile.issuer || !!wildcardTlsSecretFor(host, profile.wildcards));
 }
 
-// "Sign in with Orchard" bounces visitors of a tenant host to the control
+// "Sign in with Espalier" bounces visitors of a tenant host to the control
 // plane's login and requires project membership, so it only makes sense when
-// the people being gated already have Orchard accounts. Off unless the chart
-// opts in (protection.orchardLogin). Gating selection only, never enforcement:
+// the people being gated already have Espalier accounts. Off unless the chart
+// opts in (protection.espalierLogin). Gating selection only, never enforcement:
 // an operator who forgets the flag on upgrade should not have every already
 // protected host fall open. Basic auth and shared-password are always offered.
-const ORCHARD_LOGIN_PROTECTION_ENABLED = process.env.PROTECTION_ORCHARD_LOGIN === 'true';
+const ESPALIER_LOGIN_PROTECTION_ENABLED = process.env.PROTECTION_ESPALIER_LOGIN === 'true';
 
 const REDIRECT_STATUSES = new Set([301, 302, 307, 308]);
 
@@ -427,7 +427,7 @@ export class IngressService implements OnModuleInit {
       return {
         valid: true,
         message:
-          "This hostname resolves. Cloudflare hides proxied records, so Orchard can't check the target. Route the hostname to the tunnel in the Cloudflare dashboard.",
+          "This hostname resolves. Cloudflare hides proxied records, so Espalier can't check the target. Route the hostname to the tunnel in the Cloudflare dashboard.",
         records
       };
     }
@@ -651,14 +651,14 @@ export class IngressService implements OnModuleInit {
 
     if (protectionMode !== 'none') {
       await this.k8sNetwork.assertProtectionProxyAvailable(deployment.namespace);
-      sanitizedAnnotations['orchard.my/protection'] = protectionMode;
+      sanitizedAnnotations['espalier.my/protection'] = protectionMode;
     }
 
     // An explicit protectionMode already puts this host behind the proxy, and
     // stacking a second challenge on top of it helps nobody.
     if (basicAuthPlan.via === 'proxy' && protectionMode !== 'none') {
       throw new BadRequestException(
-        "This domain already uses Orchard protection, so it can't also use basic auth."
+        "This domain already uses Espalier protection, so it can't also use basic auth."
       );
     }
 
@@ -888,7 +888,7 @@ export class IngressService implements OnModuleInit {
         if (result !== 'applied') {
           this.logger.error(
             `Protection proxy not applied to ${deployment.namespace}/${ingressName} (${result}); ` +
-              'Orchard retries within 10 minutes'
+              'Espalier retries within 10 minutes'
           );
         }
       } catch (error) {
@@ -1347,7 +1347,7 @@ export class IngressService implements OnModuleInit {
     rawHost: string,
     spec: Awaited<ReturnType<IngressService['redirectIngressSpec']>>
   ): Promise<string | null> {
-    const proxyServicePort = parseInt(process.env.ORCHARD_SERVER_PORT || '3001', 10);
+    const proxyServicePort = parseInt(process.env.ESPALIER_SERVER_PORT || '3001', 10);
     const profile = await this.profileFor(namespace);
     const ingressResult = await this.k8sNetwork.createIngress({
       namespace,
@@ -1355,7 +1355,7 @@ export class IngressService implements OnModuleInit {
       host: rawHost,
       path: '/',
       pathType: 'Prefix',
-      serviceName: 'orchard-protection-proxy',
+      serviceName: 'espalier-protection-proxy',
       servicePort: proxyServicePort,
       tlsSecretName: spec.tlsSecretName || undefined,
       tlsHosts: spec.tlsHosts,
@@ -1822,7 +1822,7 @@ export class IngressService implements OnModuleInit {
         if (result !== 'applied') {
           this.logger.error(
             `Protection proxy not applied to ${mergeTarget.namespace}/${mergeTarget.name} (${result}); ` +
-              'Orchard retries within 10 minutes'
+              'Espalier retries within 10 minutes'
           );
         }
       }
@@ -2155,7 +2155,7 @@ export class IngressService implements OnModuleInit {
       ingress.protectionMode === 'basic' ||
       (typeof ingress.annotations === 'object' &&
         ingress.annotations !== null &&
-        (ingress.annotations as any)['orchard.my/basic-auth'] === 'true');
+        (ingress.annotations as any)['espalier.my/basic-auth'] === 'true');
 
     return {
       id: ingress.id,
@@ -3081,7 +3081,7 @@ export class IngressService implements OnModuleInit {
     if (result !== 'applied') {
       throw new BadRequestException(
         "Couldn't put this domain behind basic auth, so it would have no password. " +
-          "Orchard didn't create anything. Try again in a moment."
+          "Espalier didn't create anything. Try again in a moment."
       );
     }
 
@@ -3151,12 +3151,12 @@ export class IngressService implements OnModuleInit {
     if (ingress.protectionMode === 'basic') {
       throw new BadRequestException(
         "The domain was updated but couldn't be put back behind basic auth, so it has no password. " +
-          'Retry the update, or Orchard restores it within 10 minutes.'
+          'Retry the update, or Espalier restores it within 10 minutes.'
       );
     }
     this.logger.error(
       `Protection proxy not re-applied to ${ingress.namespace}/${ingress.name} after update (${result}); ` +
-        'Orchard retries within 10 minutes'
+        'Espalier retries within 10 minutes'
     );
   }
 
@@ -3171,10 +3171,10 @@ export class IngressService implements OnModuleInit {
   ) {
     await this.authz.requireProjectEdit(projectId, userId, 'manage ingress protection');
 
-    if (mode === 'orchard' && !ORCHARD_LOGIN_PROTECTION_ENABLED) {
+    if (mode === 'espalier' && !ESPALIER_LOGIN_PROTECTION_ENABLED) {
       throw new BadRequestException(
-        '"Sign in with Orchard" protection is off on this instance. ' +
-          'Use basic auth or a shared password instead, or set protection.orchardLogin=true in the chart.'
+        '"Sign in with Espalier" protection is off on this instance. ' +
+          'Use basic auth or a shared password instead, or set protection.espalierLogin=true in the chart.'
       );
     }
 
@@ -3262,16 +3262,16 @@ export class IngressService implements OnModuleInit {
         // would eventually fix it, but the user should not be told it is done.
         throw new BadRequestException(
           "Couldn't protect this domain, so it's still public. " +
-            "Orchard didn't save the setting. Try again in a moment."
+            "Espalier didn't save the setting. Try again in a moment."
         );
       }
     }
 
     const annotations = (ingress.annotations as Record<string, string>) || {};
     if (willProtect) {
-      annotations['orchard.my/protection'] = mode;
+      annotations['espalier.my/protection'] = mode;
     } else {
-      delete annotations['orchard.my/protection'];
+      delete annotations['espalier.my/protection'];
     }
 
     await this.prisma.ingress.update({

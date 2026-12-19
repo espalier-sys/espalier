@@ -183,7 +183,7 @@
 	async function sendCode(again = false) {
 		if (busy === 'send') return;
 		if (!address) {
-			fault = 'Enter the email address you use with Orchard.';
+			fault = 'Enter the email address you use with Espalier.';
 			return;
 		}
 		busy = 'send';
@@ -213,7 +213,7 @@
 	async function continueWithEmail() {
 		if (busy) return;
 		if (!address || !address.includes('@')) {
-			fault = 'Enter the email address you use with Orchard.';
+			fault = 'Enter the email address you use with Espalier.';
 			return;
 		}
 		busy = 'check';
@@ -270,7 +270,7 @@
 					throw new Error(data.detail || 'Sign in with a passkey instead.');
 				}
 				if (data?.message === 'account_disabled') {
-					throw new Error('This account is turned off. Ask your Orchard admin.');
+					throw new Error('This account is turned off. Ask your Espalier admin.');
 				}
 				throw new Error(data?.message || 'That code is wrong or expired.');
 			}
@@ -639,7 +639,7 @@
 				<header class="head">
 					<div class="lead"><ToneTile tone="accent" size={40}><Sprout size={18} /></ToneTile></div>
 					<h1 class="title">
-						{blocked === 'signups_disabled' ? 'Sign-ups are closed' : 'Orchard is invite-only'}
+						{blocked === 'signups_disabled' ? 'Sign-ups are closed' : 'Espalier is invite-only'}
 					</h1>
 					<p class="sub">
 						{blocked === 'signups_disabled'
@@ -660,7 +660,7 @@
 						>
 					</div>
 					<h1 class="title">You're in</h1>
-					<p class="sub">Opening Orchard</p>
+					<p class="sub">Opening Espalier</p>
 				</header>
 			{/if}
 			{#if aside && step !== 'done' && step !== 'blocked'}

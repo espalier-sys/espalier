@@ -1,9 +1,9 @@
 area/server:
   - changed-files:
-      - all-globs-to-any-file: ['apps/server/**', '!apps/server/hostctl/**']
-area/hostctl:
+      - all-globs-to-any-file: ['apps/server/**', '!apps/server/espalierctl/**']
+area/espalierctl:
   - changed-files:
-      - any-glob-to-any-file: ['apps/server/hostctl/**']
+      - any-glob-to-any-file: ['apps/server/espalierctl/**']
 area/frontend:
   - changed-files:
       - any-glob-to-any-file: ['apps/frontend/**']
@@ -22,6 +22,10 @@ area/registry:
 area/fc-builder:
   - changed-files:
       - any-glob-to-any-file: ['apps/fc-builder/**']
+area/brand:
+  - changed-files:
+      - any-glob-to-any-file: ['brand/**', 'prompt/**']
+
 area/landing:
   - changed-files:
       - any-glob-to-any-file: ['apps/landing/**']
@@ -43,6 +47,10 @@ area/grafts:
 area/contracts:
   - changed-files:
       - any-glob-to-any-file: ['packages/contracts/**']
+area/mobile:
+  - changed-files:
+      - any-glob-to-any-file: ['apps/mobile/**']
+
 area/ci:
   - changed-files:
       - any-glob-to-any-file: ['.github/**']

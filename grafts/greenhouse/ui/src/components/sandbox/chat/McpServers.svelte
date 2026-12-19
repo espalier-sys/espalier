@@ -11,7 +11,7 @@
 		StatusDot,
 		statusMeta,
 		type StatusMeta
-	} from '@orchardlabs/graft-ui';
+	} from '@espalierlabs/graft-ui';
 	import {
 		ocMcpAdd,
 		ocMcpAuthFinish,

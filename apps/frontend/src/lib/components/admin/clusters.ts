@@ -6,8 +6,8 @@ export const CLUSTER_ID_PATTERN = /^[a-z]([a-z0-9-]{0,22}[a-z0-9])?$/;
 
 export function memberChartInstall(clusterId: string): string {
 	return [
-		'helm install orchard-member oci://ghcr.io/hackclub/orchard/charts/orchard-member \\',
-		'  --namespace orchard --create-namespace \\',
+		'helm install espalier-member oci://ghcr.io/espalier-sys/espalier/charts/espalier-member \\',
+		'  --namespace espalier --create-namespace \\',
 		`  --set clusterId=${clusterId || '<id>'}`
 	].join('\n');
 }
@@ -106,7 +106,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
 				label: 'App domain',
 				kind: 'text',
 				env: 'APP_DOMAIN',
-				example: 'fra.orchard.my',
+				example: 'fra.espalier.my',
 				mono: true
 			},
 			{
@@ -114,7 +114,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
 				label: 'Public deployment domain',
 				kind: 'text',
 				env: 'PUBLIC_DEPLOYMENT_DOMAIN',
-				example: 'fra.orchard.app',
+				example: 'fra.espalier.app',
 				mono: true
 			},
 			{
@@ -122,7 +122,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
 				label: 'Wildcard certificates',
 				kind: 'list',
 				env: 'PLATFORM_WILDCARD_DOMAINS',
-				example: 'fra.orchard.my=wildcard-tls'
+				example: 'fra.espalier.my=wildcard-tls'
 			},
 			{
 				key: 'wildcardTlsSourceNamespace',
@@ -145,7 +145,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
 				label: 'Ingress CNAME',
 				kind: 'text',
 				env: 'INGRESS_CNAME',
-				example: 'lb.fra.orchard.my',
+				example: 'lb.fra.espalier.my',
 				mono: true
 			},
 			{
@@ -192,7 +192,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
 				label: 'Registry project',
 				kind: 'text',
 				env: 'REGISTRY_PROJECT',
-				example: 'orchard-fra',
+				example: 'espalier-fra',
 				mono: true
 			}
 		]
@@ -215,7 +215,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
 				label: 'Backup proxy',
 				kind: 'text',
 				env: 'BACKUP_PROXY_ENDPOINT',
-				example: 'https://backups.orchard.my',
+				example: 'https://backups.espalier.my',
 				mono: true
 			}
 		]

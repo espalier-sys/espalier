@@ -255,8 +255,8 @@
 >
 	<div class="w-full max-w-md">
 		<div class="mb-8 text-center">
-			<img src="/logo/logocompact.svg" alt="Orchard" class="mx-auto h-8 logo-light" />
-			<img src="/logo/logocompactdm.svg" alt="Orchard" class="mx-auto h-8 logo-dark" />
+			<img src="/logo/logocompact.svg" alt="Espalier" class="mx-auto h-8 logo-light" />
+			<img src="/logo/logocompactdm.svg" alt="Espalier" class="mx-auto h-8 logo-dark" />
 		</div>
 		{#if loading}
 			<div class="text-center">
@@ -289,7 +289,7 @@
 					No organization access
 				</h1>
 				<p class="mb-6" style="color: var(--surface-muted);">
-					You need an organization to use Orchard. You declined this invitation, so Orchard will
+					You need an organization to use Espalier. You declined this invitation, so Espalier will
 					sign you out.
 				</p>
 				<Button variant="primary" class="w-full" onclick={handleLogout}>

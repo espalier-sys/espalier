@@ -1,4 +1,4 @@
-# Orchard UI 3.0
+# Espalier UI 3.0
 
 Everything a screen needs is in `src/lib/components/ui` (primitives) and
 `src/lib/components/patterns` (recipes). The living catalogue is `/dev/ui` (run
@@ -33,7 +33,7 @@ reading it. If the answer is nothing, delete it.
   The progress UI shows how long it takes; editability is assumed.
 - **Cut restated titles.** A "Configure" card does not need "Applied when it deploys".
   A "What gets created" list does not need "Everything lands in this project".
-- **Keep consequences.** "Leave them empty and Orchard generates strong values" changes
+- **Keep consequences.** "Leave them empty and Espalier generates strong values" changes
   behaviour, so it stays. So does "Org defaults if you skip this".
 - **Keep the specific.** A hint that names a real value (`blog_site_name`,
   "17 is the recommended default") beats one that describes the field.
@@ -178,7 +178,7 @@ element, never the axis:
 what the previous face needed: display -0.012em, title 1 -0.01em, title 2 -0.008em, title 3
 -0.006em. Hardcoded display tracking elsewhere follows the same ratio.
 
-**The logotype.** The logo files are outlined and never change. Where "Orchard" is set as
+**The logotype.** The logo files are outlined and never change. Where "Espalier" is set as
 text in the sign-in headline (`em.logotype`), it stays in Plus Jakarta Sans.
 
 ## Which component
@@ -295,7 +295,7 @@ text in the sign-in headline (`em.logotype`), it stays in Plus Jakarta Sans.
 | How an app is reached (domains, ports, internal and tailnet addresses) | Two `Widget`s, Domains then Ports, each a `List inset={false}` of `ListRow flush pinned`: domain or port as title, its address or where it goes as subtitle, two fixed action slots (primary, then a `…` `Menu`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | A DNS record someone must paste                                        | `DnsRecord` (type, name, value; name and value copyable)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Rows directly inside a card                                            | `ListRow flush`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Field with a long fixed suffix (`.orchard.app`)                        | `Input suffix`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Field with a long fixed suffix (`.espalier.app`)                       | `Input suffix`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Metrics over time                                                      | `MetricPanel` (`TimeChart` + `SeriesTable`). Form follows data: rates are areas, durations are lines with peak labels, event counts are bars stacked by cause, rankings are `TopList`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Usage against a limit                                                  | `TimeChart` thresholds (amber from 80%, red at the limit); the headline shows "% of limit" in the zone colour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Several things filling up at once (volumes, disks)                     | `CapacityList`: one track per item with its warning tick, the value as "used of max · %" in the zone colour, and "Not measured" instead of an empty bar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -324,7 +324,7 @@ Semibold is spent, not sprinkled. A screen gets one or two semibold things: the 
 
 If a row looks flat without bold, fix it with size, tone or spacing first.
 
-One exception: the brand hero in `AuthShell` (sign-in) speaks like orchard.my, a lowercase
+One exception: the brand hero in `AuthShell` (sign-in) speaks like espalier.my, a lowercase
 medium headline with one italic word at `--weight-display` (800). That weight exists for
 that headline and nowhere else.
 
@@ -499,7 +499,7 @@ pass `zeroIsData`.
 
 ## The vine
 
-`AsciiVine` is the only ornament in Orchard: a monospace vine drawn on a canvas at 14
+`AsciiVine` is the only ornament in Espalier: a monospace vine drawn on a canvas at 14
 frames a second that grows, sways and blooms. It is the brand mark in motion, so it is
 rationed.
 
@@ -514,7 +514,7 @@ rationed.
   drawing off screen and in hidden tabs.
 
 On a brand field (the sign-in hero) its ink switches to cream and white and its glyphs to
-Space Mono, matching the vine on orchard.my. `AuthShell` places it. Live reference at `/dev/ui#vine`; every sign-in state at
+Space Mono, matching the vine on espalier.my. `AuthShell` places it. Live reference at `/dev/ui#vine`; every sign-in state at
 `/dev/ui/lab/sign-in`.
 
 ## Toasts
@@ -534,7 +534,7 @@ the glyph) and 20px from the right, never the 12px edge padding, or a full-width
 reads as jammed against the edge. Any width a component measures in script (the toast's open
 width) reads the same constants its CSS uses, passed down as custom properties
 (`--text-x`, `--text-end`); a number written twice drifts, and the wrap it causes looks like a
-copy problem. Titles fit the open toast on one line: `Orchard was updated`, not a sentence.
+copy problem. Titles fit the open toast on one line: `Espalier was updated`, not a sentence.
 
 ## Truncation
 
@@ -747,7 +747,7 @@ overrides and a heavy size reduction because its advance widths are half again a
 as the default.
 
 **No flash.** `applyTheme` caches the generated custom-property text for both schemes in
-`localStorage['orchard-theme-boot']`; the inline script in `app.html` injects it before
+`localStorage['espalier-theme-boot']`; the inline script in `app.html` injects it before
 first paint and the store removes that style element once it owns the values.
 
 ## Guardrail

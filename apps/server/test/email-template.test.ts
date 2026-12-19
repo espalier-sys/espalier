@@ -87,7 +87,7 @@ test('the shipped otp template really does carry the code', () => {
   const source = fs.readFileSync(path.join(TEMPLATES, 'otp.mjml'), 'utf-8');
   const { output } = fillTemplate(source, {
     assetBaseUrl: 'https://assets.example.com',
-    frontendUrl: 'https://orchard.my',
+    frontendUrl: 'https://espalier.my',
     otpCode: '424242',
     expiryMinutes: '10',
     recipientEmail: 'someone@example.com'

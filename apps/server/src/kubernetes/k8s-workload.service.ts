@@ -99,7 +99,7 @@ import {
   buildVolumeReplacePatch
 } from './volume-patch';
 
-// Only the fields Orchard sets. The API server fills in the rest (scheme,
+// Only the fields Espalier sets. The API server fills in the rest (scheme,
 // successThreshold, termination grace), and comparing those would report drift
 // on every read.
 function probePatch(probe: k8s.V1Probe) {
@@ -163,7 +163,7 @@ export class K8sWorkloadService {
     aliases: { name: string; target: string; ports: { port: number; protocol: string }[] }[]
   ): Promise<{ conflicts: string[] }> {
     const coreApi = (await this.kcFor(namespace)).makeApiClient(k8s.CoreV1Api);
-    const owner = 'orchard.my/compose-alias-stack';
+    const owner = 'espalier.my/compose-alias-stack';
     const body = (alias: (typeof aliases)[number]) => ({
       metadata: { name: alias.name, labels: { [owner]: stackId } },
       spec: {
@@ -945,7 +945,7 @@ export class K8sWorkloadService {
 
       const labels = {
         ...selectorLabels,
-        'app.kubernetes.io/managed-by': 'orchard'
+        'app.kubernetes.io/managed-by': 'espalier'
       };
 
       const volumes = Array.isArray(options.volumes) ? options.volumes : [];
@@ -1212,7 +1212,7 @@ export class K8sWorkloadService {
   /**
    * Reconcile the PodDisruptionBudget that keeps an app up while Kubernetes
    * drains a node under it. Written through server-side apply under the same
-   * `orchard` field manager the apply queue uses, so a hand-edited budget
+   * `espalier` field manager the apply queue uses, so a hand-edited budget
    * converges instead of 409-ing.
    *
    * Inactive (see disruptionBudgetActive) means the budget is deleted rather
@@ -1258,7 +1258,7 @@ export class K8sWorkloadService {
       manifest,
       undefined,
       undefined,
-      'orchard',
+      'espalier',
       true,
       { headers: { 'content-type': k8s.PatchUtils.PATCH_FORMAT_APPLY_YAML } }
     );
@@ -1322,7 +1322,7 @@ export class K8sWorkloadService {
       metadata: {
         name,
         labels: {
-          'app.kubernetes.io/managed-by': 'orchard',
+          'app.kubernetes.io/managed-by': 'espalier',
           'app.kubernetes.io/name': deploymentName
         }
       },
@@ -1421,7 +1421,7 @@ export class K8sWorkloadService {
 
       // Target the app container the way updateDeploymentImage does, by name,
       // so env and image can never land on different containers. Falls back to
-      // the first container for deployments imported from outside Orchard.
+      // the first container for deployments imported from outside Espalier.
       const namedIndex = containers.findIndex((c) => c.name === cleanName);
       const containerIndex = namedIndex === -1 ? 0 : namedIndex;
 
@@ -1575,7 +1575,7 @@ export class K8sWorkloadService {
           template: {
             metadata: {
               annotations: {
-                'orchard.my/health-check-updated-at': new Date().toISOString()
+                'espalier.my/health-check-updated-at': new Date().toISOString()
               }
             },
             spec: {
@@ -1655,7 +1655,7 @@ export class K8sWorkloadService {
     });
     for (const row of mirrored) {
       const labels = (row.manifest as k8s.V1PersistentVolumeClaim)?.metadata?.labels;
-      if (labels?.['app.kubernetes.io/managed-by'] === 'orchard') names.add(claims.get(row.name)!);
+      if (labels?.['app.kubernetes.io/managed-by'] === 'espalier') names.add(claims.get(row.name)!);
     }
     return names;
   }
@@ -2832,7 +2832,7 @@ export class K8sWorkloadService {
     const body: k8s.V1Secret = {
       metadata: {
         name,
-        labels: { 'app.kubernetes.io/managed-by': 'orchard' }
+        labels: { 'app.kubernetes.io/managed-by': 'espalier' }
       },
       type: 'kubernetes.io/dockerconfigjson',
       data: {
@@ -3166,7 +3166,7 @@ export class K8sWorkloadService {
    * wait for it to be ready, move the Service's selector to it, then bring blue
    * to the same image behind the scenes and move the selector back. Traffic
    * only ever points at pods that have already proved ready, and the canonical
-   * object keeps its name, so nothing else in Orchard has to learn about slots.
+   * object keeps its name, so nothing else in Espalier has to learn about slots.
    */
   async deployBlueGreen(opts: {
     deploymentName: string;
@@ -3850,7 +3850,7 @@ export class K8sWorkloadService {
 
   /**
    * Lightweight batch: one listNamespacedPod call per namespace, bucketed by
-   * the `app.kubernetes.io/name` label (which every orchard-managed Deployment
+   * the `app.kubernetes.io/name` label (which every espalier-managed Deployment
    * sets via selectorLabels). Returns just enough shape for
    * computeDeploymentStatus: pod phase/ready/restarts and a crash-loop flag,
    * skipping the per-pod events + metrics fetches that getDeploymentPods does.
@@ -3883,7 +3883,7 @@ export class K8sWorkloadService {
         undefined,
         undefined,
         undefined,
-        'app.kubernetes.io/managed-by=orchard'
+        'app.kubernetes.io/managed-by=espalier'
       );
 
       for (const pod of podList.body.items) {
@@ -3949,25 +3949,25 @@ export class K8sWorkloadService {
     const secretName = names.stateSecret;
     const keySecretName = names.keySecret;
 
-    const orchardLabels = {
-      'app.kubernetes.io/managed-by': 'orchard',
-      'orchard.my/tailscale': 'true',
-      'orchard.my/target-deployment': deploymentName
+    const espalierLabels = {
+      'app.kubernetes.io/managed-by': 'espalier',
+      'espalier.my/tailscale': 'true',
+      'espalier.my/target-deployment': deploymentName
     };
 
     const podLabels = {
-      ...orchardLabels,
+      ...espalierLabels,
       'app.kubernetes.io/name': tsDeployName
     };
 
     // 1. The auth key lives in its own Secret that only the kubelet reads (env
     //    injection); the proxy's ServiceAccount can reach only the state Secret.
     await this.upsertTailscaleSecret(coreApi, namespace, deploymentName, keySecretName, {
-      labels: orchardLabels,
+      labels: espalierLabels,
       stringData: { TS_AUTHKEY: authKey }
     });
     await this.upsertTailscaleSecret(coreApi, namespace, deploymentName, secretName, {
-      labels: orchardLabels,
+      labels: espalierLabels,
       stringData: {}
     });
 
@@ -3975,7 +3975,7 @@ export class K8sWorkloadService {
     const saName = tsDeployName;
     try {
       await coreApi.createNamespacedServiceAccount(namespace, {
-        metadata: { name: saName, labels: orchardLabels }
+        metadata: { name: saName, labels: espalierLabels }
       });
     } catch (error: any) {
       if (error.response?.statusCode !== 409) throw error;
@@ -3984,7 +3984,7 @@ export class K8sWorkloadService {
     // 3. Create RBAC (the Tailscale container needs to read/write its state secret)
     const rbacApi = kc.makeApiClient(k8s.RbacAuthorizationV1Api);
     const roleBody: k8s.V1Role = {
-      metadata: { name: tsDeployName, labels: orchardLabels },
+      metadata: { name: tsDeployName, labels: espalierLabels },
       rules: tailscaleRoleRules(secretName)
     };
     try {
@@ -3998,7 +3998,7 @@ export class K8sWorkloadService {
     }
     try {
       await rbacApi.createNamespacedRoleBinding(namespace, {
-        metadata: { name: tsDeployName, labels: orchardLabels },
+        metadata: { name: tsDeployName, labels: espalierLabels },
         roleRef: { apiGroup: 'rbac.authorization.k8s.io', kind: 'Role', name: tsDeployName },
         subjects: [{ kind: 'ServiceAccount', name: saName, namespace }]
       });
@@ -4020,7 +4020,7 @@ export class K8sWorkloadService {
 
     // Store the serve config in a ConfigMap
     const configMapBody: k8s.V1ConfigMap = {
-      metadata: { name: serveConfigName, namespace, labels: orchardLabels },
+      metadata: { name: serveConfigName, namespace, labels: espalierLabels },
       data: { 'serve-config.json': serveConfig }
     };
     try {
@@ -4035,7 +4035,7 @@ export class K8sWorkloadService {
 
     // 5. Create the Tailscale proxy Deployment (separate pod, NOT a sidecar)
     const tsDeployBody: k8s.V1Deployment = {
-      metadata: { name: tsDeployName, namespace, labels: orchardLabels },
+      metadata: { name: tsDeployName, namespace, labels: espalierLabels },
       spec: {
         replicas: 1,
         selector: { matchLabels: { 'app.kubernetes.io/name': tsDeployName } },
@@ -4127,10 +4127,10 @@ export class K8sWorkloadService {
 
     const netpolName = names.netpol;
     const netpolBody: k8s.V1NetworkPolicy = {
-      metadata: { name: netpolName, namespace, labels: orchardLabels },
+      metadata: { name: netpolName, namespace, labels: espalierLabels },
       spec: {
         podSelector: {
-          matchLabels: { 'app.kubernetes.io/name': tsDeployName, 'orchard.my/tailscale': 'true' }
+          matchLabels: { 'app.kubernetes.io/name': tsDeployName, 'espalier.my/tailscale': 'true' }
         },
         policyTypes: ['Ingress', 'Egress'],
         // Ingress: allow nothing from inside the cluster (Tailscale uses DERP/WireGuard UDP from outside)
@@ -4143,9 +4143,9 @@ export class K8sWorkloadService {
                 podSelector: {
                   matchLabels: {
                     'app.kubernetes.io/name': deploymentName,
-                    'app.kubernetes.io/managed-by': 'orchard'
+                    'app.kubernetes.io/managed-by': 'espalier'
                   },
-                  matchExpressions: [{ key: 'orchard.my/tailscale', operator: 'DoesNotExist' }]
+                  matchExpressions: [{ key: 'espalier.my/tailscale', operator: 'DoesNotExist' }]
                 }
               }
             ],
@@ -4207,11 +4207,11 @@ export class K8sWorkloadService {
       metadata: {
         name: names.ciliumPolicy,
         namespace,
-        labels: orchardLabels
+        labels: espalierLabels
       },
       spec: {
         endpointSelector: {
-          matchLabels: { 'app.kubernetes.io/name': tsDeployName, 'orchard.my/tailscale': 'true' }
+          matchLabels: { 'app.kubernetes.io/name': tsDeployName, 'espalier.my/tailscale': 'true' }
         },
         egress: [{ toEntities: ['kube-apiserver'] }]
       }
@@ -4403,7 +4403,7 @@ export class K8sWorkloadService {
       undefined,
       undefined,
       undefined,
-      `app.kubernetes.io/managed-by=orchard,orchard.my/tailscale=true,orchard.my/target-deployment=${deploymentName}`
+      `app.kubernetes.io/managed-by=espalier,espalier.my/tailscale=true,espalier.my/target-deployment=${deploymentName}`
     );
 
     const runningPod = podList.items.find((p) => p.status?.phase === 'Running');

@@ -3,7 +3,7 @@
 	import { untrack } from 'svelte';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { Eye, Play } from 'lucide-svelte';
-	import ConfirmModal from '@orchardlabs/graft-ui/components/ConfirmModal.svelte';
+	import ConfirmModal from '@espalierlabs/graft-ui/components/ConfirmModal.svelte';
 	import { ChatPanel, PendingDock, Transcript } from '../sandbox/chat/index';
 	import NewChat from '../sandbox/chat/NewChat.svelte';
 	import {

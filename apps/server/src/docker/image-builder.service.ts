@@ -15,7 +15,7 @@ import {
 import { truncateK8sName } from '../projects/projects.utils';
 import {
   RAILPACK_INFO_MARKER,
-  ORCHARD_RAILPACK_CONFIG,
+  ESPALIER_RAILPACK_CONFIG,
   parseRailpackInfo,
   railpackConfigOverride,
   resolveScratchMode
@@ -140,7 +140,7 @@ interface BuildJobOptions {
   envVars?: Record<string, string>;
   secretEnvKeys?: string[];
   buildWithDepot?: boolean;
-  // Presigned GET URL for an uploaded build-context tarball ("orchard up").
+  // Presigned GET URL for an uploaded build-context tarball ("espalier up").
   // When set, the git-clone init container is replaced by a fetch-and-extract
   // step; everything downstream (BuildKit, phases, log streaming) is
   // unchanged.
@@ -190,12 +190,12 @@ const MANIFEST_ACCEPT =
 const DEPOT_CONTAINER = 'depot-build';
 
 const BUILD_ENV_SECRET_KEYS = {
-  cloneUrl: 'orchard.clone-url',
-  contextUrl: 'orchard.context-url',
-  depotToken: 'orchard.depot-token',
-  dockerAuthJson: 'orchard.docker-auth-json',
-  s3CacheKeyId: 'orchard.s3-cache-key-id',
-  s3CacheSecret: 'orchard.s3-cache-secret'
+  cloneUrl: 'espalier.clone-url',
+  contextUrl: 'espalier.context-url',
+  depotToken: 'espalier.depot-token',
+  dockerAuthJson: 'espalier.docker-auth-json',
+  s3CacheKeyId: 'espalier.s3-cache-key-id',
+  s3CacheSecret: 'espalier.s3-cache-secret'
 } as const;
 
 type ScopedS3Cache = {
@@ -205,9 +205,9 @@ type ScopedS3Cache = {
 };
 
 type S3CachePlan = { kind: 'direct' } | { kind: 'scoped'; scoped: ScopedS3Cache } | { kind: 'off' };
-const BUILD_ARG_ENV_PREFIX = 'ORCHARD_BUILD_ARG_';
+const BUILD_ARG_ENV_PREFIX = 'ESPALIER_BUILD_ARG_';
 const BUILD_META_VOLUME = 'build-meta';
-const BUILD_META_PATH = '/orchard-build';
+const BUILD_META_PATH = '/espalier-build';
 const BUILD_DIR_FILE = `${BUILD_META_PATH}/dir`;
 
 export function dockerfileDirGuard(dockerfilePath?: string): string {
@@ -319,7 +319,7 @@ export class ImageBuilderService {
   // Railpack ships three artefacts on independent version lines: the CLI that
   // writes the plan, the BuildKit gateway frontend that executes it, and the
   // mise base image the prepare step runs in. Left floating on `latest`, a
-  // Railway release could change every Orchard build with no deploy on our side,
+  // Railway release could change every Espalier build with no deploy on our side,
   // and a CLI/frontend plan-schema mismatch would break builds outright. Pin them
   // together; bump deliberately.
   private readonly railpackVersion = process.env.RAILPACK_VERSION || 'v0.43.0';
@@ -359,8 +359,8 @@ export class ImageBuilderService {
   // a build in flight and is never evicted under pressure.
   private readonly cacheEvictIdleMinutes = Number(process.env.BUILDKIT_CACHE_IDLE_MINUTES || 60);
 
-  // When enabled, build jobs are pinned to nodes labelled `orchard-builder=true`
-  // (and tolerate a matching `orchard-builder` NoSchedule taint if present).
+  // When enabled, build jobs are pinned to nodes labelled `espalier-builder=true`
+  // (and tolerate a matching `espalier-builder` NoSchedule taint if present).
   private readonly dedicatedNodeEnabled = process.env.BUILDER_DEDICATED_NODE === 'true';
 
   // Sandboxing toggles: both default off so prior versions behave identically.
@@ -757,7 +757,7 @@ export class ImageBuilderService {
     const coreApi = this.kc!.makeApiClient(k8s.CoreV1Api);
 
     const namespaceLabels = {
-      'app.kubernetes.io/managed-by': 'orchard-image-builder',
+      'app.kubernetes.io/managed-by': 'espalier-image-builder',
       purpose: 'image-builds',
       // Required for BuildKit privileged containers - exempts from PodSecurity
       'pod-security.kubernetes.io/enforce': 'privileged',
@@ -897,7 +897,7 @@ export class ImageBuilderService {
       undefined,
       undefined,
       undefined,
-      `orchard.my/build-job=${jobName}`
+      `espalier.my/build-job=${jobName}`
     );
     for (const secret of secrets.body.items) {
       const name = secret.metadata?.name;
@@ -1020,7 +1020,7 @@ ${registryConfigs}
           namespace: this.builderNamespace,
           labels: {
             'app.kubernetes.io/name': 'image-builder',
-            'app.kubernetes.io/managed-by': 'orchard'
+            'app.kubernetes.io/managed-by': 'espalier'
           }
         },
         data: configData
@@ -1033,7 +1033,7 @@ ${registryConfigs}
             namespace: this.builderNamespace,
             labels: {
               'app.kubernetes.io/name': 'image-builder',
-              'app.kubernetes.io/managed-by': 'orchard'
+              'app.kubernetes.io/managed-by': 'espalier'
             }
           },
           data: configData
@@ -1239,7 +1239,7 @@ ${registryConfigs}
     // under generated names: exporting them under the user's own names lets a
     // variable called PATH or DOCKER_CONFIG reconfigure the container running
     // the build. Indexes rather than a prefix, so a deployment that already has
-    // an ORCHARD_BUILD_ARG_-shaped key cannot collide with a real one.
+    // an ESPALIER_BUILD_ARG_-shaped key cannot collide with a real one.
     const depotBuildArgs = Object.keys(envVars).map((key, index) => ({
       key,
       envName: buildArgEnvName(index)
@@ -1419,11 +1419,11 @@ fi
    */
   private static readonly BUILD_DIR_PREAMBLE = `
 if [ -f ${BUILD_DIR_FILE} ]; then
-  ORCHARD_BUILD_DIR="$(cat ${BUILD_DIR_FILE})"
-  cd "$ORCHARD_BUILD_DIR" || exit 1
+  ESPALIER_BUILD_DIR="$(cat ${BUILD_DIR_FILE})"
+  cd "$ESPALIER_BUILD_DIR" || exit 1
   case "$(pwd -P)" in
     /workspace|/workspace/*) ;;
-    *) echo "ERROR: refusing to build outside /workspace: $ORCHARD_BUILD_DIR"; exit 1 ;;
+    *) echo "ERROR: refusing to build outside /workspace: $ESPALIER_BUILD_DIR"; exit 1 ;;
   esac
   echo "=== Building in $(pwd) ==="
 fi
@@ -1483,14 +1483,14 @@ fi
       ? `
 CACHE_ARGS="${cacheOnlyArgs}"
 CACHE_DIR="${cacheDir}"
-if ! mkdir -p "$CACHE_DIR" 2>/dev/null || ! touch "$CACHE_DIR/.orchard-probe" 2>/dev/null; then
+if ! mkdir -p "$CACHE_DIR" 2>/dev/null || ! touch "$CACHE_DIR/.espalier-probe" 2>/dev/null; then
   echo "=================================================="
   echo "WARNING: build cache at $CACHE_DIR is not writable"
-  echo "Building WITHOUT cache. This is an Orchard-side fault, not a build error."
+  echo "Building WITHOUT cache. This is an Espalier-side fault, not a build error."
   echo "=================================================="
   CACHE_ARGS=""
 fi
-rm -f "$CACHE_DIR/.orchard-probe" 2>/dev/null || true
+rm -f "$CACHE_DIR/.espalier-probe" 2>/dev/null || true
 ${swapsCache ? `rm -rf "$CACHE_DIR${NEXT_CACHE_SUFFIX}" 2>/dev/null || true\n` : ''}`
       : `
 CACHE_ARGS="${cacheOnlyArgs}"
@@ -1616,7 +1616,7 @@ exit $EXIT_CODE
         this.sidecarPushEnabled
           ? appPullAuths
           : mergeRegistryAuths(this.harborAuths(), appPullAuths),
-        { labels: { 'orchard.my/build-job': jobName } }
+        { labels: { 'espalier.my/build-job': jobName } }
       );
       this.appendLog(deploymentId, 'Using registry credentials to pull base images').catch(
         () => {}
@@ -1642,7 +1642,7 @@ exit $EXIT_CODE
     // Compute secrets hash for Railpack layer invalidation
     const secretsHash = this.computeSecretsHash(envVars);
     // Use deployment ID as cache key for multi-tenant isolation
-    const cacheKey = deploymentId ? `orchard-${deploymentId.slice(0, 8)}` : undefined;
+    const cacheKey = deploymentId ? `espalier-${deploymentId.slice(0, 8)}` : undefined;
 
     const injectGitSha = buildType !== 'railpack' && !('GIT_SHA' in envVars);
 
@@ -2177,7 +2177,7 @@ for i in $(seq 1 100); do
   sleep 0.1
 done`;
       const exportBuildctl = this.rootless
-        ? 'buildctl --addr "$ORCHARD_BUILDKIT_ADDR"'
+        ? 'buildctl --addr "$ESPALIER_BUILDKIT_ADDR"'
         : 'buildctl';
 
       buildkitContainer.args = [
@@ -2218,21 +2218,21 @@ exit $rc`
         namespace: this.builderNamespace,
         labels: {
           'app.kubernetes.io/name': 'image-builder',
-          'app.kubernetes.io/managed-by': 'orchard',
-          'orchard.my/deployment-id': deploymentId || 'unknown',
-          'orchard.my/image-name': truncateK8sName(
+          'app.kubernetes.io/managed-by': 'espalier',
+          'espalier.my/deployment-id': deploymentId || 'unknown',
+          'espalier.my/image-name': truncateK8sName(
             imageName
               .toLowerCase()
               .replace(/[^a-z0-9-]/g, '-')
               .replace(/^-+/, ''),
             63
           ),
-          'orchard.my/build-type': buildType
+          'espalier.my/build-type': buildType
         },
         annotations: {
-          'orchard.my/repo-url': repoUrl,
-          'orchard.my/branch': branch,
-          'orchard.my/full-image': fullImageName
+          'espalier.my/repo-url': repoUrl,
+          'espalier.my/branch': branch,
+          'espalier.my/full-image': fullImageName
         }
       },
       spec: {
@@ -2246,7 +2246,7 @@ exit $rc`
               : {}),
             labels: {
               'app.kubernetes.io/name': 'image-builder',
-              'orchard.my/deployment-id': deploymentId || 'unknown',
+              'espalier.my/deployment-id': deploymentId || 'unknown',
               ...(daemonIp
                 ? { [TENANT_KEY_LABEL]: daemonTenantLabel(cacheTenantKey || imageName) }
                 : {})
@@ -2271,13 +2271,13 @@ exit $rc`
             ...(!daemonIp && podRuntimeClass ? { runtimeClassName: podRuntimeClass } : {}),
             nodeSelector: {
               ...buildArchNodeSelector(),
-              ...(this.dedicatedNodeEnabled ? { 'orchard-builder': 'true' } : {})
+              ...(this.dedicatedNodeEnabled ? { 'espalier-builder': 'true' } : {})
             },
             ...(this.dedicatedNodeEnabled
               ? {
                   tolerations: [
                     {
-                      key: 'orchard-builder',
+                      key: 'espalier-builder',
                       operator: 'Exists',
                       effect: 'NoSchedule'
                     }
@@ -2429,7 +2429,7 @@ exit $rc`
 
     try {
       await this.createOpaqueSecret(buildEnvSecret, buildEnvSecretData, {
-        labels: { 'orchard.my/build-job': jobName }
+        labels: { 'espalier.my/build-job': jobName }
       });
       const jobCreationResult = await batchApi.createNamespacedJob(this.builderNamespace, job);
       console.log(
@@ -2535,20 +2535,20 @@ exit $rc`
     // cannot be broken out of by a command containing quotes or $.
     const overrideConfig = railpackConfigOverride(envVars);
     const configOverrideJson = overrideConfig ? JSON.stringify(overrideConfig) : '';
-    const configFileArg = overrideConfig ? ` --config-file ${ORCHARD_RAILPACK_CONFIG}` : '';
+    const configFileArg = overrideConfig ? ` --config-file ${ESPALIER_RAILPACK_CONFIG}` : '';
     const configOverrideBlock = overrideConfig
       ? `
-echo "=== Applying Orchard build settings over the repository config ==="
-cat > /tmp/orchard-override.json <<'ORCHARD_RAILPACK_OVERRIDE'
+echo "=== Applying Espalier build settings over the repository config ==="
+cat > /tmp/espalier-override.json <<'ESPALIER_RAILPACK_OVERRIDE'
 ${configOverrideJson}
-ORCHARD_RAILPACK_OVERRIDE
+ESPALIER_RAILPACK_OVERRIDE
 if [ -f railpack.json ] && command -v jq >/dev/null 2>&1; then
-  jq -s '.[0] * .[1]' railpack.json /tmp/orchard-override.json > ${ORCHARD_RAILPACK_CONFIG}
+  jq -s '.[0] * .[1]' railpack.json /tmp/espalier-override.json > ${ESPALIER_RAILPACK_CONFIG}
 elif [ -f railpack.json ]; then
   echo "WARNING: jq unavailable; the build settings you set take precedence and railpack.json is ignored"
-  cp /tmp/orchard-override.json ${ORCHARD_RAILPACK_CONFIG}
+  cp /tmp/espalier-override.json ${ESPALIER_RAILPACK_CONFIG}
 else
-  cp /tmp/orchard-override.json ${ORCHARD_RAILPACK_CONFIG}
+  cp /tmp/espalier-override.json ${ESPALIER_RAILPACK_CONFIG}
 fi
 `
       : '';
@@ -2600,24 +2600,24 @@ echo "=== Selecting build directory ==="
 #     root, so building inside the subdirectory would fail to install. Stay at
 #     the root; the build/start commands are already scoped to the package and
 #     the output directory is already repo-relative.
-ORCHARD_ROOT_DIR=${JSON.stringify(rootDirectory ?? '')}
-ORCHARD_BUILD_DIR=/workspace
-if [ -n "$ORCHARD_ROOT_DIR" ]; then
+ESPALIER_ROOT_DIR=${JSON.stringify(rootDirectory ?? '')}
+ESPALIER_BUILD_DIR=/workspace
+if [ -n "$ESPALIER_ROOT_DIR" ]; then
   if [ -f /workspace/pnpm-workspace.yaml ] || grep -q '"workspaces"' /workspace/package.json 2>/dev/null; then
-    echo "workspace detected: building from the repo root, scoped to $ORCHARD_ROOT_DIR"
-  elif [ -d "/workspace/$ORCHARD_ROOT_DIR" ]; then
-    ORCHARD_BUILD_DIR="/workspace/$ORCHARD_ROOT_DIR"
-    echo "building from $ORCHARD_BUILD_DIR"
+    echo "workspace detected: building from the repo root, scoped to $ESPALIER_ROOT_DIR"
+  elif [ -d "/workspace/$ESPALIER_ROOT_DIR" ]; then
+    ESPALIER_BUILD_DIR="/workspace/$ESPALIER_ROOT_DIR"
+    echo "building from $ESPALIER_BUILD_DIR"
   else
-    echo "root directory '$ORCHARD_ROOT_DIR' not found in the repository"; exit 1
+    echo "root directory '$ESPALIER_ROOT_DIR' not found in the repository"; exit 1
   fi
 fi
 # The BuildKit container reads this back: its working directory has to match
 # the one the plan was generated for, and it is fixed in the pod spec before
 # any of the above is known.
-echo "$ORCHARD_BUILD_DIR" > ${BUILD_DIR_FILE}
+echo "$ESPALIER_BUILD_DIR" > ${BUILD_DIR_FILE}
 
-cd "$ORCHARD_BUILD_DIR"
+cd "$ESPALIER_BUILD_DIR"
 ${configOverrideBlock}
 echo "=== Running Railpack prepare ==="
 # xtrace is off for exactly this command: --env carries every build-time
@@ -3352,8 +3352,8 @@ fi
       }
 
       const imageRef =
-        jobSpec.metadata?.annotations?.['orchard.my/full-image'] ??
-        jobSpec.metadata?.annotations?.['orchard.dev/full-image'];
+        jobSpec.metadata?.annotations?.['espalier.my/full-image'] ??
+        jobSpec.metadata?.annotations?.['espalier.dev/full-image'];
 
       return {
         jobName,
@@ -3765,7 +3765,7 @@ fi
     const coreApi = this.kc!.makeApiClient(k8s.CoreV1Api);
 
     try {
-      const labelSelector = `orchard.my/deployment-id=${deploymentId}`;
+      const labelSelector = `espalier.my/deployment-id=${deploymentId}`;
       console.log(`[ImageBuilder] Looking for build jobs with label selector: ${labelSelector}`);
 
       const [current, legacy] = await Promise.all([
@@ -3783,7 +3783,7 @@ fi
           undefined,
           undefined,
           undefined,
-          `orchard.dev/deployment-id=${deploymentId}`
+          `espalier.dev/deployment-id=${deploymentId}`
         )
       ]);
       const jobNames = new Set<string>();
@@ -4188,7 +4188,7 @@ fi
       envVars,
       secretEnvKeys,
       secretsHash: this.computeSecretsHash(envVars),
-      cacheKey: deploymentId ? `orchard-${deploymentId.slice(0, 8)}` : undefined,
+      cacheKey: deploymentId ? `espalier-${deploymentId.slice(0, 8)}` : undefined,
       skipCache: true
     });
     const injectGitSha = buildType !== 'railpack' && !('GIT_SHA' in envVars);
@@ -4592,7 +4592,7 @@ fi
           undefined,
           undefined,
           undefined,
-          `orchard.my/deployment-id=${deploymentId}`
+          `espalier.my/deployment-id=${deploymentId}`
         ),
         batchApi.listNamespacedJob(
           this.builderNamespace,
@@ -4600,7 +4600,7 @@ fi
           undefined,
           undefined,
           undefined,
-          `orchard.dev/deployment-id=${deploymentId}`
+          `espalier.dev/deployment-id=${deploymentId}`
         )
       ]);
       const seen = new Set<string>();
@@ -4624,8 +4624,8 @@ fi
           return {
             name: j.metadata?.name || '',
             image:
-              j.metadata?.annotations?.['orchard.my/full-image'] ||
-              j.metadata?.annotations?.['orchard.dev/full-image'] ||
+              j.metadata?.annotations?.['espalier.my/full-image'] ||
+              j.metadata?.annotations?.['espalier.dev/full-image'] ||
               null,
             status
           };
@@ -4673,7 +4673,7 @@ fi
   }
 
   /**
-   * Parse an image string (e.g. registry.example.com/orchard/namespace-name:tag)
+   * Parse an image string (e.g. registry.example.com/espalier/namespace-name:tag)
    * and return the repo name (without project prefix) and tag.
    */
   private parseImageRef(
@@ -4771,7 +4771,7 @@ fi
     for (const image of images) {
       const target = platformImage(image, process.env, owned);
       if (!target?.tag) {
-        console.warn(`[ImageBuilder] Not deleting an image Orchard didn't build: ${image}`);
+        console.warn(`[ImageBuilder] Not deleting an image Espalier didn't build: ${image}`);
         continue;
       }
       byRepository.set(target.repository, [

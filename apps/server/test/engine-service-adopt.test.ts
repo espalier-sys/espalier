@@ -82,7 +82,7 @@ test('ClusterIP reads as internal, NodePort and LoadBalancer as external', () =>
   assert.equal(observedServiceType(svc('LoadBalancer'), 'internal'), 'external');
 });
 
-test('kinds orchard has no type for are left alone', () => {
+test('kinds espalier has no type for are left alone', () => {
   assert.equal(observedServiceType(svc('ExternalName'), 'internal'), null);
   assert.equal(observedServiceType({ spec: {} } as any, 'internal'), null);
   assert.equal(observedServiceType(svc('NodePort'), 'ingress'), null);
@@ -99,7 +99,7 @@ test('a service switched to NodePort in k8s becomes external', async () => {
   assert.equal(emitted[0].id, 'd1');
 });
 
-test('going back to ClusterIP clears the external address like orchard does', async () => {
+test('going back to ClusterIP clears the external address like espalier does', async () => {
   const { consumer, updates } = build(
     serviceRow({ type: 'external', externalIp: '10.0.0.5', nodePort: 31000 })
   );

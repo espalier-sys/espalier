@@ -112,7 +112,7 @@
 		<div {@attach motionStagger({ index: 0 })}>
 			<SectionCard
 				title="Connect GitHub"
-				description="Orchard deploys from GitHub through its own GitHub App. Create it here."
+				description="Espalier deploys from GitHub through its own GitHub App. Create it here."
 			>
 				{#if error}
 					<Alert tone="error" title="Couldn't connect GitHub">{error}</Alert>

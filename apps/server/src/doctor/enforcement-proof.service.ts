@@ -140,7 +140,7 @@ export class EnforcementProofService {
     } catch (error) {
       return {
         status: 'inconclusive',
-        message: `Orchard could not read the isolation self-test result: ${sentence(errorMessage(error))}`
+        message: `Espalier could not read the isolation self-test result: ${sentence(errorMessage(error))}`
       };
     }
   }

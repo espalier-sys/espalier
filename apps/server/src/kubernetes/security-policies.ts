@@ -122,7 +122,7 @@ export function namespacePeers(names: string[]): k8s.V1NetworkPolicyPeer[] {
   }));
 }
 
-export const TENANT_NAMESPACE_LABELS = ['orchard.my/managed', 'orchard.dev/managed'] as const;
+export const TENANT_NAMESPACE_LABELS = ['espalier.my/managed', 'espalier.dev/managed'] as const;
 
 export const TENANT_NAMESPACE_LABEL_SELECTORS = TENANT_NAMESPACE_LABELS.map(
   (label) => `${label}=true`
@@ -133,11 +133,11 @@ export const TENANT_NAMESPACE_EGRESS_PEERS: k8s.V1NetworkPolicyPeer[] = TENANT_N
 );
 
 export function platformMetricsNamespace(): string {
-  return process.env.PLATFORM_METRICS_NAMESPACE || 'orchard-metrics';
+  return process.env.PLATFORM_METRICS_NAMESPACE || 'espalier-metrics';
 }
 
 export function r2ProxyNamespace(): string {
-  return process.env.PLATFORM_R2_PROXY_NAMESPACE || 'orchard-r2-proxy';
+  return process.env.PLATFORM_R2_PROXY_NAMESPACE || 'espalier-r2-proxy';
 }
 
 export interface ApiserverEndpoints {
@@ -191,18 +191,18 @@ export const TENANT_DENY_POLICY = 'default-deny-all';
 export const DATABASE_PLATFORM_POLICY = 'allow-database-platform';
 export const CNPG_METRICS_PORT = 9187;
 export const CNPG_POSTGRES_PORT = 5432;
-export const DATABASE_CLIENT_LABEL = 'orchard.my/database-client';
-export const MANAGED_NAMESPACE_LABELS = ['orchard.my/managed', 'orchard.dev/managed'];
+export const DATABASE_CLIENT_LABEL = 'espalier.my/database-client';
+export const MANAGED_NAMESPACE_LABELS = ['espalier.my/managed', 'espalier.dev/managed'];
 export const PROJECT_DATABASES_POLICY = 'allow-project-databases';
 export const CILIUM_INGRESS_POLICY = 'allow-cilium-ingress';
 export const CILIUM_DENY_POLICY = 'deny-platform-egress';
 export const CNPG_APISERVER_POLICY = 'allow-cnpg-apiserver';
 export const CNPG_OPERATOR_POLICY = 'allow-cnpg-operator';
-export const PROTECTION_PROXY_SOURCE_NAMESPACE = 'orchard';
+export const PROTECTION_PROXY_SOURCE_NAMESPACE = 'espalier';
 
 export const GUARDED_POLICY_LABELS = {
-  'orchard.my/managed': 'true',
-  'app.kubernetes.io/managed-by': 'orchard'
+  'espalier.my/managed': 'true',
+  'app.kubernetes.io/managed-by': 'espalier'
 } as const;
 
 export const PROTECTED_INGRESS_WHERE = {
@@ -263,13 +263,13 @@ export function tenantDenyPolicy(
       //   3. Talk to the ingress controller namespaces on their serving ports
       //      only, so an app can reach a public hostname served by this
       //      cluster without reaching the controller's stats and pprof ports,
-      //      which list every tenant's backend. Orchard's own namespace is
+      //      which list every tenant's backend. Espalier's own namespace is
       //      left out: it only ever needs to reach into tenants.
       //   4. Reach the public internet, but NOT link-local / cloud
       //      metadata (169.254.0.0/16), the RFC1918 ranges the platform's own
       //      infra lives on, or the addresses of the cluster's own nodes and
       //      apiserver (which can be public).
-      //   5. Reach other Orchard tenant namespaces. Those namespaces are
+      //   5. Reach other Espalier tenant namespaces. Those namespaces are
       //      still default-deny on ingress, so this only lands on what a
       //      tenant has explicitly published via an `-allow-public`
       //      policy: the same surface the public internet already has.
@@ -458,13 +458,13 @@ export function ciliumIngressPolicy(namespace: string): CiliumPolicy {
     metadata: {
       name: CILIUM_INGRESS_POLICY,
       namespace,
-      labels: { 'orchard.my/managed': 'true' }
+      labels: { 'espalier.my/managed': 'true' }
     },
     spec: {
       endpointSelector: {},
       ingress: [
         { fromEntities: ['host', 'remote-node', 'ingress'] },
-        { fromEndpoints: [{ matchLabels: { 'kubernetes.io/metadata.name': 'orchard' } }] },
+        { fromEndpoints: [{ matchLabels: { 'kubernetes.io/metadata.name': 'espalier' } }] },
         {
           fromEndpoints: [
             {
@@ -492,7 +492,7 @@ export function ciliumDenyPolicy(
     metadata: {
       name: CILIUM_DENY_POLICY,
       namespace,
-      labels: { 'orchard.my/managed': 'true' }
+      labels: { 'espalier.my/managed': 'true' }
     },
     spec: {
       endpointSelector: {
@@ -523,7 +523,7 @@ export function cnpgApiserverPolicy(namespace: string): CiliumPolicy {
     metadata: {
       name: CNPG_APISERVER_POLICY,
       namespace,
-      labels: { 'orchard.my/managed': 'true' }
+      labels: { 'espalier.my/managed': 'true' }
     },
     spec: {
       endpointSelector: {
@@ -548,7 +548,7 @@ export function cnpgOperatorPolicy(
     metadata: {
       name: CNPG_OPERATOR_POLICY,
       namespace,
-      labels: { 'orchard.my/managed': 'true' }
+      labels: { 'espalier.my/managed': 'true' }
     },
     spec: {
       endpointSelector: {
@@ -583,7 +583,7 @@ export function publicDatabasePolicy(namespace: string, clusterName: string): k8
       name: publicDatabasePolicyName(clusterName),
       namespace,
       labels: {
-        'app.kubernetes.io/managed-by': 'orchard',
+        'app.kubernetes.io/managed-by': 'espalier',
         'cnpg.io/cluster': clusterName
       }
     },
@@ -632,7 +632,7 @@ export function publicDeploymentPolicy(
       name: publicDeploymentPolicyName(deploymentName),
       namespace,
       labels: {
-        'app.kubernetes.io/managed-by': 'orchard',
+        'app.kubernetes.io/managed-by': 'espalier',
         'app.kubernetes.io/name': deploymentName
       }
     },
@@ -686,8 +686,8 @@ export function basicAuthEnvoyConfig(
       name,
       namespace,
       labels: {
-        'orchard.my/managed': 'true',
-        'orchard.my/type': 'basic-auth'
+        'espalier.my/managed': 'true',
+        'espalier.my/type': 'basic-auth'
       }
     },
     spec: {

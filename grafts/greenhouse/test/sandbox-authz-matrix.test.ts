@@ -248,7 +248,7 @@ function sessionRoutes(
     ],
     'DELETE /sandboxes/:id/repos/:name': [
       { min: 'owner' },
-      () => c.removeRepo(req(), SANDBOX, 'orchard')
+      () => c.removeRepo(req(), SANDBOX, 'espalier')
     ],
     'GET /sandboxes/:id/sessions/:sid/scripts': [
       { min: 'viewer' },
@@ -880,12 +880,12 @@ test('upgrade handlers step aside for preview hosts', () => {
   const req = (url: string, host: string) => ({ url, headers: { host } }) as any;
   const skip = (r: any) => r.headers.host.endsWith('.preview.test');
   const id = '3f2d7e6a-1b0c-4d5e-8f90-123456789abc';
-  assert.equal(sshUpgradeSandboxId(req(`/apiv1/sandboxes/${id}/ssh`, 'orchard.test'), skip), id);
+  assert.equal(sshUpgradeSandboxId(req(`/apiv1/sandboxes/${id}/ssh`, 'espalier.test'), skip), id);
   assert.equal(
     sshUpgradeSandboxId(req(`/apiv1/sandboxes/${id}/ssh`, `3000-3f2d7e6a.preview.test`), skip),
     null
   );
-  assert.equal(sshUpgradeSandboxId(req('/apiv1/other', 'orchard.test'), skip), null);
+  assert.equal(sshUpgradeSandboxId(req('/apiv1/other', 'espalier.test'), skip), null);
   assert.equal(
     sshUpgradeSandboxId(req(`/apiv1/sandboxes/${id}/ssh`, 'bad host with spaces'), skip),
     id,

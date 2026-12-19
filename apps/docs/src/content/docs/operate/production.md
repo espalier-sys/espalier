@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-The one-command installer gives you a working Orchard instance on one Linux machine. That machine holds everything: the cluster, the disks, the registry, and the backups. Because of this, the installer suits a home lab, a side project, a small team, or a trial of Orchard. For a production setup, Orchard recommends the Helm chart on a multi-node cluster that you build for it, with the bundled components replaced by ones you operate.
+The one-command installer gives you a working Espalier instance on one Linux machine. That machine holds everything: the cluster, the disks, the registry, and the backups. Because of this, the installer suits a home lab, a side project, a small team, or a trial of Espalier. For a production setup, Espalier recommends the Helm chart on a multi-node cluster that you build for it, with the bundled components replaced by ones you operate.
 
 This page explains the difference, lists the components you can replace, and then walks through the settings to check before other people depend on your instance.
 
@@ -20,38 +20,38 @@ The installer builds a single-node [k3s](https://k3s.io/) cluster. k3s is a cert
 
 | Layout                             | Suits                                                                  | You operate                                                                    |
 | ---------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| One-command installer              | A home lab, a side project, a small team, or a trial                   | One Linux machine. The installer and `orchardctl` manage the rest.             |
+| One-command installer              | A home lab, a side project, a small team, or a trial                   | One Linux machine. The installer and `espalierctl` manage the rest.            |
 | Helm chart on a multi-node cluster | Production, and any instance where people depend on uptime and backups | The cluster, its storage, its registry, and its object storage, as you choose. |
 
-For production, run the Helm chart on a multi-node cluster built for it, such as one running [Talos Linux](https://docs.siderolabs.com/talos). Hack Club runs Orchard this way, on six Talos Linux nodes. Talos is an operating system made only to run Kubernetes, and it offers the gVisor and Kata runtimes that [kernel isolation](/operate/security/#kernel-isolation) needs as system extensions. For the chart install, refer to [Install on an existing cluster](/start/install/#install-on-an-existing-cluster).
+For production, run the Helm chart on a multi-node cluster built for it, such as one running [Talos Linux](https://docs.siderolabs.com/talos). The upstream Espalier project was tested this way, on six Talos Linux nodes. Talos is an operating system made only to run Kubernetes, and it offers the gVisor and Kata runtimes that [kernel isolation](/operate/security/#kernel-isolation) needs as system extensions. For the chart install, refer to [Install on an existing cluster](/start/install/#install-on-an-existing-cluster).
 
 When you build the cluster, plan for the following:
 
-- **A CNI that enforces NetworkPolicy.** Orchard recommends Cilium, which Hack Club runs on its Talos nodes. Talos deploys Flannel unless you configure another CNI, and Flannel does not enforce NetworkPolicy. For the supported CNIs, refer to [Supported CNIs](/operate/compatibility/#supported-cnis), and for Cilium on Talos, refer to [Deploying Cilium CNI](https://docs.siderolabs.com/kubernetes-guides/cni/deploying-cilium).
-- **Kubernetes 1.30 or later**, for the [admission guard](/operate/security/#admission-guard-for-tenant-namespaces). For the distributions, CNIs, ingress controllers, and storage that Orchard supports, refer to [Compatibility](/operate/compatibility/).
+- **A CNI that enforces NetworkPolicy.** Espalier recommends Cilium, which the upstream Espalier project runs on its Talos nodes. Talos deploys Flannel unless you configure another CNI, and Flannel does not enforce NetworkPolicy. For the supported CNIs, refer to [Supported CNIs](/operate/compatibility/#supported-cnis), and for Cilium on Talos, refer to [Deploying Cilium CNI](https://docs.siderolabs.com/kubernetes-guides/cni/deploying-cilium).
+- **Kubernetes 1.30 or later**, for the [admission guard](/operate/security/#admission-guard-for-tenant-namespaces). For the distributions, CNIs, ingress controllers, and storage that Espalier supports, refer to [Compatibility](/operate/compatibility/).
 - **The components below**, either the ones the chart expects or your replacements.
 
-The chart's defaults describe the cluster that the Orchard project runs itself, with Harbor as the registry and the HAProxy ingress controller in the `network` namespace. The chart's own quick install was run end to end on a single node, and Hack Club runs the chart on a six-node cluster. Before you plan a cluster, read which configurations were tested in the [chart README](https://github.com/hackclub/orchard/tree/main/infra/charts/orchard#1-quick-install).
+The chart's defaults describe the cluster that the Espalier project runs itself, with Harbor as the registry and the HAProxy ingress controller in the `network` namespace. The chart's own quick install was run end to end on a single node, and The upstream Espalier project was tested on the chart on a six-node cluster. Before you plan a cluster, read which configurations were tested in the [chart README](https://github.com/espalier-sys/espalier/tree/main/infra/charts/espalier#1-quick-install).
 
 ## Replace bundled components
 
-On a Helm cluster, you decide which components Orchard runs and which ones you bring. The sections below list each bundled component, the replacements that the chart and the server support, and the settings for each. Replace what you already operate, and keep the rest.
+On a Helm cluster, you decide which components Espalier runs and which ones you bring. The sections below list each bundled component, the replacements that the chart and the server support, and the settings for each. Replace what you already operate, and keep the rest.
 
 ### Registry
 
 The installer runs zot, bound to loopback on its host. On a cluster, use a registry that every node can pull from, such as [Harbor](https://goharbor.io/docs/) or any other OCI registry.
 
-| Setting                                         | Where              | Value                                                                                   |
-| ----------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
-| `builders.harbor.username`, `password`, `hosts` | Chart values       | The account that builds push with, and the registry hosts it applies to.                |
-| `builders.registryEgress`                       | Chart values       | The registry's namespace and port, so build pods can reach it.                          |
-| `builders.httpRegistries`                       | Chart values       | Only for a registry that serves plain HTTP. Anything not listed uses HTTPS.             |
-| `DOCKER_REGISTRY_PUSH`, `DOCKER_REGISTRY_PULL`  | `server.env`       | The address builds push to, and the address nodes pull from.                            |
-| `REGISTRY_PROJECT`                              | `server.env`       | The project or path prefix that holds every tenant image. The default is `orchard`.     |
-| `HARBOR_USERNAME`, `HARBOR_PASSWORD`            | `server.env`       | The same account. The server uses it to delete old images and to read scan results.     |
-| Registry credentials                            | Every node runtime | Orchard does not add a pull secret to app pods, so each node needs its own credentials. |
+| Setting                                         | Where              | Value                                                                                    |
+| ----------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------- |
+| `builders.harbor.username`, `password`, `hosts` | Chart values       | The account that builds push with, and the registry hosts it applies to.                 |
+| `builders.registryEgress`                       | Chart values       | The registry's namespace and port, so build pods can reach it.                           |
+| `builders.httpRegistries`                       | Chart values       | Only for a registry that serves plain HTTP. Anything not listed uses HTTPS.              |
+| `DOCKER_REGISTRY_PUSH`, `DOCKER_REGISTRY_PULL`  | `server.env`       | The address builds push to, and the address nodes pull from.                             |
+| `REGISTRY_PROJECT`                              | `server.env`       | The project or path prefix that holds every tenant image. The default is `espalier`.     |
+| `HARBOR_USERNAME`, `HARBOR_PASSWORD`            | `server.env`       | The same account. The server uses it to delete old images and to read scan results.      |
+| Registry credentials                            | Every node runtime | Espalier does not add a pull secret to app pods, so each node needs its own credentials. |
 
-Use a low-privilege robot account, not the Harbor `admin` account, because every tenant's builds share this login. When the registry is Harbor, Orchard detects it through the Harbor API and can use Harbor's own scanner. For the steps, refer to [Turn on image builds](/start/install/#turn-on-image-builds), [Use your own registry](/operate/finishing-setup/#use-your-own-registry), and [Set up Harbor](/operate/image-scanning/#set-up-harbor).
+Use a low-privilege robot account, not the Harbor `admin` account, because every tenant's builds share this login. When the registry is Harbor, Espalier detects it through the Harbor API and can use Harbor's own scanner. For the steps, refer to [Turn on image builds](/start/install/#turn-on-image-builds), [Use your own registry](/operate/finishing-setup/#use-your-own-registry), and [Set up Harbor](/operate/image-scanning/#set-up-harbor).
 
 ### Object storage
 
@@ -71,7 +71,7 @@ The installer uses `local-path`, which keeps each volume on one node's disk. On 
 - Each platform volume has its own `storageClass` key, such as `postgres.storage.storageClass` and `redis.storageClass`. Empty uses the cluster default. The simplest option is to make your replicated class the cluster default.
 - `admissionPolicies.storageClasses` limits which classes a tenant volume can name.
 
-A StorageClass cannot change on an existing volume, so choose the class before you install. For the full list of volume keys, refer to the [chart README](https://github.com/hackclub/orchard/tree/main/infra/charts/orchard#2-storage-classes).
+A StorageClass cannot change on an existing volume, so choose the class before you install. For the full list of volume keys, refer to the [chart README](https://github.com/espalier-sys/espalier/tree/main/infra/charts/espalier#2-storage-classes).
 
 ### Ingress controller
 
@@ -80,7 +80,7 @@ Tenant apps use standard Kubernetes Ingress objects, so they route through the c
 | Setting                                                    | Value                                                                                                                                                                             |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tenant.ingressClass`                                      | Your ingress class. Empty falls back to `haproxy`.                                                                                                                                |
-| `tenant.ingressNamespaces`                                 | The controller's namespace, then `orchard`. Refer to [Let the ingress controller reach apps](/operate/finishing-setup/#let-the-ingress-controller-reach-apps).                    |
+| `tenant.ingressNamespaces`                                 | The controller's namespace, then `espalier`. Refer to [Let the ingress controller reach apps](/operate/finishing-setup/#let-the-ingress-controller-reach-apps).                   |
 | `metrics.ingress.traefik.*` or `metrics.ingress.haproxy.*` | The namespace and pod labels of your controller. Refer to [Point app metrics at your ingress controller](/operate/finishing-setup/#point-app-metrics-at-your-ingress-controller). |
 | `INGRESS_METRICS`                                          | `traefik` or `haproxy`, to force one adapter. Empty detects it for each app.                                                                                                      |
 
@@ -114,7 +114,7 @@ The installer generates secrets. An instance assembled by hand may still use exa
 | Variable                 | Purpose                                                           |
 | ------------------------ | ----------------------------------------------------------------- |
 | `JWT_SECRET`             | Signs sessions. Anyone who knows this value can create a session. |
-| `SECRETS_ENCRYPTION_KEY` | Encrypts stored secrets. Orchard cannot save secrets without it.  |
+| `SECRETS_ENCRYPTION_KEY` | Encrypts stored secrets. Espalier cannot save secrets without it. |
 
 Store both in a Kubernetes Secret. Do not store them in a values file in a repository.
 
@@ -148,7 +148,7 @@ TRUST_PROXY=1
 ```
 
 - `SESSION_COOKIE_SECURE=true` stops browsers from sending session cookies over plain HTTP.
-- `TRUST_PROXY` is the number of proxy hops to trust when Orchard finds the client IP address, or a comma-separated list of proxy CIDRs. The chart sets it to `1`, for a single ingress in front of the API. Unset, the server trusts no forwarded header. A value that is too high lets a client spoof its IP address with a header, which weakens per-IP rate limits. A private address is never trusted only because it is private.
+- `TRUST_PROXY` is the number of proxy hops to trust when Espalier finds the client IP address, or a comma-separated list of proxy CIDRs. The chart sets it to `1`, for a single ingress in front of the API. Unset, the server trusts no forwarded header. A value that is too high lets a client spoof its IP address with a header, which weakens per-IP rate limits. A private address is never trusted only because it is private.
 
 Behind a Cloudflare Tunnel, also set `CLIENT_IP_HEADER=cf-connecting-ip` and set `CLIENT_IP_HEADER_FROM` to the pod CIDR. The installer does this in `tunnel` mode. For more information, refer to [Request headers](/deploy/networking/#request-headers).
 
@@ -169,10 +169,10 @@ Archiving write-ahead logs (WAL) is not a backup. A restore replays WAL onto a b
 :::
 
 1. Create a bucket, and a key that can read, write, and delete in it.
-2. Add the key to the namespace that Orchard runs in. The chart reads the names `ACCESS_KEY_ID` and `ACCESS_SECRET_KEY`.
+2. Add the key to the namespace that Espalier runs in. The chart reads the names `ACCESS_KEY_ID` and `ACCESS_SECRET_KEY`.
 
    ```bash
-   kubectl -n orchard create secret generic orchard-db-backup \
+   kubectl -n espalier create secret generic espalier-db-backup \
      --from-literal=ACCESS_KEY_ID=<KEY_ID> \
      --from-literal=ACCESS_SECRET_KEY=<SECRET>
    ```
@@ -180,9 +180,9 @@ Archiving write-ahead logs (WAL) is not a backup. A restore replays WAL onto a b
 3. Set the chart values. On an installer host, run the following commands:
 
    ```bash
-   sudo orchardctl config set postgres.backup.destinationPath s3://my-bucket/orchard-db
-   sudo orchardctl config set postgres.backup.endpointURL https://s3.example.com
-   sudo orchardctl config set postgres.backup.enabled true --apply
+   sudo espalierctl config set postgres.backup.destinationPath s3://my-bucket/espalier-db
+   sudo espalierctl config set postgres.backup.endpointURL https://s3.example.com
+   sudo espalierctl config set postgres.backup.enabled true --apply
    ```
 
    On a Helm install, add the following to your values file:
@@ -191,9 +191,9 @@ Archiving write-ahead logs (WAL) is not a backup. A restore replays WAL onto a b
    postgres:
      backup:
        enabled: true
-       destinationPath: s3://my-bucket/orchard-db
+       destinationPath: s3://my-bucket/espalier-db
        endpointURL: https://s3.example.com # leave out for AWS S3
-       secretName: orchard-db-backup # the default
+       secretName: espalier-db-backup # the default
        retentionPolicy: 30d # the default
        schedule: '0 30 1 * * *' # the default, six fields, with seconds
    ```
@@ -201,8 +201,8 @@ Archiving write-ahead logs (WAL) is not a backup. A restore replays WAL onto a b
 4. Check that the first base backup finished and that WAL is arriving. The first backup starts when the `ScheduledBackup` exists.
 
    ```bash
-   kubectl -n orchard get backups.postgresql.cnpg.io
-   kubectl -n orchard get clusters.postgresql.cnpg.io orchard-db \
+   kubectl -n espalier get backups.postgresql.cnpg.io
+   kubectl -n espalier get clusters.postgresql.cnpg.io espalier-db \
      -o jsonpath='{.status.firstRecoverabilityPoint}{"\n"}{.status.conditions[?(@.type=="ContinuousArchiving")].status}{"\n"}'
    ```
 
@@ -214,33 +214,33 @@ Archiving write-ahead logs (WAL) is not a backup. A restore replays WAL onto a b
    apiVersion: postgresql.cnpg.io/v1
    kind: Cluster
    metadata:
-     name: orchard-db-restore
-     namespace: orchard-restore-test
+     name: espalier-db-restore
+     namespace: espalier-restore-test
    spec:
      instances: 1
      storage:
        size: 10Gi
      bootstrap:
        recovery:
-         source: orchard-db
+         source: espalier-db
      externalClusters:
-       - name: orchard-db
+       - name: espalier-db
          barmanObjectStore:
-           serverName: orchard-db
-           destinationPath: s3://my-bucket/orchard-db
+           serverName: espalier-db
+           destinationPath: s3://my-bucket/espalier-db
            endpointURL: https://s3.example.com
            s3Credentials:
              accessKeyId:
-               name: orchard-db-backup
+               name: espalier-db-backup
                key: ACCESS_KEY_ID
              secretAccessKey:
-               name: orchard-db-backup
+               name: espalier-db-backup
                key: ACCESS_SECRET_KEY
    ```
 
 If the barman cloud plugin is already installed in the cluster, you can set `postgres.backup.method` to `plugin`. The restore example applies to the default method.
 
-A restore test proves that the backup is readable. Bringing a whole instance back on a new machine takes more steps, and Orchard has not tested that procedure end to end. For the steps, refer to [Back up and restore an instance](/operate/backup-and-restore/).
+A restore test proves that the backup is readable. Bringing a whole instance back on a new machine takes more steps, and Espalier has not tested that procedure end to end. For the steps, refer to [Back up and restore an instance](/operate/backup-and-restore/).
 
 ## 6. Configure object storage for tenant backups
 
@@ -260,11 +260,11 @@ Set organization caps and member allowances before people start to deploy. For m
 
 Set `SMTP_*` so that sign-in codes, invitations, and notifications arrive. For more information, refer to [Set up email](/operate/finishing-setup/#set-up-email).
 
-Without email, Orchard hides email codes and a new member can only sign in through an identity provider. For an existing account, an operator can run [`sudo orchardctl login --email <ADDRESS>`](/operate/host-commands/#login) to print a one-time link.
+Without email, Espalier hides email codes and a new member can only sign in through an identity provider. For an existing account, an operator can run [`sudo espalierctl login --email <ADDRESS>`](/operate/host-commands/#login) to print a one-time link.
 
 ## 10. Use a wildcard certificate
 
-By default, Orchard issues a certificate for each hostname over HTTP-01, so each new app waits for an ACME request. A wildcard certificate covers every generated hostname at once, and needs a DNS-01 issuer. For more information, refer to [Set up wildcard certificates](/operate/wildcard-certificates/).
+By default, Espalier issues a certificate for each hostname over HTTP-01, so each new app waits for an ACME request. A wildcard certificate covers every generated hostname at once, and needs a DNS-01 issuer. For more information, refer to [Set up wildcard certificates](/operate/wildcard-certificates/).
 
 ## 11. Pin your version
 
@@ -273,25 +273,25 @@ An unpinned instance moves to the newest release on every update. On an installe
 On a Helm install, pass `--version` on every upgrade:
 
 ```bash
-helm upgrade orchard oci://ghcr.io/hackclub/orchard/charts/orchard \
-  --version <VERSION> -n orchard -f my-values.yaml --server-side=false
+helm upgrade espalier oci://ghcr.io/espalier-sys/espalier/charts/espalier \
+  --version <VERSION> -n espalier -f my-values.yaml --server-side=false
 ```
 
 On Helm 3, leave out `--server-side=false`. A published chart sets the server, frontend, MCP, and backup proxy images to the versions in that release, so pinning the chart pins them too. Do not set `server.image.tag` or `frontend.image.tag` to `latest` in your values.
 
 On an installer host, refer to [Pin a version on an installer host](/operate/upgrades/#pin-a-version-on-an-installer-host).
 
-Release notes are on [GitHub Releases](https://github.com/hackclub/orchard/releases). Each service has its own release, tagged `<service>/v<version>`, for example `server/v2.95.4`. The chart has no release page of its own. Its version is the highest version among the services it ships, so the release with that number names the newest change.
+Release notes are on [GitHub Releases](https://github.com/espalier-sys/espalier/releases). Each service has its own release, tagged `<service>/v<version>`, for example `server/v2.95.4`. The chart has no release page of its own. Its version is the highest version among the services it ships, so the release with that number names the newest change.
 
 ## Verify the configuration
 
 Run the following commands:
 
 ```bash
-kubectl -n orchard exec deploy/server -- printenv SIGNUP_MODE
+kubectl -n espalier exec deploy/server -- printenv SIGNUP_MODE
 kubectl get runtimeclass
-kubectl -n orchard get scheduledbackups.postgresql.cnpg.io
-helm list -n orchard
+kubectl -n espalier get scheduledbackups.postgresql.cnpg.io
+helm list -n espalier
 ```
 
 - The first command prints `invite_only` or `closed`.
@@ -303,6 +303,6 @@ You now have an instance that you can hand to other people. To turn on the optio
 
 ## Related resources
 
-- [Upgrade Orchard](/operate/upgrades/) - Upgrade an installer host or a Helm install, and pin a version.
+- [Upgrade Espalier](/operate/upgrades/) - Upgrade an installer host or a Helm install, and pin a version.
 - [Back up and restore an instance](/operate/backup-and-restore/) - Learn what to back up and how to bring back the control plane.
 - [Manage nodes and pools](/operate/nodes/) - Add nodes to a cluster and control where workloads run.

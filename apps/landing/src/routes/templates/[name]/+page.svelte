@@ -41,8 +41,8 @@
 </script>
 
 <Seo
-	title="{t.displayName} · Templates · Orchard"
-	description={t.description ?? `Deploy ${t.displayName} on Orchard.`}
+	title="{t.displayName} · Templates · Espalier"
+	description={t.description ?? `Deploy ${t.displayName} on Espalier.`}
 	image={preview ? `${data.registry}/${preview}` : undefined}
 />
 
@@ -51,12 +51,12 @@
 		<nav class="flex items-center justify-between gap-4" aria-label="Main">
 			<a
 				href="/"
-				aria-label="Orchard home"
+				aria-label="Espalier home"
 				class="rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-cream"
 			>
 				<Logo />
 			</a>
-			<a href={links.install} class="pill pill-sm">Install Orchard</a>
+			<a href={links.install} class="pill pill-sm">Install Espalier</a>
 		</nav>
 
 		<div class="mx-auto max-w-[1100px] pt-[clamp(3rem,8vh,5.5rem)] pb-[clamp(6rem,13vh,8.5rem)]">
@@ -127,7 +127,7 @@
 			</div>
 		</div>
 	</div>
-	<WaveEdge fill="#ffdfe3" class="absolute inset-x-0 bottom-0" />
+	<WaveEdge fill="#eef1fb" class="absolute inset-x-0 bottom-0" />
 </header>
 
 {#snippet head(id: string, title: string)}
@@ -192,7 +192,7 @@
 					<li>Open a project, choose <strong>New</strong>, then <strong>Templates</strong>.</li>
 					<li>Pick <strong>{t.displayName}</strong> and deploy.</li>
 				</ol>
-				<CopyChip text="orchard template deploy" label="Copy the command" class="chip-white" />
+				<CopyChip text="espalier template deploy" label="Copy the command" class="chip-white" />
 			</section>
 
 			<section {@attach reveal({ index: 2 })} class="sec" aria-labelledby="fetch-title">
@@ -353,7 +353,7 @@
 		border-radius: 1.25rem;
 		padding: 1.25rem;
 		background: rgb(255 255 255 / 0.62);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.12);
 	}
 
 	.h2 {
@@ -384,7 +384,7 @@
 	}
 
 	.row + .row {
-		border-top: 1px solid rgb(195 16 38 / 0.12);
+		border-top: 1px solid rgb(31 111 120 / 0.12);
 	}
 
 	.mono {
@@ -399,7 +399,7 @@
 		font-weight: 700;
 		color: var(--color-crimson-deep);
 		text-decoration: underline;
-		text-decoration-color: rgb(195 16 38 / 0.4);
+		text-decoration-color: rgb(31 111 120 / 0.4);
 		text-underline-offset: 4px;
 	}
 
@@ -411,7 +411,7 @@
 		max-width: 100%;
 		background: #fff;
 		color: var(--color-crimson-deep);
-		box-shadow: 0 0 0 1px rgb(249 68 90 / 0.15);
+		box-shadow: 0 0 0 1px rgb(91 192 222 / 0.15);
 	}
 
 	:global(.chip-white:hover) {
@@ -423,7 +423,7 @@
 		border: 4px solid var(--color-crimson);
 		border-radius: 1rem;
 		background: var(--color-night-900);
-		box-shadow: 0 40px 80px -40px rgb(120 0 20 / 0.55);
+		box-shadow: 0 40px 80px -40px rgb(27 29 34 / 0.55);
 	}
 
 	.term-bar {
@@ -540,6 +540,6 @@
 	.prose :global(td) {
 		padding: 0.4rem 0.6rem;
 		text-align: left;
-		border-bottom: 2px solid rgb(249 68 90 / 0.15);
+		border-bottom: 2px solid rgb(91 192 222 / 0.15);
 	}
 </style>

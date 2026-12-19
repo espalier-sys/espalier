@@ -571,7 +571,7 @@ function forkHarness(opts: {
     name: 'box',
     runner: 'kubernetes',
     podName: `sbx-${SBX}`,
-    namespace: 'orchard-sandboxes',
+    namespace: 'espalier-sandboxes',
     externalId: null,
     runnerState: { secretHash: 'h' },
     status: 'running',
@@ -616,7 +616,7 @@ function forkHarness(opts: {
           title: 'Fix',
           repo: 'app',
           slug: 'fix-1',
-          branch: 'orchard/fix-1',
+          branch: 'espalier/fix-1',
           baseBranch: 'main',
           baseCommit: 'abc',
           worktreePath: '/persist/home/.worktrees/app/fix-1',
@@ -630,7 +630,7 @@ function forkHarness(opts: {
   const runner = {
     id: 'kubernetes',
     label: 'Kubernetes',
-    namespace: 'orchard-sandboxes',
+    namespace: 'espalier-sandboxes',
     capabilities: { fork: opts.fork ?? true },
     configError: () => null,
     forkSupport: async () => opts.forkSupport ?? null,
@@ -701,7 +701,7 @@ test('a fork copies the machine row and its sessions, minus agent chat ids, and 
   assert.equal(row.runnerState.secretHash, undefined, 'runner state is not inherited');
   assert.equal(h.sessionCopies.length, 1);
   assert.equal(h.sessionCopies[0].sandboxId, row.id);
-  assert.equal(h.sessionCopies[0].branch, 'orchard/fix-1');
+  assert.equal(h.sessionCopies[0].branch, 'espalier/fix-1');
   assert.ok(!('opencodeSessionId' in h.sessionCopies[0]));
   assert.ok(!('prUrl' in h.sessionCopies[0]));
   assert.equal(h.forks.length, 1);
@@ -761,7 +761,7 @@ const FORK_ROW = {
   userId: OWNER,
   runner: 'kubernetes',
   podName: `sbx-${FORK}`,
-  namespace: 'orchard-sandboxes',
+  namespace: 'espalier-sandboxes',
   externalId: null,
   runnerState: { forkFrom: { sandboxId: SBX, podName: `sbx-${SBX}` } },
   status: 'creating',
@@ -849,7 +849,7 @@ test('kubernetes fork snapshots the source home, then restores the new CR from i
     assert.equal(snapshot.kind, 'VolumeSnapshot');
     assert.equal(snapshot.spec.volumeSnapshotClassName, 'ceph-default');
     assert.equal(snapshot.spec.source.persistentVolumeClaimName, `home-sbx-${SBX}`);
-    assert.equal(snapshot.metadata.labels['orchard.my/sandbox-id'], FORK);
+    assert.equal(snapshot.metadata.labels['espalier.my/sandbox-id'], FORK);
     assert.deepEqual(forkSnapshotOf(k.current().runnerState), {
       name: `sbx-${FORK}-fork`,
       volumeMode: 'Block',
@@ -985,11 +985,11 @@ test('vercel fork goes through the queue with ids only and forks instead of crea
   assert.equal(forked.length, 1);
   assert.equal(forked[0].sourceSandbox, `sbx-${SBX}`);
   assert.equal(forked[0].name, `sbx-${FORK}`);
-  assert.equal(forked[0].tags.orchard_sandbox, FORK);
-  assert.equal(forked[0].tags.orchard_user, OWNER);
+  assert.equal(forked[0].tags.espalier_sandbox, FORK);
+  assert.equal(forked[0].tags.espalier_user, OWNER);
   assert.ok(forked[0].networkPolicy, 'the network policy is set for the new owner, not inherited');
-  assert.equal(drives[0].name, `orchard-${FORK}`);
-  assert.equal(forked[0].mounts['/mnt/orchard-drive'].drive, `orchard-${FORK}`);
+  assert.equal(drives[0].name, `espalier-${FORK}`);
+  assert.equal(forked[0].mounts['/mnt/espalier-drive'].drive, `espalier-${FORK}`);
   assert.equal(forked[0].snapshotExpiration, 0);
   assert.ok(row.runnerState.forkedAt, 'a later re-provision creates instead of re-forking');
   assert.equal(row.status, 'running');
@@ -1048,7 +1048,7 @@ test('the mirror asks for fork cleanup when the restored claim binds', async () 
     {} as never
   );
   const claim = (phase: string) => ({
-    metadata: { labels: { 'orchard.my/sandbox-id': FORK } },
+    metadata: { labels: { 'espalier.my/sandbox-id': FORK } },
     status: { phase }
   });
   await consumer.onClaimEvent('update', claim('Pending'));
@@ -1067,13 +1067,13 @@ test('a machine being forked gets thirty minutes before the reaper calls it stuc
   assert.equal(transitionWindowMs({ secretHash: 'h' }), 10 * 60 * 1000);
 });
 
-test('share viewer routes take the token from X-Orchard-Share-Token', async () => {
-  assert.equal(shareTokenFromHeader({ headers: { 'x-orchard-share-token': ' tok ' } }), 'tok');
-  assert.equal(shareTokenFromHeader({ headers: { 'x-orchard-share-token': ['a', 'b'] } }), 'a');
-  assert.throws(() => shareTokenFromHeader({ headers: {} }), /X-Orchard-Share-Token/);
+test('share viewer routes take the token from X-Espalier-Share-Token', async () => {
+  assert.equal(shareTokenFromHeader({ headers: { 'x-espalier-share-token': ' tok ' } }), 'tok');
+  assert.equal(shareTokenFromHeader({ headers: { 'x-espalier-share-token': ['a', 'b'] } }), 'a');
+  assert.throws(() => shareTokenFromHeader({ headers: {} }), /X-Espalier-Share-Token/);
   assert.throws(
-    () => shareTokenFromHeader({ headers: { 'x-orchard-share-token': '  ' } }),
-    /X-Orchard-Share-Token/
+    () => shareTokenFromHeader({ headers: { 'x-espalier-share-token': '  ' } }),
+    /X-Espalier-Share-Token/
   );
   const seen: any[] = [];
   const shares = {
@@ -1086,7 +1086,7 @@ test('share viewer routes take the token from X-Orchard-Share-Token', async () =
   };
   const viewer = new SandboxShareViewerController(shares as never, {} as never, {} as never);
   (viewer as any).viewer = async () => ({ id: OWNER, email: null });
-  const req = { headers: { 'x-orchard-share-token': 'tok_1' } };
+  const req = { headers: { 'x-espalier-share-token': 'tok_1' } };
   await viewer.viewByHeader(req);
   await viewer.transcriptByHeader(req, SID, '5');
   await viewer.changesByHeader(req, SID);

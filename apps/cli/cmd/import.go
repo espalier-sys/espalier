@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -68,7 +68,7 @@ func importCmd() *cobra.Command {
 			}
 			id := str(raw["deploymentId"])
 			if enabled, known := raw["autoDeployEnabled"].(bool); known && !enabled {
-				output.Warnf("auto-deploy is off because the GitHub App doesn't cover this repo; rebuild with `orchard deploy rebuild %s`", id)
+				output.Warnf("auto-deploy is off because the GitHub App doesn't cover this repo; rebuild with `espalier deploy rebuild %s`", id)
 			}
 			if !*wait || id == "" {
 				if fmtFlag() == output.FormatJSON {

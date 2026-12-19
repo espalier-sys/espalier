@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -318,7 +318,7 @@ func jobUpdateCmd() *cobra.Command {
 		Use:   "update <id>",
 		Short: "Update a job's name, schedule, or paused state",
 		Long: "Update a job. Only the flags you pass change; pass --cron \"\" to make\n" +
-			"the job manual-only. To change steps, use `orchard job steps set`.",
+			"the job manual-only. To change steps, use `espalier job steps set`.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			body := map[string]any{}

@@ -1,0 +1,18 @@
+# user: system:serviceaccount:espalier:espalier-server
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-clusterip
+  labels:
+    app.kubernetes.io/name: app-clusterip
+    app.kubernetes.io/managed-by: espalier
+  namespace: espalier-policy-test
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: app-clusterip
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP

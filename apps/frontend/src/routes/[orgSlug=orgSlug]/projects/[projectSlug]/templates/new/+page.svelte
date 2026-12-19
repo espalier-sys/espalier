@@ -700,9 +700,9 @@ resources:
 					</Button>
 				</div>
 				<p class="nt-section-desc">
-					Orchard creates resources when you deploy. Use <code>{'{{ resources.name.field }}'}</code> to
-					reference other resources. Order matters: resources can only reference resources listed above
-					them.
+					Espalier creates resources when you deploy. Use <code>{'{{ resources.name.field }}'}</code
+					> to reference other resources. Order matters: resources can only reference resources listed
+					above them.
 				</p>
 
 				{#each resources as res, ri (ri)}

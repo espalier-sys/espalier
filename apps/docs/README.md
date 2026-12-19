@@ -1,6 +1,6 @@
 # Docs
 
-The documentation site at <https://docs.orchard.hackclub.com>. Built with Astro and Starlight, with
+The documentation site at <https://docs.espalier.systems>. Built with Astro and Starlight, with
 `starlight-openapi` for the API reference.
 
 ## Run it
@@ -24,7 +24,7 @@ pnpm --filter docs preview   # serves the build on :5174
   site publishes `llms.txt`, `llms-full.txt` and a `llms.txt` per section.
 - `src/overrides/`: Starlight components replaced with our own (header, sidebar, footer, theme).
 - `src/components/`, `src/lib/`: shared components and helpers for the above.
-- `src/styles/`: `orchard.css` is hand-written. `palette.css` is generated.
+- `src/styles/`: `espalier.css` is hand-written. `palette.css` is generated.
 - `public/`: favicons, logos, fonts and `third-party-notices.txt`.
 
 ## Generated files
@@ -67,5 +67,5 @@ docs are not part of release-please, and there is no deploy workflow in this rep
 
 ## Brand assets
 
-The Orchard logos and favicons in `public/logo/`, `public/favicon/` and `src/assets/` are covered by
+The Espalier logos and favicons in `public/logo/`, `public/favicon/` and `src/assets/` are covered by
 [TRADEMARK.md](../../TRADEMARK.md). A fork that redistributes a modified version must replace them.

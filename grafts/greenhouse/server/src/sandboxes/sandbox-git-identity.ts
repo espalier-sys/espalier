@@ -35,10 +35,10 @@ export const GITHUB_NOT_LINKED = {
   message: 'Link your GitHub account to push'
 } as const;
 
-export const FALLBACK_GIT_EMAIL = 'sandbox@orchard.dev';
+export const FALLBACK_GIT_EMAIL = 'sandbox@espalier.dev';
 
 export const GIT_CREDENTIAL_HELPER =
-  '!f(){ [ "$1" = get ] || return 0; p=; h=; while IFS= read -r l && [ -n "$l" ]; do case "$l" in protocol=*) p=${l#protocol=};; host=*) h=${l#host=};; esac; done; [ "$p" = https ] && [ "$h" = github.com ] || return 0; echo username=x-access-token; echo "password=$ORCHARD_GIT_TOKEN"; }; f';
+  '!f(){ [ "$1" = get ] || return 0; p=; h=; while IFS= read -r l && [ -n "$l" ]; do case "$l" in protocol=*) p=${l#protocol=};; host=*) h=${l#host=};; esac; done; [ "$p" = https ] && [ "$h" = github.com ] || return 0; echo username=x-access-token; echo "password=$ESPALIER_GIT_TOKEN"; }; f';
 
 export const GIT_TOKEN_EXIT = 70;
 
@@ -72,9 +72,9 @@ export function gitIdentity(user: GitActorUser): GitIdentity {
   const noreply = githubNoreplyEmail(user.githubId, user.githubUsername);
   const fullName = clean([user.firstName, user.lastName].filter(Boolean).join(' '));
   const login = noreply ? clean(user.githubUsername) : '';
-  const name = fullName || login || clean(user.username) || 'Orchard user';
-  const orchardEmail = clean(user.email);
-  const email = noreply || (EMAIL_RE.test(orchardEmail) ? orchardEmail : FALLBACK_GIT_EMAIL);
+  const name = fullName || login || clean(user.username) || 'Espalier user';
+  const espalierEmail = clean(user.email);
+  const email = noreply || (EMAIL_RE.test(espalierEmail) ? espalierEmail : FALLBACK_GIT_EMAIL);
   return { name, email };
 }
 
@@ -131,8 +131,8 @@ export function gitExecPrelude(identity: GitIdentity, withToken: boolean): strin
   const lines = [exportLine({ ...gitIdentityEnv(identity), GIT_TERMINAL_PROMPT: '0' })];
   if (withToken) {
     lines.push(
-      `IFS= read -r ORCHARD_GIT_TOKEN || [ -n "$ORCHARD_GIT_TOKEN" ] || exit ${GIT_TOKEN_EXIT}`,
-      'export ORCHARD_GIT_TOKEN'
+      `IFS= read -r ESPALIER_GIT_TOKEN || [ -n "$ESPALIER_GIT_TOKEN" ] || exit ${GIT_TOKEN_EXIT}`,
+      'export ESPALIER_GIT_TOKEN'
     );
   }
   return lines.join('\n');
@@ -154,7 +154,7 @@ export function terminalEnvFile(actor: GitActor): string {
   const env: Record<string, string> = terminalSharedEnv(actor.identity, !!actor.token);
   if (actor.token) {
     gitTokenStdin(actor.token);
-    env.ORCHARD_GIT_TOKEN = actor.token;
+    env.ESPALIER_GIT_TOKEN = actor.token;
   }
   return `${exportLine(env)}\n`;
 }
@@ -169,7 +169,7 @@ export function sharedTerminalShell(actor: GitActor): { file: string; tmuxEnv: s
 
 export function terminalEnvPath(engineSessionId: string): string {
   if (!isUuid(engineSessionId)) throw new Error('invalid terminal session id');
-  return `${TERMINAL_ENV_DIR}/.orchard-term-${engineSessionId.toLowerCase()}`;
+  return `${TERMINAL_ENV_DIR}/.espalier-term-${engineSessionId.toLowerCase()}`;
 }
 
 export function writeTerminalEnvScript(path: string): string {

@@ -1,11 +1,11 @@
 ---
-title: Troubleshooting Orchard
-description: Fix common Orchard failures with builds, apps, databases, domains, sign-in, and the control plane, listed by symptom.
+title: Troubleshooting Espalier
+description: Fix common Espalier failures with builds, apps, databases, domains, sign-in, and the control plane, listed by symptom.
 sidebar:
   order: 5
 ---
 
-This page lists common failures on an Orchard instance by symptom, so you can match the error you see and go straight to the fix. Each entry gives the symptom, the cause, and the fix. If nothing here matches, [collect logs](#still-stuck) and open an issue.
+This page lists common failures on an Espalier instance by symptom, so you can match the error you see and go straight to the fix. Each entry gives the symptom, the cause, and the fix. If nothing here matches, [collect logs](#still-stuck) and open an issue.
 
 ## Builds
 
@@ -29,7 +29,7 @@ dial tcp 203.0.113.10:443: connect: connection refused
 
 **Fix:** Add the registry to `builders.registryEgress`, as described in [Use your own registry](/operate/finishing-setup/#use-your-own-registry).
 
-### `orchard up` fails at `context-fetch` with `Connection refused`
+### `espalier up` fails at `context-fetch` with `Connection refused`
 
 ```txt
 wget: can't connect to remote host (203.0.113.10): Connection refused
@@ -58,7 +58,7 @@ wget: can't connect to remote host (203.0.113.10): Connection refused
 **Fix:** Read the logs of the `buildkit` container instead of the pusher:
 
 ```bash
-kubectl -n orchard-builders logs job/<BUILD_JOB_NAME> -c buildkit --tail=30
+kubectl -n espalier-builders logs job/<BUILD_JOB_NAME> -c buildkit --tail=30
 ```
 
 ### Could not schedule build pod
@@ -87,7 +87,7 @@ Build failed: could not schedule build pod after 300s - 0/1 nodes are available:
 
 ### The app is live but its URL returns `502 Bad Gateway`
 
-**Cause:** The pod runs, but nothing listens on the port Orchard routes to. Without a health check, a running container counts as ready. `orchard up` and other commands that wait for a deploy warn you with `Nothing is listening on port`.
+**Cause:** The pod runs, but nothing listens on the port Espalier routes to. Without a health check, a running container counts as ready. `espalier up` and other commands that wait for a deploy warn you with `Nothing is listening on port`.
 
 **Fix:** Go to the app's **Network** tab and set the port your process listens on. To catch this in a rollout, add a [health check](/deploy/scaling/#set-health-checks).
 
@@ -140,20 +140,20 @@ No backup storage. Set it up for this organization, or set a backup bucket on th
 **Fix:** Check how far back the database can be restored:
 
 ```bash
-orchard db recovery <DATABASE_ID>
+espalier db recovery <DATABASE_ID>
 ```
 
 ### A database restarts every few minutes
 
 **Cause:** The container is out of memory. If the restarts line up with the backup window, the base backup uses memory from the same container.
 
-**Fix:** Read the last termination reason. Raise the [memory of the database](/data/databases/#set-cpu-and-memory). Do not set [`shared_buffers`](/data/parameters/#shared-buffers) close to the memory limit. If you leave `shared_buffers` empty, Orchard sizes it.
+**Fix:** Read the last termination reason. Raise the [memory of the database](/data/databases/#set-cpu-and-memory). Do not set [`shared_buffers`](/data/parameters/#shared-buffers) close to the memory limit. If you leave `shared_buffers` empty, Espalier sizes it.
 
 ### A database never leaves recovery mode
 
 **Cause:** The node's kernel sets `kernel.apparmor_restrict_unprivileged_unconfined=1`, as Ubuntu 26.04 does. AppArmor then labels container processes `cri-containerd.apparmor.d//&unconfined`, and containerd's default profile stops them signalling each other. Postgres logs `could not signal for checkpoint: Permission denied`, and the node's kernel log shows `apparmor="DENIED" operation="signal"`.
 
-**Fix:** The installer and `orchardctl update` load a containerd profile that allows the stacked label. On a cluster you run yourself, load the same profile on every node before containerd starts. Copy it from `containerd_apparmor_profile` in [`install/install.sh`](https://github.com/hackclub/orchard/blob/main/install/install.sh) to `/etc/apparmor.d/cri-containerd.apparmor.d`, then run `apparmor_parser -r /etc/apparmor.d/cri-containerd.apparmor.d`. The profile replaces containerd's default, so running pods pick it up without a restart.
+**Fix:** The installer and `espalierctl update` load a containerd profile that allows the stacked label. On a cluster you run yourself, load the same profile on every node before containerd starts. Copy it from `containerd_apparmor_profile` in [`install/install.sh`](https://github.com/espalier-sys/espalier/blob/main/install/install.sh) to `/etc/apparmor.d/cri-containerd.apparmor.d`, then run `apparmor_parser -r /etc/apparmor.d/cri-containerd.apparmor.d`. The profile replaces containerd's default, so running pods pick it up without a restart.
 
 ### The database page shows one replica and no pods
 
@@ -190,14 +190,14 @@ kubectl get challenges -A
 
 ### No option to sign in with an email code
 
-**Cause:** The instance has no email configured, so Orchard hides email codes.
+**Cause:** The instance has no email configured, so Espalier hides email codes.
 
-**Fix:** On the host, run [`sudo orchardctl login`](/operate/host-commands/#login) or [`sudo orchardctl password set`](/operate/host-commands/#password). To add email, refer to [Set up email](/operate/finishing-setup/#set-up-email).
+**Fix:** On the host, run [`sudo espalierctl login`](/operate/host-commands/#login) or [`sudo espalierctl password set`](/operate/host-commands/#password). To add email, refer to [Set up email](/operate/finishing-setup/#set-up-email).
 
 On a Helm install, print a one-time sign-in link with the following command. To sign in as someone other than the first superadmin, add `--email <ADDRESS>`.
 
 ```bash
-kubectl -n orchard exec deploy/server -- node dist/scripts/mint-login-link.js
+kubectl -n espalier exec deploy/server -- node dist/scripts/mint-login-link.js
 ```
 
 ## Control plane
@@ -226,17 +226,17 @@ Look for server or worker pods that run with different environment variables, su
 IPv6-only servers aren't supported yet. This server has no IPv4 address.
 ```
 
-**Cause:** The server has no IPv4 address. GitHub and `ghcr.io` have no IPv6 addresses, so the server cannot download k3s or the Orchard images, and Orchard cannot clone or build from GitHub. k3s runs with IPv4 inside the cluster, and Orchard listens on IPv4 only, so traffic to the IPv6 address does not reach it.
+**Cause:** The server has no IPv4 address. GitHub and `ghcr.io` have no IPv6 addresses, so the server cannot download k3s or the Espalier images, and Espalier cannot clone or build from GitHub. k3s runs with IPv4 inside the cluster, and Espalier listens on IPv4 only, so traffic to the IPv6 address does not reach it.
 
 **Fix:** Use a server with an IPv4 address. A server with both IPv4 and IPv6 addresses works.
 
-To try anyway, add `--allow-ipv6-only` when you run the installer. `--yes` does not imply this flag. NAT64 in front of an IPv4 server is unsupported, and Orchard has not tested it.
+To try anyway, add `--allow-ipv6-only` when you run the installer. `--yes` does not imply this flag. NAT64 in front of an IPv4 server is unsupported, and Espalier has not tested it.
 
 ### The installer stops partway
 
 **Cause:** A step failed. The installer prints the step and the error.
 
-**Fix:** Correct the problem, then [run the installer again](/start/install/#run-the-installer-again). It reads your current settings and continues from them. Do not delete `/etc/orchard/values.yaml` to get past a failure, because a new file means new secrets, and Orchard cannot read data encrypted with the old ones.
+**Fix:** Correct the problem, then [run the installer again](/start/install/#run-the-installer-again). It reads your current settings and continues from them. Do not delete `/etc/espalier/values.yaml` to get past a failure, because a new file means new secrets, and Espalier cannot read data encrypted with the old ones.
 
 ### A tunnel install fails with a handshake error
 
@@ -244,7 +244,7 @@ To try anyway, add `--allow-ipv6-only` when you run the installer. `--yes` does 
 curl: (35) sslv3 alert handshake failure
 ```
 
-**Cause:** The name is more than one level under your Cloudflare zone, such as `orchard.dev.example.com`. Cloudflare's free certificate covers `example.com` and `*.example.com` only, so the connection fails at Cloudflare. The tunnel is healthy, and plain HTTP still works.
+**Cause:** The name is more than one level under your Cloudflare zone, such as `espalier.dev.example.com`. Cloudflare's free certificate covers `example.com` and `*.example.com` only, so the connection fails at Cloudflare. The tunnel is healthy, and plain HTTP still works.
 
 **Fix:** Use names directly under the zone, or add Advanced Certificate Manager in Cloudflare. To change a name, re-run the installer.
 
@@ -255,8 +255,8 @@ curl: (35) sslv3 alert handshake failure
 **Fix:** List the names, then add the missing one:
 
 ```bash
-sudo orchardctl hostname
-sudo orchardctl hostname add mango --apply
+sudo espalierctl hostname
+sudo espalierctl hostname add mango --apply
 ```
 
 ### A LAN install does not respond at its sslip.io name
@@ -266,8 +266,8 @@ sudo orchardctl hostname add mango --apply
 **Fix:** Use one of the machine's addresses, or add a name that you control:
 
 ```bash
-sudo orchardctl hostname add mango --apply
-sudo orchardctl claim --url mango
+sudo espalierctl hostname add mango --apply
+sudo espalierctl claim --url mango
 ```
 
 ### A deploy is queued and does not move
@@ -283,7 +283,7 @@ kubectl -n <TENANT_NAMESPACE> get events --sort-by=.lastTimestamp
 ### An upgrade says a Certificate cannot be imported
 
 ```txt
-Error: UPGRADE FAILED: Unable to continue with update: Certificate "orchard-tls" in namespace "orchard" exists and cannot be imported into the current release: invalid ownership metadata
+Error: UPGRADE FAILED: Unable to continue with update: Certificate "espalier-tls" in namespace "espalier" exists and cannot be imported into the current release: invalid ownership metadata
 ```
 
 **Cause:** You created the object by hand, and the chart now manages it.
@@ -291,10 +291,10 @@ Error: UPGRADE FAILED: Unable to continue with update: Certificate "orchard-tls"
 **Fix:** Give the object to Helm, then run the upgrade again. This keeps the certificate that is already issued.
 
 ```bash
-kubectl -n orchard label certificate orchard-tls app.kubernetes.io/managed-by=Helm
-kubectl -n orchard annotate certificate orchard-tls \
-  meta.helm.sh/release-name=orchard \
-  meta.helm.sh/release-namespace=orchard
+kubectl -n espalier label certificate espalier-tls app.kubernetes.io/managed-by=Helm
+kubectl -n espalier annotate certificate espalier-tls \
+  meta.helm.sh/release-name=espalier \
+  meta.helm.sh/release-namespace=espalier
 ```
 
 ### An upgrade says another operation is in progress
@@ -308,9 +308,9 @@ Error: UPGRADE FAILED: another operation (install/upgrade/rollback) is in progre
 **Fix:** Find the last revision with the status `deployed`, and roll back to it. Then upgrade again.
 
 ```bash
-sudo helm -n orchard history orchard
-sudo helm -n orchard rollback orchard <REVISION>
-sudo orchardctl update
+sudo helm -n espalier history espalier
+sudo helm -n espalier rollback espalier <REVISION>
+sudo espalierctl update
 ```
 
 If the stuck revision is the first install, there is nothing to roll back to. Uninstall the release, and install it again.
@@ -320,14 +320,14 @@ If the stuck revision is the first install, there is nothing to roll back to. Un
 Collect the following before you ask for help:
 
 ```bash
-kubectl -n orchard logs deploy/server --tail=200
+kubectl -n espalier logs deploy/server --tail=200
 kubectl -n <TENANT_NAMESPACE> get events --sort-by=.lastTimestamp
 ```
 
-On an installer host, also include the output of `orchardctl status`. To report a problem, open an issue in the [Orchard repository](https://github.com/hackclub/orchard/issues).
+On an installer host, also include the output of `espalierctl status`. To report a problem, open an issue in the [Espalier repository](https://github.com/espalier-sys/espalier/issues).
 
 ## Related resources
 
 - [Troubleshooting Greenhouse](/greenhouse/troubleshooting/) - Fix Greenhouse machines, sessions, and pull requests by symptom.
 - [Troubleshooting grafts](/grafts/troubleshooting/) - Fix failed downloads, signature errors, version conflicts, and failed migrations, and recover with safe mode.
-- [Host commands](/operate/host-commands/) - Review the `orchardctl` commands that this page uses on an installer host.
+- [Host commands](/operate/host-commands/) - Review the `espalierctl` commands that this page uses on an installer host.

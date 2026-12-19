@@ -1,6 +1,6 @@
 ---
 title: Configure setup and run scripts
-description: Add a .orchard/greenhouse.json file to a repository so that Greenhouse prepares each new worktree and starts your app from the terminal dock.
+description: Add a .espalier/greenhouse.json file to a repository so that Greenhouse prepares each new worktree and starts your app from the terminal dock.
 sidebar:
   order: 6
 ---
@@ -9,7 +9,7 @@ A new worktree has your tracked files only. It has no installed dependencies and
 
 ## 1. Add the configuration file
 
-Commit a file named `.orchard/greenhouse.json` to the root of your repository:
+Commit a file named `.espalier/greenhouse.json` to the root of your repository:
 
 ```json
 {
@@ -48,7 +48,7 @@ An array joins with newlines into one script. Each script can be up to 64 KB. Gr
 ```json
 {
   "setup": [
-    "cp \"$ORCHARD_ROOT_PATH/.env\" .env 2>/dev/null || true",
+    "cp \"$ESPALIER_ROOT_PATH/.env\" .env 2>/dev/null || true",
     "pnpm install --frozen-lockfile",
     "pnpm --filter db migrate"
   ],
@@ -85,15 +85,15 @@ The first command is the one that the API starts when a request does not name a 
 
 Scripts run as the `dev` user in a login shell, with the session's worktree as the working directory. Variables from [attached projects](/greenhouse/projects/) are loaded. Greenhouse also sets these variables:
 
-| Variable                 | Value                                                                    |
-| ------------------------ | ------------------------------------------------------------------------ |
-| `ORCHARD_SESSION_ID`     | The session's ID.                                                        |
-| `ORCHARD_WORKSPACE_PATH` | The session's worktree, for example `~/.worktrees/app/fix-login-a1b2c3`. |
-| `ORCHARD_ROOT_PATH`      | The repository's main checkout, `~/<repo>`.                              |
+| Variable                  | Value                                                                    |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `ESPALIER_SESSION_ID`     | The session's ID.                                                        |
+| `ESPALIER_WORKSPACE_PATH` | The session's worktree, for example `~/.worktrees/app/fix-login-a1b2c3`. |
+| `ESPALIER_ROOT_PATH`      | The repository's main checkout, `~/<repo>`.                              |
 
-Use `ORCHARD_ROOT_PATH` to copy untracked files into the worktree.
+Use `ESPALIER_ROOT_PATH` to copy untracked files into the worktree.
 
-Each script runs in its own `tmux` session on the machine, so it keeps running when you close the browser. Output also goes to a log under `~/.orchard/sessions/<session-id>/`.
+Each script runs in its own `tmux` session on the machine, so it keeps running when you close the browser. Output also goes to a log under `~/.espalier/sessions/<session-id>/`.
 
 ## Machine setup and session setup
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Input, SegmentedControl, Select } from '@orchardlabs/graft-ui';
+	import { Button, Input, SegmentedControl, Select } from '@espalierlabs/graft-ui';
 	import { useHost } from '../../../host/context';
 	import {
 		CODE_MAX,
@@ -69,7 +69,7 @@
 <Card>
 	<Row
 		title="Theme"
-		description={`Shared with the rest of Orchard, currently ${$theme.mode === 'dark' ? 'dark' : 'light'}`}
+		description={`Shared with the rest of Espalier, currently ${$theme.mode === 'dark' ? 'dark' : 'light'}`}
 	>
 		{#snippet control()}
 			<Button size="sm" href="/user/settings?tab=appearance">Change theme</Button>
@@ -175,7 +175,7 @@ if (ready.length &gt;= limit) return;</pre>
 			class="sample sample--term"
 			aria-hidden="true"
 			style:font-family={termFont}
-			style:font-size="{prefs.codeSize}px">~/orchard $ pnpm test
+			style:font-size="{prefs.codeSize}px">~/espalier $ pnpm test
  ✓ 128 passed in 4.2s · {prefs.codeSize}px</pre>
 	</Row>
 </Card>

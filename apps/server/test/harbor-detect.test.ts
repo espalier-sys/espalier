@@ -22,7 +22,7 @@ test('only a systeminfo answer with a harbor version counts as Harbor', () => {
 function security(opts: { trivy: boolean; harborConfigured: boolean; harbor: boolean }) {
   const harbor = {
     configured: opts.harborConfigured,
-    registryConfig: { registries: [], project: 'orchard' },
+    registryConfig: { registries: [], project: 'espalier' },
     detect: async () =>
       opts.harbor
         ? { harbor: true, reason: null, transient: false }

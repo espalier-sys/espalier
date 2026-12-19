@@ -1,9 +1,11 @@
-# Default owner for everything; refine per-path as the team grows.
-*           @LeafdTK
+* @wenfeng110402
 
-/apps/frontend/   @LeafdTK
-/apps/server/     @LeafdTK
-/infra/           @LeafdTK
-/.github/         @LeafdTK
-
-/registry/community/ @LeafdTK
+/apps/frontend/ @wenfeng110402
+/apps/landing/ @wenfeng110402
+/apps/docs/ @wenfeng110402
+/apps/server/ @wenfeng110402
+/apps/cli/ @wenfeng110402
+/brand/ @wenfeng110402
+/prompt/ @wenfeng110402
+/infra/ @wenfeng110402
+/.github/ @wenfeng110402

@@ -310,7 +310,7 @@
 			{#if secrets.length}
 				<SectionCard
 					title="Secrets"
-					description="Leave them empty and Orchard generates strong values on deploy."
+					description="Leave them empty and Espalier generates strong values on deploy."
 				>
 					<Stack gap="lg">
 						{#each secrets as param (param.name)}

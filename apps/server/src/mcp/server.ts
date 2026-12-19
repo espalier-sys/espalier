@@ -1,5 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/server';
-import { OrchardClient, type ActingUser, type McpScope } from './client';
+import { EspalierClient, type ActingUser, type McpScope } from './client';
 import { catalogServer, parseToolsets, type ToolsetSelection } from './catalog';
 import { registerQueryTools } from './tools/query';
 import { registerDeploymentTools } from './tools/deployments';
@@ -19,7 +19,7 @@ import { registerGraftMcpTools } from '../grafts/mcp';
 
 export type McpMode = 'normal' | 'compact';
 
-export interface OrchardMcpOptions {
+export interface EspalierMcpOptions {
   token?: string;
   actingUser?: ActingUser;
   scope?: McpScope;
@@ -28,25 +28,25 @@ export interface OrchardMcpOptions {
   hiddenGrafts?: ReadonlySet<string>;
 }
 
-export function orchardClientFor(options: OrchardMcpOptions = {}): OrchardClient {
+export function espalierClientFor(options: EspalierMcpOptions = {}): EspalierClient {
   return options.token || options.actingUser
-    ? new OrchardClient(
-        process.env.ORCHARD_API_URL,
+    ? new EspalierClient(
+        process.env.ESPALIER_API_URL,
         options.token,
         options.actingUser,
         options.scope ?? options.actingUser?.scope
       )
-    : new OrchardClient();
+    : new EspalierClient();
 }
 
-export function createOrchardMcpServer(options: OrchardMcpOptions = {}) {
-  const client = orchardClientFor(options);
+export function createEspalierMcpServer(options: EspalierMcpOptions = {}) {
+  const client = espalierClientFor(options);
   const scope = options.scope ?? options.actingUser?.scope ?? 'exec';
   if (options.mode === 'compact') return createCompactMcpServer(client, scope);
 
   const server = new McpServer(
     {
-      name: 'orchard',
+      name: 'espalier',
       version: '1.0.0'
     },
     { capabilities: { tools: {}, resources: {} } }
@@ -55,7 +55,7 @@ export function createOrchardMcpServer(options: OrchardMcpOptions = {}) {
   const requested = options.toolsets;
   const selection: ToolsetSelection =
     typeof requested === 'string' || requested == null
-      ? parseToolsets(typeof requested === 'string' ? requested : process.env.ORCHARD_MCP_TOOLSETS)
+      ? parseToolsets(typeof requested === 'string' ? requested : process.env.ESPALIER_MCP_TOOLSETS)
       : requested;
   const tools = catalogServer(server, { selection, scope });
 

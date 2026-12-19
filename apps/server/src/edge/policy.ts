@@ -38,8 +38,8 @@ export const REASONS = {
   cloudflareOverVercel: 'Not available when using Vercel.',
   vercelOverCloudflare: 'Not available when using Cloudflare.',
   vercelGenerated: 'Needs your own domain.',
-  vercelNoOrigin: 'Needs an Orchard domain that skips Cloudflare.',
-  notOrchard: 'Point it at Orchard first.',
+  vercelNoOrigin: 'Needs an Espalier domain that skips Cloudflare.',
+  notEspalier: 'Point it at Espalier first.',
   notChecked: 'Checking where it points.',
   lockNeedsProvider: 'Pick Cloudflare or Vercel first.',
   lockNeedsApplied: 'Still setting up.',
@@ -71,9 +71,9 @@ export function cloudflareOption(
   if (facts.kind === 'unsupported') return blocked(REASONS.kindUnsupported);
   if (facts.checked === false) return blocked(REASONS.notChecked);
   if (pointsAtVercel(facts)) return blocked(REASONS.cloudflareOverVercel);
-  if (facts.origin === 'orchard') return ALLOWED;
+  if (facts.origin === 'espalier') return ALLOWED;
   if (facts.kind === 'saas' && facts.path === 'unresolved') return ALLOWED;
-  return blocked(REASONS.notOrchard);
+  return blocked(REASONS.notEspalier);
 }
 
 export function vercelOption(
@@ -87,7 +87,7 @@ export function vercelOption(
   if (facts.checked === false) return blocked(REASONS.notChecked);
   if (behindCloudflare(facts)) return blocked(REASONS.vercelOverCloudflare);
   if (ctx.current === 'vercel') return ALLOWED;
-  if (facts.path !== 'direct' && facts.path !== 'unresolved') return blocked(REASONS.notOrchard);
+  if (facts.path !== 'direct' && facts.path !== 'unresolved') return blocked(REASONS.notEspalier);
   if (!ctx.vercelOrigin) return blocked(REASONS.vercelNoOrigin);
   return ALLOWED;
 }
@@ -141,7 +141,7 @@ export function driftToDirect(input: DriftInput): DriftReason | null {
   if (input.provider === 'cloudflare') {
     if (pointsAtVercel(facts)) return 'stacked_vercel';
     if (facts.path === 'direct') return 'left_cloudflare';
-    if (facts.origin === 'orchard') return null;
+    if (facts.origin === 'espalier') return null;
     if (facts.kind === 'saas' && facts.path === 'unresolved') return null;
     return 'dns_moved';
   }
@@ -202,7 +202,8 @@ export function autoProtectStep(input: AutoProtectInput): AutoProtectStep {
   const { facts } = input;
   if (facts.kind !== 'zone') return null;
   if (input.provider === 'direct') {
-    if (!input.definitive || facts.path !== 'cloudflare' || facts.origin !== 'orchard') return null;
+    if (!input.definitive || facts.path !== 'cloudflare' || facts.origin !== 'espalier')
+      return null;
     const option = cloudflareOption(facts, input.gate, { cloudflareReady: input.cloudflareReady });
     return option.allowed ? 'use_cloudflare' : null;
   }

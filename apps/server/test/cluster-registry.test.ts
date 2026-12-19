@@ -62,7 +62,7 @@ function registry(rows: any[], envs: Record<string, string> = {}) {
 test('resolves namespaces to their stamped cluster and unknown ones to home', async () => {
   const r = registry([], { 'acme-web-abc123': 'fra' });
   assert.equal(await r.clusterOf('acme-web-abc123'), 'fra');
-  assert.equal(await r.clusterOf('orchard-builders'), HOME_CLUSTER);
+  assert.equal(await r.clusterOf('espalier-builders'), HOME_CLUSTER);
   assert.equal(await r.clusterOf(null), HOME_CLUSTER);
 });
 
@@ -168,7 +168,7 @@ test(
     assert.equal(resolveClusterSetting(HOME_CLUSTER, {}, 'ingressClass', bare), 'haproxy');
     assert.equal(
       resolveClusterSetting(HOME_CLUSTER, {}, 'ingressNamespaces', bare),
-      'network,orchard'
+      'network,espalier'
     );
     assert.equal(resolveClusterSetting(HOME_CLUSTER, {}, 'certIssuer', bare), 'letsencrypt-prod');
     assert.equal(

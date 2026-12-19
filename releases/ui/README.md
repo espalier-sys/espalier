@@ -4,7 +4,7 @@ This folder is its own release track (`ui`, tags `ui/vX.Y.Z`). Committing here b
 the `ui` version; the frontend, server and every other app keep theirs.
 
 When release-please cuts a `ui` release, the release workflow uploads
-`notes/<version>.md` and a `latest.json` to `assets.orchard.my/updates/ui/`. Every Orchard
+`notes/<version>.md` and a `latest.json` to `assets.espalier.systems/updates/ui/`. Every Espalier
 instance reads that through `GET /apiv1/updates/latest` and shows the note once per user in
 the What's new sheet (`UpdatesModal`). No deploy is needed for a note to appear.
 
@@ -17,7 +17,7 @@ the What's new sheet (`UpdatesModal`). No deploy is needed for a note to appear.
 ```md
 ---
 id: ui-v3
-title: Orchard UI 3
+title: Espalier UI 3
 date: 2026-10-31
 tag: UI V3
 summary: One line under the title. Keep it short.

@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -32,11 +32,11 @@ func authLoginCmd() *cobra.Command {
 	var noBrowser, withToken bool
 	c := &cobra.Command{
 		Use:   "login",
-		Short: "Authenticate with Orchard",
-		Long: "Sign in through your browser (default). Orchard creates a personal API token\n" + "and sends it back over a local callback.\n\n" +
-			"Or paste a token with --token (create one in Account settings, under API\n" + "tokens), or set ORCHARD_API_TOKEN.\n\n" +
+		Short: "Authenticate with Espalier",
+		Long: "Sign in through your browser (default). Espalier creates a personal API token\n" + "and sends it back over a local callback.\n\n" +
+			"Or paste a token with --token (create one in Account settings, under API\n" + "tokens), or set ESPALIER_API_TOKEN.\n\n" +
 			"The first time, it asks for your instance's URL and adds a context for it.\n" +
-			"Without a terminal, pass --api-url or set ORCHARD_API_URL. To sign in to\n" + "another instance later, pass --api-url.",
+			"Without a terminal, pass --api-url or set ESPALIER_API_URL. To sign in to\n" + "another instance later, pass --api-url.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := config.Load()
 			if err != nil {
@@ -52,7 +52,7 @@ func authLoginCmd() *cobra.Command {
 			if token != "" || withToken || (!output.IsTTY() && !noBrowser) {
 				if token == "" {
 					if output.StdinIsTTY() {
-						output.Fprint(os.Stderr, "Paste your Orchard API token (orch_…): ")
+						output.Fprint(os.Stderr, "Paste your Espalier API token (orch_…): ")
 					}
 					r := bufio.NewReader(os.Stdin)
 					line, _ := r.ReadString('\n')
@@ -88,7 +88,7 @@ func authLoginCmd() *cobra.Command {
 	}
 	c.Flags().StringVar(&token, "token", "", "paste a token instead of using the browser")
 	c.Flags().BoolVar(&withToken, "with-token", false, "prompt for a token instead of using the browser")
-	c.Flags().StringVar(&apiURL, "api-url", "", "Orchard instance to sign in to; adds a context for it. Needed without a terminal unless ORCHARD_API_URL is set")
+	c.Flags().StringVar(&apiURL, "api-url", "", "Espalier instance to sign in to; adds a context for it. Needed without a terminal unless ESPALIER_API_URL is set")
 	c.Flags().StringVar(&contextName, "name", "", "name for this instance's context (default: its hostname)")
 	c.Flags().StringVar(&webURL, "web-url", "", "override web app base URL (defaults to the API URL)")
 	c.Flags().BoolVar(&noBrowser, "no-browser", false, "print the URL instead of opening a browser")
@@ -429,7 +429,7 @@ func authSessionRevokeAllCmd() *cobra.Command {
 			"for a CLI call is none of them) and delete ALL of your personal API\n" +
 			"tokens. The server treats \"sign out everywhere\" as everywhere.\n\n" +
 			"That includes the token this CLI is signed in with: the command succeeds,\n" +
-			"then this CLI is locked out until you run `orchard auth login` again.",
+			"then this CLI is locked out until you run `espalier auth login` again.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := output.Confirm("revoke all sessions and delete every API token (including the one this CLI uses)", yesFlag); err != nil {
@@ -444,7 +444,7 @@ func authSessionRevokeAllCmd() *cobra.Command {
 				return err
 			}
 			output.Successf("revoked %s session(s) and all API tokens", pick(raw, "revokedCount"))
-			output.Warnf("this CLI's token was deleted too. Run `orchard auth login` to reconnect.")
+			output.Warnf("this CLI's token was deleted too. Run `espalier auth login` to reconnect.")
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(raw)
 			}

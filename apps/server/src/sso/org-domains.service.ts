@@ -12,7 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { DomainRegistrationService, classifyDomain } from '../auth/domain-registration';
 
-export const CHALLENGE_PREFIX = '_orchard-challenge';
+export const CHALLENGE_PREFIX = '_espalier-challenge';
 
 // A domain label is 1-63 chars; the whole name caps at 253. Rejecting anything
 // else keeps junk out of the DNS query we are about to make on the caller's
@@ -158,7 +158,7 @@ export class OrgDomainsService {
       data: {
         organizationId,
         domain,
-        verificationToken: `orchard-verify-${randomBytes(16).toString('hex')}`
+        verificationToken: `espalier-verify-${randomBytes(16).toString('hex')}`
       }
     });
 
@@ -400,7 +400,7 @@ export class OrgDomainsService {
         registeredAt: null,
         lastCheckedAt: now,
         lastError: `${reason}. Verify it again with the new record below.`,
-        verificationToken: `orchard-verify-${randomBytes(16).toString('hex')}`
+        verificationToken: `espalier-verify-${randomBytes(16).toString('hex')}`
       }
     });
     void this.audit.log({

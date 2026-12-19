@@ -27,13 +27,13 @@ export interface ExamplePrompt {
 export const AGENT_SETUP = {
   title: 'Agent setup',
   description:
-    'Connect your coding agent to Orchard, then deploy and debug from your editor or terminal.',
+    'Connect your coding agent to Espalier, then deploy and debug from your editor or terminal.',
   browse: 'Browse clients',
   pickHeading: 'Pick your client',
   pickText: 'Select a client to get its setup instructions.',
   urlHeading: 'Find your MCP URL',
   urlText:
-    'Replace `your-orchard-domain` in the examples with your domain. To get the exact URL, select **Account settings** > **MCP** from the account menu.',
+    'Replace `your-espalier-domain` in the examples with your domain. To get the exact URL, select **Account settings** > **MCP** from the account menu.',
   limitHeading: 'Limit what an agent can do',
   limitText: 'Add parameters to the server URL. They can only lower what a connection gets.',
   promptsHeading: 'Example prompts',
@@ -51,15 +51,15 @@ export const clients: SetupClient[] = [
     steps: [
       {
         text: 'Add the server:',
-        code: `claude mcp add --transport http orchard ${url}`
+        code: `claude mcp add --transport http espalier ${url}`
       },
-      { text: 'Run `/mcp` in Claude Code. Sign in to Orchard and approve the connection.' },
+      { text: 'Run `/mcp` in Claude Code. Sign in to Espalier and approve the connection.' },
       {
         text: 'To share the server with a project, add `.mcp.json` instead:',
         title: '.mcp.json',
         code: `{
   "mcpServers": {
-    "orchard": {
+    "espalier": {
       "type": "http",
       "url": "${url}"
     }
@@ -76,11 +76,11 @@ export const clients: SetupClient[] = [
     steps: [
       {
         text: 'Add the server:',
-        code: `codex mcp add orchard --url ${url}`
+        code: `codex mcp add espalier --url ${url}`
       },
       {
-        text: 'Sign in to Orchard and approve the connection:',
-        code: 'codex mcp login orchard'
+        text: 'Sign in to Espalier and approve the connection:',
+        code: 'codex mcp login espalier'
       }
     ]
   },
@@ -95,13 +95,13 @@ export const clients: SetupClient[] = [
         title: '.cursor/mcp.json',
         code: `{
   "mcpServers": {
-    "orchard": {
+    "espalier": {
       "url": "${url}"
     }
   }
 }`
       },
-      { text: 'Sign in to Orchard and approve the connection when Cursor asks.' }
+      { text: 'Sign in to Espalier and approve the connection when Cursor asks.' }
     ]
   },
   {
@@ -115,14 +115,14 @@ export const clients: SetupClient[] = [
         title: '.vscode/mcp.json',
         code: `{
   "servers": {
-    "orchard": {
+    "espalier": {
       "type": "http",
       "url": "${url}"
     }
   }
 }`
       },
-      { text: 'Sign in to Orchard and approve the connection when VS Code asks.' }
+      { text: 'Sign in to Espalier and approve the connection when VS Code asks.' }
     ]
   },
   {
@@ -135,7 +135,7 @@ export const clients: SetupClient[] = [
         text: 'In Claude, open **Settings** > **Connectors** and select **Add custom connector**.'
       },
       { text: 'Paste the server URL:', code: url },
-      { text: 'Sign in to Orchard and approve the connection.' }
+      { text: 'Sign in to Espalier and approve the connection.' }
     ]
   },
   {
@@ -146,19 +146,19 @@ export const clients: SetupClient[] = [
     numbered: false,
     steps: [
       {
-        text: '**Amp:** Run this command, then sign in to Orchard and approve the connection.',
-        code: `amp mcp add orchard '${url}'`
+        text: '**Amp:** Run this command, then sign in to Espalier and approve the connection.',
+        code: `amp mcp add espalier '${url}'`
       },
       {
         text: '**Clients without OAuth:** Create an API token.',
-        code: 'orchard auth token create --name ci-agent --scope deploy'
+        code: 'espalier auth token create --name ci-agent --scope deploy'
       },
       {
         text: 'Send the token as a bearer token.',
         title: 'mcp.json',
         code: `{
   "mcpServers": {
-    "orchard": {
+    "espalier": {
       "type": "http",
       "url": "${url}",
       "headers": {
@@ -184,7 +184,7 @@ export const examplePrompts: ExamplePrompt[] = [
     title: 'Deploy a repository',
     text: 'Requires a linked GitHub account.',
     prompt:
-      'Deploy https://github.com/owner/repo to Orchard. Check access with list_github_deploy_targets, deploy with deploy_from_github_url, then wait on get_deployment_rollout and give me the URL.',
+      'Deploy https://github.com/owner/repo to Espalier. Check access with list_github_deploy_targets, deploy with deploy_from_github_url, then wait on get_deployment_rollout and give me the URL.',
     tools: ['list_github_deploy_targets', 'deploy_from_github_url', 'get_deployment_rollout']
   },
   {

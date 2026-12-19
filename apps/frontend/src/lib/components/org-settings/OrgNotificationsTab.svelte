@@ -433,9 +433,9 @@
 		</Field>
 		<p class="note">
 			Each delivery carries <code
-				>x-orchard-signature: sha256=HMAC(secret, timestamp + "." + body)</code
+				>x-espalier-signature: sha256=HMAC(secret, timestamp + "." + body)</code
 			>
-			and the timestamp in <code>x-orchard-timestamp</code>.
+			and the timestamp in <code>x-espalier-timestamp</code>.
 		</p>
 	</Stack>
 	{#snippet footer()}

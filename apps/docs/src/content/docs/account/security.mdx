@@ -1,6 +1,6 @@
 ---
 title: Manage sign-in and sessions
-description: Choose how you sign in to Orchard, add passkeys, and sign out devices you no longer use.
+description: Choose how you sign in to Espalier, add passkeys, and sign out devices you no longer use.
 sidebar:
   order: 2
 ---
@@ -15,7 +15,7 @@ The methods available to you depend on how your instance is configured.
 
 | Method            | Availability                                                                                                                                                         |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Email code        | The instance has [email configured](/operate/finishing-setup/#set-up-email). Without email, Orchard hides this option.                                               |
+| Email code        | The instance has [email configured](/operate/finishing-setup/#set-up-email). Without email, Espalier hides this option.                                              |
 | Passkey           | The instance is served over HTTPS. Browsers do not offer passkeys over plain HTTP.                                                                                   |
 | Identity provider | [A superadmin](/operate/finishing-setup/#add-an-identity-provider) or [your organization](/teams/sso/) has added a provider.                                         |
 | Password          | Superadmin accounts. On an instance with no email, also people who joined by [invitation link](/teams/organizations/). An operator can reset a password on the host. |
@@ -41,11 +41,11 @@ To rename or remove a passkey, select **Rename** or **Remove** on its row.
 An instance without email has no email codes. If you operate the instance, use one of the following commands on the host:
 
 ```bash
-sudo orchardctl login           # print a one-time sign-in link
-sudo orchardctl password set    # set a password on the superadmin account
+sudo espalierctl login           # print a one-time sign-in link
+sudo espalierctl password set    # set a password on the superadmin account
 ```
 
-For the options of each command, refer to [`orchardctl login`](/operate/host-commands/#login) and [`orchardctl password`](/operate/host-commands/#password).
+For the options of each command, refer to [`espalierctl login`](/operate/host-commands/#login) and [`espalierctl password`](/operate/host-commands/#password).
 
 ## Review your devices
 
@@ -76,9 +76,9 @@ To sign out every device except this one:
 <TabItem label="CLI">
 
 ```bash
-orchard auth session list
-orchard auth session revoke <SESSION_ID>
-orchard auth session revoke-all
+espalier auth session list
+espalier auth session revoke <SESSION_ID>
+espalier auth session revoke-all
 ```
 
 </TabItem>

@@ -41,7 +41,7 @@ export function installFetch(role: HarnessRole) {
         ? {
             ...x,
             previewDeploymentId: 'dep-preview-1',
-            previewUrl: 'https://gh-fix-login.orchard-web.apps.orchard.my',
+            previewUrl: 'https://gh-fix-login.espalier-web.apps.espalier.my',
             previewStatus: 'ready' as const
           }
         : x
@@ -100,7 +100,7 @@ export function installFetch(role: HarnessRole) {
           projectId: project.id,
           project: { id: project.id, name: project.name, slug: project.slug },
           environment: { id: 'env-prod', name: 'production', slug: 'production' },
-          envFile: `~/.config/orchard/env/${project.slug}.env`,
+          envFile: `~/.config/espalier/env/${project.slug}.env`,
           createdBy: data.SEB,
           createdAt: new Date().toISOString()
         };
@@ -174,7 +174,7 @@ export function installFetch(role: HarnessRole) {
       (u) => {
         const term = (u.searchParams.get('q') ?? '').toLowerCase();
         return {
-          repo: 'hackclub/orchard',
+          repo: 'espalier-sys/espalier',
           issues: data.githubIssues.filter((i) => !term || i.title.toLowerCase().includes(term))
         };
       }
@@ -290,7 +290,7 @@ export function installFetch(role: HarnessRole) {
         };
       }
     ],
-    [/\/connect$/, 'GET', () => ({ sshHost: 'orchard-leaf-box', user: 'dev', sshReady: true })],
+    [/\/connect$/, 'GET', () => ({ sshHost: 'espalier-leaf-box', user: 'dev', sshReady: true })],
     [/\/changes$/, 'GET', () => data.changes],
     [/\/opencode\/file$/, 'GET', (u) => data.dir(u.searchParams.get('path') ?? '')],
     [
@@ -422,8 +422,8 @@ export function installFetch(role: HarnessRole) {
       'GET',
       () => ({
         repositories: [
-          { id: 1, full_name: 'hackclub/orchard', private: true },
-          { id: 2, full_name: 'hackclub/orchard-docs', private: false },
+          { id: 1, full_name: 'espalier-sys/espalier', private: true },
+          { id: 2, full_name: 'espalier-sys/espalier-docs', private: false },
           { id: 3, full_name: 'leafd/dotfiles', private: false },
           { id: 4, full_name: 'leafd/pip', private: true }
         ]

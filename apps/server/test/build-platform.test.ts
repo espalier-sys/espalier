@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 
 process.env.BUILD_PLATFORM = 'linux/arm64';
 process.env.DOCKER_REGISTRY_PULL = 'zot.example.com';
-process.env.DOCKER_REGISTRY_PUSH = 'zot.orchard.svc.cluster.local:5000';
-process.env.REGISTRY_PROJECT = 'orchard';
+process.env.DOCKER_REGISTRY_PUSH = 'zot.espalier.svc.cluster.local:5000';
+process.env.REGISTRY_PROJECT = 'espalier';
 
 let platform: typeof import('../src/docker/build-platform');
 
@@ -12,7 +12,7 @@ before(async () => {
   platform = await import('../src/docker/build-platform');
 });
 
-const built = 'zot.example.com/orchard/acme-web:20261013';
+const built = 'zot.example.com/espalier/acme-web:20261013';
 
 test('BUILD_PLATFORM accepts the platform, the bare arch, and uname spellings', () => {
   assert.equal(platform.parseBuildArch(undefined), 'amd64');
@@ -34,16 +34,16 @@ test('the configured platform drives the build target and the builder node', () 
   assert.deepEqual(platform.buildArchNodeSelector(), { 'kubernetes.io/arch': 'arm64' });
 });
 
-test('only images Orchard pushed to its own registry project count as built here', () => {
+test('only images Espalier pushed to its own registry project count as built here', () => {
   assert.equal(platform.isPlatformBuiltImage(built), true);
   assert.equal(
-    platform.isPlatformBuiltImage('zot.orchard.svc.cluster.local:5000/orchard/acme-web:1'),
+    platform.isPlatformBuiltImage('zot.espalier.svc.cluster.local:5000/espalier/acme-web:1'),
     true
   );
   assert.equal(platform.isPlatformBuiltImage('zot.example.com/other/acme-web:1'), false);
-  assert.equal(platform.isPlatformBuiltImage('ghcr.io/orchard/acme-web:1'), false);
+  assert.equal(platform.isPlatformBuiltImage('ghcr.io/espalier/acme-web:1'), false);
   assert.equal(platform.isPlatformBuiltImage('nginx:latest'), false);
-  assert.equal(platform.isPlatformBuiltImage('zot.example.com/orchard'), false);
+  assert.equal(platform.isPlatformBuiltImage('zot.example.com/espalier'), false);
 });
 
 test('a build with no registry configured fails and names what is missing', () => {

@@ -42,11 +42,11 @@ interface PendingEmit {
 
 function appNameOf(pod: k8s.V1Pod): string | undefined {
   const labels = pod.metadata?.labels;
-  return labels?.['orchard.my/app'] ?? labels?.['app.kubernetes.io/name'];
+  return labels?.['espalier.my/app'] ?? labels?.['app.kubernetes.io/name'];
 }
 
 function isGreen(pod: k8s.V1Pod): boolean {
-  return pod.metadata?.labels?.['orchard.my/slot'] === 'green';
+  return pod.metadata?.labels?.['espalier.my/slot'] === 'green';
 }
 
 @Injectable()

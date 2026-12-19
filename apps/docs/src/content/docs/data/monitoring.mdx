@@ -1,6 +1,6 @@
 ---
 title: Monitor a database
-description: Read metrics and query performance for an Orchard managed database on the Observe tab.
+description: Read metrics and query performance for an Espalier managed database on the Observe tab.
 sidebar:
   order: 12
 ---
@@ -24,7 +24,7 @@ Metrics and query statistics are available only for dedicated databases.
 <TabItem label="CLI">
 
 ```sh
-orchard db metrics <id>
+espalier db metrics <id>
 ```
 
 </TabItem>
@@ -69,18 +69,18 @@ The **Overview** tab of a database includes a [console](/run/logs/#database-logs
 To read this data from the CLI, run the following commands:
 
 ```sh
-orchard db logs <id>
-orchard db killed list <id>
+espalier db logs <id>
+espalier db killed list <id>
 ```
 
 To print a summary of database health, run the following command:
 
 ```sh
-orchard db diagnose <dbId>
+espalier db diagnose <dbId>
 ```
 
 ## Related resources
 
 - [Change Postgres parameters](/data/parameters/) - Tune timeouts, memory, and slow query logging.
 - [Read logs and open a shell](/run/logs/) - Use the database console from the dashboard.
-- [`orchard db` reference](/reference/cli/#db) - Review the `metrics`, `logs`, `killed`, and `diagnose` commands.
+- [`espalier db` reference](/reference/cli/#db) - Review the `metrics`, `logs`, `killed`, and `diagnose` commands.

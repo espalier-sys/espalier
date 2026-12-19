@@ -31,14 +31,14 @@ import { resolveEnvVars, EnvVar, ResourceValues } from '../env/env-resolver';
 import { assertImageOwnedByProject } from '../projects/image-ownership';
 import { registryProjectOfNamespace } from '../docker/registry-project';
 
-export const JOB_MANAGED_BY = 'orchard-job';
-export const LABEL_JOB_ID = 'orchard/job-id';
-export const LABEL_PROJECT_ID = 'orchard/project-id';
-export const LABEL_RUN_ID = 'orchard/run-id';
-export const LABEL_STEP_ORDER = 'orchard/step-order';
-export const ANNOTATION_SPEC_HASH = 'orchard/spec-hash';
+export const JOB_MANAGED_BY = 'espalier-job';
+export const LABEL_JOB_ID = 'espalier/job-id';
+export const LABEL_PROJECT_ID = 'espalier/project-id';
+export const LABEL_RUN_ID = 'espalier/run-id';
+export const LABEL_STEP_ORDER = 'espalier/step-order';
+export const ANNOTATION_SPEC_HASH = 'espalier/spec-hash';
 
-const SCRIPTS_MOUNT_PATH = '/orchard/scripts';
+const SCRIPTS_MOUNT_PATH = '/espalier/scripts';
 const STEP_JOB_TTL_SECONDS = 3600;
 const MAX_LOG_BYTES = 1024 * 1024;
 
@@ -284,11 +284,11 @@ export class JobsOrchestratorService {
     if (opts.runId) labels[LABEL_RUN_ID] = opts.runId;
 
     const env: k8s.V1EnvVar[] = [
-      { name: 'ORCHARD_JOB_ID', value: ctx.jobId },
-      { name: 'ORCHARD_STEP_ORDER', value: String(step.stepOrder) },
-      ...(opts.runId ? [{ name: 'ORCHARD_RUN_ID', value: opts.runId }] : []),
+      { name: 'ESPALIER_JOB_ID', value: ctx.jobId },
+      { name: 'ESPALIER_STEP_ORDER', value: String(step.stepOrder) },
+      ...(opts.runId ? [{ name: 'ESPALIER_RUN_ID', value: opts.runId }] : []),
       ...(opts.runNumber != null
-        ? [{ name: 'ORCHARD_RUN_NUMBER', value: String(opts.runNumber) }]
+        ? [{ name: 'ESPALIER_RUN_NUMBER', value: String(opts.runNumber) }]
         : []),
       ...step.envVars.map((e) =>
         e.secret

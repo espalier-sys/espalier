@@ -63,10 +63,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const grafts = loadGraftRegistry();
 	setGraftRegistry(grafts);
-	const graftScript = `<script>window.__ORCHARD_GRAFTS__=${JSON.stringify(grafts).replace(/</g, '\\u003c')}</script>`;
+	const graftScript = `<script>window.__ESPALIER_GRAFTS__=${JSON.stringify(grafts).replace(/</g, '\\u003c')}</script>`;
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
-			html.replace('%orchard.fonts%', () => FONT_PRELOADS).replace('%orchard.grafts%', graftScript)
+			html
+				.replace('%espalier.fonts%', () => FONT_PRELOADS)
+				.replace('%espalier.grafts%', graftScript)
 	});
 	if (CONSENT_PAGE.test(pathname)) {
 		response.headers.set('X-Frame-Options', 'DENY');

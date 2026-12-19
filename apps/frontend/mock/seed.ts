@@ -20,11 +20,14 @@ const ASSETS = {
 		'https://pub-6e404eda1f0844309753a4da3ef3ccca.r2.dev/organizations/6e7235cf-d703-4868-9346-84de39f66e8c.png',
 	userAvatar:
 		'https://pub-6e404eda1f0844309753a4da3ef3ccca.r2.dev/users/b0141f8d-69bb-43e2-a766-54d9a433c77e.webp',
-	hackclubSite: 'https://assets.orchard.my/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
-	terraIcon: 'https://assets.orchard.my/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif',
+	hackclubSite:
+		'https://assets.espalier.systems/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
+	terraIcon:
+		'https://assets.espalier.systems/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif',
 	terraBackground:
-		'https://assets.orchard.my/project-backgrounds/82672415-a9cd-437f-b2f8-f4571e5306fa.png',
-	flavortown: 'https://assets.orchard.my/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png'
+		'https://assets.espalier.systems/project-backgrounds/82672415-a9cd-437f-b2f8-f4571e5306fa.png',
+	flavortown:
+		'https://assets.espalier.systems/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png'
 };
 
 const GIB = 1024 ** 3;
@@ -190,12 +193,12 @@ export function deployment(p: MockProject, creator: MockUser, s: DeploymentSpec)
 		stopped: s.stopped ?? false,
 		image:
 			s.image ??
-			(repo ? `registry.orchard.my/${p.slug}/${s.name}:${commit}` : `ghcr.io/hackclub/${s.name}`),
+			(repo ? `registry.espalier.my/${p.slug}/${s.name}:${commit}` : `ghcr.io/hackclub/${s.name}`),
 		githubRepo: repo,
 		githubBranch: repo ? (s.branch ?? 'main') : null,
 		buildType: s.framework ? 'railpack' : 'dockerfile',
 		framework: s.framework ?? null,
-		host: s.host === undefined ? `${s.name}-${p.slug}.orchard.my` : s.host,
+		host: s.host === undefined ? `${s.name}-${p.slug}.espalier.my` : s.host,
 		extraHosts: s.extraHosts,
 		port: 3000,
 		cpuRequestMilli: s.cpu ?? 500,
@@ -243,7 +246,7 @@ function history(d: MockDeployment, authors: MockUser[], count: number): MockBui
 			id: uid(`build:${d.id}:${i}`),
 			deploymentId: d.id,
 			image: d.githubRepo
-				? `registry.orchard.my/${d.name}:${commitSha.slice(0, 7)}`
+				? `registry.espalier.my/${d.name}:${commitSha.slice(0, 7)}`
 				: d.image.replace(/:.*$/, '') + `:v1.${20 - i}.0`,
 			branch: d.githubBranch,
 			commitSha: d.githubRepo ? commitSha : null,
@@ -386,14 +389,14 @@ export function seed(): MockState {
 		}),
 		deployment(hackclubSite, kai, {
 			name: 'api',
-			host: 'api.hackclub-site.orchard.my',
+			host: 'api.hackclub-site.espalier.my',
 			buildStatus: 'building',
 			buildStep: 'building',
 			updated: 0.3
 		}),
 		deployment(terra, olive, {
 			name: 'worker',
-			host: 'worker-arcade-leaderboard.orchard.my',
+			host: 'worker-arcade-leaderboard.espalier.my',
 			status: 'crashing',
 			crash: {
 				reason: 'OOMKilled',
@@ -522,7 +525,7 @@ export function seed(): MockState {
 		builds.unshift({
 			id: uid(`build:${d.id}:live`),
 			deploymentId: d.id,
-			image: `registry.orchard.my/${d.name}:${sha(`${d.id}:next`).slice(0, 7)}`,
+			image: `registry.espalier.my/${d.name}:${sha(`${d.id}:next`).slice(0, 7)}`,
 			branch: d.githubBranch,
 			commitSha: sha(`${d.id}:next`),
 			commitMessage: 'Bump prisma to 6.4',
@@ -743,7 +746,7 @@ export function seed(): MockState {
 						stepOrder: s.stepOrder,
 						name: s.name,
 						type: s.type,
-						resolvedImage: s.image ?? `registry.orchard.my/${mailer.name}:latest`,
+						resolvedImage: s.image ?? `registry.espalier.my/${mailer.name}:latest`,
 						command: s.command,
 						status: stepStatus,
 						exitCode: stepStatus === 'failed' ? 1 : stepStatus === 'succeeded' ? 0 : null,
@@ -788,7 +791,7 @@ export function seed(): MockState {
 				iconUrl: null,
 				sortOrder: 0,
 				issuerUrl: 'https://auth.hackclub.com',
-				clientId: 'orchard-mock',
+				clientId: 'espalier-mock',
 				clientSecret: 'stored',
 				scopes: 'openid email profile',
 				authorizationUrl: null,

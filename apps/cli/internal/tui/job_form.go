@@ -10,7 +10,7 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // step kinds: the type cycler folds the script runtime into the choice, like
@@ -370,7 +370,7 @@ func (s *jobForm) cronValue() string {
 }
 
 // stepPayload builds the steps array with the exact field names the API (and
-// `orchard job create --steps`) uses.
+// `espalier job create --steps`) uses.
 func (s *jobForm) stepPayload() ([]map[string]any, error) {
 	if len(s.steps) == 0 {
 		return nil, errInvalid("add at least one step (ctrl+n)")

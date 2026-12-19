@@ -1,8 +1,8 @@
 import { resolveSharedValues, type EnvVar } from '../../core/env-resolver';
 
-export const ORCHARD_ENV_DIR = '/persist/home/.config/orchard/env';
+export const ESPALIER_ENV_DIR = '/persist/home/.config/espalier/env';
 
-export const ORCHARD_ENV_INIT_FILE = 'orchard-env';
+export const ESPALIER_ENV_INIT_FILE = 'espalier-env';
 
 const ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -54,7 +54,7 @@ const RESERVED_KEY_PATTERNS: RegExp[] = [
   /^SSL_CERT_/,
   /^(CURL_CA_BUNDLE|REQUESTS_CA_BUNDLE|GIT_SSL_CAINFO)$/,
   /^(ANTHROPIC|OPENAI)_(BASE_URL|API_BASE|API_URL)$/,
-  /^(CLAUDE|CODEX|OPENCODE|ORCHARD)_/
+  /^(CLAUDE|CODEX|OPENCODE|ESPALIER)_/
 ];
 
 export function isShellReservedKey(key: string): boolean {
@@ -96,8 +96,8 @@ function label(value: string): string {
 export function renderEnvFile(input: EnvFileInput): string {
   const { values, secretKeys } = resolveSharedValues(input.vars);
   const lines = [
-    `# Orchard environment for ${label(input.projectName)} / ${label(input.environmentName)}`,
-    '# Rewritten by Orchard on every sync, so edits here are lost.'
+    `# Espalier environment for ${label(input.projectName)} / ${label(input.environmentName)}`,
+    '# Rewritten by Espalier on every sync, so edits here are lost.'
   ];
   const keys = [...values.keys()].sort();
   for (const key of keys) {
@@ -107,7 +107,7 @@ export function renderEnvFile(input: EnvFileInput): string {
       continue;
     }
     if (secretKeys.has(key)) {
-      lines.push(`# ${key} is secret; Orchard keeps secret values write-only`);
+      lines.push(`# ${key} is secret; Espalier keeps secret values write-only`);
       continue;
     }
     lines.push(`${key}=${shellEnvValue(values.get(key) ?? '')}`);
@@ -124,7 +124,7 @@ export function renderEnvFile(input: EnvFileInput): string {
   return `${lines.join('\n')}\n`;
 }
 
-export function orchardEnvBundle(files: Record<string, string> | null | undefined): string {
+export function espalierEnvBundle(files: Record<string, string> | null | undefined): string {
   if (!files) return '';
   return Object.keys(files)
     .filter(isEnvFileSlug)
@@ -133,7 +133,7 @@ export function orchardEnvBundle(files: Record<string, string> | null | undefine
     .join('');
 }
 
-export function parseOrchardEnvBundle(bundle: string): Record<string, string> {
+export function parseEspalierEnvBundle(bundle: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const line of bundle.split('\n')) {
     const [slug, data] = line.split(' ');
@@ -143,13 +143,13 @@ export function parseOrchardEnvBundle(bundle: string): Record<string, string> {
   return out;
 }
 
-export const ORCHARD_ENV_SYNC_FUNCTION = `orchard_env_sync() {
+export const ESPALIER_ENV_SYNC_FUNCTION = `espalier_env_sync() {
   [ -d /persist/home ] || return 0
   id dev >/dev/null 2>&1 || return 0
-  oe_dir=${ORCHARD_ENV_DIR}
+  oe_dir=${ESPALIER_ENV_DIR}
   mkdir -p "$oe_dir" || return 0
-  chown dev:dev /persist/home/.config /persist/home/.config/orchard "$oe_dir" 2>/dev/null
-  chmod 700 /persist/home/.config/orchard "$oe_dir"
+  chown dev:dev /persist/home/.config /persist/home/.config/espalier "$oe_dir" 2>/dev/null
+  chmod 700 /persist/home/.config/espalier "$oe_dir"
   oe_stage=$(mktemp -d) || return 0
   while read -r oe_name oe_data; do
     case "$oe_name" in ''|-*|*[!a-z0-9-]*) continue ;; esac
@@ -168,15 +168,15 @@ export const ORCHARD_ENV_SYNC_FUNCTION = `orchard_env_sync() {
   rm -rf "$oe_stage"
 }`;
 
-export const ORCHARD_ENV_SYNC_SCRIPT = `${ORCHARD_ENV_SYNC_FUNCTION}
-orchard_env_sync
+export const ESPALIER_ENV_SYNC_SCRIPT = `${ESPALIER_ENV_SYNC_FUNCTION}
+espalier_env_sync
 `;
 
-export const ORCHARD_ENV_PROFILE = `for orchard_env_file in "$HOME"/.config/orchard/env/*.env; do
-  [ -r "$orchard_env_file" ] || continue
+export const ESPALIER_ENV_PROFILE = `for espalier_env_file in "$HOME"/.config/espalier/env/*.env; do
+  [ -r "$espalier_env_file" ] || continue
   set -a
-  . "$orchard_env_file"
+  . "$espalier_env_file"
   set +a
 done
-unset orchard_env_file
+unset espalier_env_file
 `;

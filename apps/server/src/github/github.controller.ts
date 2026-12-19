@@ -117,7 +117,7 @@ export class GitHubController {
     if (!clientId) {
       // Without an App there is no client id, and building the URL anyway sent
       // people to github.com with `client_id=null`, which is a GitHub error page
-      // rather than anything Orchard can explain.
+      // rather than anything Espalier can explain.
       const back = isSafeRedirect(redirect) ? redirect : '/user/settings';
       const message = encodeURIComponent(
         'This instance has no GitHub App yet. A superadmin can create one in setup.'

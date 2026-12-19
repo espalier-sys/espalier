@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
 )
 
 func fastBuildFollow(t *testing.T) {

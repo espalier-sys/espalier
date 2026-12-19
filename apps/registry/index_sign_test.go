@@ -69,18 +69,18 @@ func TestIndexWithoutKeyIsPublishedUnsignedWithoutFreshnessFields(t *testing.T) 
 func TestSyncCommunitySignsTheCatalogWhenItHasAKey(t *testing.T) {
 	fake, bucket, _, _ := setup(t)
 	gh := newFakeGitHub(t)
-	orchard, author := newKey(t), newKey(t)
+	espalier, author := newKey(t), newKey(t)
 	listings := t.TempDir()
-	writeListing(t, listings, "notes", "acme/orchard-notes", "acme", author)
-	gh.release("acme/orchard-notes", "v1.0.0", map[string][]byte{"notes-1.0.0.graft": sealGraft(t, graftFiles("notes", "1.0.0", "", nil), author)})
-	s := newCommunitySync(bucket, gh, orchard)
-	s.p.signKey = orchard
+	writeListing(t, listings, "notes", "acme/espalier-notes", "acme", author)
+	gh.release("acme/espalier-notes", "v1.0.0", map[string][]byte{"notes-1.0.0.graft": sealGraft(t, graftFiles("notes", "1.0.0", "", nil), author)})
+	s := newCommunitySync(bucket, gh, espalier)
+	s.p.signKey = espalier
 	if _, err := s.run(context.Background(), listings, ""); err != nil {
 		t.Fatal(err)
 	}
 	body := fake.objects["grafts/index.json"].body
 	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(fake.objects["grafts/index.json.sig"].body)))
-	if err != nil || !ed25519.Verify(orchard.Public().(ed25519.PublicKey), body, raw) {
+	if err != nil || !ed25519.Verify(espalier.Public().(ed25519.PublicKey), body, raw) {
 		t.Fatalf("catalog signature missing or wrong: %v", err)
 	}
 	var cat graftCatalog

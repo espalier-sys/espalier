@@ -1,0 +1,18 @@
+# user: system:serviceaccount:espalier:espalier-server
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ts--proxy--app
+  labels:
+    app.kubernetes.io/managed-by: espalier
+    espalier.my/tailscale: 'true'
+    espalier.my/target-deployment: app
+  namespace: espalier-policy-test
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ts--proxy--app
+subjects:
+  - kind: ServiceAccount
+    name: ts--proxy--app
+    namespace: espalier-policy-test

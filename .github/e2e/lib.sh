@@ -67,7 +67,7 @@ retry() {
 
 claim() {
   local claim_token token
-  claim_token=$($KUBECTL -n orchard exec deploy/server -- node dist/scripts/mint-claim-link.js \
+  claim_token=$($KUBECTL -n espalier exec deploy/server -- node dist/scripts/mint-claim-link.js \
     | grep -o 'token=[A-Za-z0-9_-]*' | cut -d= -f2)
   test -n "$claim_token"
   edge "$DASH_HOST" --fail-with-body -D "$RUNNER_TEMP/jar.headers" -H 'content-type: application/json' \
@@ -80,7 +80,7 @@ claim() {
 }
 
 builder_pull_failures() {
-  $KUBECTL -n orchard-builders get pods -l "orchard.my/deployment-id=$1" -o json 2>/dev/null \
+  $KUBECTL -n espalier-builders get pods -l "espalier.my/deployment-id=$1" -o json 2>/dev/null \
     | jq -r '.items[].status | (.initContainerStatuses // []) + (.containerStatuses // []) | .[]
       | select(.state.waiting.reason == "ImagePullBackOff" or .state.waiting.reason == "ErrImagePull")
       | "\(.name): \(.state.waiting.message)"' || true
@@ -186,10 +186,10 @@ diagnostics() {
   $KUBECTL get networkpolicy -A || true
   $KUBECTL get certificates,orders,challenges -A 2>/dev/null || true
   $KUBECTL get events -A --sort-by=.lastTimestamp | tail -80 || true
-  $KUBECTL -n orchard logs deploy/server --tail=400 || true
-  $KUBECTL -n orchard-builders get jobs,pods -o wide || true
-  for pod in $($KUBECTL -n orchard-builders get pods -o name 2>/dev/null); do
-    $KUBECTL -n orchard-builders logs "$pod" --all-containers --tail=150 || true
+  $KUBECTL -n espalier logs deploy/server --tail=400 || true
+  $KUBECTL -n espalier-builders get jobs,pods -o wide || true
+  for pod in $($KUBECTL -n espalier-builders get pods -o name 2>/dev/null); do
+    $KUBECTL -n espalier-builders logs "$pod" --all-containers --tail=150 || true
   done
   $KUBECTL -n cloudflared logs deploy/cloudflared --tail=50 2>/dev/null || true
 }

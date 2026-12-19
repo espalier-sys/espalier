@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/termsession"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/termsession"
 	"github.com/spf13/cobra"
 )
 
@@ -48,7 +48,7 @@ func podNamespace(ctx context.Context, cl *api.Client, cfg *config.Config, flag 
 	}
 	v := scopedProject(cfg)
 	if v == "" {
-		return "", errors.New("no namespace: pass --namespace or set a project scope (--project / `orchard use project <slug>`)")
+		return "", errors.New("no namespace: pass --namespace or set a project scope (--project / `espalier use project <slug>`)")
 	}
 	proj, err := resolveProject(ctx, cl, v)
 	if err != nil {
@@ -327,7 +327,7 @@ func podExecCmd() *cobra.Command {
 				podEnd = 1
 			}
 			if podEnd != 1 {
-				return errors.New("usage: orchard pod exec <name> -- <cmd...>")
+				return errors.New("usage: espalier pod exec <name> -- <cmd...>")
 			}
 			cl, cfg, err := client()
 			if err != nil {
@@ -386,7 +386,7 @@ func podShellCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !output.IsTTY() {
-				return errors.New("pod shell needs an interactive terminal (stdout isn't a TTY); use `orchard pod exec` for one-shot commands")
+				return errors.New("pod shell needs an interactive terminal (stdout isn't a TTY); use `espalier pod exec` for one-shot commands")
 			}
 			cl, cfg, err := client()
 			if err != nil {

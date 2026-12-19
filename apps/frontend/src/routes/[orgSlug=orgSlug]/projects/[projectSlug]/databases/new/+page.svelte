@@ -47,7 +47,7 @@
 	const versionChoices = $derived(versionOptions(versions));
 	const selectedVersion = $derived(versions?.versions.find((v) => v.major === pgMajor) ?? null);
 	const versionHint = $derived.by(() => {
-		if (versionsFailed) return "The version list didn't load. Orchard picks its default.";
+		if (versionsFailed) return "The version list didn't load. Espalier picks its default.";
 		if (startFrom === 'url') return "Imports from a newer source use the source's version";
 		if (!selectedVersion) return undefined;
 		const note = versionNote(selectedVersion, versions?.defaultMajor);
@@ -312,7 +312,7 @@
 
 <Page
 	title="New database"
-	description="Orchard generates a unique user and password."
+	description="Espalier generates a unique user and password."
 	width="narrow"
 >
 	{#snippet eyebrow()}
@@ -385,7 +385,7 @@
 							<Field
 								label="Connection URL"
 								for="db-restore-url"
-								hint="Orchard imports everything from this database. Orchard must be able to reach it."
+								hint="Espalier imports everything from this database. Espalier must be able to reach it."
 							>
 								<Input
 									id="db-restore-url"

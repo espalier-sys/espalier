@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/hackclub/orchard/fc-builder/internal/netsetup"
+	"github.com/espalier-sys/espalier/fc-builder/internal/netsetup"
 )
 
 type fakeRegistry struct {
@@ -65,15 +65,15 @@ func guestRequest(slot int, method, target string) *http.Request {
 func TestDeniesUngrantedRepository(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	revoke, _ := p.Grant(3, "orchard/app-a")
+	revoke, _ := p.Grant(3, "espalier/app-a")
 	defer revoke()
 	rec := httptest.NewRecorder()
-	p.ServeHTTP(rec, guestRequest(3, "HEAD", "/v2/orchard/app-b/blobs/sha256:abc"))
+	p.ServeHTTP(rec, guestRequest(3, "HEAD", "/v2/espalier/app-b/blobs/sha256:abc"))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("other repo: got %d", rec.Code)
 	}
 	rec = httptest.NewRecorder()
-	p.ServeHTTP(rec, guestRequest(4, "HEAD", "/v2/orchard/app-a/blobs/sha256:abc"))
+	p.ServeHTTP(rec, guestRequest(4, "HEAD", "/v2/espalier/app-a/blobs/sha256:abc"))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("other slot: got %d", rec.Code)
 	}
@@ -82,8 +82,8 @@ func TestDeniesUngrantedRepository(t *testing.T) {
 func TestDeniesNonGuestClients(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	p.Grant(0, "orchard/app")
-	r := httptest.NewRequest("GET", "/v2/orchard/app/manifests/latest", nil)
+	p.Grant(0, "espalier/app")
+	r := httptest.NewRequest("GET", "/v2/espalier/app/manifests/latest", nil)
 	r.RemoteAddr = "10.244.1.5:5555"
 	rec := httptest.NewRecorder()
 	p.ServeHTTP(rec, r)
@@ -95,15 +95,15 @@ func TestDeniesNonGuestClients(t *testing.T) {
 func TestForwardsGrantedWithScopedToken(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	p.Grant(2, "orchard/app")
+	p.Grant(2, "espalier/app")
 	for i := 0; i < 3; i++ {
 		rec := httptest.NewRecorder()
-		p.ServeHTTP(rec, guestRequest(2, "PUT", "/v2/orchard/app/manifests/v1"))
+		p.ServeHTTP(rec, guestRequest(2, "PUT", "/v2/espalier/app/manifests/v1"))
 		if rec.Code != http.StatusOK {
 			t.Fatalf("forward: got %d", rec.Code)
 		}
 	}
-	if f.lastAuth != "Bearer tok-repository:orchard/app:pull,push" {
+	if f.lastAuth != "Bearer tok-repository:espalier/app:pull,push" {
 		t.Fatalf("auth: %q", f.lastAuth)
 	}
 	if n := f.tokenCalls.Load(); n != 1 {
@@ -114,16 +114,16 @@ func TestForwardsGrantedWithScopedToken(t *testing.T) {
 func TestStripsCrossRepoMountFromUngranted(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	p.Grant(1, "orchard/app")
+	p.Grant(1, "espalier/app")
 	rec := httptest.NewRecorder()
-	p.ServeHTTP(rec, guestRequest(1, "POST", "/v2/orchard/app/blobs/uploads/?mount=sha256:aa&from=orchard/victim"))
+	p.ServeHTTP(rec, guestRequest(1, "POST", "/v2/espalier/app/blobs/uploads/?mount=sha256:aa&from=espalier/victim"))
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("got %d", rec.Code)
 	}
 	if strings.Contains(f.lastQuery, "mount") || strings.Contains(f.lastQuery, "victim") {
 		t.Fatalf("mount not stripped: %q", f.lastQuery)
 	}
-	if loc := rec.Header().Get("Location"); !strings.HasPrefix(loc, "/v2/orchard/app/blobs/uploads/abc") {
+	if loc := rec.Header().Get("Location"); !strings.HasPrefix(loc, "/v2/espalier/app/blobs/uploads/abc") {
 		t.Fatalf("location not rewritten: %q", loc)
 	}
 }
@@ -131,10 +131,10 @@ func TestStripsCrossRepoMountFromUngranted(t *testing.T) {
 func TestKeepsMountWithinGrant(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	p.Grant(1, "orchard/app")
-	p.Grant(1, "orchard/app-worker")
+	p.Grant(1, "espalier/app")
+	p.Grant(1, "espalier/app-worker")
 	rec := httptest.NewRecorder()
-	p.ServeHTTP(rec, guestRequest(1, "POST", "/v2/orchard/app/blobs/uploads/?mount=sha256:aa&from=orchard/app-worker"))
+	p.ServeHTTP(rec, guestRequest(1, "POST", "/v2/espalier/app/blobs/uploads/?mount=sha256:aa&from=espalier/app-worker"))
 	if !strings.Contains(f.lastQuery, "mount=sha256") {
 		t.Fatalf("legit mount stripped: %q", f.lastQuery)
 	}
@@ -143,11 +143,11 @@ func TestKeepsMountWithinGrant(t *testing.T) {
 func TestRevokeRemovesAccess(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	revoke, _ := p.Grant(5, "orchard/app")
+	revoke, _ := p.Grant(5, "espalier/app")
 	revoke()
 	revoke()
 	rec := httptest.NewRecorder()
-	p.ServeHTTP(rec, guestRequest(5, "HEAD", "/v2/orchard/app/blobs/sha256:abc"))
+	p.ServeHTTP(rec, guestRequest(5, "HEAD", "/v2/espalier/app/blobs/sha256:abc"))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("got %d after revoke", rec.Code)
 	}
@@ -156,8 +156,8 @@ func TestRevokeRemovesAccess(t *testing.T) {
 func TestRejectsWeirdPaths(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	p.Grant(0, "orchard/app")
-	for _, path := range []string{"/v2/_catalog", "/v2/orchard/app/../victim/manifests/x", "/service/token", "/api/v2.0/projects"} {
+	p.Grant(0, "espalier/app")
+	for _, path := range []string{"/v2/_catalog", "/v2/espalier/app/../victim/manifests/x", "/service/token", "/api/v2.0/projects"} {
 		rec := httptest.NewRecorder()
 		p.ServeHTTP(rec, guestRequest(0, "GET", path))
 		if rec.Code != http.StatusForbidden {
@@ -179,15 +179,15 @@ func TestV2BaseNeedsNoCredentials(t *testing.T) {
 func TestRejectsDotSegmentsAfterGrantedRepository(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	p.Grant(0, "orchard/app")
+	p.Grant(0, "espalier/app")
 	for _, path := range []string{
-		"/v2/orchard/app/blobs/sha256:abc/../../../victim/manifests/latest",
-		"/v2/orchard/app/blobs/uploads/../../../victim/manifests/latest",
-		"/v2/orchard/app/manifests/../../victim/manifests/latest",
-		"/v2/orchard/app/blobs/./sha256:abc",
-		"/v2/orchard/app/blobs//sha256:abc",
-		"/v2/orchard/app/blobs/..%2f..%2fvictim/blobs/sha256:abc",
-		"/v2/orchard/app/blobs/sha256:abc/..%5c..%5cvictim",
+		"/v2/espalier/app/blobs/sha256:abc/../../../victim/manifests/latest",
+		"/v2/espalier/app/blobs/uploads/../../../victim/manifests/latest",
+		"/v2/espalier/app/manifests/../../victim/manifests/latest",
+		"/v2/espalier/app/blobs/./sha256:abc",
+		"/v2/espalier/app/blobs//sha256:abc",
+		"/v2/espalier/app/blobs/..%2f..%2fvictim/blobs/sha256:abc",
+		"/v2/espalier/app/blobs/sha256:abc/..%5c..%5cvictim",
 	} {
 		f.mu.Lock()
 		f.lastPath = ""
@@ -209,14 +209,14 @@ func TestRejectsDotSegmentsAfterGrantedRepository(t *testing.T) {
 func TestStillForwardsUploadPaths(t *testing.T) {
 	f := newFakeRegistry(t)
 	p, _ := New(f.srv.URL, "robot", "pw")
-	p.Grant(0, "orchard/app")
+	p.Grant(0, "espalier/app")
 	for _, path := range []string{
-		"/v2/orchard/app/blobs/uploads/",
-		"/v2/orchard/app/blobs/uploads/6f1c1c1e-2d1a-4a6e-8a4a-1d2b3c4d5e6f",
-		"/v2/orchard/app/blobs/sha256:abc",
-		"/v2/orchard/app/blobs/sha256%3Aabc",
-		"/v2/orchard/app/manifests/v1.2-rc_1",
-		"/v2/orchard/app/tags/list",
+		"/v2/espalier/app/blobs/uploads/",
+		"/v2/espalier/app/blobs/uploads/6f1c1c1e-2d1a-4a6e-8a4a-1d2b3c4d5e6f",
+		"/v2/espalier/app/blobs/sha256:abc",
+		"/v2/espalier/app/blobs/sha256%3Aabc",
+		"/v2/espalier/app/manifests/v1.2-rc_1",
+		"/v2/espalier/app/tags/list",
 	} {
 		rec := httptest.NewRecorder()
 		p.ServeHTTP(rec, guestRequest(0, "GET", path))

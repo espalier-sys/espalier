@@ -40,12 +40,12 @@ const URL_ENV_KEYS = [
   'FRONTEND_URL',
   'MCP_BASE_URL',
   'BACKEND_URL',
-  'ORCHARD_API_URL',
-  'ORCHARD_DOCS_URL',
+  'ESPALIER_API_URL',
+  'ESPALIER_DOCS_URL',
   'SCIM_BASE_URL',
   'EMAIL_ASSET_BASE_URL',
   'TEMPLATE_REGISTRY_URL',
-  'ORCHARD_GRAFT_MARKETPLACE_URL'
+  'ESPALIER_GRAFT_MARKETPLACE_URL'
 ];
 
 const LIST_ENV_KEYS = ['RESERVED_HOSTS', 'REGISTRY_HTTP_HOSTS'];
@@ -147,7 +147,7 @@ export function isReservedSubdomainLabel(
   return isReservedHost(`${label}.${zone}`, { env, withinZone: zone });
 }
 
-export const HOSTNAME_CLAIMS_LOCK_KEY = 'orchard:hostname-claims';
+export const HOSTNAME_CLAIMS_LOCK_KEY = 'espalier:hostname-claims';
 
 interface RawExecutor {
   $executeRaw(query: TemplateStringsArray, ...values: unknown[]): Promise<unknown>;

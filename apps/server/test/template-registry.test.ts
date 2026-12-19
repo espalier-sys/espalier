@@ -7,7 +7,7 @@ import { TemplateEngineService } from '../src/templates/template-engine.service'
 import { TemplatesService, registryUrl } from '../src/templates/templates.service';
 
 beforeEach(() => {
-  process.env.ORCHARD_REGISTRY_SIGNATURE = 'auto';
+  process.env.ESPALIER_REGISTRY_SIGNATURE = 'auto';
 });
 
 const ghost = `apiVersion: leaf/v1
@@ -92,7 +92,7 @@ function service(prisma: unknown) {
 
 test('registryUrl defaults to the public registry, trims a trailing slash and turns off when blank', () => {
   delete process.env.TEMPLATE_REGISTRY_URL;
-  assert.equal(registryUrl(), 'https://assets.orchard.my/registry');
+  assert.equal(registryUrl(), 'https://assets.espalier.systems/registry');
   process.env.TEMPLATE_REGISTRY_URL = 'https://registry.example.com/';
   assert.equal(registryUrl(), 'https://registry.example.com');
   process.env.TEMPLATE_REGISTRY_URL = '   ';
@@ -231,7 +231,7 @@ test('an unsigned catalogue is refused by default', async () => {
     '/templates/ghost/1.2.0/template.yaml': ghost
   });
   process.env.TEMPLATE_REGISTRY_URL = registry.url;
-  delete process.env.ORCHARD_REGISTRY_SIGNATURE;
+  delete process.env.ESPALIER_REGISTRY_SIGNATURE;
   try {
     const { prisma, writes } = fakePrisma({});
     assert.deepEqual(await service(prisma).syncRegistry(), { synced: 0, skipped: 0 });
@@ -248,7 +248,7 @@ test('a catalogue with a signature that does not verify is refused', async () =>
     '/templates/ghost/1.2.0/template.yaml': ghost
   });
   process.env.TEMPLATE_REGISTRY_URL = registry.url;
-  delete process.env.ORCHARD_REGISTRY_SIGNATURE;
+  delete process.env.ESPALIER_REGISTRY_SIGNATURE;
   try {
     const { prisma, writes } = fakePrisma({});
     assert.deepEqual(await service(prisma).syncRegistry(), { synced: 0, skipped: 0 });

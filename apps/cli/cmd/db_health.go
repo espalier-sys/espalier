@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -319,7 +319,7 @@ func dbProtectCmd() *cobra.Command {
 		Short: "Show or change deletion protection, DDL checkpoints and scheduled restore tests",
 		Long: `With no flags, shows the current settings.
 
---deletion on refuses ` + "`orchard db delete`" + ` until it is turned off again.
+--deletion on refuses ` + "`espalier db delete`" + ` until it is turned off again.
 --ddl-checkpoints on takes a checkpoint before any DROP TABLE, DROP SCHEMA or DROP COLUMN.
 --restore-tests on restores the latest backup into a throwaway copy on a schedule and checks it.`,
 		Args: cobra.ExactArgs(1),

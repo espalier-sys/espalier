@@ -1,6 +1,6 @@
 # Landing
 
-The marketing site at <https://orchard.hackclub.com>. A SvelteKit app styled with Tailwind. It shares
+The marketing site at <https://espalier.systems>. A SvelteKit app styled with Tailwind. It shares
 no UI code with `apps/frontend`.
 
 ## Run it
@@ -20,7 +20,7 @@ build with `node build`.
   `compare`, `self-hosted-paas`, `credits`, `templates` and `extensions`, plus `llms.txt` and
   `sitemap.xml`.
 - `src/lib/components/`: the sections of the home page and the pieces they share.
-- `src/lib/server/`: server-only code. `registry.ts` reads templates and extensions from the Orchard
+- `src/lib/server/`: server-only code. `registry.ts` reads templates and extensions from the Espalier
   registry.
 - `src/lib/credits.generated.json`: written by `pnpm credits` at the repo root. Don't edit it by
   hand.
@@ -31,12 +31,12 @@ build with `node build`.
 ## Environment
 
 - `REGISTRY_URL`: optional. Where `/templates` and `/extensions` read from. Defaults to
-  `https://assets.orchard.my/registry`.
+  `https://assets.espalier.systems/registry`.
 - `GITHUB_TOKEN`: optional. Used by `/credits` when it asks the GitHub API for contributors, to
   avoid the unauthenticated rate limit.
 
 The `/relay` analytics proxy sends PostHog the visitor's address from `X-Real-IP` as
-`X-Forwarded-For`, and never passes on what the visitor sent. The site runs behind Orchard's
+`X-Forwarded-For`, and never passes on what the visitor sent. The site runs behind Espalier's
 ingress, which always overwrites `X-Real-IP` with the connection's client address (Traefik on an
 install; on Hack Club's cluster, HAProxy fills it from Cloudflare's `CF-Connecting-IP`). If the
 header is missing or isn't a single IPv4 or IPv6 address, the relay still forwards the event, with
@@ -49,7 +49,7 @@ release-please, and there is no deploy workflow in this repo.
 
 ## Brand assets
 
-This site holds most of the project's brand assets: the Orchard logos and the Hack Club name, logo,
+This site holds most of the project's brand assets: the Espalier logos and the Hack Club name, logo,
 Orpheus mascot and photos. They are not covered by the AGPL. Forks that redistribute a modified
 version must replace them. [TRADEMARK.md](../../TRADEMARK.md) lists every covered path, including:
 

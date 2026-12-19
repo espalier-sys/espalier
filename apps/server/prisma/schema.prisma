@@ -838,7 +838,7 @@ model Deployment {
   // Reconciled from the build's railpack-info.json: what Railpack actually
   // detected, as opposed to what the create-form guessed.
   detectedConfig       Json?              @map("detected_config") @db.JsonB
-  // Local-upload builds ("orchard up"): R2 object key + sha256 of the last
+  // Local-upload builds ("espalier up"): R2 object key + sha256 of the last
   // uploaded build context. A deployment with a key and no githubRepo builds
   // from the uploaded tarball instead of a clone.
   buildContextKey      String?            @map("build_context_key") @db.VarChar(500)
@@ -1134,7 +1134,7 @@ model DeploymentWebhookToken {
 // composed at inject time, so nothing here is a snapshot of a password.
 // A forge other than the GitHub App (GitLab, Gitea, Forgejo, Bitbucket, a
 // self-hosted GitHub, or any https git host), linked by one person with
-// their own token, the way the GitHub link is. Orchard only ever shows them
+// their own token, the way the GitHub link is. Espalier only ever shows them
 // what that token can see. The webhook secret is the boundary on the push
 // path. When the person goes, apps built from it say so and someone else
 // re-points them.
@@ -1546,7 +1546,7 @@ enum EdgeProvider {
 }
 
 enum EdgeOrigin {
-  orchard
+  espalier
   vercel
   other
   unknown
@@ -1688,7 +1688,7 @@ enum IngressProtectionMode {
   none
   basic
   password
-  orchard
+  espalier
 
   @@map("ingress_protection_mode")
 }
@@ -2306,7 +2306,7 @@ model IdpGroupRule {
   @@map("idp_group_rules")
 }
 
-// Instance providers only. A login whose groups include `value` makes Orchard
+// Instance providers only. A login whose groups include `value` makes Espalier
 // create one organization for it, once, and turns this into an ordinary
 // IdpGroupRule for that organization. Inert unless the instance admin has
 // switched auto-creation on.
@@ -2365,7 +2365,7 @@ model OrgSsoSettings {
 
 // An email domain an organization claims, and whether it has proved it.
 //
-// Proof is a DNS TXT record at _orchard-challenge.<domain>, which only someone
+// Proof is a DNS TXT record at _espalier-challenge.<domain>, which only someone
 // who controls the domain can publish. That proof is what separates "we would
 // like to own these addresses" from "we do", and two things hang off it:
 //
@@ -2969,7 +2969,7 @@ model McpOauthCode {
   redirectUri         String   @default("") @map("redirect_uri") @db.Text
   codeChallenge       String?  @map("code_challenge") @db.Text
   codeChallengeMethod String?  @map("code_challenge_method") @db.VarChar(16)
-  orchardToken        String   @default("") @map("orchard_token") @db.Text
+  espalierToken        String   @default("") @map("espalier_token") @db.Text
   expiresAt           DateTime @map("expires_at") @db.Timestamp(6)
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamp(6)
 

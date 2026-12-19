@@ -259,7 +259,7 @@ func TestMutationsSendIdempotencyKey(t *testing.T) {
 		t.Errorf("POST keys = %q, %q; want distinct cli- keys", got[1], got[2])
 	}
 
-	t.Setenv("ORCHARD_IDEMPOTENCY_KEY", "agent-retry-7")
+	t.Setenv("ESPALIER_IDEMPOTENCY_KEY", "agent-retry-7")
 	if _, err := cl.Do(context.Background(), http.MethodPost, "/widgets", []byte(`{}`)); err != nil {
 		t.Fatal(err)
 	}

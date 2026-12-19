@@ -15,7 +15,7 @@ export interface IdempotencyStore {
 
 export const IDEMPOTENCY_STORE = Symbol('IDEMPOTENCY_STORE');
 
-const KEY_PREFIX = 'orchard:idempotency:';
+const KEY_PREFIX = 'espalier:idempotency:';
 
 @Injectable()
 export class RedisIdempotencyStore implements IdempotencyStore, OnModuleInit, OnModuleDestroy {

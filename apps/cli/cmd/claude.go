@@ -17,9 +17,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/tui"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/tui"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
@@ -339,8 +339,8 @@ func (s *claudeScan) scanMCP(dir string) {
 		maps.Copy(servers, m)
 	}
 	for _, name := range slices.Sorted(maps.Keys(servers)) {
-		if strings.EqualFold(name, "orchard") {
-			s.skip("mcp %s: the name is reserved for Orchard's own MCP server", name)
+		if strings.EqualFold(name, "espalier") {
+			s.skip("mcp %s: the name is reserved for Espalier's own MCP server", name)
 			continue
 		}
 		cfg, ok := servers[name].(map[string]any)
@@ -404,7 +404,7 @@ func renderClaudeSummary(w io.Writer, found []claudeFound) {
 		}
 		total += f.Size
 	}
-	output.Fprintf(w, "\n%d item(s), %s. Everything is encrypted at rest on Orchard.\n", len(found), quotaHumanBytes(float64(total)))
+	output.Fprintf(w, "\n%d item(s), %s. Everything is encrypted at rest on Espalier.\n", len(found), quotaHumanBytes(float64(total)))
 }
 
 func pickClaudeItems(found []claudeFound) ([]claudeFound, error) {
@@ -412,7 +412,7 @@ func pickClaudeItems(found []claudeFound) ([]claudeFound, error) {
 	for i, f := range found {
 		opts[i] = tui.PickOption{Group: f.Item.Kind, Label: f.Item.Name, Detail: claudeDetail(f)}
 	}
-	idx, ok, err := tui.PickMany("Import into Orchard (encrypted at rest)", opts)
+	idx, ok, err := tui.PickMany("Import into Espalier (encrypted at rest)", opts)
 	if err != nil {
 		return nil, err
 	}
@@ -430,7 +430,7 @@ func claudeCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:     "claude",
 		GroupID: groupCore,
-		Short:   "Import your Claude Code setup into Orchard (CLAUDE.md, agents, commands, skills, MCP servers)",
+		Short:   "Import your Claude Code setup into Espalier (CLAUDE.md, agents, commands, skills, MCP servers)",
 	}
 	c.AddCommand(claudeImportCmd(), claudeListCmd(), claudeRemoveCmd())
 	return c
@@ -446,10 +446,10 @@ func claudeImportCmd() *cobra.Command {
 		Long: "Scans a Claude Code config directory (default ~/.claude) for CLAUDE.md,\n" +
 			"agents/*.md, commands/**/*.md and skills/<name>/, plus the mcpServers in\n" +
 			"~/.claude.json and settings.json, and uploads the ones you pick to your\n" +
-			"Orchard account. Everything is encrypted at rest on the server.\n\n" +
+			"Espalier account. Everything is encrypted at rest on the server.\n\n" +
 			"MCP servers are uploaded with their env and headers, so the summary lists\n" +
 			"which keys carry values (never the values) before anything leaves this\n" +
-			"machine. A server named \"orchard\" is reserved and never imported.\n\n" +
+			"machine. A server named \"espalier\" is reserved and never imported.\n\n" +
 			"A terminal gets a picker with everything selected. --yes imports all of it\n" +
 			"without asking (required when not a TTY). --dry-run shows what would be\n" +
 			"sent and exits.",
@@ -520,8 +520,8 @@ func claudeImportCmd() *cobra.Command {
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(out)
 			}
-			output.Successf("imported %s item(s) into your Orchard account", pick(out, "imported"))
-			output.Println(output.Dim("see them with: orchard claude list"))
+			output.Successf("imported %s item(s) into your Espalier account", pick(out, "imported"))
+			output.Println(output.Dim("see them with: espalier claude list"))
 			return nil
 		},
 	}
@@ -560,7 +560,7 @@ func claudeListCmd() *cobra.Command {
 				rows = append(rows, []string{pick(e, "kind"), pick(e, "name"), enabled, quotaHumanBytes(size), pick(e, "updatedAt")})
 			}
 			if len(rows) == 0 {
-				output.Println(output.Dim("Nothing imported yet. Run: orchard claude import"))
+				output.Println(output.Dim("Nothing imported yet. Run: espalier claude import"))
 				return nil
 			}
 			output.Table([]string{"kind", "name", "enabled", "size", "updated"}, rows)
@@ -597,9 +597,9 @@ func claudeRemoveCmd() *cobra.Command {
 				}
 			}
 			if id == "" {
-				return fmt.Errorf("no %s named %q (see: orchard claude list)", kind, name)
+				return fmt.Errorf("no %s named %q (see: espalier claude list)", kind, name)
 			}
-			if err := output.Confirm(fmt.Sprintf("remove %s/%s from your Orchard account", kind, name), yesFlag); err != nil {
+			if err := output.Confirm(fmt.Sprintf("remove %s/%s from your Espalier account", kind, name), yesFlag); err != nil {
 				return err
 			}
 			if err := cl.Send(cmd.Context(), http.MethodDelete, claudeContextPath+"/"+url.PathEscape(id), nil, nil); err != nil {

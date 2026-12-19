@@ -1,1 +1,1 @@
-export const BUILDER_NAMESPACE = process.env.BUILDER_NAMESPACE || 'orchard-builders';
+export const BUILDER_NAMESPACE = process.env.BUILDER_NAMESPACE || 'espalier-builders';

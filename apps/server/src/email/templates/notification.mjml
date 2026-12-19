@@ -22,7 +22,7 @@
       <mj-column>
         <mj-image
           src="{{frontendUrl}}/logo/email.svg"
-          alt="Orchard"
+          alt="Espalier"
           width="140px"
           padding="0"
         />
@@ -64,7 +64,7 @@
           font-weight="600"
           inner-padding="12px 28px"
         >
-          View in Orchard
+          View in Espalier
         </mj-button>
       </mj-column>
     </mj-section>
@@ -73,7 +73,7 @@
       <mj-column>
         <mj-text css-class="email-faint" align="center" font-size="12px" color="#a1a1aa">
           You're receiving this because of a notification you or your organization turned on in
-          Orchard.
+          Espalier.
         </mj-text>
       </mj-column>
     </mj-section>

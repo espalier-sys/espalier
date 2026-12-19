@@ -1,11 +1,11 @@
 ---
 title: Deploy and write templates
-description: Deploy an Orchard template that creates several resources together, write your own template in YAML, and publish it to the community registry.
+description: Deploy an Espalier template that creates several resources together, write your own template in YAML, and publish it to the community registry.
 sidebar:
   order: 4
 ---
 
-A template deploys a whole stack in one step, such as an app, the database it needs, and a domain in front of it, already wired together. You answer a few questions, and Orchard creates each resource and passes values such as the database password from one resource to the next. A template is a YAML file, so you can also write your own and share it in the community registry.
+A template deploys a whole stack in one step, such as an app, the database it needs, and a domain in front of it, already wired together. You answer a few questions, and Espalier creates each resource and passes values such as the database password from one resource to the next. A template is a YAML file, so you can also write your own and share it in the community registry.
 
 ## Deploy a template
 
@@ -16,10 +16,10 @@ A template deploys a whole stack in one step, such as an app, the database it ne
 5. (Optional) Change the size of each service.
 6. Select the deploy button, which names the template, such as **Deploy Ghost Blog**.
 
-From the CLI, run `orchard template list` to find the template ID, then run the following command:
+From the CLI, run `espalier template list` to find the template ID, then run the following command:
 
 ```sh
-orchard template deploy <template-id> --param appName=ghost --param domain=blog.example.com
+espalier template deploy <template-id> --param appName=ghost --param domain=blog.example.com
 ```
 
 The result is a template instance, which groups the resources it created. Each resource is a normal app or database that you can [scale](/deploy/scaling/), configure, and [roll back](/deploy/rollbacks/).
@@ -28,7 +28,7 @@ To find the instance, open the project and go to **Templates**. To remove the in
 
 ## Write a template
 
-A template has three sections. `metadata` describes it. `parameters` lists the questions Orchard asks before it deploys. `resources` lists what it creates, in order.
+A template has three sections. `metadata` describes it. `parameters` lists the questions Espalier asks before it deploys. `resources` lists what it creates, in order.
 
 ```yaml
 apiVersion: leaf/v1
@@ -130,7 +130,7 @@ Each parameter needs a `name`. The other fields are optional.
 | `options`     | For `select`, a list of `{ label, value }`.                                                                                                                                              |
 | `validation`  | `pattern` and `message` for strings. `min` and `max` for numbers and secret lengths. `bytes` and `encoding` (`hex` or `base64`) for generated secrets that must decode to an exact size. |
 
-Orchard handles each type as follows when you deploy:
+Espalier handles each type as follows when you deploy:
 
 | Type      | Handling                                                                                                                                                                                |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -142,7 +142,7 @@ Orchard handles each type as follows when you deploy:
 
 ### Resources
 
-Orchard creates resources from top to bottom. Each resource can reference the ones above it. `name` is how later resources refer to it, and `type` decides which `config` keys apply.
+Espalier creates resources from top to bottom. Each resource can reference the ones above it. `name` is how later resources refer to it, and `type` decides which `config` keys apply.
 
 #### `database`
 
@@ -206,17 +206,17 @@ Deploy a template end to end before you publish it. A template can deploy withou
 
 ## The community registry
 
-Orchard publishes its built-in templates and community templates to `https://assets.orchard.my/registry`. The gallery is at [orchard.hackclub.com/templates](https://orchard.hackclub.com/templates).
+Espalier publishes its built-in templates and community templates to `https://assets.espalier.systems/registry`. The gallery is at [espalier.systems/templates](https://espalier.systems/templates).
 
 Each instance reads the catalog when it starts and every six hours. To use another registry, set `TEMPLATE_REGISTRY_URL`. On an air-gapped instance, set the variable to an empty value. The built-in templates still load from the server image.
 
-The registry signs the catalog and the graft revocation list with the Orchard key. Each instance verifies the signature, refuses an older catalog than the last one it accepted, and refuses an expired one. When a catalog is refused the instance keeps the templates it already has and logs a warning. `ORCHARD_REGISTRY_SIGNATURE` controls this. `required` (the default) never accepts an unsigned catalog. If `TEMPLATE_REGISTRY_URL` or `ORCHARD_GRAFT_MARKETPLACE_URL` points at a registry you run yourself, set it to `auto`, which accepts an unsigned catalog with a warning until a signed one has been seen (Helm: `graftSettings.registrySignature`). Signed catalogs are checked against the Orchard key in both modes, so a registry signed with your own key does not verify.
+The registry signs the catalog and the graft revocation list with the Espalier key. Each instance verifies the signature, refuses an older catalog than the last one it accepted, and refuses an expired one. When a catalog is refused the instance keeps the templates it already has and logs a warning. `ESPALIER_REGISTRY_SIGNATURE` controls this. `required` (the default) never accepts an unsigned catalog. If `TEMPLATE_REGISTRY_URL` or `ESPALIER_GRAFT_MARKETPLACE_URL` points at a registry you run yourself, set it to `auto`, which accepts an unsigned catalog with a warning until a signed one has been seen (Helm: `graftSettings.registrySignature`). Signed catalogs are checked against the Espalier key in both modes, so a registry signed with your own key does not verify.
 
 You cannot edit or delete imported templates from the instance. An import does not overwrite a custom template with the same name.
 
 ### Publish a template
 
-1. Add `registry/templates/<name>.yaml` to the [Orchard repository](https://github.com/hackclub/orchard/tree/main/registry). The file name must match `metadata.name`, and `metadata.version` is required.
+1. Add `registry/templates/<name>.yaml` to the [Espalier repository](https://github.com/espalier-sys/espalier/tree/main/registry). The file name must match `metadata.name`, and `metadata.version` is required.
 2. (Optional) Add `<name>.md`, which appears on the template's page, and a 1200x675 `<name>.png`, which is its preview in the gallery.
 3. Validate the template:
 
@@ -230,13 +230,13 @@ You cannot edit or delete imported templates from the instance. An import does n
 Published versions cannot change. To ship a change, increase `metadata.version`. Every version stays available:
 
 ```text
-https://assets.orchard.my/registry/templates/index.json
-https://assets.orchard.my/registry/templates/<name>/index.json
-https://assets.orchard.my/registry/templates/<name>/<version>/template.yaml
-https://assets.orchard.my/registry/templates/<name>/latest/template.yaml
+https://assets.espalier.systems/registry/templates/index.json
+https://assets.espalier.systems/registry/templates/<name>/index.json
+https://assets.espalier.systems/registry/templates/<name>/<version>/template.yaml
+https://assets.espalier.systems/registry/templates/<name>/latest/template.yaml
 ```
 
 ## Related resources
 
 - [Deploy a compose stack](/run/compose/) - Deploy the services in a `docker-compose.yml` file instead of a template.
-- [`orchard template` reference](/reference/cli/#template) - Every `orchard template` command and flag.
+- [`espalier template` reference](/reference/cli/#template) - Every `espalier template` command and flag.

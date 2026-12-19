@@ -25,7 +25,7 @@ test('image references resolve to the registry that serves them', () => {
   assert.equal(imageRegistryHost('nginx'), 'docker.io');
   assert.equal(imageRegistryHost('hackclub/private:1.2'), 'docker.io');
   assert.equal(imageRegistryHost('docker.io/hackclub/private'), 'docker.io');
-  assert.equal(imageRegistryHost('ghcr.io/hackclub/orchard:main'), 'ghcr.io');
+  assert.equal(imageRegistryHost('ghcr.io/espalier-sys/espalier:main'), 'ghcr.io');
   assert.equal(
     imageRegistryHost('registry.example.com:5000/team/app@sha256:abc'),
     'registry.example.com:5000'

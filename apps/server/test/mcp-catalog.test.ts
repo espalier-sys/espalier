@@ -246,7 +246,7 @@ test('find reports the kinds it could not load instead of hiding them', async ()
   };
   const client = {
     get: async (p: string) => {
-      if (p.startsWith('/databases')) throw new Error('Orchard API error (500): boom');
+      if (p.startsWith('/databases')) throw new Error('Espalier API error (500): boom');
       return [];
     }
   };
@@ -257,7 +257,7 @@ test('find reports the kinds it could not load instead of hiding them', async ()
   const result = await tools.get('find')!.handler({});
   assert.equal(result.structuredContent.partial, true);
   assert.deepEqual(result.structuredContent.errors, [
-    { kind: 'database', error: 'Orchard API error (500): boom' }
+    { kind: 'database', error: 'Espalier API error (500): boom' }
   ]);
 });
 
@@ -346,10 +346,10 @@ test('docs are exposed as resources and llms.txt degrades to a pointer', async (
     registerResource: (name: string, uri: string, config: any, read: any) =>
       resources.set(uri, { name, config, read })
   } as any);
-  const guide = resources.get('orchard://docs/template-yaml-guide');
-  const read = await guide.read(new URL('orchard://docs/template-yaml-guide'));
+  const guide = resources.get('espalier://docs/template-yaml-guide');
+  const read = await guide.read(new URL('espalier://docs/template-yaml-guide'));
   assert.match(read.contents[0].text, /apiVersion: leaf\/v1/);
-  assert.ok(resources.has('orchard://docs/llms.txt'));
+  assert.ok(resources.has('espalier://docs/llms.txt'));
   const offline = await fetchLlmsTxt((async () => {
     throw new Error('offline');
   }) as any);

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Play } from '@jis3r/icons';
-	import { Select } from '@orchardlabs/graft-ui';
+	import { Select } from '@espalierlabs/graft-ui';
 	import IconButton from '../../user-settings/IconButton.svelte';
-	import { soundCues } from '@orchardlabs/graft-ui/stores/preferences';
+	import { soundCues } from '@espalierlabs/graft-ui/stores/preferences';
 	import { previewCue } from '../../../lib/utils/sound';
 	import { greenhousePrefs, type SoundChoice, type SoundEvent } from '../prefs.svelte';
 	import { SOUND_NAMES, previewSound, soundLabel } from '../sounds';
@@ -33,7 +33,7 @@
 <Card>
 	<Row
 		title="Sounds"
-		description="Shared with Orchard, in Accessibility"
+		description="Shared with Espalier, in Accessibility"
 		checked={on}
 		ontoggle={setMaster}
 	/>

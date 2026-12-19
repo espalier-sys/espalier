@@ -1,11 +1,11 @@
 THIRD-PARTY NOTICES
 
-This file covers every part of Orchard.
+This file covers every part of Espalier.
 
-Orchard is free software under the GNU Affero General Public License v3.0.
-Its source code and license live at https://github.com/hackclub/orchard.
+Espalier is free software under the GNU Affero General Public License v3.0.
+Its source code and license live at https://github.com/espalier-sys/espalier.
 
-Orchard includes the open-source software listed below. Each entry names
+Espalier includes the open-source software listed below. Each entry names
 where its source code lives, its copyright notices, and the license text it
 came with. Many packages share a license word for word apart from the
 copyright line, so each license body is printed in full once and later
@@ -10579,10 +10579,10 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
 
 ================================================================================
-Go standard library 1.26.11
-Ships in: CLI, Terraform provider, orchardctl, Gateway, R2 proxy, Fast builder, Template registry
+Go standard library 1.27.5
+Ships in: CLI, Terraform provider, espalierctl, Gateway, R2 proxy, Fast builder, Template registry
 Project: https://go.dev
-Source for this version: https://go.dev/dl/go1.26.11.src.tar.gz
+Source for this version: https://go.dev/dl/go1.27.5.src.tar.gz
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
@@ -10621,7 +10621,7 @@ Source for this version: https://proxy.golang.org/golang.org/x/net/@v/v0.62.0.zi
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.
 
 ================================================================================
 golang.org/x/sync v0.24.0
@@ -10631,7 +10631,7 @@ Source for this version: https://proxy.golang.org/golang.org/x/sync/@v/v0.24.0.z
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.
 
 ================================================================================
 golang.org/x/sys v0.49.0
@@ -10641,7 +10641,7 @@ Source for this version: https://proxy.golang.org/golang.org/x/sys/@v/v0.49.0.zi
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.
 
 ================================================================================
 golang.org/x/term v0.47.0
@@ -10651,7 +10651,7 @@ Source for this version: https://proxy.golang.org/golang.org/x/term/@v/v0.47.0.z
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.
 
 ================================================================================
 golang.org/x/text v0.43.0
@@ -10661,7 +10661,7 @@ Source for this version: https://proxy.golang.org/golang.org/x/text/@v/v0.43.0.z
 License: BSD-3-Clause
 
 Copyright 2009 The Go Authors.
-The rest of LICENSE is word for word the text printed under Go standard library 1.26.11.
+The rest of LICENSE is word for word the text printed under Go standard library 1.27.5.
 
 ================================================================================
 google.golang.org/genproto/googleapis/rpc v0.0.0-20260526163538-3dc84a4a5aaa
@@ -10718,7 +10718,7 @@ The rest of LICENSE is word for word the text printed under @astrojs/starlight 0
 
 ================================================================================
 gopkg.in/yaml.v3 v3.0.1
-Ships in: orchardctl, Template registry
+Ships in: espalierctl, Template registry
 Project: https://pkg.go.dev/gopkg.in/yaml.v3
 Source for this version: https://proxy.golang.org/gopkg.in/yaml.v3/@v/v3.0.1.zip
 License: Apache-2.0 AND MIT

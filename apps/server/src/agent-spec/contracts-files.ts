@@ -10,7 +10,7 @@ export interface ContractsFile {
 const cache = new Map<string, ContractsFile | null>();
 
 export function findContractsFile(name: string, start = __dirname): string | null {
-  const override = process.env.ORCHARD_CONTRACTS_DIR;
+  const override = process.env.ESPALIER_CONTRACTS_DIR;
   if (override) {
     const candidate = resolve(override, name);
     return existsSync(candidate) ? candidate : null;

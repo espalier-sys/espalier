@@ -8,7 +8,7 @@ export const REDIRECT_STATUS_OPTIONS: DropdownOption[] = [
 	{ value: '301', label: '301 Moved Permanently', description: 'Permanent' }
 ];
 
-export type ProtectionMode = 'none' | 'password' | 'basic' | 'orchard';
+export type ProtectionMode = 'none' | 'password' | 'basic' | 'espalier';
 
 export type PublicStatus = {
 	state: 'ready' | 'pending' | 'failed' | 'unknown';
@@ -17,7 +17,7 @@ export type PublicStatus = {
 };
 
 export const PUBLIC_ADDRESS_DOCS =
-	'https://docs.orchard.hackclub.com/deploy/networking/#troubleshoot-a-public-address';
+	'https://docs.espalier.systems/deploy/networking/#troubleshoot-a-public-address';
 
 export function publicStatusMeta(status: PublicStatus | null | undefined): StatusMeta | null {
 	switch (status?.state) {
@@ -93,11 +93,11 @@ export function portEntries(services: any[] | undefined): PortEntry[] {
 
 export function protectionOf(ingress: any): ProtectionMode | 'legacy' {
 	const mode = ingress.protectionMode;
-	if (mode === 'password' || mode === 'basic' || mode === 'orchard') return mode;
+	if (mode === 'password' || mode === 'basic' || mode === 'espalier') return mode;
 	const middlewares = ingress.annotations?.['traefik.ingress.kubernetes.io/router.middlewares'];
 	if (typeof middlewares === 'string' && middlewares.includes('auth@kubernetescrd'))
 		return 'legacy';
-	if (ingress.annotations?.['orchard.my/basic-auth'] === 'true') return 'basic';
+	if (ingress.annotations?.['espalier.my/basic-auth'] === 'true') return 'basic';
 	return 'none';
 }
 
@@ -105,7 +105,7 @@ export const PROTECTION_LABELS: Record<ProtectionMode | 'legacy', string> = {
 	none: '',
 	password: 'Password',
 	basic: 'Username and password',
-	orchard: 'Project members',
+	espalier: 'Project members',
 	legacy: 'Sign-in'
 };
 

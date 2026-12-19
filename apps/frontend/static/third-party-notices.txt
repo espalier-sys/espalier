@@ -1,11 +1,11 @@
 THIRD-PARTY NOTICES
 
-This file covers the Orchard web app.
+This file covers the Espalier web app.
 
-Orchard is free software under the GNU Affero General Public License v3.0.
-Its source code and license live at https://github.com/hackclub/orchard.
+Espalier is free software under the GNU Affero General Public License v3.0.
+Its source code and license live at https://github.com/espalier-sys/espalier.
 
-Orchard includes the open-source software listed below. Each entry names
+Espalier includes the open-source software listed below. Each entry names
 where its source code lives, its copyright notices, and the license text it
 came with. Many packages share a license word for word apart from the
 copyright line, so each license body is printed in full once and later

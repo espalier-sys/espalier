@@ -60,7 +60,7 @@ async function withOidc<T>(env: Record<string, string>, fn: (svc: OAuthService) 
     AUTH_PROVIDER: 'oidc',
     AUTH_OAUTH_CLIENT_ID: 'client',
     AUTH_OAUTH_CLIENT_SECRET: 'secret',
-    AUTH_OAUTH_REDIRECT_URI: 'https://orchard.test/apiv1/auth/callback',
+    AUTH_OAUTH_REDIRECT_URI: 'https://espalier.test/apiv1/auth/callback',
     AUTH_OAUTH_ISSUER: base,
     ...env
   });

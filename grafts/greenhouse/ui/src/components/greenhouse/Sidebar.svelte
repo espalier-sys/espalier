@@ -11,11 +11,11 @@
 		SmilePlus,
 		Trash2
 	} from 'lucide-svelte';
-	import ConfirmModal from '@orchardlabs/graft-ui/components/ConfirmModal.svelte';
-	import Avatar from '@orchardlabs/graft-ui/components/ui/Avatar.svelte';
-	import MenuItem from '@orchardlabs/graft-ui/components/ui/MenuItem.svelte';
+	import ConfirmModal from '@espalierlabs/graft-ui/components/ConfirmModal.svelte';
+	import Avatar from '@espalierlabs/graft-ui/components/ui/Avatar.svelte';
+	import MenuItem from '@espalierlabs/graft-ui/components/ui/MenuItem.svelte';
 	import { user } from '../../host/stores';
-	import { springCollapse, springRotate } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	import { springCollapse, springRotate } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import * as api from './api';
 	import { getGreenhouseApp } from './app.svelte';
 	import ContextMenu from './ContextMenu.svelte';

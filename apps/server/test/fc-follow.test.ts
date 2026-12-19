@@ -98,7 +98,7 @@ const base: FcEvent[] = [
     t: 'log',
     at: 6,
     stream: 'prepare',
-    data: '=== Railpack prepare completed ===\n=== Build Info ===\n::orchard-railpack-info::{"detectedProviders":["node"],"metadata":{"nodeRuntime":"bun"}}\n'
+    data: '=== Railpack prepare completed ===\n=== Build Info ===\n::espalier-railpack-info::{"detectedProviders":["node"],"metadata":{"nodeRuntime":"bun"}}\n'
   },
   { t: 'phase', at: 7, phase: 'build' }
 ];
@@ -119,12 +119,12 @@ test('a successful build stamps the phases, records the host and returns the pul
       { t: 'result', at: 10, ok: true, timings: { buildMs: 9000 } }
     ]),
     buildId: 'dep-1-abcd',
-    pullRef: 'harbor.example/orchard/app:v1',
+    pullRef: 'harbor.example/espalier/app:v1',
     offset: 0,
     buildType: 'railpack',
     submittedAt: Date.now()
   });
-  assert.equal(image, 'harbor.example/orchard/app:v1');
+  assert.equal(image, 'harbor.example/espalier/app:v1');
   assert.deepEqual(state.steps, ['building', 'pushing']);
   for (const key of ['submitted', 'scheduled', 'building', 'pushing']) {
     assert.ok(state.timestamps[key], `missing ${key}`);
@@ -133,7 +133,7 @@ test('a successful build stamps the phases, records the host and returns the pul
   assert.equal(meta.__builder, 'firecracker');
   assert.equal(meta.__fcHost, 'fc-builder-0');
   assert.equal(meta.__jobName, 'dep-1-abcd');
-  assert.equal(meta.__image, 'harbor.example/orchard/app:v1');
+  assert.equal(meta.__image, 'harbor.example/espalier/app:v1');
   assert.match(state.logs, /Started a build VM in 1\.2s/);
   assert.match(state.logs, /=== Fetching source ===/);
   assert.match(state.logs, /=== Railpack ===/);
@@ -159,7 +159,7 @@ test('a failed build throws a summary of the failing step', async () => {
         { t: 'result', at: 9, ok: false, error: 'build step failed (exit 1)' }
       ]),
       buildId: 'dep-1-abcd',
-      pullRef: 'harbor.example/orchard/app:v1',
+      pullRef: 'harbor.example/espalier/app:v1',
       offset: 0,
       buildType: 'railpack',
       submittedAt: Date.now()
@@ -179,7 +179,7 @@ test('a cancelled build says so', async () => {
       deploymentId: '11111111-2222-3333-4444-555555555555',
       stream: stream([...base, { t: 'result', at: 9, ok: false, error: 'build cancelled' }]),
       buildId: 'dep-1-abcd',
-      pullRef: 'harbor.example/orchard/app:v1',
+      pullRef: 'harbor.example/espalier/app:v1',
       offset: 0,
       buildType: 'dockerfile',
       submittedAt: Date.now()

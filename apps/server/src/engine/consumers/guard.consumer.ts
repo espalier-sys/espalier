@@ -16,7 +16,7 @@ import {
 import { DesiredObject, GuardDesired, PrismaGuardDesired } from '../guard/desired';
 import { RestoreLimiter } from '../guard/restore-limiter';
 
-export const GUARD_REASON = 'enforced by orchard';
+export const GUARD_REASON = 'enforced by espalier';
 export const GUARD_AUDIT_ACTION = 'security.policy.restored';
 
 const SETTLE_MS = 10_000;
@@ -175,7 +175,7 @@ export class GuardConsumer implements OnModuleDestroy {
     const outcome = await this.enforce(key, obj);
     if (outcome === 'pending') {
       throw new RestorePending(
-        `${kind} ${namespace}/${name} differs from what orchard enforces; restore pending`
+        `${kind} ${namespace}/${name} differs from what espalier enforces; restore pending`
       );
     }
   }
@@ -392,7 +392,7 @@ export class GuardConsumer implements OnModuleDestroy {
     if (!gate.allowed) {
       if (gate.backingOff) {
         this.logger.error(
-          `${id} keeps being changed away from what orchard enforces; backing off, next restore at ${new Date(gate.retryAt).toISOString()}`
+          `${id} keeps being changed away from what espalier enforces; backing off, next restore at ${new Date(gate.retryAt).toISOString()}`
         );
       }
       this.schedule(key, gate.retryAt - now);
@@ -502,7 +502,7 @@ export class GuardConsumer implements OnModuleDestroy {
       live: fingerprint(key.kind, written.spec)
     });
     this.logger.warn(
-      `the apiserver stores ${id} differently from what orchard sends (${drift.join(', ')}); accepting its form`
+      `the apiserver stores ${id} differently from what espalier sends (${drift.join(', ')}); accepting its form`
     );
   }
 

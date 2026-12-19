@@ -9,7 +9,7 @@ import {
 
 /**
  * A repo that already declares how to probe itself should not have to say it
- * again in Orchard's settings. These pin the two halves of that: what counts
+ * again in Espalier's settings. These pin the two halves of that: what counts
  * as the image's HEALTHCHECK, and which config a deployment actually runs.
  */
 
@@ -98,7 +98,7 @@ test('a commented-out HEALTHCHECK is not one', () => {
   assert.equal(parse('FROM alpine\n# HEALTHCHECK CMD /check\n'), null);
 });
 
-test('a Dockerfile HEALTHCHECK runs even when Orchard has no health check configured', () => {
+test('a Dockerfile HEALTHCHECK runs even when Espalier has no health check configured', () => {
   const resolved = resolveHealthCheck({
     ...STORED,
     dockerfileHealthCheck: { command: ['/bin/sh', '-c', 'curl -f localhost || exit 1'] }

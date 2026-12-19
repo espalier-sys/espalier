@@ -117,7 +117,7 @@ export class ClustersService {
   private requireEncryption(): void {
     if (!this.crypto.enabled) {
       throw new BadRequestException(
-        "SECRETS_ENCRYPTION_KEY isn't set, and Orchard won't store a cluster kubeconfig in plaintext. Set it and restart the server first."
+        "SECRETS_ENCRYPTION_KEY isn't set, and Espalier won't store a cluster kubeconfig in plaintext. Set it and restart the server first."
       );
     }
   }
@@ -149,7 +149,7 @@ export class ClustersService {
         error: 'Bad Request',
         message: [
           ...missing.map((m) => `These credentials can't ${m}.`),
-          'Install the orchard-member chart and use the kubeconfig it prints.'
+          'Install the espalier-member chart and use the kubeconfig it prints.'
         ],
         missing
       });
@@ -184,7 +184,7 @@ export class ClustersService {
     }
     if (exceptId !== HOME_CLUSTER && (await this.homeUid()) === uid) {
       throw new ConflictException(
-        'This kubeconfig points at the cluster Orchard runs in, which is already connected as the home cluster'
+        'This kubeconfig points at the cluster Espalier runs in, which is already connected as the home cluster'
       );
     }
   }

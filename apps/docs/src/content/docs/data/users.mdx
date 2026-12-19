@@ -1,6 +1,6 @@
 ---
 title: Add database users
-description: Create read-only or read-write Postgres users on an Orchard managed database for reporting tools and other clients.
+description: Create read-only or read-write Postgres users on an Espalier managed database for reporting tools and other clients.
 sidebar:
   order: 6
 ---
@@ -32,7 +32,7 @@ Apps in the project connect as the owner user, which owns the database and can c
 <TabItem label="CLI">
 
 ```sh
-orchard db user create <dbId> reporting --access read
+espalier db user create <dbId> reporting --access read
 ```
 
 The command prints the password once. The `--access` flag accepts `read` or `write`. The default is `read`. This command needs [a token with the deploy scope](/account/tokens/#token-access-levels).
@@ -41,7 +41,7 @@ The command prints the password once. The `--access` flag accepts `read` or `wri
 </Tabs>
 
 :::caution
-Orchard shows the password one time. If you lose the password, remove the user and add it again.
+Espalier shows the password one time. If you lose the password, remove the user and add it again.
 :::
 
 ## Usernames
@@ -66,7 +66,7 @@ A username must follow these rules:
 <TabItem label="CLI">
 
 ```sh
-orchard db user list <dbId>
+espalier db user list <dbId>
 ```
 
 </TabItem>
@@ -88,7 +88,7 @@ Removing a user disconnects all sessions that use the login, and the login stops
 <TabItem label="CLI">
 
 ```sh
-orchard db user rm <dbId> <name>
+espalier db user rm <dbId> <name>
 ```
 
 </TabItem>
@@ -97,4 +97,4 @@ orchard db user rm <dbId> <name>
 ## Related resources
 
 - [Read replicas](/data/replicas/) - Point a read-only user at a standby to keep reporting off the primary.
-- [`orchard db user` reference](/reference/cli/#db) - Review the user commands and their flags.
+- [`espalier db user` reference](/reference/cli/#db) - Review the user commands and their flags.

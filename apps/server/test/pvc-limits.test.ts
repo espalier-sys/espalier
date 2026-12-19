@@ -84,7 +84,7 @@ test('createPVC refuses oversized, malformed and database-owned claims', async (
   assert.ok(!db.calls.some((c) => c.method === 'patchNamespacedPersistentVolumeClaim'));
 
   const legacy = serviceWith({
-    metadata: { labels: { 'app.kubernetes.io/managed-by': 'orchard' } },
+    metadata: { labels: { 'app.kubernetes.io/managed-by': 'espalier' } },
     spec: { resources: { requests: { storage: '500Gi' } } }
   });
   await legacy.svc.createPVC('ns', 'big', '500Gi');

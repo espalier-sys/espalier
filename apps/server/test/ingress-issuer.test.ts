@@ -41,12 +41,12 @@ const hostile = {
   'cert-manager.io/issuer': 'whatever',
   'cert-manager.io/issuer-kind': 'ClusterIssuer',
   'acme.cert-manager.io/http01-edit-in-place': 'false',
-  'orchard.my/basic-auth': 'true',
-  'orchard.my/protection': 'none',
+  'espalier.my/basic-auth': 'true',
+  'espalier.my/protection': 'none',
   'ingress.cilium.io/force-https': 'disabled'
 };
 
-test('tenant annotations never carry cert-manager or orchard.my keys', () => {
+test('tenant annotations never carry cert-manager or espalier.my keys', () => {
   assert.deepEqual(tenantIngressAnnotations(hostile), {
     'ingress.cilium.io/force-https': 'disabled'
   });

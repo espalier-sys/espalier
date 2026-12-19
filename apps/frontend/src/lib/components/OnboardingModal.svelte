@@ -339,7 +339,7 @@
 							</p>
 						{:else}
 							<p class="mt-2" style="color: var(--surface-muted);">
-								You're ready to start using Orchard.
+								You're ready to start using Espalier.
 							</p>
 						{/if}
 

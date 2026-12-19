@@ -69,7 +69,7 @@ interface BuildOptions {
   // namespace.
   cacheTenantKey?: string;
   persistentBuildCache?: boolean;
-  // Presigned GET URL for an uploaded build-context tarball ("orchard up").
+  // Presigned GET URL for an uploaded build-context tarball ("espalier up").
   // Kubernetes build mode only; the local Docker fallback cannot use it.
   localContextUrl?: string;
   builder?: 'kubernetes' | 'depot' | 'firecracker';
@@ -148,7 +148,7 @@ export class DockerService {
    *
    * The RAILPACK_* overrides are deliberately assembled here rather than
    * threaded through the call chain: every trigger (create, rebuild, webhook
-   * auto-deploy, `orchard up`) reads the same deployment row, so they cannot
+   * auto-deploy, `espalier up`) reads the same deployment row, so they cannot
    * drift apart the way `buildFromRoot` has to be passed at four separate
    * sites. They never become DeploymentEnvVar rows, so they stay out of the
    * runtime pod and the Environment tab.
@@ -406,7 +406,7 @@ export class DockerService {
     if (!parsedRepo) {
       throw new Error('Repository URL must be a plain https:// URL');
     }
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'orchard-build-'));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'espalier-build-'));
 
     const cloneUrl = withCloneCredentials(parsedRepo, accessToken);
 
@@ -1587,7 +1587,7 @@ export class DockerService {
    * Build using local Docker daemon (legacy mode)
    */
   private async buildWithLocalDocker(options: BuildOptions): Promise<string> {
-    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), 'orchard-docker-config-'));
+    const configDir = await fs.mkdtemp(path.join(os.tmpdir(), 'espalier-docker-config-'));
     try {
       return await this.dockerConfigScope.run({ dir: configDir }, () =>
         this.runLocalDockerBuild(options)

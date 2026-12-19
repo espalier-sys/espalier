@@ -133,7 +133,7 @@ test('a database claims its number in the row first and gives it back if the Ser
   };
   await assert.rejects(svc.enableDatabasePublic('db1', 'clerk'), /apiserver said no/);
   assert.deepEqual(order, [
-    'lock:orchard:public-port:203.0.113.7',
+    'lock:espalier:public-port:203.0.113.7',
     'write:31881',
     'expose',
     'write:null'

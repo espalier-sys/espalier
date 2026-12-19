@@ -1,6 +1,6 @@
 import * as k8s from '@kubernetes/client-node';
 
-export const TENANT_SECRETS_ROLE = 'orchard-server-tenant-secrets';
+export const TENANT_SECRETS_ROLE = 'espalier-server-tenant-secrets';
 
 const labels = {
   'app.kubernetes.io/name': 'server',
@@ -9,7 +9,7 @@ const labels = {
 
 const serverSubject = (serverNamespace: string): k8s.RbacV1Subject => ({
   kind: 'ServiceAccount',
-  name: 'orchard-server',
+  name: 'espalier-server',
   namespace: serverNamespace
 });
 

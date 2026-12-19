@@ -7,7 +7,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // keyGrabber marks screens whose focused text inputs or active modals must
@@ -73,7 +73,7 @@ func fetchProjectEnvs(cl *api.Client, projectID string) tea.Cmd {
 	}
 }
 
-// setDefaultEnv mirrors `orchard env set-default`.
+// setDefaultEnv mirrors `espalier env set-default`.
 func setDefaultEnv(cl *api.Client, env projectEnv) tea.Cmd {
 	return func() tea.Msg {
 		err := cl.Send(context.Background(), "POST", "/environments/"+url.PathEscape(env.ID)+"/set-default", nil, nil)

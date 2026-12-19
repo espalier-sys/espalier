@@ -12,7 +12,7 @@
 {#if stale}
 	<div class="engine-banner">
 		<Alert tone="warning" title="Live updates are down">
-			What you see may be out of date until Orchard reconnects.
+			What you see may be out of date until Espalier reconnects.
 		</Alert>
 	</div>
 {/if}

@@ -361,7 +361,7 @@ export function gitRoutes(r: Router, _ctx: MockContext) {
 	r.get('/github/app/installations', () => INSTALLATIONS);
 
 	r.get('/github/app/install', () => ({
-		url: 'https://github.com/apps/orchard-mock/installations/new'
+		url: 'https://github.com/apps/espalier-mock/installations/new'
 	}));
 
 	r.get('/github/repositories', () => ({

@@ -81,17 +81,17 @@
       "apps/server/src/engine/engine.service.ts",
       "apps/server/src/docker/buildkit-daemon-policy.ts",
       "apps/server/src/projects/public-exposure-quota.ts",
-      "infra/charts/orchard/templates/network-policies.yaml",
-      "infra/charts/orchard/templates/egress-deny.yaml",
-      "infra/charts/orchard/templates/builders.yaml",
-      "infra/charts/orchard/templates/redis.yaml",
-      "infra/charts/orchard/templates/r2-proxy.yaml",
-      "infra/charts/orchard/templates/_helpers.tpl"
+      "infra/charts/espalier/templates/network-policies.yaml",
+      "infra/charts/espalier/templates/egress-deny.yaml",
+      "infra/charts/espalier/templates/builders.yaml",
+      "infra/charts/espalier/templates/redis.yaml",
+      "infra/charts/espalier/templates/r2-proxy.yaml",
+      "infra/charts/espalier/templates/_helpers.tpl"
     ],
     "required_config": [
       "CNI that enforces NetworkPolicy",
-      "TENANT_INGRESS_NAMESPACES (tenant.ingressNamespaces) when the controller is not in network or orchard",
-      "DATABASE_CLIENT_NAMESPACES (databases.clientNamespaces, optional) for operator namespaces whose pods labeled orchard.my/database-client=true may reach managed tenant CNPG databases on TCP 5432; listed namespaces are automatically treated as untrusted by networkPolicy.platform",
+      "TENANT_INGRESS_NAMESPACES (tenant.ingressNamespaces) when the controller is not in network or espalier",
+      "DATABASE_CLIENT_NAMESPACES (databases.clientNamespaces, optional) for operator namespaces whose pods labeled espalier.my/database-client=true may reach managed tenant CNPG databases on TCP 5432; listed namespaces are automatically treated as untrusted by networkPolicy.platform",
       "PLATFORM_EXTRA_DENY_CIDRS (tenant.extraDenyCidrs) for public LB IPs and service CIDR",
       "cloud firewall for node ports 10250, 6443, 2379, 22, 9100",
       "networkPolicy.platform.enabled left on",
@@ -124,7 +124,7 @@
   {
     "id": "I4",
     "title": "Tenant compute",
-    "invariant": "Every object a tenant can cause to exist has a shape Orchard builds; a tenant process cannot affect the host kernel or other tenants when a sandbox runtime is configured.",
+    "invariant": "Every object a tenant can cause to exist has a shape Espalier builds; a tenant process cannot affect the host kernel or other tenants when a sandbox runtime is configured.",
     "mechanism_files": [
       "apps/server/src/kubernetes/trusted-images.ts",
       "apps/server/src/kubernetes/k8s-workload.service.ts",
@@ -136,11 +136,11 @@
       "apps/server/src/docker/build-posture.ts",
       "apps/server/src/docker/image-builder.service.ts",
       "apps/server/src/docker/buildkit-pool.service.ts",
-      "infra/charts/orchard/templates/admission-policies.yaml",
-      "infra/charts/orchard/policies/orchard-tenant-policies.yaml",
-      "infra/charts/orchard/templates/database-sandbox.yaml",
-      "infra/charts/orchard/templates/runtimeclass-gvisor.yaml",
-      "infra/charts/orchard/templates/runtimeclass-kata.yaml"
+      "infra/charts/espalier/templates/admission-policies.yaml",
+      "infra/charts/espalier/policies/espalier-tenant-policies.yaml",
+      "infra/charts/espalier/templates/database-sandbox.yaml",
+      "infra/charts/espalier/templates/runtimeclass-gvisor.yaml",
+      "infra/charts/espalier/templates/runtimeclass-kata.yaml"
     ],
     "required_config": [
       "tenantSandbox.enabled with a runtime installed on every node (optional)",
@@ -169,7 +169,7 @@
       "apps/server/test/tenant-abuse-quota.test.ts",
       "apps/server/test/ingress-issuer.test.ts",
       "apps/server/test/chart-render.test.ts",
-      "infra/charts/orchard/policies/celtest/policy_test.go"
+      "infra/charts/espalier/policies/celtest/policy_test.go"
     ],
     "test_gaps": ["admission policies against a live API server: manual procedure only"]
   },
@@ -187,7 +187,7 @@
       "apps/server/src/kubernetes/registry-image-policy.service.ts",
       "apps/server/src/docker/build-args.ts",
       "apps/server/src/docker/build-log-redaction.ts",
-      "infra/charts/orchard/templates/builders.yaml"
+      "infra/charts/espalier/templates/builders.yaml"
     ],
     "required_config": [
       "REGISTRY_IMAGE_POLICY enforce or auto, with registry hosts set",
@@ -269,7 +269,7 @@
       "apps/server/src/organizations/upload-namespace.ts",
       "apps/server/src/projects/database-operations.service.ts",
       "apps/server/src/docker/build-cache-s3.ts",
-      "infra/charts/orchard/templates/r2-proxy.yaml"
+      "infra/charts/espalier/templates/r2-proxy.yaml"
     ],
     "required_config": [
       "r2Proxy.allowedBuckets or defaultBucket",
@@ -300,7 +300,7 @@
       "apps/server/src/metrics/victoria-metrics.service.ts",
       "apps/server/src/metrics/pod-selector.ts",
       "apps/server/src/status-pages/status-pages.service.ts",
-      "infra/charts/orchard/templates/network-policies.yaml"
+      "infra/charts/espalier/templates/network-policies.yaml"
     ],
     "required_config": [
       "networkPolicy.platform.enabled and a CNI that enforces it",
@@ -482,7 +482,7 @@
   {
     "id": "I13",
     "title": "Cluster to cluster",
-    "invariant": "A member cluster, including its administrator, cannot read, change or remove anything Orchard holds for another cluster, and a tenant on one cluster cannot reach another cluster's control plane. A cluster that is down, mismatched or disabled is unknown and never falls back to another cluster's client.",
+    "invariant": "A member cluster, including its administrator, cannot read, change or remove anything Espalier holds for another cluster, and a tenant on one cluster cannot reach another cluster's control plane. A cluster that is down, mismatched or disabled is unknown and never falls back to another cluster's client.",
     "mechanism_files": [
       "apps/server/src/kubernetes/cluster-registry.service.ts",
       "apps/server/src/clusters/cluster-placement.ts",
@@ -501,12 +501,12 @@
       "apps/server/src/doctor/isolation-prereqs.ts",
       "apps/server/src/doctor/enforcement-proof.service.ts",
       "apps/server/src/projects/namespace-delete-guard.ts",
-      "infra/charts/orchard-member/templates/identity.yaml",
-      "infra/charts/orchard/templates/metrics.yaml"
+      "infra/charts/espalier-member/templates/identity.yaml",
+      "infra/charts/espalier/templates/metrics.yaml"
     ],
     "required_config": [
       "SECRETS_ENCRYPTION_KEY",
-      "the orchard-member chart on each member",
+      "the espalier-member chart on each member",
       "a registry project and a pull-only robot account per member",
       "a separate ingest token per member in metrics.memberIngest.clusters"
     ],

@@ -174,7 +174,7 @@ export class EmailService {
   }
 
   private get fromName(): string {
-    return this.config.value(EMAIL, 'fromName') || 'Orchard';
+    return this.config.value(EMAIL, 'fromName') || 'Espalier';
   }
 
   isConfigured(): boolean {
@@ -210,10 +210,10 @@ export class EmailService {
     });
     try {
       await transport.sendMail({
-        from: `"${values.fromName || 'Orchard'}" <${values.from || 'noreply@example.com'}>`,
+        from: `"${values.fromName || 'Espalier'}" <${values.from || 'noreply@example.com'}>`,
         to,
-        subject: 'Orchard test email',
-        text: 'Your Orchard instance can send email.'
+        subject: 'Espalier test email',
+        text: 'Your Espalier instance can send email.'
       });
       return { ok: true };
     } catch (error: any) {
@@ -239,7 +239,7 @@ export class EmailService {
     const templatePath = path.join(this.templatesDir, `${templateName}.mjml`);
     let mjmlContent = fs.readFileSync(templatePath, 'utf-8');
 
-    const assetBaseUrl = (process.env.EMAIL_ASSET_BASE_URL || 'https://orchard.my').replace(
+    const assetBaseUrl = (process.env.EMAIL_ASSET_BASE_URL || 'https://espalier.my').replace(
       /\/$/,
       ''
     );
@@ -384,7 +384,7 @@ export class EmailService {
     }
 
     const role = capitalize(data.role);
-    const subject = `You've been invited to join ${data.organizationName} on Orchard`;
+    const subject = `You've been invited to join ${data.organizationName} on Espalier`;
     console.log(
       `[EmailService] Sending organization invite email to=${oneLine(data.recipientEmail)} from="${this.fromName}" <${this.fromEmail}> subject="${oneLine(subject)}"`
     );
@@ -421,7 +421,7 @@ export class EmailService {
     try {
       await this.send({
         to: [{ email: data.recipientEmail, userId: data.recipientUserId }],
-        subject: `${data.organizationName} added you on Orchard`,
+        subject: `${data.organizationName} added you on Espalier`,
         html: () =>
           this.renderTemplate('organization-added', {
             recipientEmail: data.recipientEmail,
@@ -445,7 +445,7 @@ export class EmailService {
     }
 
     const role = capitalize(data.role);
-    const subject = `You've been invited to ${data.projectName} on Orchard`;
+    const subject = `You've been invited to ${data.projectName} on Espalier`;
     console.log(
       `[EmailService] Sending project invite email to=${oneLine(data.recipientEmail)} from="${this.fromName}" <${this.fromEmail}> subject="${oneLine(subject)}"`
     );
@@ -528,7 +528,7 @@ export class EmailService {
     try {
       const sent = await this.send({
         to: [data.recipientEmail],
-        subject: 'Your Orchard sign-in code',
+        subject: 'Your Espalier sign-in code',
         html: () =>
           this.renderTemplate('otp', {
             recipientEmail: data.recipientEmail,

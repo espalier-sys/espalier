@@ -5,14 +5,14 @@ import { resolve } from 'node:path';
 import { loadAll } from 'js-yaml';
 import { toolAvailable } from './support/tools';
 
-const chart = resolve(__dirname, '../../../infra/charts/orchard');
+const chart = resolve(__dirname, '../../../infra/charts/espalier');
 
 function helmAvailable(): boolean {
   return toolAvailable('helm', ['version', '--short']);
 }
 
 function render(sets: string[]): any[] {
-  const args = ['template', 'orchard', chart, '--namespace', 'orchard'];
+  const args = ['template', 'espalier', chart, '--namespace', 'espalier'];
   for (const s of sets) args.push('--set', s);
   const out = execFileSync('helm', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return loadAll(out).filter((d): d is any => !!d && typeof d === 'object');
@@ -111,10 +111,10 @@ test(
       'harbor',
       'kube-system',
       'network',
-      'orchard'
+      'espalier'
     ]);
     const server = scan.spec.egress.find((r: any) =>
-      r.to?.some((t: any) => namespaceOf(t) === 'orchard')
+      r.to?.some((t: any) => namespaceOf(t) === 'espalier')
     );
     assert.deepEqual(server.to[0].podSelector.matchLabels, { 'app.kubernetes.io/name': 'server' });
     assert.deepEqual(
@@ -150,10 +150,10 @@ test(
       (d) => d.kind === 'CiliumNetworkPolicy' && d.metadata.name === 'deny-platform-egress'
     );
     assert.deepEqual(denies.map((d) => d.metadata.namespace).sort(), [
-      'orchard-builders',
-      'orchard-fc-builders',
-      'orchard-sandboxes',
-      'orchard-scans'
+      'espalier-builders',
+      'espalier-fc-builders',
+      'espalier-sandboxes',
+      'espalier-scans'
     ]);
     for (const deny of denies) {
       assert.deepEqual(deny.spec.egressDeny[0].toEntities, [

@@ -101,9 +101,9 @@
 	const managedPostgres = $derived<ShelfItem>({
 		id: MANAGED_PG,
 		title: 'Postgres',
-		subtitle: 'Managed by Orchard',
+		subtitle: 'Managed by Espalier',
 		description:
-			'Postgres 13 to 18, managed by Orchard. Pick a version and get a connection string.',
+			'Postgres 13 to 18, managed by Espalier. Pick a version and get a connection string.',
 		icon: IMG_ICONS.postgres,
 		href: sourceHref('database')
 	});

@@ -1,18 +1,18 @@
 ---
 title: graft.json
-description: Review each field of graft.json, the Orchard graft manifest, how claims work, and which names a graft owns without a claim.
+description: Review each field of graft.json, the Espalier graft manifest, how claims work, and which names a graft owns without a claim.
 sidebar:
   order: 2
 ---
 
-`graft.json` is the manifest that Orchard reads before it runs a graft's code. Orchard refuses unknown fields when it checks or loads a graft. [`graft pack`](/grafts/build/quickstart/#3-check-pack-and-sign) checks only the required fields, so use [`orchardctl graft add --dry-run`](/grafts/install/#install-with-orchardctl) to validate the whole file.
+`graft.json` is the manifest that Espalier reads before it runs a graft's code. Espalier refuses unknown fields when it checks or loads a graft. [`graft pack`](/grafts/build/quickstart/#3-check-pack-and-sign) checks only the required fields, so use [`espalierctl graft add --dry-run`](/grafts/install/#install-with-espalierctl) to validate the whole file.
 
 ```json
 {
   "id": "announcements",
   "name": "Announcements",
   "version": "0.2.0",
-  "publisher": "orchard",
+  "publisher": "espalier",
   "description": "Post instance-wide notices that show up on every project and app page.",
   "engines": { "platform": ">=2.67.0 <3", "sdk": "^1.0.0" },
   "capabilities": ["db", "audit", "settings"],
@@ -32,22 +32,22 @@ sidebar:
 
 | Field | Description |
 | --- | --- |
-| `id` | 2 to 48 lowercase letters, digits, and dashes, starting with a letter. It is the graft's URL prefix and namespace. Names in Orchard such as `admin` and `api` are reserved. |
+| `id` | 2 to 48 lowercase letters, digits, and dashes, starting with a letter. It is the graft's URL prefix and namespace. Names in Espalier such as `admin` and `api` are reserved. |
 | `name`, `version`, `publisher`, `description`, `homepage`, `icon` | Shown in the Extension Marketplace and in **Instance admin** > **Grafts**. `version` is a semver version. |
-| `engines.platform` | The Orchard versions the graft works with, as a semver range. |
+| `engines.platform` | The Espalier versions the graft works with, as a semver range. |
 | `engines.sdk` | The graft SDK versions it was built against. |
 | `uses` | Filled in by `graft pack`. The [doors](/grafts/build/server/#use-doors) and versions the server code injects. |
 | `requires.grafts` | Other grafts it needs, with version ranges. |
-| `requires.kubernetes.crds` | CRDs that must exist. `orchardctl` checks them before it installs the graft. |
+| `requires.kubernetes.crds` | CRDs that must exist. `espalierctl` checks them before it installs the graft. |
 | `requires.kubernetes.verbs` | Kubernetes API verbs the graft uses, each with `group`, `resource`, `verb`, and an optional `namespace`. |
 | `capabilities` | What the graft asks for. Each door needs its capability. Refer to the [graft API reference](/reference/graft-api/). |
 | `database.coreReads` | Core tables and columns the graft can read, for joins. Shown before install. |
-| `database.adopts` | Core tables the graft takes over from an older Orchard that included the feature. Its first migration moves them into its own schema and leaves a view with the old name. Shown before install. The Extension Marketplace accepts this only from official grafts. |
+| `database.adopts` | Core tables the graft takes over from an older Espalier that included the feature. Its first migration moves them into its own schema and leaves a view with the old name. Shown before install. The Extension Marketplace accepts this only from official grafts. |
 | `database.pool` | [Database connections per pod](/grafts/install/#database-connections), from 1 to 50. The default is 3. Operators can override it. |
 | `permissions` | Permissions the graft checks, with default grants by role. For example, `{ "use": { "label": "Use it", "defaultGrants": ["org:member"] } }`. |
 | `settings` | Sections for **Instance admin** > **Configuration**. Refer to [Settings](#settings). |
 | `ui.screens` | [Pages](/grafts/build/ui/#add-a-screen) the graft owns: `id`, `path` (with `:param` and a trailing `*`), `layout` (`shell` or `fullscreen`), `title`, and optional `og` metadata. |
-| `public.routes` | Every route open to anyone, as `"POST /hooks/github"`. Orchard refuses a public route that is not listed. |
+| `public.routes` | Every route open to anyone, as `"POST /hooks/github"`. Espalier refuses a public route that is not listed. |
 | `claims` | Names outside the graft's own ID. Refer to [Claims](#claims). |
 | `entries` | Filled in by `graft pack`. |
 
@@ -68,7 +68,7 @@ Only instance-scoped fields are supported. A field with another `scope` adds a w
 
 ## Claims
 
-A graft owns `/apiv1/<id>/...`, `/<id>/...`, and names that start with `<id>.`, `<id>-`, `<id>/`, `<id>:`, or `<id>_` without a claim. A name outside that is a claim. Orchard shows claims to the operator before install.
+A graft owns `/apiv1/<id>/...`, `/<id>/...`, and names that start with `<id>.`, `<id>-`, `<id>/`, `<id>:`, or `<id>_` without a claim. A name outside that is a claim. Espalier shows claims to the operator before install.
 
 | Claim | Purpose |
 | --- | --- |
@@ -92,11 +92,11 @@ Between two grafts, a name that one graft owns by its ID beats the other graft's
 
 For an `apiAliases` claim, a core route that handles the same path and method takes priority on each request.
 
-`graft doctor` notes each alias claim, because core Orchard can start using that path later.
+`graft doctor` notes each alias claim, because core Espalier can start using that path later.
 
 ## Related resources
 
-- [Write server code](/grafts/build/server/) - Add API routes and reach Orchard through doors.
+- [Write server code](/grafts/build/server/) - Add API routes and reach Espalier through doors.
 - [Add UI](/grafts/build/ui/) - Add pages, navigation, tabs, and cards.
-- [Use the database](/grafts/build/database/) - Add migrations and read Orchard's tables.
+- [Use the database](/grafts/build/database/) - Add migrations and read Espalier's tables.
 - [Publish a graft](/grafts/build/publishing/) - Sign a graft and share it.

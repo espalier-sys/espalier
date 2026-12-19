@@ -137,7 +137,7 @@ test('no answer from the cluster is never read as no jobs', () => {
       deployment: {
         startedAt: NOW - JOB_CREATE_GRACE_MS * 10,
         jobName: 'image-builder-gone',
-        expectedImage: 'harbor/orchard/app:abc'
+        expectedImage: 'harbor/espalier/app:abc'
       },
       run: null,
       jobs: null
@@ -150,26 +150,26 @@ test('no answer from the cluster is never read as no jobs', () => {
 test("a succeeded job's own image annotation wins over the one we asked for", () => {
   const decision = decideBuildRecovery(
     facts({
-      deployment: { expectedImage: 'harbor/orchard/app:requested' },
+      deployment: { expectedImage: 'harbor/espalier/app:requested' },
       run: null,
-      jobs: [job({ phase: 'succeeded', image: 'harbor/orchard/app:actual' })]
+      jobs: [job({ phase: 'succeeded', image: 'harbor/espalier/app:actual' })]
     })
   );
   assert.equal(decision.action, 'finish');
   assert.equal(decision.reason, 'job_succeeded');
-  assert.equal(decision.image, 'harbor/orchard/app:actual');
+  assert.equal(decision.image, 'harbor/espalier/app:actual');
 });
 
 test('a succeeded job with no annotation falls back to the requested image', () => {
   const decision = decideBuildRecovery(
     facts({
-      deployment: { expectedImage: 'harbor/orchard/app:requested' },
+      deployment: { expectedImage: 'harbor/espalier/app:requested' },
       run: null,
       jobs: [job({ phase: 'succeeded', image: null })]
     })
   );
   assert.equal(decision.action, 'finish');
-  assert.equal(decision.image, 'harbor/orchard/app:requested');
+  assert.equal(decision.image, 'harbor/espalier/app:requested');
 });
 
 test('a succeeded job with no image anywhere fails rather than deploying a guess', () => {
@@ -205,7 +205,7 @@ test('a live worker finishes its own build, even once the job is terminal', () =
   for (const phase of ['succeeded', 'failed'] as const) {
     const decision = decideBuildRecovery(
       facts({
-        deployment: { expectedImage: 'harbor/orchard/app:abc' },
+        deployment: { expectedImage: 'harbor/espalier/app:abc' },
         run: run({ heartbeatAt: NOW - 1_000 }),
         workerAlive: true,
         jobs: [job({ phase })]
@@ -259,13 +259,13 @@ test("a concluded run's heartbeat does not read as a live build", () => {
 test('a build that already reached deploying only needs the image pointed at', () => {
   const decision = decideBuildRecovery(
     facts({
-      deployment: { buildStep: 'deploying', image: 'harbor/orchard/app:built' },
+      deployment: { buildStep: 'deploying', image: 'harbor/espalier/app:built' },
       run: null
     })
   );
   assert.equal(decision.action, 'finish');
   assert.equal(decision.reason, 'resume_deploy');
-  assert.equal(decision.image, 'harbor/orchard/app:built');
+  assert.equal(decision.image, 'harbor/espalier/app:built');
 });
 
 // A deployment accumulates jobs across attempts. Adopting the newest when we
@@ -285,7 +285,7 @@ test('the job this build recorded wins over a newer unrelated one', () => {
 test('a vanished job whose image did land in the registry finishes the deploy', () => {
   const decision = decideBuildRecovery(
     facts({
-      deployment: { jobName: 'gone', expectedImage: 'harbor/orchard/app:abc' },
+      deployment: { jobName: 'gone', expectedImage: 'harbor/espalier/app:abc' },
       run: null,
       jobs: [],
       imagePushed: true
@@ -293,13 +293,13 @@ test('a vanished job whose image did land in the registry finishes the deploy', 
   );
   assert.equal(decision.action, 'finish');
   assert.equal(decision.reason, 'image_pushed');
-  assert.equal(decision.image, 'harbor/orchard/app:abc');
+  assert.equal(decision.image, 'harbor/espalier/app:abc');
 });
 
 test('a registry we cannot reach is deferred, not assumed empty', () => {
   const decision = decideBuildRecovery(
     facts({
-      deployment: { jobName: 'gone', expectedImage: 'harbor/orchard/app:abc' },
+      deployment: { jobName: 'gone', expectedImage: 'harbor/espalier/app:abc' },
       run: null,
       jobs: [],
       imagePushed: null
@@ -317,7 +317,7 @@ test('a job that existed and vanished is recovered without waiting out the grace
       deployment: {
         startedAt: NOW - 5_000,
         jobName: 'gone',
-        expectedImage: 'harbor/orchard/app:abc'
+        expectedImage: 'harbor/espalier/app:abc'
       },
       run: run({ isBuilding: false, workerId: null }),
       jobs: [],
@@ -342,7 +342,7 @@ test('a build with no timing information is deferred rather than guessed at', ()
 test('a build whose retry is already queued is left for that retry', () => {
   for (const deployment of [
     { startedAt: NOW - (JOB_CREATE_GRACE_MS + 1_000) },
-    { startedAt: NOW - 5_000, jobName: 'gone', expectedImage: 'harbor/orchard/app:abc' }
+    { startedAt: NOW - 5_000, jobName: 'gone', expectedImage: 'harbor/espalier/app:abc' }
   ]) {
     const decision = decideBuildRecovery(
       facts({
@@ -368,7 +368,7 @@ test('a registry probe is only worth spending when the answer can change the dec
   );
   assert.equal(
     needsRegistryProbe({
-      deployment: { ...facts().deployment, expectedImage: 'harbor/orchard/app:abc' },
+      deployment: { ...facts().deployment, expectedImage: 'harbor/espalier/app:abc' },
       jobs: []
     }),
     true
@@ -376,7 +376,7 @@ test('a registry probe is only worth spending when the answer can change the dec
   // A job is still listed, so its phase decides and the probe is wasted.
   assert.equal(
     needsRegistryProbe({
-      deployment: { ...facts().deployment, expectedImage: 'harbor/orchard/app:abc' },
+      deployment: { ...facts().deployment, expectedImage: 'harbor/espalier/app:abc' },
       jobs: [job()]
     }),
     false
@@ -384,7 +384,7 @@ test('a registry probe is only worth spending when the answer can change the dec
   // The cluster said nothing, so we are deferring regardless.
   assert.equal(
     needsRegistryProbe({
-      deployment: { ...facts().deployment, expectedImage: 'harbor/orchard/app:abc' },
+      deployment: { ...facts().deployment, expectedImage: 'harbor/espalier/app:abc' },
       jobs: null
     }),
     false

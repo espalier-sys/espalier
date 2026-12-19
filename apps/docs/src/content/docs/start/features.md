@@ -1,24 +1,24 @@
 ---
 title: Features
-description: The full list of features in Orchard, the open-source PaaS from Hack Club, from Git deploys and builds without a Dockerfile to managed Postgres with point-in-time restore, jobs, SSO, and an MCP server for agents.
+description: The full list of features in Espalier, the independent open-source PaaS, from Git deploys and builds without a Dockerfile to managed Postgres with point-in-time restore, jobs, SSO, and an MCP server for agents.
 sidebar:
   order: 2
 ---
 
-This page lists what an Orchard instance can do. Every feature is part of the open-source code, and there is no paid tier. Some features need the operator to set them up first, such as Greenhouse or kernel sandboxing with gVisor or Kata. For an introduction to Orchard, refer to [What is Orchard](/start/what-is-orchard/).
+This page lists what an Espalier instance can do. Every feature is part of the open-source code, and there is no paid tier. Some features need the operator to set them up first, such as Greenhouse or kernel sandboxing with gVisor or Kata. For an introduction to Espalier, refer to [What is Espalier](/start/what-is-espalier/).
 
 ## Deploy
 
-| Feature              | Description                                                                                          | Refer to                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Deploy from GitHub   | Pick a repository and a branch. With the GitHub App, each push deploys again.                        | [Deploy from GitHub](/deploy/github/)                           |
-| Other Git hosts      | Deploy from GitLab, Gitea, Forgejo, Codeberg, or Bitbucket Cloud, with auto-deploy on push.          | [Deploy from GitLab, Gitea, and others](/deploy/git-providers/) |
-| Deploy from a folder | Run `orchard up` in a directory to deploy it without a repository. Needs S3 storage on the instance. | [Deploy from the terminal](/deploy/deploy-from-terminal/)       |
-| Container images     | Run a prebuilt image from any registry.                                                              | [Deploy an image](/deploy/image/)                               |
-| Builds               | Build from a Dockerfile, or let Orchard detect the language and build without one. Logs stream live. | [Builds](/deploy/builds/)                                       |
-| Compose stacks       | Deploy a Docker Compose file as a group of apps.                                                     | [Compose stacks](/run/compose/)                                 |
-| Templates            | Deploy one of more than 90 ready-made apps, such as a Minecraft server, n8n, or Open WebUI.          | [Templates](/run/templates/)                                    |
-| Score files          | Describe ports, variables, and databases in a Score file in the repository.                          | [Score files](/deploy/score/)                                   |
+| Feature              | Description                                                                                           | Refer to                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Deploy from GitHub   | Pick a repository and a branch. With the GitHub App, each push deploys again.                         | [Deploy from GitHub](/deploy/github/)                           |
+| Other Git hosts      | Deploy from GitLab, Gitea, Forgejo, Codeberg, or Bitbucket Cloud, with auto-deploy on push.           | [Deploy from GitLab, Gitea, and others](/deploy/git-providers/) |
+| Deploy from a folder | Run `espalier up` in a directory to deploy it without a repository. Needs S3 storage on the instance. | [Deploy from the terminal](/deploy/deploy-from-terminal/)       |
+| Container images     | Run a prebuilt image from any registry.                                                               | [Deploy an image](/deploy/image/)                               |
+| Builds               | Build from a Dockerfile, or let Espalier detect the language and build without one. Logs stream live. | [Builds](/deploy/builds/)                                       |
+| Compose stacks       | Deploy a Docker Compose file as a group of apps.                                                      | [Compose stacks](/run/compose/)                                 |
+| Templates            | Deploy one of more than 90 ready-made apps, such as a Minecraft server, n8n, or Open WebUI.           | [Templates](/run/templates/)                                    |
+| Score files          | Describe ports, variables, and databases in a Score file in the repository.                           | [Score files](/deploy/score/)                                   |
 
 ## Run
 
@@ -48,15 +48,15 @@ This page lists what an Orchard instance can do. Every feature is part of the op
 
 ## Observe and secure
 
-| Feature        | Description                                                                                                                                                      | Refer to                                     |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Logs and shell | Search logs, stream them live, and open a shell in a running container.                                                                                          | [Read logs and open a shell](/run/logs/)     |
-| Metrics        | Read CPU, memory, and HTTP request metrics for each app. Request metrics need Traefik or HAProxy.                                                                | [Monitor an app](/run/monitor-an-app/)       |
-| Notifications  | Send deploy, health, backup, and job events to Slack, Discord, email, or a signed webhook. Email needs SMTP.                                                     | [Set up notifications](/run/notifications/)  |
-| Alerts         | Get notified when an app metric stays past a threshold for a set period.                                                                                         | [Create alert rules](/run/alerts/)           |
-| Status pages   | Publish a public status page for your apps.                                                                                                                      | [Status pages](/run/status-pages/)           |
-| Security tab   | Read configuration findings, image scan results, and attack attempts for each app. Attack attempts need Traefik or HAProxy access logs.                          | [Security tab](/deploy/security-tab/)        |
-| Isolation      | Apps cannot reach each other over the network. They share the host kernel unless you turn on gVisor or Kata, so Orchard is not fully tenant-isolated by default. | [Security and isolation](/operate/security/) |
+| Feature        | Description                                                                                                                                                       | Refer to                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Logs and shell | Search logs, stream them live, and open a shell in a running container.                                                                                           | [Read logs and open a shell](/run/logs/)     |
+| Metrics        | Read CPU, memory, and HTTP request metrics for each app. Request metrics need Traefik or HAProxy.                                                                 | [Monitor an app](/run/monitor-an-app/)       |
+| Notifications  | Send deploy, health, backup, and job events to Slack, Discord, email, or a signed webhook. Email needs SMTP.                                                      | [Set up notifications](/run/notifications/)  |
+| Alerts         | Get notified when an app metric stays past a threshold for a set period.                                                                                          | [Create alert rules](/run/alerts/)           |
+| Status pages   | Publish a public status page for your apps.                                                                                                                       | [Status pages](/run/status-pages/)           |
+| Security tab   | Read configuration findings, image scan results, and attack attempts for each app. Attack attempts need Traefik or HAProxy access logs.                           | [Security tab](/deploy/security-tab/)        |
+| Isolation      | Apps cannot reach each other over the network. They share the host kernel unless you turn on gVisor or Kata, so Espalier is not fully tenant-isolated by default. | [Security and isolation](/operate/security/) |
 
 ## Teams
 
@@ -74,6 +74,6 @@ This page lists what an Orchard instance can do. Every feature is part of the op
 | Dashboard              | Deploy and manage apps, databases, and teams from the web dashboard.                                                                 | [Deploy your first app](/start/first-deploy/) |
 | CLI                    | Deploy, read logs, and roll back from your terminal.                                                                                 | [Use the CLI](/cli/)                          |
 | MCP server             | Let Claude, Cursor, or another AI agent deploy apps, add databases, and read logs.                                                   | [MCP server](/mcp/)                           |
-| Terraform and OpenTofu | Manage Orchard resources as code. The provider is not on a public registry, so you build it.                                         | [Terraform](/run/terraform/)                  |
+| Terraform and OpenTofu | Manage Espalier resources as code. The provider is not on a public registry, so you build it.                                        | [Terraform](/run/terraform/)                  |
 | Extensions             | Add pages, API endpoints, and MCP tools with grafts, which are extensions that the operator installs on the instance.                | [Grafts](/grafts/overview/)                   |
 | Greenhouse             | Run coding agents on cloud machines, with each session on its own branch. Available when the operator installs the Greenhouse graft. | [Greenhouse](/greenhouse/)                    |

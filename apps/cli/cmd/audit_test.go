@@ -16,11 +16,11 @@ import (
 func auditTestRoot(t *testing.T, srvURL string) *cobra.Command {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srvURL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_ORG", "")
-	t.Setenv("ORCHARD_PROJECT", "")
-	t.Setenv("ORCHARD_ENV", "")
+	t.Setenv("ESPALIER_API_URL", srvURL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_ORG", "")
+	t.Setenv("ESPALIER_PROJECT", "")
+	t.Setenv("ESPALIER_ENV", "")
 	root := rootCmd()
 	registered := map[string]bool{}
 	for _, c := range root.Commands() {

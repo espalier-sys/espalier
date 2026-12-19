@@ -249,7 +249,7 @@ test('the busiest chat decides a worktree activity', () => {
   assert.equal(mergeActivity(undefined, 'idle'), 'idle');
 });
 
-const BIN = process.env.ORCHARD_AGENTD_BIN;
+const BIN = process.env.ESPALIER_AGENTD_BIN;
 
 test('the real daemon binary runs scripts for the server', { skip: !BIN }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'agentd-'));

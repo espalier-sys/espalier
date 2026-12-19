@@ -1,11 +1,11 @@
 ---
 title: Concepts
-description: Orchard organizes work into organizations, projects, environments, apps, and databases, and extends an instance with grafts such as Greenhouse. Each environment maps to one Kubernetes namespace.
+description: Espalier organizes work into organizations, projects, environments, apps, and databases, and extends an instance with grafts such as Greenhouse. Each environment maps to one Kubernetes namespace.
 sidebar:
   order: 4
 ---
 
-Orchard groups resources in a fixed hierarchy. Access rules, variables, and Kubernetes namespaces all follow it, so once you know where a resource sits, you know who can reach it and which variables it can read.
+Espalier groups resources in a fixed hierarchy. Access rules, variables, and Kubernetes namespaces all follow it, so once you know where a resource sits, you know who can reach it and which variables it can read.
 
 ```text
 Organization
@@ -47,9 +47,9 @@ A database is a [managed Postgres instance](/data/databases/) that runs as a Clo
 
 ## Status
 
-Orchard reads status from the cluster. A pod that runs but fails its health check shows as failing. An app with a build in progress shows the build state.
+Espalier reads status from the cluster. A pod that runs but fails its health check shows as failing. An app with a build in progress shows the build state.
 
-Orchard keeps a copy of cluster state in Postgres, so the dashboard loads quickly and stays available while the API restarts. Kubernetes remains the source of truth. A failed read does not mark a resource as gone. Only a 404 response from Kubernetes does.
+Espalier keeps a copy of cluster state in Postgres, so the dashboard loads quickly and stays available while the API restarts. Kubernetes remains the source of truth. A failed read does not mark a resource as gone. Only a 404 response from Kubernetes does.
 
 ## Roles
 
@@ -72,18 +72,18 @@ Superadmin is a separate role for the people who operate the instance. For more 
 
 ## Graft
 
-A graft is an extension that adds features to an Orchard instance without a fork. You could think of it as a plugin that the operator installs for the whole instance. A graft can add pages, API endpoints, its own database tables, [MCP tools](/mcp/), and settings in **Instance admin**.
+A graft is an extension that adds features to an Espalier instance without a fork. You could think of it as a plugin that the operator installs for the whole instance. A graft can add pages, API endpoints, its own database tables, [MCP tools](/mcp/), and settings in **Instance admin**.
 
-A graft runs inside the Orchard server with the same access as Orchard. It reaches Orchard through versioned interfaces, and it keeps its data in its own Postgres schema. If a graft fails to load, Orchard skips it and still starts. Because a graft is not sandboxed, install only grafts that you trust. For more information, refer to [Grafts](/grafts/overview/).
+A graft runs inside the Espalier server with the same access as Espalier. It reaches Espalier through versioned interfaces, and it keeps its data in its own Postgres schema. If a graft fails to load, Espalier skips it and still starts. Because a graft is not sandboxed, install only grafts that you trust. For more information, refer to [Grafts](/grafts/overview/).
 
 ## Greenhouse
 
 Greenhouse is a first-party graft that runs coding agents on cloud machines. A machine is an isolated Linux environment with your repositories on it. Each agent session works on its own branch in its own git worktree, so several sessions can run on one machine at once.
 
-Greenhouse is for writing code, not for serving traffic. To run what you build, deploy it to Orchard as an app. Greenhouse is available only on instances where an operator has installed it. For more information, refer to [Greenhouse](/greenhouse/).
+Greenhouse is for writing code, not for serving traffic. To run what you build, deploy it to Espalier as an app. Greenhouse is available only on instances where an operator has installed it. For more information, refer to [Greenhouse](/greenhouse/).
 
 ## Related resources
 
 - [Deploy your first app](/start/first-deploy/) - Deploy a repository and connect a Postgres database to it.
 - [Manage a project](/teams/projects/) - Add members to a project and manage its environments.
-- [Architecture](/operate/architecture/) - Learn which components make up an Orchard instance and how they connect.
+- [Architecture](/operate/architecture/) - Learn which components make up an Espalier instance and how they connect.

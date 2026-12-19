@@ -166,7 +166,7 @@ test('many deletes in a short window trip the breaker', async () => {
   consumer.onModuleDestroy();
 });
 
-test('a failed first deploy that orchard cleaned up is never treated as a delete', async () => {
+test('a failed first deploy that espalier cleaned up is never treated as a delete', async () => {
   const { consumer, removed } = build({ rows: [row('d1', 'web', { buildStatus: 'failed' })] });
   const neverServed = { ...dep('web'), status: { replicas: 1, availableReplicas: 0 } };
   assert.equal(await deleteEvent(consumer, neverServed), 'done');

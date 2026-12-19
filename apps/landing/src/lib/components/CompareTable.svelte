@@ -56,8 +56,8 @@
 		border-radius: 20px;
 		background: #fff;
 		box-shadow:
-			0 1px 0 rgb(195 16 38 / 0.08),
-			0 20px 50px -30px rgb(195 16 38 / 0.35);
+			0 1px 0 rgb(31 111 120 / 0.08),
+			0 20px 50px -30px rgb(31 111 120 / 0.35);
 		overflow: hidden;
 	}
 
@@ -81,7 +81,7 @@
 		padding: 0.85rem 1rem;
 		text-align: left;
 		vertical-align: top;
-		border-bottom: 1px solid rgb(195 16 38 / 0.1);
+		border-bottom: 1px solid rgb(31 111 120 / 0.1);
 		background: #fff;
 	}
 
@@ -92,7 +92,7 @@
 	thead th {
 		font-size: 0.8rem;
 		font-weight: 700;
-		color: rgb(195 16 38 / 0.75);
+		color: rgb(31 111 120 / 0.75);
 		background: rgb(255 248 249);
 	}
 
@@ -102,7 +102,7 @@
 		z-index: 1;
 		width: 220px;
 		font-weight: 600;
-		box-shadow: inset -1px 0 0 rgb(195 16 38 / 0.1);
+		box-shadow: inset -1px 0 0 rgb(31 111 120 / 0.1);
 	}
 
 	.ours {
@@ -117,13 +117,13 @@
 	}
 
 	.none {
-		color: rgb(195 16 38 / 0.35);
+		color: rgb(31 111 120 / 0.35);
 	}
 
 	.src {
 		display: inline-flex;
 		text-decoration: underline;
-		text-decoration-color: rgb(195 16 38 / 0.2);
+		text-decoration-color: rgb(31 111 120 / 0.2);
 		text-underline-offset: 3px;
 	}
 

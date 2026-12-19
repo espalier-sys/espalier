@@ -268,7 +268,7 @@ async function denyPoliciesOn(memberIngressNamespaces?: string) {
 
 test('a member tenant policy admits its own ingress namespaces, never the home env list', async () => {
   const previous = process.env.TENANT_INGRESS_NAMESPACES;
-  process.env.TENANT_INGRESS_NAMESPACES = 'home-ingress,orchard';
+  process.env.TENANT_INGRESS_NAMESPACES = 'home-ingress,espalier';
   try {
     const byDefault = await denyPoliciesOn();
     assert.deepEqual(byDefault.sources(byDefault.written), ['acme-web', 'network']);
@@ -276,7 +276,7 @@ test('a member tenant policy admits its own ingress namespaces, never the home e
     assert.deepEqual(byDefault.sources(byDefault.fromHome), [
       'acme-web',
       'home-ingress',
-      'orchard'
+      'espalier'
     ]);
 
     const own = await denyPoliciesOn('kube-system');

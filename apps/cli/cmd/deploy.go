@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -411,7 +411,7 @@ func deployCreateCmd() *cobra.Command {
 	c.Flags().StringVar(&image, "image", "", "Docker image reference (e.g. nginx:latest)")
 	c.Flags().StringVar(&pullPolicy, "pull-policy", "", "pin the pull policy instead of deriving it from the tag: always|ifnotpresent (--image only)")
 	c.Flags().StringVar(&github, "github", "", "GitHub source as owner/repo[#branch]")
-	c.Flags().StringVar(&gitProvider, "git", "", "git provider name (see: orchard git list), used with --repo")
+	c.Flags().StringVar(&gitProvider, "git", "", "git provider name (see: espalier git list), used with --repo")
 	c.Flags().StringVar(&gitRepo, "repo", "", "repository https URL on that provider, with an optional #branch")
 	c.Flags().StringVar(&dockerfile, "dockerfile", "", "path to the Dockerfile relative to the repo root")
 	c.Flags().StringVar(&target, "target", "", "stage to stop at in a multi-stage Dockerfile; empty builds the final stage")

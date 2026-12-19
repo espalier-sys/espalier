@@ -59,7 +59,7 @@ test('only digest-pinned images whose tag matches their major and repository sur
   assert.deepEqual(Object.keys(kept), ['17']);
 });
 
-test('the compiled-in fallback is itself valid for every major orchard offers', () => {
+test('the compiled-in fallback is itself valid for every major espalier offers', () => {
   const kept = validPostgresImages({ ...FALLBACK_POSTGRES_IMAGES });
   for (const major of [13, 14, 15, 16, 17, 18]) assert.ok(kept[major], `missing ${major}`);
 });

@@ -5,7 +5,7 @@ import (
 	"net/url"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 )
 
 // Storage tab: PVC volumes. PUT /deployments/:id/volumes replaces the whole

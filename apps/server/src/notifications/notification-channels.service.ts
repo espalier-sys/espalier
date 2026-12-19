@@ -324,7 +324,7 @@ export class NotificationChannelsService {
     if (!channel) throw new NotFoundException('Notification channel not found');
     const message: NotificationMessage = {
       event: 'deploy.succeeded',
-      title: 'Test notification from Orchard',
+      title: 'Test notification from Espalier',
       body: `Channel "${channel.name}" works.`,
       url: this.frontendUrl
     };

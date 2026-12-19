@@ -1,4 +1,4 @@
-module github.com/hackclub/orchard/cli
+module github.com/espalier-sys/espalier/cli
 
 go 1.26.11
 

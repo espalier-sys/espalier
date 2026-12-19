@@ -7,8 +7,8 @@ apiVersion: score.dev/v1b1
 metadata:
   name: web
   annotations:
-    orchard.my/domain: web.example.com
-    orchard.my/replicas: "2"
+    espalier.my/domain: web.example.com
+    espalier.my/replicas: "2"
 containers:
   web:
     image: .

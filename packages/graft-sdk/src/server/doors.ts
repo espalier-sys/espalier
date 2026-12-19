@@ -2,7 +2,7 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { Duplex, Readable, Writable } from 'node:stream';
 
 export const door = (name: string, version: number): symbol =>
-  Symbol.for(`orchard.graft.door.${name}@${version}`);
+  Symbol.for(`espalier.graft.door.${name}@${version}`);
 
 export const Doors = {
   context: door('context', 1),

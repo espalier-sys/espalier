@@ -5,10 +5,10 @@
 Please report vulnerabilities privately. Do not open a public issue, discussion or pull request.
 
 - Use **Report a vulnerability** on the
-  [Security tab](https://github.com/hackclub/orchard/security) of this repository, or
-- Email [hi@leafd.dev](mailto:hi@leafd.dev).
+  [Security tab](https://github.com/espalier-sys/espalier/security) of this repository, or
+- Email [me@cret.uk](mailto:me@cret.uk).
 
-Include the Orchard version, how it is installed, and steps to reproduce. If the issue depends on
+Include the Espalier version, how it is installed, and steps to reproduce. If the issue depends on
 a particular cluster setup, describe that too.
 
 We will acknowledge your report, work with you on a fix, and credit you when it ships unless you
@@ -26,7 +26,7 @@ either one gives whoever deployed that code the node. On a single-node install, 
 control plane, the database and every other tenant's secrets.
 
 A rootless build's `RUN` steps can also read the command lines, environment and files of the
-BuildKit processes in their build container. Orchard gives a build no credential that reaches
+BuildKit processes in their build container. Espalier gives a build no credential that reaches
 beyond its own project: the S3 build cache uses per-project keys through the backup proxy, and the
 instance-wide cache key is refused unless `BUILDKIT_S3_SHARED_KEY=true` marks a single-tenant
 instance.

@@ -4,7 +4,7 @@ import {
   type AuthDoor,
   type OrgAccess,
   type ProjectAccess
-} from '@orchardlabs/graft-sdk/server';
+} from '@espalierlabs/graft-sdk/server';
 
 @Injectable()
 export class AuthorizationService {

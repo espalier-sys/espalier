@@ -405,10 +405,10 @@ test('preview tokens are single use and bound to their host and port', async () 
   await backend.close();
 });
 
-test('previews never forward Orchard cookies and refuse cross-site requests', () => {
+test('previews never forward Espalier cookies and refuse cross-site requests', () => {
   assert.equal(
     forwardableCookies(
-      `session_token=abc; __Host-session_token=def; ${PREVIEW_COOKIE}=sig; app=1; orchard_x=2`
+      `session_token=abc; __Host-session_token=def; ${PREVIEW_COOKIE}=sig; app=1; espalier_x=2`
     ),
     'app=1'
   );
@@ -461,12 +461,12 @@ test('previews never forward Orchard cookies and refuse cross-site requests', ()
   );
 });
 
-test('the preview domain cannot share cookies with Orchard', () => {
-  const env = { cookieDomain: '.orchard.my', frontendUrl: 'https://app.orchard.my' };
-  assert.ok(previewDomainConflict('orchard.my', env));
-  assert.ok(previewDomainConflict('preview.orchard.my', env));
-  assert.ok(previewDomainConflict('my', { frontendUrl: 'https://app.orchard.my' }));
-  assert.equal(previewDomainConflict('orchard-preview.dev', env), null);
+test('the preview domain cannot share cookies with Espalier', () => {
+  const env = { cookieDomain: '.espalier.my', frontendUrl: 'https://app.espalier.my' };
+  assert.ok(previewDomainConflict('espalier.my', env));
+  assert.ok(previewDomainConflict('preview.espalier.my', env));
+  assert.ok(previewDomainConflict('my', { frontendUrl: 'https://app.espalier.my' }));
+  assert.equal(previewDomainConflict('espalier-preview.dev', env), null);
   assert.ok(previewDomainConflict('not a domain', env));
 });
 

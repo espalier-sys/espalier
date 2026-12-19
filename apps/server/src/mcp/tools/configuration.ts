@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path } from '../client';
+import { EspalierClient, path } from '../client';
 import { json } from './reply';
 
 interface EnvVarInput {
@@ -9,7 +9,7 @@ interface EnvVarInput {
   secret?: boolean;
 }
 
-export function registerConfigurationTools(server: McpServer, client: OrchardClient) {
+export function registerConfigurationTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'set_env_vars',
     {
@@ -700,7 +700,7 @@ Modes:
 - \`none\`: public.
 - \`password\`: one shared password, no username. Requires \`password\`.
 - \`basic\`: HTTP basic auth. Requires \`username\` and \`password\`.
-- \`orchard\`: sign in with an Orchard account that has access to the project. No credential to share or leak, so prefer it for internal tools, but the instance can have it disabled, in which case the call fails and says so.
+- \`espalier\`: sign in with an Espalier account that has access to the project. No credential to share or leak, so prefer it for internal tools, but the instance can have it disabled, in which case the call fails and says so.
 
 \`bypassPaths\` stay reachable without auth, which is how you keep a webhook endpoint or \`/health\` working behind protection.
 
@@ -710,7 +710,9 @@ Not available on redirect domains. Switching away from \`password\`/\`basic\` di
       inputSchema: {
         projectId: z.guid().describe('The project UUID that owns the ingress'),
         ingressId: z.guid().describe('The ingress UUID'),
-        mode: z.enum(['none', 'basic', 'password', 'orchard']).describe('Protection mode to apply'),
+        mode: z
+          .enum(['none', 'basic', 'password', 'espalier'])
+          .describe('Protection mode to apply'),
         username: z.string().optional().describe('Basic-auth username (required for `basic`)'),
         password: z.string().optional().describe('Password (required for `basic` and `password`)'),
         bypassPaths: z

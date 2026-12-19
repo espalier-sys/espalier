@@ -1,0 +1,23 @@
+# user: system:serviceaccount:espalier:espalier-server
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-allow-public
+  namespace: espalier-policy-test
+  labels:
+    app.kubernetes.io/managed-by: espalier
+    cnpg.io/cluster: db
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: db
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 5432

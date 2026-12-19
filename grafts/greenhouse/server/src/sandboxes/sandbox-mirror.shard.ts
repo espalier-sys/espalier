@@ -1,5 +1,5 @@
 import * as k8s from '@kubernetes/client-node';
-import type { MirrorResource, MirrorShard } from '@orchardlabs/graft-sdk/server';
+import type { MirrorResource, MirrorShard } from '@espalierlabs/graft-sdk/server';
 import { stripSecretData, toListResult, type K8sListBody } from '../core/mirror';
 import {
   CRD_API_VERSION,
@@ -12,7 +12,7 @@ import {
 } from './sandbox-cr';
 import type { SandboxMirrorConsumer } from './sandbox-mirror.consumer';
 
-export const SANDBOX_MIRROR_LEASE = 'orchard-mirror-sandboxes';
+export const SANDBOX_MIRROR_LEASE = 'espalier-mirror-sandboxes';
 
 export interface SandboxMirrorScope {
   namespace: string;

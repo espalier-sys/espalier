@@ -48,7 +48,7 @@
 	style="background-color: var(--center-channel-bg);"
 >
 	<div class="text-center">
-		<img src="/logo/logoiconcolor.svg" alt="Orchard" class="mx-auto mb-6 h-12 w-12" />
+		<img src="/logo/logoiconcolor.svg" alt="Espalier" class="mx-auto mb-6 h-12 w-12" />
 		{#if isPrivateBeta}
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
@@ -61,7 +61,7 @@
 			</h1>
 			<p class="mb-4" style="color: var(--surface-muted);">
 				{signupsDisabled
-					? "This Orchard instance doesn't allow new accounts. Ask your administrator for access."
+					? "This Espalier instance doesn't allow new accounts. Ask your administrator for access."
 					: 'You need an invitation from an organization on this instance.'}
 			</p>
 			<a href="/" class="btn btn-primary"> Back to sign in </a>

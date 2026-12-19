@@ -75,7 +75,7 @@
 	}
 
 	function inheritedFrom(source: string): string {
-		if (source === 'default') return 'the Orchard default';
+		if (source === 'default') return 'the Espalier default';
 		if (source === 'global') return 'your account default';
 		if (source === 'org') return 'your setting for this organization';
 		return `your setting for this ${source}`;

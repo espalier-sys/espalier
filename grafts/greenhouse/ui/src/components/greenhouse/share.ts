@@ -1,6 +1,6 @@
 import { apiFetch } from '../../host/stores';
 
-export const SHARE_TOKEN_HEADER = 'X-Orchard-Share-Token';
+export const SHARE_TOKEN_HEADER = 'X-Espalier-Share-Token';
 
 export interface SharedSession {
   id: string;

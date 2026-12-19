@@ -15,7 +15,7 @@ export const PROVIDER_NAMES: Record<EdgeProvider, string> = {
 };
 
 export const ORIGIN_NAMES: Record<EdgeOrigin, string> = {
-	orchard: 'Orchard',
+	espalier: 'Espalier',
 	vercel: 'Vercel',
 	other: 'somewhere else',
 	unknown: 'unknown'

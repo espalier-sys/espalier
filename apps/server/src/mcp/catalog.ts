@@ -17,9 +17,9 @@ export type Toolset = (typeof TOOLSETS)[number];
 
 export const DEFAULT_TOOLSETS: Toolset[] = [...TOOLSETS];
 
-export const SENSITIVE_META_KEY = 'orchard/sensitive';
+export const SENSITIVE_META_KEY = 'espalier/sensitive';
 
-export const SCOPE_META_KEY = 'orchard/scope';
+export const SCOPE_META_KEY = 'espalier/scope';
 
 type Kind = 'read' | 'create' | 'update' | 'action' | 'destructive' | 'dangerous';
 

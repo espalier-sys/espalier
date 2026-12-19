@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { SetupService } from '../src/setup/setup.service';
 
-// The governing rule of the first-run gate: no skip may leave Orchard unusable.
+// The governing rule of the first-run gate: no skip may leave Espalier unusable.
 // A step whose absence breaks the instance is either unskippable, or is done
 // for the user and demoted to customisation. These tests hold that rule against
 // the API directly, because a rule enforced only in the client is not a rule.

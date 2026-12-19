@@ -85,7 +85,7 @@ function cnpg(registry: any, extra: Record<string, unknown> = {}) {
     PUBLIC_TLS_ISSUER_NAME: '',
     PUBLIC_TLS_LOCAL_SECRET: 'wildcard-db-tls',
     PUBLIC_TLS_SOURCE_NAMESPACE: 'network',
-    PUBLIC_TLS_SOURCE_SECRET: 'wildcard-db-orchard-my-tls',
+    PUBLIC_TLS_SOURCE_SECRET: 'wildcard-db-espalier-my-tls',
     pluginProbes: new Map(),
     ...extra
   });

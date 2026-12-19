@@ -1,9 +1,9 @@
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
-import { createOrchardMcpServer } from './server';
+import { createEspalierMcpServer } from './server';
 
-const mode = process.env.ORCHARD_MCP_MODE === 'compact' ? 'compact' : 'normal';
+const mode = process.env.ESPALIER_MCP_MODE === 'compact' ? 'compact' : 'normal';
 
 serveStdio(() =>
-  createOrchardMcpServer({ mode, toolsets: process.env.ORCHARD_MCP_TOOLSETS ?? null })
+  createEspalierMcpServer({ mode, toolsets: process.env.ESPALIER_MCP_TOOLSETS ?? null })
 );
-console.error(`Orchard MCP Server running on stdio (${mode})`);
+console.error(`Espalier MCP Server running on stdio (${mode})`);

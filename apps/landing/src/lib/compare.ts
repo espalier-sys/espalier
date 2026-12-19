@@ -4,14 +4,14 @@ export type Section = { title: string; lead: string; rows: Row[] };
 
 export const CHECKED = 'November 2026';
 
-export const PLATFORMS = ['Orchard', 'Coolify', 'Dokploy', 'Kubero', 'Dokku', 'CapRover'];
+export const PLATFORMS = ['Espalier', 'Coolify', 'Dokploy', 'Kubero', 'Dokku', 'CapRover'];
 
 export const VERSIONS = 'Coolify 4.7.5, Dokploy 0.31.2, Kubero 3.1.1 and CapRover 1.16.0';
 
-const DOCS = 'https://docs.orchard.hackclub.com';
+const DOCS = 'https://docs.espalier.systems';
 
 const SRC = {
-	orchard: 'https://github.com/hackclub/orchard',
+	upstream: 'https://github.com/espalier-sys/espalier',
 	coolify: 'https://github.com/coollabsio/coolify',
 	coolifyBackups: 'https://coolify.io/docs/databases/backups',
 	coolifyNetwork: 'https://coolify.io/docs/core/networking/destinations/overview',
@@ -480,7 +480,7 @@ export const GLANCE: Row[] = [
 export const SECTIONS: Section[] = [
 	{
 		title: 'Deploy and scale',
-		lead: 'Orchard runs every app on Kubernetes. Add copies of an app and traffic spreads across them, and a new version takes traffic only once it passes its health checks.',
+		lead: 'Espalier runs every app on Kubernetes. Add copies of an app and traffic spreads across them, and a new version takes traffic only once it passes its health checks.',
 		rows: [
 			ROW.replicas,
 			ROW.selfHeal,
@@ -494,7 +494,7 @@ export const SECTIONS: Section[] = [
 	},
 	{
 		title: 'Databases',
-		lead: 'Orchard runs Postgres with CloudNativePG. Backups stream all day instead of once a night, and a standby takes over if the primary fails.',
+		lead: 'Espalier runs Postgres with CloudNativePG. Backups stream all day instead of once a night, and a standby takes over if the primary fails.',
 		rows: [
 			ROW.backups,
 			ROW.pitr,
@@ -527,7 +527,7 @@ export const SECTIONS: Section[] = [
 	},
 	{
 		title: 'Interfaces',
-		lead: 'Use the dashboard, the CLI, an AI agent or infrastructure as code, and extend Orchard with grafts.',
+		lead: 'Use the dashboard, the CLI, an AI agent or infrastructure as code, and extend Espalier with grafts.',
 		rows: [ROW.dashboard, ROW.cli, ROW.mcp, ROW.terraform, ROW.grafts, ROW.license]
 	}
 ];

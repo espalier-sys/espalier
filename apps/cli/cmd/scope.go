@@ -10,13 +10,13 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
-// Scope precedence: flag > env var > directory link (.orchard/project.json)
-// > `orchard use` context. The raw value may be an id or a slug/name;
+// Scope precedence: flag > env var > directory link (.espalier/project.json)
+// > `espalier use` context. The raw value may be an id or a slug/name;
 // resolve* turns it into an id via the slug lookup endpoints, falling back to
 // treating it as an id.
 
@@ -46,7 +46,7 @@ func linkNotice(kind, label string) {
 		if fmtFlag() == output.FormatJSON || !output.StderrIsTTY() {
 			return
 		}
-		output.Fprintln(os.Stderr, output.Dim("· "+kind+" "+label+" from .orchard/project.json"))
+		output.Fprintln(os.Stderr, output.Dim("· "+kind+" "+label+" from .espalier/project.json"))
 	})
 }
 
@@ -54,7 +54,7 @@ func scopedOrg(cfg *config.Config) string {
 	if orgFlag != "" {
 		return orgFlag
 	}
-	if v := os.Getenv("ORCHARD_ORG"); v != "" {
+	if v := os.Getenv("ESPALIER_ORG"); v != "" {
 		return v
 	}
 	if l := dirLink(); l != nil && l.OrgID != "" {
@@ -72,7 +72,7 @@ func scopedProject(cfg *config.Config) string {
 	if projectFlag != "" {
 		return projectFlag
 	}
-	if v := os.Getenv("ORCHARD_PROJECT"); v != "" {
+	if v := os.Getenv("ESPALIER_PROJECT"); v != "" {
 		return v
 	}
 	if l := dirLink(); l != nil && l.ProjectID != "" {
@@ -90,7 +90,7 @@ func scopedEnv(cfg *config.Config) string {
 	if envFlag != "" {
 		return envFlag
 	}
-	if v := os.Getenv("ORCHARD_ENV"); v != "" {
+	if v := os.Getenv("ESPALIER_ENV"); v != "" {
 		return v
 	}
 	if l := dirLink(); l != nil && l.EnvID != "" {
@@ -108,7 +108,7 @@ func scopedEnv(cfg *config.Config) string {
 func requireProject(ctx context.Context, cl *api.Client, cfg *config.Config) (string, error) {
 	v := scopedProject(cfg)
 	if v == "" {
-		return "", errors.New("no project scope: pass --project or run `orchard use project <slug>`")
+		return "", errors.New("no project scope: pass --project or run `espalier use project <slug>`")
 	}
 	m, err := resolveProject(ctx, cl, v)
 	if err != nil {
@@ -120,7 +120,7 @@ func requireProject(ctx context.Context, cl *api.Client, cfg *config.Config) (st
 func requireOrg(ctx context.Context, cl *api.Client, cfg *config.Config) (string, error) {
 	v := scopedOrg(cfg)
 	if v == "" {
-		return "", errors.New("no organization scope: pass --org or run `orchard use org <slug>`")
+		return "", errors.New("no organization scope: pass --org or run `espalier use org <slug>`")
 	}
 	m, err := resolveOrg(ctx, cl, v)
 	if err != nil {

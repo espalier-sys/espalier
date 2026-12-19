@@ -8,7 +8,7 @@ import {
   ingressScopeMatchers
 } from '../src/metrics/ingress';
 
-const target = { namespace: 'ysws-flavortown', services: ['web', 'orchard-protection-proxy'] };
+const target = { namespace: 'ysws-flavortown', services: ['web', 'espalier-protection-proxy'] };
 
 test('ingress queries only read series from the platform scrape job', () => {
   for (const id of ['traefik', 'haproxy']) {
@@ -62,12 +62,12 @@ test('haproxy backends map back to the service', () => {
   const q = ingressQueries('haproxy', target)!;
   assert.match(
     q.requestRate('2m'),
-    /proxy=~"ysws-flavortown_svc_\(web\|orchard-protection-proxy\)_\.\+"/
+    /proxy=~"ysws-flavortown_svc_\(web\|espalier-protection-proxy\)_\.\+"/
   );
   assert.equal(q.routeService('ysws-flavortown_svc_web_http'), 'web');
   assert.equal(
-    q.routeService('ysws-flavortown_svc_orchard-protection-proxy_8080'),
-    'orchard-protection-proxy'
+    q.routeService('ysws-flavortown_svc_espalier-protection-proxy_8080'),
+    'espalier-protection-proxy'
   );
   assert.equal(q.routeService('other_svc_web_http'), null);
   assert.match(q.statusRate('5xx', '2m'), /code="5xx"/);
@@ -85,7 +85,7 @@ test('traefik services map back to the service and have real percentiles', () =>
 test('INGRESS_METRICS picks an adapter, K8S_INGRESS_CLASS guesses one, unknown names are ignored', () => {
   assert.equal(configuredAdapter({ INGRESS_METRICS: 'Traefik' })?.id, 'traefik');
   assert.equal(configuredAdapter({ INGRESS_METRICS: 'nginx' }), null);
-  assert.equal(guessedAdapter({ K8S_INGRESS_CLASS: 'traefik,orchard' }).id, 'traefik');
+  assert.equal(guessedAdapter({ K8S_INGRESS_CLASS: 'traefik,espalier' }).id, 'traefik');
   assert.equal(guessedAdapter({ INGRESS_CLASS: 'haproxy' }).id, 'haproxy');
   assert.equal(guessedAdapter({}).id, INGRESS_ADAPTERS[0].id);
 });

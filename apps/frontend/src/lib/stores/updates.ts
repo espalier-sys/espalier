@@ -16,7 +16,7 @@ export async function loadLatestUpdate() {
 		if (!response.ok) return;
 		const text = await response.text();
 		const data = text ? JSON.parse(text) : null;
-		const released = __ORCHARD_MOCK__ || noteReleased(String(data?.version ?? ''), __UI_VERSION__);
+		const released = __ESPALIER_MOCK__ || noteReleased(String(data?.version ?? ''), __UI_VERSION__);
 		latestUpdate.set(
 			released && typeof data?.markdown === 'string' ? parseUpdate(data.markdown) : null
 		);

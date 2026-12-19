@@ -19,14 +19,14 @@ const provider = (
 export const VARIANTS = {
 	instance: {
 		label: 'Instance',
-		title: 'Sign in to Orchard',
+		title: 'Sign in to Espalier',
 		providers: [provider('hackclub', 'hackclub', 'Continue with Hack Club')],
 		emailAccess: 'open',
 		brand: null
 	},
 	several: {
 		label: 'Several providers',
-		title: 'Sign in to Orchard',
+		title: 'Sign in to Espalier',
 		providers: [
 			provider('hackclub', 'generic', 'Continue with Hack Club', '/logo/logoiconcolor.svg'),
 			provider('github', 'github', 'Continue with GitHub'),
@@ -37,14 +37,14 @@ export const VARIANTS = {
 	},
 	enforced: {
 		label: 'SSO required',
-		title: 'Sign in to Orchard',
+		title: 'Sign in to Espalier',
 		providers: [provider('okta', 'saml', 'Continue with Okta')],
 		emailAccess: 'tucked',
 		brand: null
 	},
 	email: {
 		label: 'Email only',
-		title: 'Sign in to Orchard',
+		title: 'Sign in to Espalier',
 		providers: [],
 		emailAccess: 'open',
 		brand: null

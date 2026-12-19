@@ -12,7 +12,7 @@ export interface OidcState {
 }
 
 const TTL_MS = 10 * 60 * 1000;
-const KEY_PREFIX = 'orchard:oidc:';
+const KEY_PREFIX = 'espalier:oidc:';
 
 @Injectable()
 export class OidcStateStore implements OnModuleInit, OnModuleDestroy {

@@ -9,7 +9,7 @@ import { ScopeGuard, SuperAdminGuard } from '../src/auth/superadmin.guard';
 import { REQUIRES_AUTH_KEY, REQUIRED_SCOPE_KEY } from '../src/auth/decorators';
 import { capTokenScopes } from '../src/mcp/mcp-scopes';
 import { graftToolScope } from '../src/mcp/catalog';
-import { OrchardClient, type McpScope } from '../src/mcp/client';
+import { EspalierClient, type McpScope } from '../src/mcp/client';
 import { executeCall } from '../src/mcp/compact/call-api';
 import type { AgentOperation, AgentSpec } from '../src/agent-spec/agent-search';
 
@@ -92,7 +92,10 @@ function lowerHeaders(raw: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k.toLowerCase(), v]));
 }
 
-async function sentHeaders(client: OrchardClient, method: string): Promise<Record<string, string>> {
+async function sentHeaders(
+  client: EspalierClient,
+  method: string
+): Promise<Record<string, string>> {
   const realFetch = globalThis.fetch;
   let headers: Record<string, string> = {};
   globalThis.fetch = (async (_url: string, init: RequestInit) => {
@@ -158,7 +161,7 @@ describe('the API enforces the MCP scope cap on API tokens', () => {
 
 describe('the MCP client forwards the connection scope with a raw token', () => {
   test('a read-capped connection sends the cap and the API refuses deploy', async () => {
-    const client = new OrchardClient('http://api.test', TOKEN, undefined, 'read');
+    const client = new EspalierClient('http://api.test', TOKEN, undefined, 'read');
     const headers = await sentHeaders(client, 'POST');
     assert.equal(headers.authorization, `Bearer ${TOKEN}`);
     assert.equal(headers['x-acting-user-scope'], 'read');
@@ -166,12 +169,12 @@ describe('the MCP client forwards the connection scope with a raw token', () => 
   });
 
   test('an uncapped connection still reaches deploy and exec routes', async () => {
-    const client = new OrchardClient('http://api.test', TOKEN, undefined, 'exec');
+    const client = new EspalierClient('http://api.test', TOKEN, undefined, 'exec');
     const headers = await sentHeaders(client, 'POST');
     assert.equal(await reachesApi(ALL, 'POST', headers), true);
     assert.equal(await reachesApi(ALL, 'POST', headers, 'exec'), true);
 
-    const bare = new OrchardClient('http://api.test', TOKEN);
+    const bare = new EspalierClient('http://api.test', TOKEN);
     const bareHeaders = await sentHeaders(bare, 'POST');
     assert.equal(bareHeaders['x-acting-user-scope'], undefined);
     assert.equal(await reachesApi(ALL, 'POST', bareHeaders, 'exec'), true);
@@ -207,7 +210,7 @@ describe('call_api under a scope cap', () => {
   });
 
   test('if the spec under-states a route the API still refuses it', async () => {
-    const client = new OrchardClient('http://api.test', TOKEN, undefined, 'read');
+    const client = new EspalierClient('http://api.test', TOKEN, undefined, 'read');
     const headers = await sentHeaders(client, 'POST');
     const understated = { ...restart, scope: 'read' as const };
     let reached: boolean | undefined;
@@ -240,7 +243,7 @@ describe('call_api under a scope cap', () => {
 
 describe('graft MCP tools follow the connection scope', () => {
   let root: string;
-  const prev = { dir: process.env.ORCHARD_GRAFTS_DIR, dev: process.env.ORCHARD_GRAFTS_DEV };
+  const prev = { dir: process.env.ESPALIER_GRAFTS_DIR, dev: process.env.ESPALIER_GRAFTS_DEV };
 
   before(async () => {
     root = mkdtempSync(join(tmpdir(), 'graft-mcp-scope-'));
@@ -265,21 +268,21 @@ describe('graft MCP tools follow the connection scope', () => {
         server.registerTool('notes_list', { annotations: { readOnlyHint: true } }, () => 1);
         server.registerTool('notes_start', { annotations: { readOnlyHint: false } }, () => 1);
         server.registerTool('notes_unhinted', {}, () => 1);
-        server.registerTool('notes_shell', { annotations: { readOnlyHint: true }, _meta: { 'orchard/scope': 'exec' } }, () => 1);
-        server.registerTool('notes_odd', { annotations: { readOnlyHint: true }, _meta: { 'orchard/scope': 'root' } }, () => 1);
+        server.registerTool('notes_shell', { annotations: { readOnlyHint: true }, _meta: { 'espalier/scope': 'exec' } }, () => 1);
+        server.registerTool('notes_odd', { annotations: { readOnlyHint: true }, _meta: { 'espalier/scope': 'root' } }, () => 1);
       } };`
     );
-    process.env.ORCHARD_GRAFTS_DIR = root;
-    process.env.ORCHARD_GRAFTS_DEV = '1';
+    process.env.ESPALIER_GRAFTS_DIR = root;
+    process.env.ESPALIER_GRAFTS_DEV = '1';
     const { loadMcpGrafts } = await import('../src/grafts/mcp');
     await loadMcpGrafts();
   });
 
   after(() => {
-    if (prev.dir === undefined) delete process.env.ORCHARD_GRAFTS_DIR;
-    else process.env.ORCHARD_GRAFTS_DIR = prev.dir;
-    if (prev.dev === undefined) delete process.env.ORCHARD_GRAFTS_DEV;
-    else process.env.ORCHARD_GRAFTS_DEV = prev.dev;
+    if (prev.dir === undefined) delete process.env.ESPALIER_GRAFTS_DIR;
+    else process.env.ESPALIER_GRAFTS_DIR = prev.dir;
+    if (prev.dev === undefined) delete process.env.ESPALIER_GRAFTS_DEV;
+    else process.env.ESPALIER_GRAFTS_DEV = prev.dev;
     rmSync(root, { recursive: true, force: true });
   });
 
@@ -293,8 +296,8 @@ describe('graft MCP tools follow the connection scope', () => {
   }
 
   async function serverTools(scope: McpScope): Promise<string[]> {
-    const { createOrchardMcpServer } = await import('../src/mcp/server');
-    const server = createOrchardMcpServer({ token: TOKEN, scope, toolsets: 'notes' });
+    const { createEspalierMcpServer } = await import('../src/mcp/server');
+    const server = createEspalierMcpServer({ token: TOKEN, scope, toolsets: 'notes' });
     return Object.keys((server as any)._registeredTools).filter((name) =>
       name.startsWith('notes_')
     );
@@ -305,8 +308,8 @@ describe('graft MCP tools follow the connection scope', () => {
     assert.equal(graftToolScope({ annotations: { readOnlyHint: false } }), 'deploy');
     assert.equal(graftToolScope({}), 'deploy');
     assert.equal(graftToolScope(undefined), 'deploy');
-    assert.equal(graftToolScope({ _meta: { 'orchard/scope': 'exec' } }), 'exec');
-    assert.equal(graftToolScope({ _meta: { 'orchard/scope': 'nope' } }), 'exec');
+    assert.equal(graftToolScope({ _meta: { 'espalier/scope': 'exec' } }), 'exec');
+    assert.equal(graftToolScope({ _meta: { 'espalier/scope': 'nope' } }), 'exec');
   });
 
   test('a read-capped connection only gets read-only graft tools', async () => {
@@ -327,7 +330,7 @@ describe('graft MCP tools follow the connection scope', () => {
 
   test('the client a graft gets carries the cap to the API', async () => {
     await serverTools('read');
-    const client = (globalThis as any).__notesClient as OrchardClient;
+    const client = (globalThis as any).__notesClient as EspalierClient;
     const headers = await sentHeaders(client, 'POST');
     assert.equal(headers['x-acting-user-scope'], 'read');
     assert.equal(await reachesApi(ALL, 'POST', headers), false);

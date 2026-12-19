@@ -11,9 +11,9 @@
 			case '':
 				return 'Your token was sent to the CLI. You can close this tab and return to your terminal.';
 			case 'access_denied':
-				return "Authorization canceled. Orchard didn't send anything to the CLI.";
+				return "Authorization canceled. Espalier didn't send anything to the CLI.";
 			case 'state_mismatch':
-				return "Orchard couldn't verify the request, so it didn't send a token. Run the sign-in command again.";
+				return "Espalier couldn't verify the request, so it didn't send a token. Run the sign-in command again.";
 			default:
 				return 'Sign-in failed. Run the command again.';
 		}
@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>{ok ? 'Signed in' : 'Sign-in failed'} · Orchard CLI</title>
+	<title>{ok ? 'Signed in' : 'Sign-in failed'} · Espalier CLI</title>
 </svelte:head>
 
 <div
@@ -29,7 +29,7 @@
 	style="background-color: var(--center-channel-bg);"
 >
 	<div class="text-center" style="max-width: 26rem; padding: 0 1.5rem;">
-		<img src="/logo/logoiconcolor.svg" alt="Orchard" class="mx-auto mb-6 h-12 w-12" />
+		<img src="/logo/logoiconcolor.svg" alt="Espalier" class="mx-auto mb-6 h-12 w-12" />
 		{#if ok}
 			<div
 				class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"

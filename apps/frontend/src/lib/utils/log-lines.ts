@@ -119,7 +119,7 @@ export function buildLogLines(
 		if (!plain.trim()) continue;
 		const stamp = prefix ? Number(prefix[1]) : null;
 		const ts = stamp == null ? leadingTime(plain) : stamp < 1e12 ? stamp * 1000 : stamp;
-		let source = 'Orchard';
+		let source = 'Espalier';
 		const header = STEP_HEADER_RE.exec(plain);
 		const step = STEP_ANY_RE.exec(plain);
 		if (header) {

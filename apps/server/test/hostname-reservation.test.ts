@@ -16,7 +16,7 @@ const KEYS = [
   'FRONTEND_URL',
   'MCP_BASE_URL',
   'BACKEND_URL',
-  'ORCHARD_DOCS_URL',
+  'ESPALIER_DOCS_URL',
   'RESERVED_HOSTS',
   'RESERVED_HOST_SUFFIXES',
   'REGISTRY_HTTP_HOSTS'
@@ -31,18 +31,18 @@ afterEach(() => {
 });
 
 function platformEnv() {
-  process.env.BASE_DOMAIN = 'orchard.my';
-  process.env.FRONTEND_URL = 'https://dash.orchard.my';
-  process.env.MCP_BASE_URL = 'https://tools.orchard.my/mcp';
-  process.env.BACKEND_URL = 'https://backend-edge.orchard.my';
-  process.env.ORCHARD_DOCS_URL = 'https://manual.orchard.my';
-  process.env.REGISTRY_HTTP_HOSTS = 'cr.orchard.my:5000';
-  process.env.RESERVED_HOSTS = 'Extra.Orchard.My, ';
+  process.env.BASE_DOMAIN = 'espalier.my';
+  process.env.FRONTEND_URL = 'https://dash.espalier.my';
+  process.env.MCP_BASE_URL = 'https://tools.espalier.my/mcp';
+  process.env.BACKEND_URL = 'https://backend-edge.espalier.my';
+  process.env.ESPALIER_DOCS_URL = 'https://manual.espalier.my';
+  process.env.REGISTRY_HTTP_HOSTS = 'cr.espalier.my:5000';
+  process.env.RESERVED_HOSTS = 'Extra.Espalier.My, ';
 }
 
 test('normalizeHost folds case, whitespace, trailing dots, ports, urls and IDN', () => {
-  assert.equal(normalizeHost('  MCP.Orchard.My. '), 'mcp.orchard.my');
-  assert.equal(normalizeHost('https://Tools.Orchard.My:8443/x'), 'tools.orchard.my');
+  assert.equal(normalizeHost('  MCP.Espalier.My. '), 'mcp.espalier.my');
+  assert.equal(normalizeHost('https://Tools.Espalier.My:8443/x'), 'tools.espalier.my');
   assert.equal(normalizeHost('bücher.example'), 'xn--bcher-kva.example');
   assert.equal(normalizeHost('xn--bcher-kva.example..'), 'xn--bcher-kva.example');
   assert.equal(normalizeHost(''), '');
@@ -61,24 +61,24 @@ test('every platform host from the environment is reserved, however it is spelle
     'cr',
     'extra'
   ]) {
-    assert.equal(isReservedSubdomainLabel(label, 'orchard.my'), true, label);
+    assert.equal(isReservedSubdomainLabel(label, 'espalier.my'), true, label);
   }
-  assert.equal(isReservedHost('Tools.Orchard.My.'), true);
-  assert.equal(isReservedHost('shop.orchard.my'), false);
-  assert.equal(isReservedSubdomainLabel('acme', 'orchard.my'), false);
+  assert.equal(isReservedHost('Tools.Espalier.My.'), true);
+  assert.equal(isReservedHost('shop.espalier.my'), false);
+  assert.equal(isReservedSubdomainLabel('acme', 'espalier.my'), false);
 });
 
 test('suffix reservations apply to deeper zones but never swallow the vanity zone itself', () => {
-  process.env.RESERVED_HOST_SUFFIXES = '.orchard.my, internal.orchard.my';
-  assert.equal(isReservedHost('a.b.internal.orchard.my'), true);
-  assert.equal(isReservedHost('shop.orchard.my'), true);
-  assert.equal(isReservedSubdomainLabel('acme', 'orchard.my'), false);
-  assert.equal(isReservedSubdomainLabel('internal', 'orchard.my'), true);
+  process.env.RESERVED_HOST_SUFFIXES = '.espalier.my, internal.espalier.my';
+  assert.equal(isReservedHost('a.b.internal.espalier.my'), true);
+  assert.equal(isReservedHost('shop.espalier.my'), true);
+  assert.equal(isReservedSubdomainLabel('acme', 'espalier.my'), false);
+  assert.equal(isReservedSubdomainLabel('internal', 'espalier.my'), true);
 });
 
 test('the static reserved labels cover mcp and registry', () => {
-  assert.equal(isReservedSubdomainLabel('mcp', 'orchard.my'), true);
-  assert.equal(isReservedSubdomainLabel('registry', 'orchard.my'), true);
+  assert.equal(isReservedSubdomainLabel('mcp', 'espalier.my'), true);
+  assert.equal(isReservedSubdomainLabel('registry', 'espalier.my'), true);
 });
 
 interface State {
@@ -125,7 +125,7 @@ function fresh(): State {
 function vanity(state: State) {
   const svc = Object.create(VanityDomainService.prototype) as any;
   svc.prisma = fakePrisma(state);
-  svc.baseDomain = 'orchard.my';
+  svc.baseDomain = 'espalier.my';
   svc.platformNamespace = 'default';
   svc.logger = { log() {}, error() {}, warn() {} };
   svc.k8sNetwork = { createIngress: async () => {}, updateIngress: async () => {} };
@@ -170,7 +170,7 @@ test('a lost unique-index race on the vanity subdomain surfaces as a conflict', 
 function statusPages(state: State) {
   const svc = Object.create(StatusPagesService.prototype) as any;
   svc.prisma = fakePrisma(state);
-  svc.baseDomain = 'orchard.my';
+  svc.baseDomain = 'espalier.my';
   svc.platformNamespace = 'default';
   svc.logger = { log() {}, error() {}, warn() {} };
   svc.k8sNetwork = { createIngress: async () => {}, updateIngress: async () => {} };
@@ -209,7 +209,7 @@ test('custom domains share the same reservation, including spelling variants', a
   const svc = Object.create(ProjectAccessService.prototype) as any;
   svc.prisma = fakePrisma(fresh());
   svc.instanceSettings = { isCustomDomainVerificationRequired: async () => false };
-  for (const host of ['TOOLS.orchard.my.', ' backend-edge.orchard.my', 'manual.orchard.my']) {
+  for (const host of ['TOOLS.espalier.my.', ' backend-edge.espalier.my', 'manual.espalier.my']) {
     await assert.rejects(svc.assertHostnameAvailable(host, 'p1'), ConflictException, host);
   }
 });

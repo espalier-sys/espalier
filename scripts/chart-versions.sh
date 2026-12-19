@@ -3,7 +3,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 manifest=$root/.release-please-manifest.json
-chart=$root/infra/charts/orchard
+chart=$root/infra/charts/espalier
 
 released() {
   local version

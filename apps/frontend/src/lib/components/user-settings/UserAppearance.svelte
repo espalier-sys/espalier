@@ -87,11 +87,11 @@
 	}
 
 	function exportTheme() {
-		const json = themeStore.exportCurrent(draftName || 'Orchard theme');
+		const json = themeStore.exportCurrent(draftName || 'Espalier theme');
 		const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
 		const link = document.createElement('a');
 		link.href = url;
-		link.download = 'orchard-theme.json';
+		link.download = 'espalier-theme.json';
 		link.click();
 		URL.revokeObjectURL(url);
 		toasts.add({ title: 'Theme exported', color: 'success' });
@@ -106,7 +106,7 @@
 		importError = null;
 		const entry = themeStore.importTheme(importJson);
 		if (!entry) {
-			importError = "That isn't an Orchard theme file.";
+			importError = "That isn't an Espalier theme file.";
 			return;
 		}
 		showImport = false;
@@ -155,7 +155,7 @@
 		{#snippet presets()}
 			<SettingRow
 				label="Classic"
-				hint={activeLegacyName ?? 'Fixed colors from earlier versions of Orchard'}
+				hint={activeLegacyName ?? 'Fixed colors from earlier versions of Espalier'}
 			>
 				<SwatchPicker
 					options={CLASSIC_OPTIONS}

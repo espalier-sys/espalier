@@ -1,0 +1,15 @@
+# user: system:serviceaccount:espalier:espalier-server
+# set: allowNodePort=false
+# denied-by: NodePort
+"apiVersion": "v1"
+"kind": "Service"
+"metadata":
+  "name": "evil"
+  "namespace": "espalier-policy-test"
+"spec":
+  "type": "NodePort"
+  "selector":
+    "a": "b"
+  "ports":
+    - "port": 80
+      "nodePort": 31000

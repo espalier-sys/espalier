@@ -23,8 +23,8 @@
 		>
 		<Kbd keys={['⌘', 'K']} />
 		<span class="flex items-center gap-1 text-callout text-muted">
-			<code class="font-mono">postgres://orchard@db:5432/app</code>
-			<CopyButton value="postgres://orchard@db:5432/app" />
+			<code class="font-mono">postgres://espalier@db:5432/app</code>
+			<CopyButton value="postgres://espalier@db:5432/app" />
 		</span>
 		<span class="w-48 text-callout text-muted"
 			><MiddleTruncate text="sha256:4f2a9c1b81e0d4aa93ce77f0128ab9e" mono /></span

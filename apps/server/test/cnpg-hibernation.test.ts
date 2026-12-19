@@ -14,7 +14,7 @@ test('hibernating in k8s stops the database, waking it restarts it', () => {
   assert.equal(hibernationTransition(cluster(), 'stopped'), 'restarting');
 });
 
-test('states Orchard is driving are left alone', () => {
+test('states Espalier is driving are left alone', () => {
   for (const status of ['deleting', 'provisioning', 'restoring']) {
     assert.equal(hibernationTransition(cluster('on'), status), null);
   }

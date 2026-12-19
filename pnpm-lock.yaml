@@ -113,7 +113,7 @@ importers:
         specifier: ^0.27.1
         version: 0.27.1(@astrojs/markdown-satteri@0.4.10)(@astrojs/starlight@0.43.1(@astrojs/markdown-remark@7.3.9)(astro@7.4.12(@astrojs/markdown-remark@7.3.9)(@types/node@24.13.3)(ioredis@5.11.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.20.6)(yaml@2.9.1))(typescript@5.9.3))(astro@7.4.12(@astrojs/markdown-remark@7.3.9)(@types/node@24.13.3)(ioredis@5.11.1)(jiti@2.7.0)(terser@5.51.4)(tsx@4.20.6)(yaml@2.9.1))(openapi-types@12.1.3)
     devDependencies:
-      '@orchard/contracts':
+      '@espalier/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       oxfmt:
@@ -523,10 +523,10 @@ importers:
 
   grafts/announcements:
     dependencies:
-      '@orchardlabs/graft-sdk':
+      '@espalierlabs/graft-sdk':
         specifier: workspace:*
         version: link:../../packages/graft-sdk
-      '@orchardlabs/graft-ui':
+      '@espalierlabs/graft-ui':
         specifier: workspace:*
         version: link:../../packages/graft-ui
     devDependencies:
@@ -548,10 +548,10 @@ importers:
 
   grafts/forum:
     dependencies:
-      '@orchardlabs/graft-sdk':
+      '@espalierlabs/graft-sdk':
         specifier: workspace:*
         version: link:../../packages/graft-sdk
-      '@orchardlabs/graft-ui':
+      '@espalierlabs/graft-ui':
         specifier: workspace:*
         version: link:../../packages/graft-ui
       lucide-svelte:
@@ -585,18 +585,18 @@ importers:
 
   grafts/greenhouse:
     dependencies:
+      '@espalierlabs/graft-sdk':
+        specifier: workspace:*
+        version: link:../../packages/graft-sdk
+      '@espalierlabs/graft-ui':
+        specifier: workspace:*
+        version: link:../../packages/graft-ui
       '@jis3r/icons':
         specifier: ^2.7.0
         version: 2.7.0(svelte@5.57.0)
       '@kubernetes/client-node':
         specifier: ^0.21.0
         version: 0.21.0
-      '@orchardlabs/graft-sdk':
-        specifier: workspace:*
-        version: link:../../packages/graft-sdk
-      '@orchardlabs/graft-ui':
-        specifier: workspace:*
-        version: link:../../packages/graft-ui
       '@prisma/adapter-pg':
         specifier: ^6.18.0
         version: 6.19.3

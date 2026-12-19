@@ -36,7 +36,7 @@ test('a setting changed with kubectl becomes the stored setting', () => {
   assert.equal(plan?.parameters.work_mem, '16MB');
 });
 
-test('orchard defaults are not mistaken for user settings', () => {
+test('espalier defaults are not mistaken for user settings', () => {
   assert.equal(planParameterAdoption(cluster({}), {}), null);
 });
 
@@ -52,7 +52,7 @@ test('out-of-range values are refused, never stored', () => {
   assert.deepEqual(plan?.refused, ['max_connections']);
 });
 
-test('shared_buffers orchard wrote itself is never adopted, even when stale', () => {
+test('shared_buffers espalier wrote itself is never adopted, even when stale', () => {
   const stale = cluster({ parameters: { shared_buffers: '64MB' }, stamp: '64MB' });
   assert.equal(planParameterAdoption(stale, {}), null);
   const unstamped = cluster({ parameters: { shared_buffers: '200MB' } });
@@ -109,7 +109,7 @@ test('compression edited in k8s is adopted, but never gzip where it can OOM', ()
   assert.equal(planCompressionAdoption(cluster({ backup: false }), null), null);
 });
 
-test('clearing a setting in orchard removes it from the cluster too', async () => {
+test('clearing a setting in espalier removes it from the cluster too', async () => {
   const { DatabasesService } = await import('../src/projects/databases.service');
   const { PG_PARAM_BOUNDS } = await import('../src/kubernetes/pg-params');
   const patches: Record<string, string | null>[] = [];

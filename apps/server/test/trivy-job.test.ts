@@ -16,15 +16,15 @@ import { trivyErrorMessage } from '../src/security/trivy-report';
 import { registryAuth } from '../src/docker/registry-pull-auth';
 
 const selfHosted = {
-  pullRegistry: 'registry.orchard.local',
-  pushRegistry: 'zot.orchard.svc.cluster.local:5000',
-  httpHosts: new Set(['zot.orchard.svc.cluster.local:5000'])
+  pullRegistry: 'registry.espalier.local',
+  pushRegistry: 'zot.espalier.svc.cluster.local:5000',
+  httpHosts: new Set(['zot.espalier.svc.cluster.local:5000'])
 };
 
-test('orchard images are scanned through the in-cluster push host', () => {
-  assert.deepEqual(scanTarget('registry.orchard.local/orchard/api:abc', selfHosted), {
-    ref: 'zot.orchard.svc.cluster.local:5000/orchard/api:abc',
-    host: 'zot.orchard.svc.cluster.local:5000',
+test('espalier images are scanned through the in-cluster push host', () => {
+  assert.deepEqual(scanTarget('registry.espalier.local/espalier/api:abc', selfHosted), {
+    ref: 'zot.espalier.svc.cluster.local:5000/espalier/api:abc',
+    host: 'zot.espalier.svc.cluster.local:5000',
     insecure: true
   });
   const harbor = {
@@ -33,8 +33,8 @@ test('orchard images are scanned through the in-cluster push host', () => {
     httpHosts: new Set(['harbor-core.harbor.svc.cluster.local'])
   };
   assert.equal(
-    scanTarget('registry.example.com/orchard/api@sha256:1', harbor).ref,
-    'harbor-core.harbor.svc.cluster.local:80/orchard/api@sha256:1'
+    scanTarget('registry.example.com/espalier/api@sha256:1', harbor).ref,
+    'harbor-core.harbor.svc.cluster.local:80/espalier/api@sha256:1'
   );
 });
 
@@ -52,11 +52,11 @@ test('the job is locked down and carries its secrets by reference', () => {
   const id = '0f6e1c2a-1111-4222-8333-944455556666';
   const job = scanJobManifest({
     scanId: id,
-    namespace: 'orchard-scans',
+    namespace: 'espalier-scans',
     trivyImage: 'ghcr.io/aquasecurity/trivy:0.76.1',
-    serverUrl: 'http://trivy.orchard-scans.svc:4954',
-    resultUrl: `http://server.orchard.svc.cluster.local:3001/apiv1/internal/image-scans/${id}/result`,
-    target: scanTarget('registry.orchard.local/orchard/api:abc', selfHosted),
+    serverUrl: 'http://trivy.espalier-scans.svc:4954',
+    resultUrl: `http://server.espalier.svc.cluster.local:3001/apiv1/internal/image-scans/${id}/result`,
+    target: scanTarget('registry.espalier.local/espalier/api:abc', selfHosted),
     timeoutSeconds: 900,
     withServerToken: true
   });
@@ -70,7 +70,7 @@ test('the job is locked down and carries its secrets by reference', () => {
   const c = pod.containers[0];
   assert.equal(c.securityContext?.readOnlyRootFilesystem, true);
   const env = Object.fromEntries((c.env ?? []).map((e) => [e.name, e]));
-  assert.equal(env.SCAN_IMAGE.value, 'zot.orchard.svc.cluster.local:5000/orchard/api:abc');
+  assert.equal(env.SCAN_IMAGE.value, 'zot.espalier.svc.cluster.local:5000/espalier/api:abc');
   assert.equal(env.TRIVY_INSECURE.value, 'true');
   assert.equal(env.SCAN_TOKEN.valueFrom?.secretKeyRef?.key, 'scan-token');
   assert.equal(env.TRIVY_TOKEN.valueFrom?.secretKeyRef?.key, 'trivy-token');
@@ -81,15 +81,15 @@ test('the job is locked down and carries its secrets by reference', () => {
     {
       scanToken: 'tok',
       serverToken: 'srv',
-      auths: { 'zot.orchard.svc.cluster.local:5000': registryAuth('orchard', 'pw') }
+      auths: { 'zot.espalier.svc.cluster.local:5000': registryAuth('espalier', 'pw') }
     }
   );
   assert.equal(secret.metadata?.ownerReferences?.[0].uid, 'uid-1');
   assert.equal(secret.stringData?.['scan-token'], 'tok');
   assert.equal(
-    JSON.parse(secret.stringData!['config.json']).auths['zot.orchard.svc.cluster.local:5000']
+    JSON.parse(secret.stringData!['config.json']).auths['zot.espalier.svc.cluster.local:5000']
       .username,
-    'orchard'
+    'espalier'
   );
 });
 
@@ -109,7 +109,7 @@ test('job conditions become plain failure reasons', () => {
 function scanScript(): string {
   const job = scanJobManifest({
     scanId: '0f6e1c2a-1111-4222-8333-944455556666',
-    namespace: 'orchard-scans',
+    namespace: 'espalier-scans',
     trivyImage: 'ghcr.io/aquasecurity/trivy:0.76.1',
     serverUrl: 'http://trivy:4954',
     resultUrl: 'http://server/result',

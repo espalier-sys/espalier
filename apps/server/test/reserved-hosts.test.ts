@@ -24,9 +24,9 @@ afterEach(() => {
 });
 
 test('no app can take the dashboard hostname, even under the apps wildcard', async () => {
-  process.env.FRONTEND_URL = 'https://orchard.apps.example.com';
+  process.env.FRONTEND_URL = 'https://espalier.apps.example.com';
   await assert.rejects(
-    service().assertHostnameAvailable('orchard.apps.example.com', 'p1'),
+    service().assertHostnameAvailable('espalier.apps.example.com', 'p1'),
     ConflictException
   );
   await service().assertHostnameAvailable('shop.apps.example.com', 'p1');

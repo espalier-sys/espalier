@@ -35,7 +35,7 @@ export interface PostureFinding {
 export interface DeploymentSecurity {
 	image: {
 		ref: string | null;
-		source: 'orchard' | 'external' | 'none';
+		source: 'espalier' | 'external' | 'none';
 		tag: string | null;
 		digest: string | null;
 		pushedAt: string | null;

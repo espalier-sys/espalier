@@ -45,9 +45,9 @@ import {
   tenantDenyPolicy
 } from './security-policies';
 
-export const NAMESPACE_ENVIRONMENT_ANNOTATION = 'orchard.my/environment-id';
+export const NAMESPACE_ENVIRONMENT_ANNOTATION = 'espalier.my/environment-id';
 
-const MANAGED_NAMESPACE_LABEL = 'orchard.my/managed';
+const MANAGED_NAMESPACE_LABEL = 'espalier.my/managed';
 
 export interface NamespacePlacement {
   clusterId?: string;
@@ -135,14 +135,14 @@ export class K8sNamespaceService implements OnModuleInit {
   }) {
     const ns = options.namespace;
     const api = (await this.kcFor(ns)).makeApiClient(k8s.CoreV1Api);
-    const quotaName = 'orchard-org-quota';
+    const quotaName = 'espalier-org-quota';
 
     const hardQuota = tenantQuotaHard(options, tenantQuotaFloor(process.env));
 
     await this.applyNamespaceLimitRange(api, ns, hardQuota, options);
 
     const quotaBody: k8s.V1ResourceQuota = {
-      metadata: { name: quotaName, labels: { 'app.kubernetes.io/managed-by': 'orchard' } },
+      metadata: { name: quotaName, labels: { 'app.kubernetes.io/managed-by': 'espalier' } },
       spec: { hard: hardQuota }
     };
     try {
@@ -170,7 +170,7 @@ export class K8sNamespaceService implements OnModuleInit {
       defaultLimit?: PodDefaults | null;
     }
   ) {
-    const limitName = 'orchard-defaults';
+    const limitName = 'espalier-defaults';
     const hasDefaults =
       (options.defaultPodCpuMilli && options.defaultPodCpuMilli > 0) ||
       (options.defaultPodMemoryBytes && options.defaultPodMemoryBytes > 0);
@@ -206,7 +206,7 @@ export class K8sNamespaceService implements OnModuleInit {
     );
 
     const limitBody: k8s.V1LimitRange = {
-      metadata: { name: limitName, labels: { 'app.kubernetes.io/managed-by': 'orchard' } },
+      metadata: { name: limitName, labels: { 'app.kubernetes.io/managed-by': 'espalier' } },
       spec: {
         limits: [
           {
@@ -262,8 +262,8 @@ export class K8sNamespaceService implements OnModuleInit {
     const gone = (error: any) => {
       if (error?.response?.statusCode !== 404) throw error;
     };
-    await api.deleteNamespacedResourceQuota('orchard-org-quota', namespace).catch(gone);
-    await api.deleteNamespacedLimitRange('orchard-defaults', namespace).catch(gone);
+    await api.deleteNamespacedResourceQuota('espalier-org-quota', namespace).catch(gone);
+    await api.deleteNamespacedLimitRange('espalier-defaults', namespace).catch(gone);
   }
 
   // Aggregate resource requests for an org across all its namespaces.
@@ -451,10 +451,10 @@ export class K8sNamespaceService implements OnModuleInit {
         )
       );
 
-      // Bootstrap the per-tenant Role+RoleBinding that lets the orchard-server
+      // Bootstrap the per-tenant Role+RoleBinding that lets the espalier-server
       // ServiceAccount manage secrets and configmaps inside this namespace. There is
       // no cluster-wide grant on these resources (see
-      // charts/orchard/templates/builders.yaml), so tenant namespaces need this Role.
+      // charts/espalier/templates/builders.yaml), so tenant namespaces need this Role.
       try {
         await this.bootstrapTenantSecretsRbac(cleanNamespace, clusterId);
       } catch (rbacErr) {
@@ -542,7 +542,7 @@ export class K8sNamespaceService implements OnModuleInit {
       this.logger.warn(`refusing to adopt namespace ${namespace} on cluster ${clusterId}: ${why}`);
       return new ConflictException({
         error: 'Namespace already exists',
-        message: `A namespace named ${namespace} already exists and was not created by Orchard for this environment.`
+        message: `A namespace named ${namespace} already exists and was not created by Espalier for this environment.`
       });
     };
     const { body: existing } = await api.readNamespace(namespace);
@@ -586,7 +586,7 @@ export class K8sNamespaceService implements OnModuleInit {
    * A namespace name is immutable in Kubernetes, so a project that moves orgs
    * keeps its original `{old-org-slug}-{project-slug}` name forever. Tag it so a
    * human `kubectl`-ing around can still tell where it belongs now: labels are
-   * searchable (`kubectl get ns -l orchard.my/current-org=<slug>`), and the
+   * searchable (`kubectl get ns -l espalier.my/current-org=<slug>`), and the
    * annotation carries the full move history. Best-effort.
    */
   async tagNamespaceMoved(
@@ -600,7 +600,7 @@ export class K8sNamespaceService implements OnModuleInit {
     let history: unknown[] = [];
     try {
       const existing: any = await api.readNamespace(cleanNamespace);
-      const raw = existing?.body?.metadata?.annotations?.['orchard.my/move-history'];
+      const raw = existing?.body?.metadata?.annotations?.['espalier.my/move-history'];
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) history = parsed;
@@ -620,13 +620,13 @@ export class K8sNamespaceService implements OnModuleInit {
     const patch = {
       metadata: {
         labels: {
-          'orchard.my/moved': 'true',
-          'orchard.my/current-org': labelSlug
+          'espalier.my/moved': 'true',
+          'espalier.my/current-org': labelSlug
         },
         annotations: {
-          'orchard.my/moved-from': move.fromOrgSlug,
-          'orchard.my/moved-at': now,
-          'orchard.my/move-history': JSON.stringify(history).substring(0, 250000)
+          'espalier.my/moved-from': move.fromOrgSlug,
+          'espalier.my/moved-at': now,
+          'espalier.my/move-history': JSON.stringify(history).substring(0, 250000)
         }
       }
     };
@@ -648,14 +648,14 @@ export class K8sNamespaceService implements OnModuleInit {
   }
 
   /**
-   * Create a namespaced Role + RoleBinding that grants the orchard-server
+   * Create a namespaced Role + RoleBinding that grants the espalier-server
    * ServiceAccount full secrets/configmaps management inside `namespace`.
    * Idempotent: swallows 409 if the bindings already exist.
    */
   async bootstrapTenantSecretsRbac(namespace: string, clusterId?: string): Promise<void> {
     const kc = clusterId ? this.registry.require(clusterId) : await this.kcFor(namespace);
     const rbacApi = kc.makeApiClient(k8s.RbacAuthorizationV1Api);
-    const serverNamespace = process.env.ORCHARD_SERVER_NAMESPACE || 'orchard';
+    const serverNamespace = process.env.ESPALIER_SERVER_NAMESPACE || 'espalier';
     const clusterRole = process.env.TENANT_SECRETS_CLUSTER_ROLE || undefined;
     if (!clusterRole) {
       try {
@@ -717,7 +717,7 @@ export class K8sNamespaceService implements OnModuleInit {
   }
 
   /**
-   * Re-apply the tenant policy to every namespace Orchard manages.
+   * Re-apply the tenant policy to every namespace Espalier manages.
    *
    * The policy is written once, when the namespace is created, so changing
    * which namespaces the ingress controller lives in fixes new projects and
@@ -894,7 +894,7 @@ export class K8sNamespaceService implements OnModuleInit {
 
       // Without Cilium the plain NetworkPolicy above is the whole story, and
       // these two CRs would 404 (no CRD) or 403 (no cilium.io rbac) on every
-      // project creation. See https://docs.orchard.hackclub.com/deploy/protection/.
+      // project creation. See https://docs.espalier.systems/deploy/protection/.
       if (!(await this.kubernetes.isCiliumAvailable(cluster))) {
         return {
           success: true,

@@ -38,9 +38,9 @@ class ThreadZone {
     state: ThreadState,
     handlers: ThreadHandlers
   ) {
-    const id = `orchard.diff-thread.${++sequence}`;
+    const id = `espalier.diff-thread.${++sequence}`;
     this.node = document.createElement('div');
-    this.node.className = 'orchard-diff-thread';
+    this.node.className = 'espalier-diff-thread';
     this.node.style.top = `${HIDDEN}px`;
     this.node.style.visibility = 'hidden';
     this.node.addEventListener('keydown', (e) => e.stopPropagation());
@@ -181,7 +181,7 @@ export class DiffThreads {
     this.hover.set([
       {
         range: new this.monaco.Range(line, 1, line, 1),
-        options: { glyphMarginClassName: 'orchard-diff-plus' }
+        options: { glyphMarginClassName: 'espalier-diff-plus' }
       }
     ]);
   }
@@ -205,7 +205,7 @@ export class DiffThreads {
         .filter((line) => line <= lines)
         .map((line) => ({
           range: new this.monaco.Range(line, 1, line, 1),
-          options: { isWholeLine: true, className: 'orchard-diff-commented' }
+          options: { isWholeLine: true, className: 'espalier-diff-commented' }
         }))
     );
     if (this.hoverLine !== null && this.zones.has(this.hoverLine)) this.hover.clear();

@@ -8,7 +8,7 @@ import { LeaderElectionService } from '../events/leader-election.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PodLogCaptureService } from './pod-log-capture.service';
 
-const ORCHARD_SELECTOR = 'app.kubernetes.io/managed-by=orchard';
+const ESPALIER_SELECTOR = 'app.kubernetes.io/managed-by=espalier';
 const POSITIVE_TTL_MS = 10 * 60 * 1000;
 const NEGATIVE_TTL_MS = 30 * 1000;
 const EMIT_COALESCE_MS = 250;
@@ -73,9 +73,9 @@ export class K8sPodInformerService implements OnModuleInit, OnModuleDestroy {
     }
     const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     const listFn = () =>
-      coreApi.listPodForAllNamespaces(undefined, undefined, undefined, ORCHARD_SELECTOR);
+      coreApi.listPodForAllNamespaces(undefined, undefined, undefined, ESPALIER_SELECTOR);
 
-    this.informer = k8s.makeInformer(kc, '/api/v1/pods', listFn, ORCHARD_SELECTOR);
+    this.informer = k8s.makeInformer(kc, '/api/v1/pods', listFn, ESPALIER_SELECTOR);
     this.informer.on('add', (pod) => this.onPodEvent('add', pod));
     this.informer.on('update', (pod) => this.onPodEvent('update', pod));
     this.informer.on('delete', (pod) => this.onPodEvent('delete', pod));
@@ -102,7 +102,7 @@ export class K8sPodInformerService implements OnModuleInit, OnModuleDestroy {
     await this.start();
   }
 
-  // Full pass over every orchard-managed pod, run when leadership lands. Also
+  // Full pass over every espalier-managed pod, run when leadership lands. Also
   // repairs drift from a dropped watch or an event that failed mid-write, so it
   // is worth doing even once the race above is closed.
   private async reconcileAll(): Promise<void> {
@@ -119,7 +119,7 @@ export class K8sPodInformerService implements OnModuleInit, OnModuleDestroy {
         undefined,
         undefined,
         undefined,
-        ORCHARD_SELECTOR
+        ESPALIER_SELECTOR
       );
       const pods = body.items ?? [];
       const seen = new Map<string, Set<string>>();

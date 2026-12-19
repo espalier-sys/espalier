@@ -23,7 +23,7 @@ export function opaqueDatabaseLabel(
   clusterName: string,
   env: NodeJS.ProcessEnv = process.env
 ): string {
-  const digest = createHmac('sha256', env.JWT_SECRET || 'orchard-generated-host')
+  const digest = createHmac('sha256', env.JWT_SECRET || 'espalier-generated-host')
     .update(`database-host\0${namespace}\0${clusterName}`)
     .digest('hex');
   return `db-${digest.slice(0, 20)}`;
@@ -46,7 +46,7 @@ export function generatedHostLabel(
       .filter(Boolean)
       .join('-');
   }
-  const digest = createHmac('sha256', env.JWT_SECRET || 'orchard-generated-host')
+  const digest = createHmac('sha256', env.JWT_SECRET || 'espalier-generated-host')
     .update(`generated-host\0${input.deploymentId}\0${input.attempt}`)
     .digest('hex');
   return `${digest.slice(0, 10)}-${digest.slice(10, 16)}`;

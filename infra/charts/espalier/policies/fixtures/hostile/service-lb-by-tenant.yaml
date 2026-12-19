@@ -1,0 +1,13 @@
+# user: system:serviceaccount:espalier-policy-test:default
+# denied-by: LoadBalancer Services may only
+"apiVersion": "v1"
+"kind": "Service"
+"metadata":
+  "name": "evil"
+  "namespace": "espalier-policy-test"
+"spec":
+  "type": "LoadBalancer"
+  "selector":
+    "a": "b"
+  "ports":
+    - "port": 80

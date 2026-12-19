@@ -150,7 +150,7 @@ export function apiOverviewMarkdown(): string {
     '',
     `Source: ${SITE_URL}/api/`,
     '',
-    'Each Orchard instance serves this API under `/apiv1`. The instance also serves `/apiv1/openapi.json` and `/apiv1/agent-spec.json`.',
+    'Each Espalier instance serves this API under `/apiv1`. The instance also serves `/apiv1/openapi.json` and `/apiv1/agent-spec.json`.',
     '',
     '## Tags',
     ''

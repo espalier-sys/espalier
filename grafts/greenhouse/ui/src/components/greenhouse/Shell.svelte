@@ -3,8 +3,8 @@
 	import './greenhouse.css';
 	import { tick, untrack } from 'svelte';
 	import { MessageSquare, GitCompare, PanelsTopLeft } from 'lucide-svelte';
-	import { Button, Input, Modal } from '@orchardlabs/graft-ui';
-	import Skeleton from '@orchardlabs/graft-ui/components/ui/Skeleton.svelte';
+	import { Button, Input, Modal } from '@espalierlabs/graft-ui';
+	import Skeleton from '@espalierlabs/graft-ui/components/ui/Skeleton.svelte';
 	import { toasts } from '../../host/stores';
 	import type { SandboxListResponse } from '../../lib/types/sandbox';
 	import * as api from './api';
@@ -373,7 +373,7 @@
 		<div class="blank">
 			<p class="blank-title">Greenhouse isn't available to you yet</p>
 			<p class="blank-text">Ask an instance admin if you need access.</p>
-			<Button href="/">Back to Orchard</Button>
+			<Button href="/">Back to Espalier</Button>
 		</div>
 	{:else if listState === 'loading' && !list}
 		<div class="loading">

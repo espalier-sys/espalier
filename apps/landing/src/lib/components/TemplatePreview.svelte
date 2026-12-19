@@ -99,9 +99,9 @@
 
 	const meta = $derived(
 		summary
-			? [author ?? 'orchard', `v${version}`]
+			? [author ?? 'Espalier', `v${version}`]
 			: [
-					author ?? 'orchard',
+					author ?? 'Espalier',
 					counts.deployment ? plural(counts.deployment, 'deployment') : null,
 					counts.database ? plural(counts.database, 'database') : null,
 					counts.ingress ? plural(counts.ingress, 'domain') : null,
@@ -192,11 +192,11 @@
 		height: 100%;
 		flex-direction: column;
 		overflow: hidden;
-		border: 1px solid rgb(195 16 38 / 0.14);
+		border: 1px solid rgb(31 111 120 / 0.14);
 		border-radius: 14px;
 		background: #fff;
 		color: var(--color-night-800);
-		box-shadow: 0 10px 30px -18px rgb(195 16 38 / 0.35);
+		box-shadow: 0 10px 30px -18px rgb(31 111 120 / 0.35);
 		font-family: var(--font-sans);
 	}
 

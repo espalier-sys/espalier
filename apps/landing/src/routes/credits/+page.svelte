@@ -2,7 +2,6 @@
 	import { ArrowUpRight, FileText, Search } from 'lucide-svelte';
 	import Logo from '$lib/components/Logo.svelte';
 	import WaveEdge from '$lib/components/WaveEdge.svelte';
-	import CreditPill from '$lib/components/CreditPill.svelte';
 	import Closing from '$lib/components/Closing.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import Seo from '$lib/components/Seo.svelte';
@@ -21,55 +20,25 @@
 
 	const TYPEFACES = [
 		{
-			name: 'Allo',
-			by: 'Josh Puckett, from Inter by Rasmus Andersson',
-			role: 'The default typeface',
-			url: 'https://allo.joshpuckett.me'
+			name: 'Geist',
+			by: 'Vercel and Basement Studio',
+			role: 'Interface typeface',
+			url: 'https://vercel.com/font'
 		},
 		{
-			name: 'Plus Jakarta Sans',
-			by: 'Tokotype',
-			role: 'The logotype, and a typeface you can choose',
-			url: 'https://github.com/tokotype/PlusJakartaSans'
-		},
-		{
-			name: 'Space Mono',
-			by: 'Colophon Foundry',
-			role: 'Code and numbers',
-			url: 'https://github.com/googlefonts/spacemono'
-		},
-		{
-			name: 'JetBrains Mono',
-			by: 'JetBrains',
-			role: 'Mono reading option',
-			url: 'https://github.com/JetBrains/JetBrainsMono'
-		},
-		{
-			name: 'Source Serif 4',
-			by: 'Adobe',
-			role: 'Serif reading option',
-			url: 'https://github.com/adobe-fonts/source-serif'
-		},
-		{
-			name: 'Atkinson Hyperlegible Next',
-			by: 'the Braille Institute',
-			role: 'Low-vision reading option',
-			url: 'https://github.com/googlefonts/atkinson-hyperlegible-next'
-		},
-		{
-			name: 'OpenDyslexic',
-			by: 'Abbie Gonzalez',
-			role: 'Dyslexia-friendly option',
-			url: 'https://opendyslexic.org'
+			name: 'Geist Mono',
+			by: 'Vercel and Basement Studio',
+			role: 'Code, identifiers and tabular data',
+			url: 'https://vercel.com/font'
 		}
 	];
 
 	const ARTWORK = [
 		{
-			name: 'Hack Club',
-			what: 'Flag, Orpheus and event photos',
-			license: '© Hack Club',
-			url: 'https://hackclub.com/brand/'
+			name: 'Espalier',
+			what: 'Upstream platform foundation',
+			license: 'AGPL-3.0',
+			url: links.upstream
 		},
 		{ name: 'Lucide', what: 'Icons', license: 'ISC', url: 'https://lucide.dev' },
 		{ name: 'Devicon', what: 'Technology logos', license: 'MIT', url: 'https://devicon.dev' },
@@ -206,8 +175,8 @@
 </script>
 
 <Seo
-	title="Credits · Orchard"
-	description="The people, typefaces, artwork and open-source packages behind Orchard."
+	title="Credits · Espalier"
+	description="The people, typefaces, artwork and open-source packages behind Espalier."
 />
 
 {#snippet row(pkg: Pkg)}
@@ -278,20 +247,17 @@
 		<nav class="flex items-center justify-between gap-4" aria-label="Main">
 			<a
 				href="/"
-				aria-label="Orchard home"
+				aria-label="Espalier home"
 				class="rounded-sm focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-cream"
 			>
 				<Logo />
 			</a>
-			<a href={links.install} class="pill pill-sm">Install Orchard</a>
+			<a href={links.install} class="pill pill-sm">Install Espalier</a>
 		</nav>
 
 		<div
 			class="mx-auto flex max-w-[860px] flex-col items-center pt-[clamp(4rem,11vh,7rem)] pb-[clamp(7rem,15vh,9.5rem)] text-center"
 		>
-			<div class="title-in">
-				<CreditPill explain="/#hackclub" class="inline-flex items-center" />
-			</div>
 			<h1 class="title-in title mt-6">credits</h1>
 			<div class="title-in mt-10 flex flex-wrap justify-center gap-3" style:animation-delay="0.3s">
 				<a href="#packages" class="pill pill-sm">Browse the packages</a>
@@ -301,7 +267,7 @@
 			</div>
 		</div>
 	</div>
-	<WaveEdge fill="#ffdfe3" class="absolute inset-x-0 bottom-0" />
+	<WaveEdge fill="#eef1fb" class="absolute inset-x-0 bottom-0" />
 </header>
 
 <main>
@@ -543,7 +509,7 @@
 			<div class="max-w-[640px]">
 				<h2 class="text-[clamp(1.6rem,2.6vw,2.1rem)] leading-tight font-semibold">License</h2>
 				<p class="mt-4 text-[17px] leading-relaxed">
-					Orchard is licensed under the GNU Affero General Public License v3.0. If you run a
+					Espalier is licensed under the GNU Affero General Public License v3.0. If you run a
 					modified version for other people over a network, you have to offer them its source.
 				</p>
 			</div>
@@ -648,7 +614,7 @@
 		padding: 0.85rem 1rem;
 		background: rgb(255 255 255 / 0.62);
 		color: var(--color-crimson-deep);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.12);
 		transition: background-color 0.18s ease;
 	}
 
@@ -684,8 +650,8 @@
 		background: #fff;
 		color: var(--color-crimson-deep);
 		box-shadow:
-			inset 0 0 0 1px rgb(195 16 38 / 0.12),
-			0 18px 40px -30px rgb(120 0 20 / 0.5);
+			inset 0 0 0 1px rgb(31 111 120 / 0.12),
+			0 18px 40px -30px rgb(27 29 34 / 0.5);
 	}
 
 	.lead:focus-visible {
@@ -722,7 +688,7 @@
 		padding: clamp(1.25rem, 2.5vw, 1.75rem);
 		background: rgb(255 255 255 / 0.62);
 		color: var(--color-crimson-deep);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.12);
 	}
 
 	.panel-title {
@@ -741,7 +707,7 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.7rem 0;
-		border-top: 1px solid rgb(195 16 38 / 0.12);
+		border-top: 1px solid rgb(31 111 120 / 0.12);
 	}
 
 	.item-name {
@@ -779,7 +745,7 @@
 		justify-content: space-between;
 		gap: 0.75rem;
 		padding: 0.6rem 0;
-		border-top: 1px solid rgb(195 16 38 / 0.12);
+		border-top: 1px solid rgb(31 111 120 / 0.12);
 	}
 
 	.license {
@@ -793,7 +759,7 @@
 		font-family: var(--font-mono);
 		font-size: 11px;
 		white-space: nowrap;
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.14);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.14);
 	}
 
 	.license-dot {
@@ -848,7 +814,7 @@
 		font-size: 0.95rem;
 		font-weight: 600;
 		white-space: nowrap;
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.14);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.14);
 		transition:
 			background-color 0.18s ease,
 			color 0.18s ease;
@@ -888,7 +854,7 @@
 		padding: 0.6rem 0.9rem;
 		background: rgb(255 255 255 / 0.75);
 		color: var(--color-crimson-deep);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.18);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.18);
 	}
 
 	.search:focus-within {
@@ -904,7 +870,7 @@
 	}
 
 	.search input::placeholder {
-		color: rgb(195 16 38 / 0.6);
+		color: rgb(31 111 120 / 0.6);
 	}
 
 	@media (min-width: 768px) {
@@ -946,7 +912,7 @@
 	}
 
 	.family-BSD {
-		background: #7c0d1c;
+		background: #1b1d22;
 	}
 
 	.family-Other {
@@ -962,7 +928,7 @@
 		border-radius: 1.25rem;
 		background: rgb(255 255 255 / 0.62);
 		color: var(--color-crimson-deep);
-		box-shadow: inset 0 0 0 1px rgb(195 16 38 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(31 111 120 / 0.12);
 	}
 
 	.table-head {
@@ -988,7 +954,7 @@
 		row-gap: 0.2rem;
 		align-items: baseline;
 		padding: 0.7rem 1.25rem;
-		border-top: 1px solid rgb(195 16 38 / 0.1);
+		border-top: 1px solid rgb(31 111 120 / 0.1);
 	}
 
 	.tr > :nth-child(1) {
@@ -1014,7 +980,7 @@
 	.tr-head {
 		display: none;
 		padding-block: 0.55rem;
-		background: rgb(195 16 38 / 0.05);
+		background: rgb(31 111 120 / 0.05);
 		font-size: 11px;
 		font-weight: 700;
 		letter-spacing: 0.12em;
@@ -1048,7 +1014,7 @@
 	.ship {
 		border-radius: 999px;
 		padding: 0.05rem 0.45rem;
-		background: rgb(195 16 38 / 0.07);
+		background: rgb(31 111 120 / 0.07);
 		font-size: 10.5px;
 		font-weight: 600;
 	}
@@ -1074,7 +1040,7 @@
 		padding: clamp(1.75rem, 4vw, 3rem);
 		background: rgb(255 255 255 / 0.62);
 		color: var(--color-crimson-deep);
-		box-shadow: inset 0 0 0 1px rgb(249 68 90 / 0.12);
+		box-shadow: inset 0 0 0 1px rgb(91 192 222 / 0.12);
 	}
 
 	@media (min-width: 1024px) {

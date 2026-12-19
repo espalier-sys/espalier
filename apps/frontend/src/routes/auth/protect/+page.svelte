@@ -33,7 +33,7 @@
 
 	const ingressId = $derived($page.url.searchParams.get('ingressId') || '');
 	const returnTo = $derived($page.url.searchParams.get('returnTo') || '');
-	const mode = $derived($page.url.searchParams.get('mode') || 'orchard');
+	const mode = $derived($page.url.searchParams.get('mode') || 'espalier');
 
 	onMount(async () => {
 		if (!browser) return;
@@ -62,7 +62,7 @@
 		await user.fetchUser();
 		loading = false;
 
-		if (info?.protectionMode === 'orchard' && $isSignedIn) {
+		if (info?.protectionMode === 'espalier' && $isSignedIn) {
 			await attemptExchange();
 		}
 	});
@@ -78,7 +78,7 @@
 		error = null;
 
 		try {
-			const res = await apiFetch('/apiv1/auth/protect/exchange/orchard', {
+			const res = await apiFetch('/apiv1/auth/protect/exchange/espalier', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ ingressId, returnTo })
@@ -145,7 +145,7 @@
 </script>
 
 <svelte:head>
-	<title>Protected app · Orchard</title>
+	<title>Protected app · Espalier</title>
 </svelte:head>
 
 <div class="protect-page">
@@ -170,7 +170,7 @@
 				{#if mode === 'password'}
 					Enter the password to view <span class="protect-host" title={info.host}>{info.host}</span>
 				{:else}
-					Sign in with an Orchard account that has access to
+					Sign in with an Espalier account that has access to
 					<span class="protect-host" title={info.host}>{info.host}</span>
 				{/if}
 			</p>

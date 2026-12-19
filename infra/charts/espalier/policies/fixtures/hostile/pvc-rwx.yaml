@@ -1,0 +1,13 @@
+# user: system:serviceaccount:espalier:espalier-server
+# denied-by: access mode
+"apiVersion": "v1"
+"kind": "PersistentVolumeClaim"
+"metadata":
+  "name": "evil"
+  "namespace": "espalier-policy-test"
+"spec":
+  "accessModes":
+    - "ReadWriteMany"
+  "resources":
+    "requests":
+      "storage": "1Gi"

@@ -59,7 +59,7 @@ export class SsoController {
 
   /**
    * Resolve a legacy vanity subdomain to the org whose login page replaced it.
-   * The frontend calls this once when someone lands on acme.orchard.my.
+   * The frontend calls this once when someone lands on acme.espalier.my.
    */
   @Get('subdomain/:subdomain')
   async resolveSubdomain(@Param('subdomain') subdomain: string) {

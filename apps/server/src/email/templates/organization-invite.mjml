@@ -22,7 +22,7 @@
       <mj-column>
         <mj-image
           src="{{frontendUrl}}/logo/email.svg"
-          alt="Orchard"
+          alt="Espalier"
           width="140px"
           padding="0"
         />
@@ -49,7 +49,7 @@
 
         <mj-text css-class="email-muted" align="center" font-size="15px" color="#71717a" padding-bottom="28px">
           {{ inviterName }} invited you to join
-          <strong style="color: #18181b">{{ organizationName }}</strong> on Orchard.
+          <strong style="color: #18181b">{{ organizationName }}</strong> on Espalier.
         </mj-text>
 
         <mj-button

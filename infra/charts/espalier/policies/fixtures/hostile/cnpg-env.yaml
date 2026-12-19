@@ -1,0 +1,12 @@
+# user: system:serviceaccount:espalier:espalier-server
+# denied-by: env/envFrom
+"apiVersion": "postgresql.cnpg.io/v1"
+"kind": "Cluster"
+"metadata":
+  "name": "db"
+  "namespace": "espalier-policy-test"
+"spec":
+  "instances": 1
+  "env":
+    - "name": "X"
+      "value": "y"

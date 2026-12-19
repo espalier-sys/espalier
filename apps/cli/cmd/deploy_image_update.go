@@ -5,14 +5,14 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
 var imageUpdateBlockers = map[string]string{
 	"no_image":    "the app has no image",
 	"source":      "the app builds from source; redeploy it to pick up changes",
-	"platform":    "the image was built by Orchard; redeploy to rebuild it",
+	"platform":    "the image was built by Espalier; redeploy to rebuild it",
 	"digest":      "the image is pinned to a digest",
 	"pull_policy": "the tag is pinned; set the pull policy to always to follow it",
 }
@@ -23,7 +23,7 @@ func deployImageUpdateCmd() *cobra.Command {
 		Short: "Follow an image tag and update the app when it moves",
 		Long: `Follow an image tag and update the app when it moves.
 
-Orchard checks the registry for apps that run a moving tag (such as :latest or a
+Espalier checks the registry for apps that run a moving tag (such as :latest or a
 major tag like :2, with the pull policy Always) and reports when the tag points
 at a newer image. Apply the update yourself, or turn on auto-update to restart
 the app onto it as soon as it is found. Auto-update waits for you on apps that

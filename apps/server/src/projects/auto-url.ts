@@ -32,9 +32,9 @@ export function autoUrlProtection(
   choice: AutoUrlChoice,
   services: ExistingService[]
 ): IngressProtectionMode {
-  if (!choice.isPublic || !choice.servicePort) return 'orchard';
+  if (!choice.isPublic || !choice.servicePort) return 'espalier';
   const served = services.some(
     (s) => s.port === choice.servicePort || s.ports?.some((p) => p.port === choice.servicePort)
   );
-  return served ? 'none' : 'orchard';
+  return served ? 'none' : 'espalier';
 }

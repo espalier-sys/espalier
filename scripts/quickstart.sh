@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CLUSTER=${ORCHARD_CLUSTER:-orchard-dev}
+CLUSTER=${ESPALIER_CLUSTER:-espalier-dev}
 HTTP_PORT=8080
 HTTPS_PORT=8443
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -67,40 +67,40 @@ until [ -n "$(kubectl -n cnpg-system get endpoints/cnpg-webhook-service -o jsonp
   sleep 2
 done
 
-step "Generating Orchard secrets"
+step "Generating Espalier secrets"
 kubectl create namespace network >/dev/null 2>&1 || true
-kubectl create namespace orchard >/dev/null 2>&1 || true
+kubectl create namespace espalier >/dev/null 2>&1 || true
 random_secret() { head -c "$1" /dev/urandom | base64 | tr -d '\n=+/'; }
 kubectl apply -f - >/dev/null <<EOF
 apiVersion: v1
 kind: Secret
 metadata:
-  name: orchard-quickstart-secrets
-  namespace: orchard
+  name: espalier-quickstart-secrets
+  namespace: espalier
 type: Opaque
 stringData:
   jwt: $(random_secret 48)
   enc: $(random_secret 48)
 EOF
 
-step "Installing Orchard"
-helm upgrade --install orchard "$REPO_ROOT/infra/charts/orchard" \
-  --namespace orchard --create-namespace \
+step "Installing Espalier"
+helm upgrade --install espalier "$REPO_ROOT/infra/charts/espalier" \
+  --namespace espalier --create-namespace \
   -f "$REPO_ROOT/scripts/quickstart-values.yaml" \
   --wait --timeout 15m
 
 step "Done"
 cat <<EOF
 
-Orchard is up:
+Espalier is up:
 
-  http://orchard.127.0.0.1.nip.io:$HTTP_PORT
+  http://espalier.127.0.0.1.nip.io:$HTTP_PORT
 
 There is no account yet and no email here, so claim the instance with the
 single-use link in the server log. It asks for an email address, then for a
 password, because a passkey needs TLS:
 
-  kubectl -n orchard logs deploy/server | grep -A3 'no superadmin'
+  kubectl -n espalier logs deploy/server | grep -A3 'no superadmin'
 
 Image builds are disabled in the quickstart (no registry), so deploy from a
 container image. To tear down:

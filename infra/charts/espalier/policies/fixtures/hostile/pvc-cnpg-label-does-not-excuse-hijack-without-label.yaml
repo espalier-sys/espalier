@@ -1,0 +1,16 @@
+# user: system:serviceaccount:espalier:espalier-server
+# denied-by: volumeName
+"apiVersion": "v1"
+"kind": "PersistentVolumeClaim"
+"metadata":
+  "name": "evil"
+  "labels":
+    "app": "x"
+  "namespace": "espalier-policy-test"
+"spec":
+  "accessModes":
+    - "ReadWriteOnce"
+  "resources":
+    "requests":
+      "storage": "1Gi"
+  "volumeName": "pv-victim"

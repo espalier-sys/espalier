@@ -9,16 +9,16 @@
 		Zap
 	} from 'lucide-svelte';
 	import type { Component } from 'svelte';
-	import Menu from '@orchardlabs/graft-ui/components/ui/Menu.svelte';
-	import MenuItem from '@orchardlabs/graft-ui/components/ui/MenuItem.svelte';
-	import PopoverPanel from '@orchardlabs/graft-ui/components/ui/PopoverPanel.svelte';
+	import Menu from '@espalierlabs/graft-ui/components/ui/Menu.svelte';
+	import MenuItem from '@espalierlabs/graft-ui/components/ui/MenuItem.svelte';
+	import PopoverPanel from '@espalierlabs/graft-ui/components/ui/PopoverPanel.svelte';
 	import { toasts } from '../../host/stores';
 	import { getGreenhouseApp } from './app.svelte';
 	import type { EditorTarget } from './types';
 	import { hostOnly } from './workspace.svelte';
 
 	const STORAGE = 'greenhouse-open-in';
-	const SETUP = 'orchard sandbox ssh-config --install';
+	const SETUP = 'espalier sandbox ssh-config --install';
 
 	const TARGETS: { id: EditorTarget; label: string; icon: Component }[] = [
 		{ id: 'vscode', label: 'VS Code', icon: Code },
@@ -31,7 +31,7 @@
 	const ws = $derived(app.ws);
 	const machine = $derived(app.machine);
 	const session = $derived(ws?.session ?? null);
-	const host = $derived(ws?.connect?.sshHost ?? (machine ? `orchard-${machine.name}` : ''));
+	const host = $derived(ws?.connect?.sshHost ?? (machine ? `espalier-${machine.name}` : ''));
 	const ready = $derived(ws?.connect?.sshReady === true);
 	const owner = $derived(ws?.isOwner ?? false);
 
@@ -130,7 +130,7 @@
 		<div class="setup">
 			<p class="setup-title">One-time setup on your computer</p>
 			<p class="setup-text">
-				Editors reach {machine?.name ?? 'this machine'} over SSH through the Orchard CLI. Run this once,
+				Editors reach {machine?.name ?? 'this machine'} over SSH through the Espalier CLI. Run this once,
 				then try again.
 			</p>
 			<div class="setup-cmd">

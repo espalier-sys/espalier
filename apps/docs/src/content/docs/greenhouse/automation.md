@@ -1,6 +1,6 @@
 ---
 title: Automate Greenhouse
-description: Control Greenhouse machines and sessions with Orchard's MCP tools, the Orchard CLI, and the REST API. Every interface acts as you, with the same roles as the dashboard.
+description: Control Greenhouse machines and sessions with Espalier's MCP tools, the Espalier CLI, and the REST API. Every interface acts as you, with the same roles as the dashboard.
 sidebar:
   order: 12
 ---
@@ -9,7 +9,7 @@ You can control machines and sessions from an agent or a script, for example to 
 
 ## Use MCP tools
 
-An agent connected to Orchard's Model Context Protocol (MCP) server can use these tools. For parameters, refer to the [MCP tools reference](/reference/mcp-tools/#greenhouse-graft).
+An agent connected to Espalier's Model Context Protocol (MCP) server can use these tools. For parameters, refer to the [MCP tools reference](/reference/mcp-tools/#greenhouse-graft).
 
 | Tool                             | Action                                                                                            | Required role                      |
 | -------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------- |
@@ -27,7 +27,7 @@ An agent connected to Orchard's Model Context Protocol (MCP) server can use thes
 These tools are on by default. If you set `toolsets` on the server URL, add `greenhouse` to keep them:
 
 ```text
-https://mcp.your-orchard-domain/?toolsets=deployments,logs,greenhouse
+https://mcp.your-espalier-domain/?toolsets=deployments,logs,greenhouse
 ```
 
 If the instance has PostHog configured, accounts without the `greenhouse` feature flag do not see these tools.
@@ -42,33 +42,33 @@ To orchestrate a session, follow this sequence:
 
 ### The agent on a machine
 
-If the instance publishes its MCP server over HTTPS, the opencode agent on each machine connects to it as the host. The agent can look up the host's apps, logs, and databases. A guest who prompts the agent therefore [reaches Orchard as the host](/greenhouse/sharing/#what-sharing-gives-your-guests).
+If the instance publishes its MCP server over HTTPS, the opencode agent on each machine connects to it as the host. The agent can look up the host's apps, logs, and databases. A guest who prompts the agent therefore [reaches Espalier as the host](/greenhouse/sharing/#what-sharing-gives-your-guests).
 
 ## Use the CLI
 
 `sb` is an alias for `sandbox`, and `sessions` is an alias for `session`. You can refer to a machine by name, ID, or a unique ID prefix, and to a session by ID or slug. For all commands and flags, refer to the [CLI reference](/reference/cli/#sandbox).
 
-| Command                                                                           | Action                                                              |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `orchard sandbox create [name] --repo <url> --runner <kubernetes\|vercel>`        | Creates a machine.                                                  |
-| `orchard sandbox list`, `get <name>`, `usage <name>`                              | Lists machines, or shows one machine or its usage.                  |
-| `orchard sandbox start <name>`, `stop <name>`, `delete <name>`                    | Starts, stops, or deletes a machine.                                |
-| `orchard sandbox retry <name>`                                                    | Queues the machine's failed changes again.                          |
-| `orchard sandbox update <name> --name ... --identity ...`                         | Renames a machine, or changes its SSH identity or setup script.     |
-| `orchard sandbox fork <name> [--name new]`                                        | Forks a machine you host.                                           |
-| `orchard sandbox ssh <name> [-- ssh-args]`                                        | Opens a shell over the tunnel.                                      |
-| `orchard sandbox ssh-config --install`                                            | Configures `ssh orchard-<name>` and editor links.                   |
-| `orchard sandbox repo list <name>`, `repo add <name> <url>`                       | Lists or clones repositories.                                       |
-| `orchard sandbox session list <name>`                                             | Lists sessions. `--all` includes archived sessions.                 |
-| `orchard sandbox session create <name> <repo> --prompt "..."`                     | Creates a session. `--agent`, `--base`, and `--title` are optional. |
-| `orchard sandbox session prompt <name> <session> [text\|-]`                       | Sends a prompt as you. `-` or no text reads stdin.                  |
-| `orchard sandbox session transcript <name> <session>`                             | Prints the latest messages. `--limit` goes up to 200.               |
-| `orchard sandbox session archive <name> <session>`                                | Archives a session. `--restore` restores it.                        |
-| `orchard sandbox session preview <name> <session> --project <p>`                  | Deploys a preview environment. `--remove` removes it.               |
-| `orchard sandbox share create <name>`, `share list`, `share revoke`               | Manages read-only links.                                            |
-| `orchard sandbox link add <name> <project> [--env e]`, `link list`, `link remove` | Attaches or detaches a project environment.                         |
-| `orchard sandbox credentials set`, `status`, `clear`                              | Manages your agent tokens.                                          |
-| `orchard sandbox diff <name>`                                                     | Prints the git diff on a machine. `--stat` prints a file list.      |
+| Command                                                                            | Action                                                              |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `espalier sandbox create [name] --repo <url> --runner <kubernetes\|vercel>`        | Creates a machine.                                                  |
+| `espalier sandbox list`, `get <name>`, `usage <name>`                              | Lists machines, or shows one machine or its usage.                  |
+| `espalier sandbox start <name>`, `stop <name>`, `delete <name>`                    | Starts, stops, or deletes a machine.                                |
+| `espalier sandbox retry <name>`                                                    | Queues the machine's failed changes again.                          |
+| `espalier sandbox update <name> --name ... --identity ...`                         | Renames a machine, or changes its SSH identity or setup script.     |
+| `espalier sandbox fork <name> [--name new]`                                        | Forks a machine you host.                                           |
+| `espalier sandbox ssh <name> [-- ssh-args]`                                        | Opens a shell over the tunnel.                                      |
+| `espalier sandbox ssh-config --install`                                            | Configures `ssh espalier-<name>` and editor links.                  |
+| `espalier sandbox repo list <name>`, `repo add <name> <url>`                       | Lists or clones repositories.                                       |
+| `espalier sandbox session list <name>`                                             | Lists sessions. `--all` includes archived sessions.                 |
+| `espalier sandbox session create <name> <repo> --prompt "..."`                     | Creates a session. `--agent`, `--base`, and `--title` are optional. |
+| `espalier sandbox session prompt <name> <session> [text\|-]`                       | Sends a prompt as you. `-` or no text reads stdin.                  |
+| `espalier sandbox session transcript <name> <session>`                             | Prints the latest messages. `--limit` goes up to 200.               |
+| `espalier sandbox session archive <name> <session>`                                | Archives a session. `--restore` restores it.                        |
+| `espalier sandbox session preview <name> <session> --project <p>`                  | Deploys a preview environment. `--remove` removes it.               |
+| `espalier sandbox share create <name>`, `share list`, `share revoke`               | Manages read-only links.                                            |
+| `espalier sandbox link add <name> <project> [--env e]`, `link list`, `link remove` | Attaches or detaches a project environment.                         |
+| `espalier sandbox credentials set`, `status`, `clear`                              | Manages your agent tokens.                                          |
+| `espalier sandbox diff <name>`                                                     | Prints the git diff on a machine. `--stat` prints a file list.      |
 
 Add `-o json` for machine-readable output.
 
@@ -84,10 +84,10 @@ Live features use three WebSocket endpoints on the same host. They authenticate 
 | ------------------------------- | ------------------------------------------------------------- |
 | `/apiv1/sandboxes/:id/terminal` | Terminals, with resume after a dropped connection             |
 | `/apiv1/sandboxes/:id/live`     | Presence, typing, comments, follow, and collaborative editing |
-| `/apiv1/sandboxes/:id/ssh`      | SSH bytes, used by `orchard sandbox proxy`. Host only.        |
+| `/apiv1/sandboxes/:id/ssh`      | SSH bytes, used by `espalier sandbox proxy`. Host only.       |
 
 ## Related resources
 
 - [Manage API tokens](/account/tokens/) - Create a token with the `exec` scope for scripts and the CLI.
-- [Code mode for agents](/agents-code-mode/) - Let an agent call Orchard tools from code.
+- [Code mode for agents](/agents-code-mode/) - Let an agent call Espalier tools from code.
 - [Start sessions from GitHub, Linear, and Slack](/greenhouse/integrations/) - Start a session from an issue or a chat message.

@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -18,8 +18,8 @@ func gitCmd() *cobra.Command {
 		Short:   "Git providers you have linked with your own token",
 		Long: `A git provider is a GitLab, Gitea, Forgejo, Codeberg, Bitbucket, self-hosted
 GitHub, or any https git host, linked to your account with your own token,
-like the GitHub link. Orchard only shows you what that token can see.
-Apps deploy from it with: orchard deploy create --git <provider> --repo <url>.
+like the GitHub link. Espalier only shows you what that token can see.
+Apps deploy from it with: espalier deploy create --git <provider> --repo <url>.
 Auto-deploy uses one webhook URL per provider, signed with its own secret.`,
 	}
 	c.AddCommand(gitListCmd(), gitAddCmd(), gitRemoveCmd(), gitWebhookCmd(), gitReposCmd(), gitBranchesCmd(), gitDetectCmd())
@@ -48,7 +48,7 @@ func gitResolve(cmd *cobra.Command, nameOrID string) (conn map[string]any, err e
 			return c, nil
 		}
 	}
-	return nil, fmt.Errorf("no git provider named %q (see: orchard git list)", nameOrID)
+	return nil, fmt.Errorf("no git provider named %q (see: espalier git list)", nameOrID)
 }
 
 func gitListCmd() *cobra.Command {
@@ -72,7 +72,7 @@ func gitListCmd() *cobra.Command {
 				rows = append(rows, []string{pick(c, "name"), pick(c, "provider"), pick(c, "host"), pick(c, "id")})
 			}
 			if len(rows) == 0 {
-				output.Println(output.Dim("No git providers. Add one with: orchard git add --provider gitlab --name work --token <token>"))
+				output.Println(output.Dim("No git providers. Add one with: espalier git add --provider gitlab --name work --token <token>"))
 				return nil
 			}
 			output.Table([]string{"name", "provider", "host", "id"}, rows)
@@ -107,7 +107,7 @@ func gitAddCmd() *cobra.Command {
 			}
 			output.Printf("Connected %s (%s at %s)\n", output.SanitizeLine(pick(out, "name")), output.SanitizeLine(pick(out, "provider")), output.SanitizeLine(pick(out, "host")))
 			output.Printf("Webhook URL: %s\n", output.SanitizeLine(pick(out, "webhookPath")))
-			output.Println(output.Dim("Get the secret with: orchard git webhook " + output.SanitizeLine(pick(out, "name"))))
+			output.Println(output.Dim("Get the secret with: espalier git webhook " + output.SanitizeLine(pick(out, "name"))))
 			return nil
 		},
 	}

@@ -7,13 +7,13 @@ const noConfig = { value: () => null, isConfigured: () => false } as any;
 
 test('every hostname the instance serves is derived from what it already knows', () => {
   const rows = expectedHostnames({
-    frontendUrl: 'https://orchard.example.com',
+    frontendUrl: 'https://espalier.example.com',
     appDomain: 'apps.example.com',
     mcpUrl: 'https://mcp.example.com'
   });
   assert.deepEqual(
     rows.map((r) => r.record),
-    ['orchard.example.com', '*.apps.example.com', 'mcp.example.com']
+    ['espalier.example.com', '*.apps.example.com', 'mcp.example.com']
   );
 });
 
@@ -40,7 +40,7 @@ test('a leading wildcard or dot on the app domain is not doubled up', () => {
 test('nothing is expected for a hostname that is not configured', () => {
   assert.deepEqual(expectedHostnames({}), []);
   assert.deepEqual(
-    expectedHostnames({ frontendUrl: 'https://orchard.example.com' }).map((r) => r.role),
+    expectedHostnames({ frontendUrl: 'https://espalier.example.com' }).map((r) => r.role),
     ['platform']
   );
 });
@@ -66,13 +66,13 @@ test('a name resolving somewhere other than the dashboard is reported but not fa
   const service = new DnsCheckService(noConfig);
   await withEnv(
     {
-      FRONTEND_URL: 'https://orchard.example.com',
+      FRONTEND_URL: 'https://espalier.example.com',
       APP_DOMAIN: 'apps.example.com',
       MCP_BASE_URL: 'https://mcp.example.com'
     },
     async () => {
       (service as any).resolve = async (host: string) => {
-        if (host === 'orchard.example.com') return ['203.0.113.10'];
+        if (host === 'espalier.example.com') return ['203.0.113.10'];
         if (host.startsWith(WILDCARD_PROBE_LABEL)) return ['203.0.113.10'];
         return ['198.51.100.1'];
       };
@@ -92,13 +92,13 @@ test('a name with no record reads as missing', async () => {
   const service = new DnsCheckService(noConfig);
   await withEnv(
     {
-      FRONTEND_URL: 'https://orchard.example.com',
+      FRONTEND_URL: 'https://espalier.example.com',
       APP_DOMAIN: '',
       MCP_BASE_URL: 'https://mcp.example.com'
     },
     async () => {
       (service as any).resolve = async (host: string) => {
-        if (host === 'orchard.example.com') return ['203.0.113.10'];
+        if (host === 'espalier.example.com') return ['203.0.113.10'];
         const err: NodeJS.ErrnoException = new Error('not found');
         err.code = 'ENOTFOUND';
         throw err;
@@ -116,7 +116,7 @@ test('everything pointing at the dashboard reads as done', async () => {
   const service = new DnsCheckService(noConfig);
   await withEnv(
     {
-      FRONTEND_URL: 'https://orchard.example.com',
+      FRONTEND_URL: 'https://espalier.example.com',
       APP_DOMAIN: 'apps.example.com',
       MCP_BASE_URL: 'https://mcp.example.com'
     },
@@ -145,7 +145,7 @@ test('only a missing record is outstanding', async () => {
   const service = new DnsCheckService(noConfig);
   await withEnv(
     {
-      FRONTEND_URL: 'https://orchard.example.com',
+      FRONTEND_URL: 'https://espalier.example.com',
       APP_DOMAIN: 'apps.example.com',
       MCP_BASE_URL: 'https://mcp.example.com'
     },
@@ -156,7 +156,7 @@ test('only a missing record is outstanding', async () => {
           err.code = 'ENOTFOUND';
           throw err;
         }
-        if (host === 'orchard.example.com') return ['203.0.113.10'];
+        if (host === 'espalier.example.com') return ['203.0.113.10'];
         return ['198.51.100.1'];
       };
 

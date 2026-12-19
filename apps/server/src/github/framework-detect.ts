@@ -47,12 +47,12 @@ export interface WorkspaceInfo {
 export interface RepoDetection {
   apps: DetectedApp[];
   workspace: WorkspaceInfo;
-  /** Present when the repo commits an orchard.json. */
+  /** Present when the repo commits an espalier.json. */
   repoConfig: RepoBuildConfig | null;
 }
 
 /**
- * The optional orchard.json a repository can commit. Every field is a default
+ * The optional espalier.json a repository can commit. Every field is a default
  * that overrides detection but loses to a railpack.json, since Railpack merges
  * its own file last (core/core.go:145).
  */
@@ -67,9 +67,9 @@ export interface RepoBuildConfig {
   dockerfile?: string;
 }
 
-export const REPO_CONFIG_FILE = 'orchard.json';
+export const REPO_CONFIG_FILE = 'espalier.json';
 
-/** Parse orchard.json, keeping only fields of the expected type. */
+/** Parse espalier.json, keeping only fields of the expected type. */
 export function parseRepoConfig(contents: string | null): RepoBuildConfig | null {
   if (!contents) return null;
   let raw: any;
@@ -98,7 +98,7 @@ export function parseRepoConfig(contents: string | null): RepoBuildConfig | null
   return Object.keys(config).length > 0 ? config : null;
 }
 
-/** Apply orchard.json on top of a detected app. */
+/** Apply espalier.json on top of a detected app. */
 export function applyRepoConfig(app: DetectedApp, config: RepoBuildConfig | null): DetectedApp {
   if (!config) return app;
   return {
@@ -442,7 +442,7 @@ export async function detectApps(paths: string[], read: FileReader): Promise<Rep
   const packageManager = detectPackageManager(pathSet);
 
   // Everything below is a GitHub round trip, so the three independent groups of
-  // reads (workspace check, orchard.json, per-app classification) are started
+  // reads (workspace check, espalier.json, per-app classification) are started
   // together rather than one after another.
   const workspacePromise = (async () => {
     if (pathSet.has('pnpm-workspace.yaml')) return true;
@@ -457,7 +457,7 @@ export async function detectApps(paths: string[], read: FileReader): Promise<Rep
     }
   })();
 
-  // orchard.json is read from the root, or from the directory it names, so a
+  // espalier.json is read from the root, or from the directory it names, so a
   // monorepo can keep one file per app next to the app.
   const repoConfigPromise = pathSet.has(REPO_CONFIG_FILE)
     ? read(REPO_CONFIG_FILE).then(parseRepoConfig)

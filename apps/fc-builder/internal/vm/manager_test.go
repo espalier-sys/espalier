@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackclub/orchard/fc-builder/internal/netsetup"
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/netsetup"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
 )
 
 type fakeInstance struct {

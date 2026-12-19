@@ -146,7 +146,7 @@ function checkpoint(
 		label: null,
 		kind,
 		status,
-		restorePointName: `orchard_${kind}_${id.slice(0, 8)}`,
+		restorePointName: `espalier_${kind}_${id.slice(0, 8)}`,
 		lsn: lsn(id),
 		walFile: walFile(id),
 		detail: null,

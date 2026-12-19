@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException
 } from '@nestjs/common';
-import { Doors, type DbDoor, type StorageDoor } from '@orchardlabs/graft-sdk/server';
+import { Doors, type DbDoor, type StorageDoor } from '@espalierlabs/graft-sdk/server';
 
 export const THREAD_STATUSES = [
   'open',

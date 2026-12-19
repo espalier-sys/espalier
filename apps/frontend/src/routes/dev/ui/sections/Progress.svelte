@@ -33,7 +33,7 @@
 		{ id: 'restore', label: 'Restore build cache', detail: '1.2 GB from fsn1' },
 		{ id: 'install', label: 'Install dependencies', detail: 'pnpm install --frozen-lockfile' },
 		{ id: 'build', label: 'Build', detail: 'pnpm build' },
-		{ id: 'push', label: 'Push image', detail: 'registry.orchard.my/hackclub-site/web' },
+		{ id: 'push', label: 'Push image', detail: 'registry.espalier.my/hackclub-site/web' },
 		{ id: 'rollout', label: 'Roll out', detail: '2 replicas, blue green' }
 	];
 	const TAKES = [1800, 2400, 4200, 6100, 2900, 3600];

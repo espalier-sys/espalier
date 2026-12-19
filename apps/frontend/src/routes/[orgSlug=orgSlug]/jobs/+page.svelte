@@ -129,7 +129,7 @@
 </script>
 
 <svelte:head>
-	<title>Jobs · Orchard</title>
+	<title>Jobs · Espalier</title>
 </svelte:head>
 
 <div class="jobs-page">

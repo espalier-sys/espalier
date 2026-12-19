@@ -77,14 +77,14 @@ export function replicationModeOf(synchronous: any): ReplicationMode {
 
 export type RoleAccess = 'read' | 'write';
 
-const ROLE_MARKER = 'orchard-user';
+const ROLE_MARKER = 'espalier-user';
 
 const RESERVED_ROLES = new Set([
   'postgres',
   'streaming_replica',
   'app',
   'datadog',
-  'orchard_r2_proxy'
+  'espalier_r2_proxy'
 ]);
 
 export function assertRoleName(name: string, owner: string): void {
@@ -673,7 +673,7 @@ export class DatabaseRecoveryService {
       await this.k8sCnpg.upsertPooler(
         database.namespace,
         poolerBody(database.namespace, database.clusterName, config, {
-          'app.kubernetes.io/managed-by': 'orchard',
+          'app.kubernetes.io/managed-by': 'espalier',
           'cnpg.io/cluster': database.clusterName
         })
       );
@@ -807,7 +807,7 @@ export class DatabaseRecoveryService {
     });
     if (!plan) {
       throw new BadRequestException(
-        `The database already runs the newest Postgres ${majorFromImage(current) ?? database.pgMajor} image Orchard offers`
+        `The database already runs the newest Postgres ${majorFromImage(current) ?? database.pgMajor} image Espalier offers`
       );
     }
     if (plan.blocked) throw new ConflictException(plan.blocked);
@@ -854,9 +854,9 @@ export class DatabaseRecoveryService {
             ? await this.images.collationOf(namespace, cluster, opts.remember).catch(() => null)
             : null;
       if (collation === 'other') {
-        blocked = `Postgres ${major}.${to.minor} also moves the operating system image${imageOsBase(current) ? ` from ${imageOsBase(current)}` : ''} to ${imageOsBase(image) ?? 'a newer one'}, and a database here uses a non-C collation. The new OS can sort text differently and leave text indexes out of order, so Orchard won't swap the image in place. Dump it into a new database on Postgres ${major}.${to.minor} instead.`;
+        blocked = `Postgres ${major}.${to.minor} also moves the operating system image${imageOsBase(current) ? ` from ${imageOsBase(current)}` : ''} to ${imageOsBase(image) ?? 'a newer one'}, and a database here uses a non-C collation. The new OS can sort text differently and leave text indexes out of order, so Espalier won't swap the image in place. Dump it into a new database on Postgres ${major}.${to.minor} instead.`;
       } else if (collation === null && opts.probe) {
-        blocked = `Orchard couldn't check this database's collation, which it needs before moving it to a new operating system image. Make sure it's running and try again.`;
+        blocked = `Espalier couldn't check this database's collation, which it needs before moving it to a new operating system image. Make sure it's running and try again.`;
       }
     }
     return { to: `${major}.${to.minor}`, image, blocked };

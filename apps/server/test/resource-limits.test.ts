@@ -676,7 +676,7 @@ test('adoption does not pin the small requests of an app running without limits'
   assert.deepEqual(updates, []);
 });
 
-test('adoption of an object Orchard did not mark works as it always has', async () => {
+test('adoption of an object Espalier did not mark works as it always has', async () => {
   const { consumer, updates } = adopter();
   await consumer.adoptWorkloadSpec('d', liveWithRequestsOnly({}));
   assert.equal(updates[0].data.cpuRequestMilli, 50);

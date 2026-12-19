@@ -671,7 +671,12 @@
 							removeLabel={(taint) => `Remove ${taint.key || 'taint'}`}
 						>
 							{#snippet row(taint)}
-								<Input bind:value={taint.key} mono placeholder="orchard.io/pool" aria-label="Key" />
+								<Input
+									bind:value={taint.key}
+									mono
+									placeholder="espalier.io/pool"
+									aria-label="Key"
+								/>
 								<Input bind:value={taint.value} mono placeholder="background" aria-label="Value" />
 								<Dropdown bind:value={taint.effect} options={TAINT_EFFECTS} ariaLabel="Effect" />
 							{/snippet}
@@ -735,7 +740,7 @@
 							addLabel();
 						}}
 					>
-						<Input bind:value={newLabelKey} mono placeholder="orchard.io/pool" aria-label="Key" />
+						<Input bind:value={newLabelKey} mono placeholder="espalier.io/pool" aria-label="Key" />
 						<Input bind:value={newLabelValue} mono placeholder="background" aria-label="Value" />
 						<Button type="submit" size="sm" loading={savingLabels} disabled={!newLabelKey.trim()}>
 							Add label

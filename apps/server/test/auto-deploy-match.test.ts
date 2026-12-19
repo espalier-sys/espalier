@@ -62,9 +62,9 @@ test('a deleted flag beats a sha that still looks real', () => {
 });
 
 test('both stored spellings of a repo url are matched', () => {
-  assert.deepEqual(repoUrlVariants('hackclub/orchard'), [
-    'https://github.com/hackclub/orchard',
-    'https://github.com/hackclub/orchard.git'
+  assert.deepEqual(repoUrlVariants('espalier-sys/espalier'), [
+    'https://github.com/espalier-sys/espalier',
+    'https://github.com/espalier-sys/espalier.git'
   ]);
 });
 

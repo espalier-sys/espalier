@@ -1,4 +1,4 @@
-import type { AuthDoor, RequestAuthContext } from '@orchardlabs/graft-sdk/server';
+import type { AuthDoor, RequestAuthContext } from '@espalierlabs/graft-sdk/server';
 
 export type { RequestAuthContext };
 

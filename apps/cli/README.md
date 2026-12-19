@@ -1,6 +1,6 @@
-# orchard cli
+# espalier cli
 
-Command-line interface for the Orchard platform. Speaks the same `/apiv1` REST
+Command-line interface for the Espalier platform. Speaks the same `/apiv1` REST
 API as the web UI and the MCP server, so every capability is reachable here.
 
 Output is **pretty in a terminal** and **JSON when piped** (or with
@@ -12,36 +12,36 @@ Homebrew (macOS):
 
 ```sh
 brew tap leafdtk/tap
-brew install --cask orchard-cli
+brew install --cask espalier-cli
 ```
 
-The cask is `orchard-cli` because homebrew core already owns the name
-`orchard` (an unrelated containers GUI); the installed binary is still
-`orchard`.
+The cask is `espalier-cli` because homebrew core already owns the name
+`espalier` (an unrelated containers GUI); the installed binary is still
+`espalier`.
 
 Prebuilt binaries for macOS/Linux/Windows live on the public
-[orchard-releases](https://github.com/LeafdTK/orchard-releases/releases) repo.
+[GitHub releases](https://github.com/espalier-sys/espalier/releases) page.
 Installer:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/LeafdTK/orchard-releases/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/espalier-sys/espalier/main/apps/cli/scripts/install.sh | sh
 ```
 
 From a clone of the repository, in `apps/cli`:
 
 ```sh
-go build -o orchard .
+go build -o espalier .
 ```
 
 ## Auth
 
 ```sh
-orchard auth login            # browser flow (default)
-orchard auth status
-orchard auth logout
+espalier auth login            # browser flow (default)
+espalier auth status
+espalier auth logout
 ```
 
-**Browser flow (default):** opens the Orchard web app, which, using your
+**Browser flow (default):** opens the Espalier web app, which, using your
 existing session, mints a personal `orch_` API token and hands it back to the
 CLI over a one-shot `127.0.0.1` callback. A random `state` is checked to prevent
 CSRF, and the callback host is always loopback (only the port is dynamic). This
@@ -55,10 +55,10 @@ exactly what this flow produces.
 **Manual / headless:**
 
 ```sh
-orchard auth login --token orch_xxx     # paste a token
-orchard auth login --with-token         # prompt for one
-orchard auth login --no-browser         # print the URL instead of opening it
-ORCHARD_API_URL=https://orchard.example.com ORCHARD_API_TOKEN=orch_xxx orchard ...  # skip login entirely (agents/CI)
+espalier auth login --token orch_xxx     # paste a token
+espalier auth login --with-token         # prompt for one
+espalier auth login --no-browser         # print the URL instead of opening it
+ESPALIER_API_URL=https://espalier.example.com ESPALIER_API_TOKEN=orch_xxx espalier ...  # skip login entirely (agents/CI)
 ```
 
 `--no-browser` still finishes through a callback to a random port on `localhost`,
@@ -70,40 +70,40 @@ ssh -L <port>:127.0.0.1:<port> <remote-host>
 ```
 
 Without a terminal there is nobody to ask which instance you mean, so pass
-`--api-url <url>` or set `ORCHARD_API_URL` as well.
+`--api-url <url>` or set `ESPALIER_API_URL` as well.
 
 Tokens carry scopes (`read`, `deploy`, `exec`; each includes the previous) and
 live at most 90 days. Mint and manage them from the CLI:
 
 ```sh
-orchard auth token create --name ci --scope deploy --expires-in 30d
-orchard auth token list
-orchard auth token revoke <tokenId>
+espalier auth token create --name ci --scope deploy --expires-in 30d
+espalier auth token list
+espalier auth token revoke <tokenId>
 ```
 
-Config lives at `~/.orchard/config.json`, one context per Orchard instance
-(URL, token and `orchard use` scope). `orchard auth login --api-url <url>`
-adds a context; `orchard context list|use|rename|remove` manages them and
+Config lives at `~/.espalier/config.json`, one context per Espalier instance
+(URL, token and `espalier use` scope). `espalier auth login --api-url <url>`
+adds a context; `espalier context list|use|rename|remove` manages them and
 `--context <name>` picks one for a single command. Overridable via env:
 
-- `ORCHARD_CONTEXT`: context to use instead of the current one
+- `ESPALIER_CONTEXT`: context to use instead of the current one
 
-- `ORCHARD_API_URL`: API base. There is no built-in default, so set it wherever no context is saved
-- `ORCHARD_API_TOKEN`: token (skips `auth login`, good for CI/agents)
-- `ORCHARD_JSON=1`: force JSON output even on a TTY
-- `ORCHARD_ORG` / `ORCHARD_PROJECT` / `ORCHARD_ENV`: default scope
+- `ESPALIER_API_URL`: API base. There is no built-in default, so set it wherever no context is saved
+- `ESPALIER_API_TOKEN`: token (skips `auth login`, good for CI/agents)
+- `ESPALIER_JSON=1`: force JSON output even on a TTY
+- `ESPALIER_ORG` / `ESPALIER_PROJECT` / `ESPALIER_ENV`: default scope
 
 ## Quickstart
 
 ```sh
-orchard auth login
-orchard import owner/repo             # project + build + deploy + URL in one shot
-orchard link --project my-app         # or: bind this directory to a project
-orchard up                            # deploy the current directory
-orchard open                          # open the app in your browser
-orchard deploy logs <deploymentId> --follow
-orchard env pull                      # write vars to .env.orchard
-orchard pod shell <podName>           # interactive shell (exec-scope token)
+espalier auth login
+espalier import owner/repo             # project + build + deploy + URL in one shot
+espalier link --project my-app         # or: bind this directory to a project
+espalier up                            # deploy the current directory
+espalier open                          # open the app in your browser
+espalier deploy logs <deploymentId> --follow
+espalier env pull                      # write vars to .env.espalier
+espalier pod shell <podName>           # interactive shell (exec-scope token)
 ```
 
 Deployments created with a port get a generated `https://` URL on the platform
@@ -112,47 +112,47 @@ domain automatically, protected by org-member auth until you make it public
 
 ## Commands
 
-Grouped as in `orchard --help`. Run `orchard <command> --help` for flags and
+Grouped as in `espalier --help`. Run `espalier <command> --help` for flags and
 subcommands.
 
 **Core**
 
 ```
-orchard auth        login | status | logout | token list|create|revoke |
+espalier auth        login | status | logout | token list|create|revoke |
                     session list|revoke|revoke-all
-orchard use         <org|project|env> <id-or-slug>     save default scope
-orchard link        [--status] / orchard unlink        per-directory scope
-                    (.orchard/project.json, gitignored; wins over `use`)
-orchard up          [dir]                              deploy the directory
-orchard import      <owner/repo[#branch]>              one-shot GitHub import
-orchard open        [deployment] [--dash]              open the app URL
-orchard context     show | clear
-orchard claude      import | list | remove             your Claude Code setup
-orchard events      tail                               live org events (SSE)
-orchard overview                                       org dashboard at a glance
-orchard invitation  list | accept | decline | accept-all
-orchard user        profile | update | avatar set | delete
-orchard ui                                             interactive dashboard (TUI)
+espalier use         <org|project|env> <id-or-slug>     save default scope
+espalier link        [--status] / espalier unlink        per-directory scope
+                    (.espalier/project.json, gitignored; wins over `use`)
+espalier up          [dir]                              deploy the directory
+espalier import      <owner/repo[#branch]>              one-shot GitHub import
+espalier open        [deployment] [--dash]              open the app URL
+espalier context     show | clear
+espalier claude      import | list | remove             your Claude Code setup
+espalier events      tail                               live org events (SSE)
+espalier overview                                       org dashboard at a glance
+espalier invitation  list | accept | decline | accept-all
+espalier user        profile | update | avatar set | delete
+espalier ui                                             interactive dashboard (TUI)
 ```
 
 **Resources**
 
 ```
-orchard org         list | get | update | avatar set | delete |
+espalier org         list | get | update | avatar set | delete |
                     backup-settings get|set
-orchard project     list | get | create | update | delete | sync |
+espalier project     list | get | create | update | delete | sync |
                     icon set | background set |
                     member list|add|remove|set-role | invitation revoke
-orchard env         list | get | create | delete | set-default |
+espalier env         list | get | create | delete | set-default |
                     vars get|set|unset | pull
-orchard deploy      list | get | create | delete | scale | restart | rebuild |
+espalier deploy      list | get | create | delete | scale | restart | rebuild |
                     cancel | rollback | logs | pods | metrics |
                     image set | history | killed list|logs |
                     auto-deploy status|enable|disable |
                     webhook-token list|create|delete | github-deployments |
                     env get|set|unset | resources get|set | volumes get|set |
                     strategy set | health-check set | build-root set
-orchard db          list | get | create | delete | connection | metrics |
+espalier db          list | get | create | delete | connection | metrics |
                     logs | psql | extension list|install|uninstall |
                     settings get|set | public enable|disable |
                     resources set | storage expand |
@@ -163,40 +163,40 @@ orchard db          list | get | create | delete | connection | metrics |
                     trash list|restore | pooler get|set |
                     replication get|set | user list|create|rm |
                     versions | security | upgrade
-orchard pod         list | get | logs | delete | exec | shell
-orchard sandbox     create | list | get | update | start | stop | delete |
+espalier pod         list | get | logs | delete | exec | shell
+espalier sandbox     create | list | get | update | start | stop | delete |
                     ssh | ssh-config | chat | credentials set|clear|status
-orchard ssh-identity list | add | remove | import-github
-orchard service     list | create | update | delete | exposure set |
+espalier ssh-identity list | add | remove | import-github
+espalier service     list | create | update | delete | exposure set |
                     port public enable|disable
-orchard domain      list | get | create | update | delete |
+espalier domain      list | get | create | update | delete |
                     protection get|set | validate-dns
-orchard job         list | get | create | update | pause | resume | delete |
+espalier job         list | get | create | update | pause | resume | delete |
                     steps set | run | runs
-orchard job-run     get | cancel | logs
-orchard template    list | get | deploy | instance list|get|delete |
+espalier job-run     get | cancel | logs
+espalier template    list | get | deploy | instance list|get|delete |
                     admin create|update|delete
-orchard compose     list | get | deploy | redeploy |
+espalier compose     list | get | deploy | redeploy |
                     auto-deploy enable|disable | delete
-orchard webhook     deploy <token>                     trigger a deploy webhook
-orchard observe     overview | logs | http | errors | runtime | capabilities
-orchard member      list | invite | remove | set-role |
+espalier webhook     deploy <token>                     trigger a deploy webhook
+espalier observe     overview | logs | http | errors | runtime | capabilities
+espalier member      list | invite | remove | set-role |
                     invites list|cancel|resend
-orchard notify      channel list|create|update|delete|test|deliveries
-orchard audit       list
-orchard quota       show | me | members | projects
-orchard doctor      [--selftest]  (superadmin)
+espalier notify      channel list|create|update|delete|test|deliveries
+espalier audit       list
+espalier quota       show | me | members | projects
+espalier doctor      [--selftest]  (superadmin)
 ```
 
 **Utility**
 
 ```
-orchard api         <METHOD> <path> [--data JSON|-]    raw escape hatch
-orchard github      status | link | unlink | install | installations | repos |
+espalier api         <METHOD> <path> [--data JSON|-]    raw escape hatch
+espalier github      status | link | unlink | install | installations | repos |
                     branches | dockerfiles | dockerfile-info | contents
-orchard tailscale   status | link | unlink | get | expose | unexpose
-orchard completion  <shell>                            shell autocompletion
-orchard help        [command]
+espalier tailscale   status | link | unlink | get | expose | unexpose
+espalier completion  <shell>                            shell autocompletion
+espalier help        [command]
 ```
 
 Async operations take `--wait/--timeout` (default 10m; exceeding it exits 8).
@@ -209,21 +209,21 @@ The `api` command reaches **any** endpoint, so the CLI has complete coverage
 before a friendly wrapper exists:
 
 ```sh
-orchard api GET /projects
-orchard api POST /deployments/abc/scale --data '{"replicas":3}'
-echo '{"replicas":3}' | orchard api POST /deployments/abc/scale --data -
+espalier api GET /projects
+espalier api POST /deployments/abc/scale --data '{"replicas":3}'
+echo '{"replicas":3}' | espalier api POST /deployments/abc/scale --data -
 ```
 
 ## Global flags
 
 - `--org / --project / --env`: scope by id or slug; overrides the saved
-  context (also via `ORCHARD_ORG/PROJECT/ENV`; precedence is flag, then env
-  var, then the directory link written by `orchard link`, then `orchard use`
+  context (also via `ESPALIER_ORG/PROJECT/ENV`; precedence is flag, then env
+  var, then the directory link written by `espalier link`, then `espalier use`
   context)
 - `--yes / -y`: skip confirmation prompts (required for destructive commands
   when stdin is not a TTY)
 - `-o, --output json|table`: force the output format (default: auto by TTY)
-- `--version`: print the CLI version (same as `orchard version`)
+- `--version`: print the CLI version (same as `espalier version`)
 
 ## Exit codes
 
@@ -235,14 +235,14 @@ errors print as one-line JSON to stderr:
 
 ## AI agents
 
-Running `orchard` from an agent or a script? Read [AGENTS.md](./AGENTS.md):
+Running `espalier` from an agent or a script? Read [AGENTS.md](./AGENTS.md):
 it documents the output contract (JSON/NDJSON, stdout vs stderr), scoping,
 pagination, rate limits, and copy-paste recipes. A Claude skill wrapping the
 same material lives at [skill/SKILL.md](./skill/SKILL.md).
 
 ## TUI
 
-`orchard ui` (aliases: `dash`, `tui`) launches an interactive bubbletea
+`espalier ui` (aliases: `dash`, `tui`) launches an interactive bubbletea
 dashboard for browsing projects, deployments, and databases. It requires a
 real terminal; there is no non-interactive mode (that's what the JSON output
 is for).
@@ -250,7 +250,7 @@ is for).
 ## Development
 
 ```sh
-go build -o orchard .
+go build -o espalier .
 go test ./...
 ```
 
@@ -260,7 +260,7 @@ Layout:
 main.go                      entry point
 cmd/                         cobra commands (one file per resource)
 internal/api/client.go       Bearer-auth REST client (mirrors mcp/client.ts)
-internal/config/config.go    ~/.orchard/config.json + env overrides
+internal/config/config.go    ~/.espalier/config.json + env overrides
 internal/output/output.go    TTY detection, json/table rendering, styles
 internal/exitcode/           error -> stable exit code mapping
 internal/tui/tui.go          bubbletea dashboard

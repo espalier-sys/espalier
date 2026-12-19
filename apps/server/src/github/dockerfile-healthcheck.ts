@@ -1,5 +1,5 @@
 /**
- * The `HEALTHCHECK` a Dockerfile declares, read so Orchard can probe an app
+ * The `HEALTHCHECK` a Dockerfile declares, read so Espalier can probe an app
  * the way its author already said it should be probed.
  *
  * Only the stage that actually gets built counts: a `HEALTHCHECK` in a builder
@@ -8,7 +8,7 @@
  * with a command the container does not have.
  *
  * `HEALTHCHECK NONE` cancels an inherited check, which is a statement that the
- * image has none: the caller falls back to whatever Orchard is configured
+ * image has none: the caller falls back to whatever Espalier is configured
  * with, rather than to a command that was explicitly withdrawn.
  */
 export interface DockerfileHealthCheck {

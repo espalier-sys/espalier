@@ -82,7 +82,7 @@ export const TOUR_BEATS: TourBeat[] = [
   {
     id: 'ssh',
     title: 'Your own editor',
-    text: 'To use VS Code, Cursor or Zed, install the Orchard CLI, sign in and run this once. It creates a key, adds it to your account and sets up SSH. Then the editor buttons open the machine.',
+    text: 'To use VS Code, Cursor or Zed, install the Espalier CLI, sign in and run this once. It creates a key, adds it to your account and sets up SSH. Then the editor buttons open the machine.',
     pose: 'idle',
     target: '[data-tour="editor"]',
     before: CLOSE

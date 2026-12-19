@@ -435,7 +435,7 @@
 		{#if locked}
 			<div class="notice">
 				<Alert tone="warning" title="Turned off by an instance admin">
-					Members can't sign in through it until an instance admin turns it back on. Orchard keeps
+					Members can't sign in through it until an instance admin turns it back on. Espalier keeps
 					your setup.
 				</Alert>
 			</div>

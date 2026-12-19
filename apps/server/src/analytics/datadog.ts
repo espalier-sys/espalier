@@ -39,7 +39,7 @@ export function initDatadog(): void {
   active = require('dd-trace') as Tracer;
   active.init({
     env: process.env.DD_ENV || process.env.NODE_ENV || 'development',
-    service: process.env.DD_SERVICE || 'orchard-server',
+    service: process.env.DD_SERVICE || 'espalier-server',
     version: process.env.DD_VERSION,
     // Correlate logs with traces (adds dd.trace_id to supported loggers).
     logInjection: true,
@@ -88,7 +88,7 @@ export function classifyBuildError(message: string, step?: string): 'user' | 'sy
 }
 
 /**
- * One APM trace per image build, on its own `orchard-builds` service so the
+ * One APM trace per image build, on its own `espalier-builds` service so the
  * Service Catalog shows build throughput/duration/error-rate separately from
  * API traffic. Works even when tracing is disabled (dd-trace returns no-op
  * spans before init), so callers never need to guard.
@@ -108,7 +108,7 @@ export function startBuildTrace(meta: {
   const repo = meta.repoUrl?.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/, '');
   const span = tracer().startSpan('build.pipeline', {
     tags: {
-      'service.name': 'orchard-builds',
+      'service.name': 'espalier-builds',
       'resource.name': repo ? `${repo}@${meta.branch ?? 'main'}` : meta.deploymentName,
       'span.kind': 'internal',
       'build.deployment_id': meta.deploymentId,
@@ -180,7 +180,7 @@ export function startPhaseSpan(
   const span = tracer().startSpan(name, {
     childOf: tracer().scope().active() ?? undefined,
     tags: {
-      'service.name': 'orchard-builds',
+      'service.name': 'espalier-builds',
       'resource.name': name,
       ...tags
     }
@@ -225,7 +225,7 @@ export function recordPhaseSpan(
       childOf: tracer().scope().active() ?? undefined,
       startTime: startMs,
       tags: {
-        'service.name': 'orchard-builds',
+        'service.name': 'espalier-builds',
         'resource.name': name,
         ...tags
       }
@@ -287,9 +287,9 @@ export function recordBuildOutcome(meta: {
         };
       }
     ).dogstatsd;
-    statsd?.increment('orchard.build.outcome', 1, metricTags);
+    statsd?.increment('espalier.build.outcome', 1, metricTags);
     if (typeof meta.durationMs === 'number' && Number.isFinite(meta.durationMs)) {
-      statsd?.distribution('orchard.build.duration_ms', meta.durationMs, metricTags);
+      statsd?.distribution('espalier.build.duration_ms', meta.durationMs, metricTags);
     }
   } catch {
     /* telemetry must never break builds */
@@ -299,7 +299,7 @@ export function recordBuildOutcome(meta: {
     const span = tracer().startSpan('build.outcome', {
       childOf: tracer().scope().active() ?? undefined,
       tags: {
-        'service.name': 'orchard-builds',
+        'service.name': 'espalier-builds',
         'resource.name': `build.outcome.${meta.outcome}`,
         'build.outcome': meta.outcome,
         'build.outcome_source': meta.source,
@@ -370,9 +370,9 @@ export function recordRecoveryDecision(meta: {
         };
       }
     ).dogstatsd;
-    statsd?.increment('orchard.build.recovery.decision', 1, tags);
+    statsd?.increment('espalier.build.recovery.decision', 1, tags);
     if (typeof meta.buildAgeMs === 'number' && Number.isFinite(meta.buildAgeMs)) {
-      statsd?.distribution('orchard.build.recovery.build_age_ms', meta.buildAgeMs, tags);
+      statsd?.distribution('espalier.build.recovery.build_age_ms', meta.buildAgeMs, tags);
     }
   } catch {
     /* telemetry must never break recovery */
@@ -382,7 +382,7 @@ export function recordRecoveryDecision(meta: {
     const span = tracer().startSpan('build.recovery', {
       childOf: tracer().scope().active() ?? undefined,
       tags: {
-        'service.name': 'orchard-builds',
+        'service.name': 'espalier-builds',
         'resource.name': `build.recovery.${meta.action}`,
         'recovery.action': meta.action,
         'recovery.reason': meta.reason,

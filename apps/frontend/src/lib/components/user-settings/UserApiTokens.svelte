@@ -77,7 +77,7 @@
 	const mcpUrl = $derived(env.PUBLIC_MCP_URL || 'https://mcp.yourdomain.com/');
 	const mcpConfig = $derived(`{
   "mcpServers": {
-    "orchard": {
+    "espalier": {
       "type": "http",
       "url": "${mcpUrl}",
       "headers": {

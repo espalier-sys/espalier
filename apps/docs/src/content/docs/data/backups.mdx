@@ -1,15 +1,15 @@
 ---
 title: Back up and restore a database
-description: Back up an Orchard managed database, take checkpoints, restore to a point in time, copy a database, recover a deleted database, and configure backup storage.
+description: Back up an Espalier managed database, take checkpoints, restore to a point in time, copy a database, recover a deleted database, and configure backup storage.
 sidebar:
   order: 2
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Backups let you undo a bad migration, bring back a dropped table, or recover a deleted database. Orchard backs up managed databases to S3-compatible object storage. Each database continuously archives its write-ahead log (WAL) and takes a daily base backup. A base backup is a full copy of the database, and WAL is the stream of changes that Orchard replays onto a base backup, which is why you can restore to any moment rather than only to the last backup.
+Backups let you undo a bad migration, bring back a dropped table, or recover a deleted database. Espalier backs up managed databases to S3-compatible object storage. Each database continuously archives its write-ahead log (WAL) and takes a daily base backup. A base backup is a full copy of the database, and WAL is the stream of changes that Espalier replays onto a base backup, which is why you can restore to any moment rather than only to the last backup.
 
-You can restore from a backup, from a checkpoint, or to any moment in the recovery window. Orchard keeps backups and WAL for 30 days.
+You can restore from a backup, from a checkpoint, or to any moment in the recovery window. Espalier keeps backups and WAL for 30 days.
 
 ## Prerequisites
 
@@ -35,7 +35,7 @@ The backup appears in **Restore points** with its status.
 <TabItem label="CLI">
 
 ```sh
-orchard db backup create <id> --wait
+espalier db backup create <id> --wait
 ```
 
 </TabItem>
@@ -43,7 +43,7 @@ orchard db backup create <id> --wait
 
 ## Set the schedule
 
-Orchard gives each new database a daily schedule. To change it:
+Espalier gives each new database a daily schedule. To change it:
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -56,7 +56,7 @@ Orchard gives each new database a daily schedule. To change it:
 <TabItem label="CLI">
 
 ```sh
-orchard db backup-schedule set <id> --cron "0 3 * * *"
+espalier db backup-schedule set <id> --cron "0 3 * * *"
 ```
 
 </TabItem>
@@ -81,7 +81,7 @@ To checkpoint every database in a project, open the project's **Overview**, sele
 <TabItem label="CLI">
 
 ```sh
-orchard db checkpoint create <id> --label "Before the users migration"
+espalier db checkpoint create <id> --label "Before the users migration"
 ```
 
 Without a database ID, the command takes a checkpoint of every database in the project or environment.
@@ -91,9 +91,9 @@ Without a database ID, the command takes a checkpoint of every database in the p
 
 A checkpoint shows as pending until its WAL reaches object storage. You can restore it after that. Checkpoints expire after 30 days.
 
-Orchard also takes checkpoints automatically:
+Espalier also takes checkpoints automatically:
 
-| Type                | When Orchard takes it                                                                                                                                                                             |
+| Type                | When Espalier takes it                                                                                                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Before a drop**   | Before any `DROP TABLE`, `DROP SCHEMA`, or `DROP COLUMN` runs, when **Checkpoint before drops** is on. The checkpoint records what was dropped and by whom. This check does not cover `TRUNCATE`. |
 | **Before a deploy** | Before an app that references the database deploys, so that a [rollback](/deploy/rollbacks/) can also restore the app's databases.                                                                |
@@ -103,10 +103,10 @@ Orchard also takes checkpoints automatically:
 
 You can restore in two ways.
 
-| Option                       | Result                                                                                                                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Replace this database**    | Orchard takes a checkpoint, then swaps in the restored copy. It keeps the previous copy stopped for 24 hours, so you can undo the restore. Apps reconnect automatically. |
-| **Copy into a new database** | The original keeps running. The copy keeps the source's database name, so an app that connects to it finds its tables.                                                   |
+| Option                       | Result                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Replace this database**    | Espalier takes a checkpoint, then swaps in the restored copy. It keeps the previous copy stopped for 24 hours, so you can undo the restore. Apps reconnect automatically. |
+| **Copy into a new database** | The original keeps running. The copy keeps the source's database name, so an app that connects to it finds its tables.                                                    |
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -128,19 +128,19 @@ The operation appears in **Operations** on the same tab.
 To restore in place to a point in time:
 
 ```sh
-orchard db backup restore <id> --at 2026-11-03T14:30:00Z --wait
+espalier db backup restore <id> --at 2026-11-03T14:30:00Z --wait
 ```
 
 To restore to a checkpoint:
 
 ```sh
-orchard db checkpoint restore <checkpoint-id> --wait
+espalier db checkpoint restore <checkpoint-id> --wait
 ```
 
 To copy a database from now, a backup, a checkpoint, or a point in time:
 
 ```sh
-orchard db fork <id> --name appdb-copy --wait
+espalier db fork <id> --name appdb-copy --wait
 ```
 
 For the source, add `--backup`, `--checkpoint`, or `--at`.
@@ -162,13 +162,13 @@ You can undo an in-place restore for 24 hours.
 3. In **Operations**, select **Undo** on the restore.
 4. Select **Undo restore**.
 
-Orchard moves aside anything written since the restore.
+Espalier moves aside anything written since the restore.
 
 </TabItem>
 <TabItem label="CLI">
 
 ```sh
-orchard db ops undo <op-id> --wait
+espalier db ops undo <op-id> --wait
 ```
 
 </TabItem>
@@ -176,7 +176,7 @@ orchard db ops undo <op-id> --wait
 
 ## Recover a deleted database
 
-A deleted database stays in **Recently deleted** for 30 days, and Orchard then purges it. You can bring it back only if it had at least one completed backup, because recovery replays that backup.
+A deleted database stays in **Recently deleted** for 30 days, and Espalier then purges it. You can bring it back only if it had at least one completed backup, because recovery replays that backup.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -188,8 +188,8 @@ A deleted database stays in **Recently deleted** for 30 days, and Orchard then p
 <TabItem label="CLI">
 
 ```sh
-orchard db trash list
-orchard db trash restore <deleted-id> --wait
+espalier db trash list
+espalier db trash restore <deleted-id> --wait
 ```
 
 </TabItem>
@@ -214,7 +214,7 @@ To run a test every week, turn on **Weekly restore tests** under **Settings** > 
 <TabItem label="CLI">
 
 ```sh
-orchard db test-backup run <id> --wait
+espalier db test-backup run <id> --wait
 ```
 
 </TabItem>
@@ -237,19 +237,19 @@ In the API, an empty `liveStatus.firstRecoverabilityPoint` means no base backup 
 
 ## How backups use memory
 
-The base backup runs inside the database container and shares its [memory limit](/data/databases/#set-cpu-and-memory) with Postgres. Compressing a backup on a small database can use enough memory for the kernel to kill Postgres. For this reason, Orchard chooses base backup compression from the memory limit.
+The base backup runs inside the database container and shares its [memory limit](/data/databases/#set-cpu-and-memory) with Postgres. Compressing a backup on a small database can use enough memory for the kernel to kill Postgres. For this reason, Espalier chooses base backup compression from the memory limit.
 
-To override the choice, set `backupCompression` through the database settings API. Orchard always compresses WAL, one segment at a time.
+To override the choice, set `backupCompression` through the database settings API. Espalier always compresses WAL, one segment at a time.
 
 ## Retention
 
-Orchard removes backups and WAL older than 30 days. This limit also sets how far back point-in-time restore and checkpoints reach.
+Espalier removes backups and WAL older than 30 days. This limit also sets how far back point-in-time restore and checkpoints reach.
 
-If your bucket has its own lifecycle rule, keep objects for longer than 30 days. A shorter rule deletes backups Orchard still needs.
+If your bucket has its own lifecycle rule, keep objects for longer than 30 days. A shorter rule deletes backups Espalier still needs.
 
 ## Backup storage for operators
 
-To set up instance storage, refer to [Add S3 storage](/operate/storage/). The setup flow, **Instance admin**, `orchardctl backups s3`, and the installer all save the same settings. Any S3-compatible service works.
+To set up instance storage, refer to [Add S3 storage](/operate/storage/). The setup flow, **Instance admin**, `espalierctl backups s3`, and the installer all save the same settings. Any S3-compatible service works.
 
 ### Organization backup endpoints
 
@@ -259,7 +259,7 @@ Database pods write their own backups to the endpoint, and the tenant network po
 
 ### The store on the server
 
-The one-command installer runs an S3 store (versitygw) in the `orchard-object-storage` namespace, with the backup proxy, and sends the instance's backups to it. Checkpoints, point-in-time restore, copies, deleted database recovery, and restore tests work from this store.
+The one-command installer runs an S3 store (versitygw) in the `espalier-object-storage` namespace, with the backup proxy, and sends the instance's backups to it. Checkpoints, point-in-time restore, copies, deleted database recovery, and restore tests work from this store.
 
 :::caution
 The store on the server is not disaster recovery. Backups sit on the same machine as the databases, and usually on the same disk. They undo a bad migration or a dropped table. If the server is lost, the backups are lost.
@@ -270,14 +270,14 @@ The chart keys are under `objectStorage.local`. The installer overrides some of 
 | Key                    | Chart default               | Installer value                                         |
 | ---------------------- | --------------------------- | ------------------------------------------------------- |
 | `enabled`              | `false`                     | `true`                                                  |
-| `bucket`               | `orchard-backups`           | `orchard-backups`                                       |
-| `uploadsBucket`        | `orchard-uploads`           | `orchard-uploads`                                       |
+| `bucket`               | `espalier-backups`          | `espalier-backups`                                      |
+| `uploadsBucket`        | `espalier-uploads`          | `espalier-uploads`                                      |
 | `storage.size`         | `20Gi`                      | One fifth of free disk, from 5 GiB to 50 GiB            |
 | `storage.storageClass` | The cluster's default class | The `local-path` class, which does not enforce the size |
 
 To install without this store, pass `--object-storage false`. Databases then have no backups until you add S3 storage.
 
-On an installer host whose values file does not set `objectStorage.local.enabled`, `orchardctl update` turns the store on, unless object storage is already configured in the values file (in the server environment, `server.envFrom`, or `r2Proxy.upstream`) or under **Instance admin**.
+On an installer host whose values file does not set `objectStorage.local.enabled`, `espalierctl update` turns the store on, unless object storage is already configured in the values file (in the server environment, `server.envFrom`, or `r2Proxy.upstream`) or under **Instance admin**.
 
 ### Add S3 storage later
 
@@ -286,4 +286,4 @@ When you add S3 storage, new databases back up to it. Databases you already have
 ## Related resources
 
 - [Back up and restore an instance](/operate/backup-and-restore/) - Learn what else an instance needs backed up to survive the loss of a machine.
-- [`orchard db` reference](/reference/cli/#db) - Review the backup, checkpoint, and restore commands and their flags.
+- [`espalier db` reference](/reference/cli/#db) - Review the backup, checkpoint, and restore commands and their flags.

@@ -1,13 +1,13 @@
 ---
 title: Create and manage a database
-description: Create a managed Postgres database in an Orchard project, connect an app to it, size it, and turn on public access.
+description: Create a managed Postgres database in an Espalier project, connect an app to it, size it, and turn on public access.
 sidebar:
   order: 1
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Orchard runs managed Postgres databases in your cluster, next to the apps that use them. Each database belongs to a [project](/teams/projects/) and runs as a CloudNativePG cluster. CloudNativePG is the Kubernetes operator that handles failover, storage, and backups, so you do not run Postgres by hand.
+Espalier runs managed Postgres databases in your cluster, next to the apps that use them. Each database belongs to a [project](/teams/projects/) and runs as a CloudNativePG cluster. CloudNativePG is the Kubernetes operator that handles failover, storage, and backups, so you do not run Postgres by hand.
 
 ## Create a database
 
@@ -28,7 +28,7 @@ Orchard runs managed Postgres databases in your cluster, next to the apps that u
 <TabItem label="CLI">
 
 ```sh
-orchard db create --name appdb --pg-major 17 --storage 10Gi --wait
+espalier db create --name appdb --pg-major 17 --storage 10Gi --wait
 ```
 
 To seed the database from another Postgres server, add `--restore-from postgres://...`.
@@ -54,7 +54,7 @@ To connect an app in the same project, use [a reference](/deploy/connect-resourc
 <TabItem label="CLI">
 
 ```sh
-orchard deploy bindings add <app-id> --database appdb
+espalier deploy bindings add <app-id> --database appdb
 ```
 
 </TabItem>
@@ -70,13 +70,13 @@ orchard deploy bindings add <app-id> --database appdb
 
 The private host is a cluster-internal address, such as `pg-<name>-rw.<namespace>.svc.cluster.local`. Traffic to it stays inside the cluster. Apps in the same project use this address.
 
-To print the connection details from the CLI, run `orchard db connection <id>`. To open a `psql` session, run `orchard db psql <id>`, or use the console on the database page. The session runs in a sandboxed client pod in your namespace as the app role, and ends when you quit `psql`.
+To print the connection details from the CLI, run `espalier db connection <id>`. To open a `psql` session, run `espalier db psql <id>`, or use the console on the database page. The session runs in a sandboxed client pod in your namespace as the app role, and ends when you quit `psql`.
 
 ## Set CPU and memory
 
-Set CPU and memory under **Settings** > **Resources**, or with `orchard db resources set <id>`. Changing them restarts the database.
+Set CPU and memory under **Settings** > **Resources**, or with `espalier db resources set <id>`. Changing them restarts the database.
 
-Orchard sizes `shared_buffers` and backup compression from the memory limit, and recalculates them when the memory changes. To set `shared_buffers` yourself, refer to [Change Postgres parameters](/data/parameters/#shared-buffers).
+Espalier sizes `shared_buffers` and backup compression from the memory limit, and recalculates them when the memory changes. To set `shared_buffers` yourself, refer to [Change Postgres parameters](/data/parameters/#shared-buffers).
 
 :::caution
 Postgres reserves `shared_buffers` when it starts. If this value is close to the memory limit, connections and backups have no room in the container, and the kernel can kill Postgres.
@@ -125,14 +125,14 @@ The connection string appears when the load balancer assigns the address. If the
 <TabItem label="CLI">
 
 ```sh
-orchard db public enable <id>
+espalier db public enable <id>
 ```
 
 </TabItem>
 </Tabs>
 
 :::caution
-Anyone with the password can connect to a public database. Use a strong password, and turn off public access when you finish. To change the password, run `orchard db rotate-password <id>`.
+Anyone with the password can connect to a public database. Use a strong password, and turn off public access when you finish. To change the password, run `espalier db rotate-password <id>`.
 :::
 
 ## Delete a database
@@ -151,18 +151,18 @@ Deleting a database moves it to **Recently deleted** on the project for 30 days.
 <TabItem label="CLI">
 
 ```sh
-orchard db delete <id>
+espalier db delete <id>
 ```
 
 </TabItem>
 </Tabs>
 
 :::caution
-Orchard cannot delete a database while an app still references it. Remove the reference first.
+Espalier cannot delete a database while an app still references it. Remove the reference first.
 :::
 
 ## Related resources
 
 - [Read replicas](/data/replicas/) - Send read-only traffic to standbys through a separate endpoint.
 - [Connect an app to a database or app](/deploy/connect-resources/) - Learn how references keep connection strings current.
-- [`orchard db` reference](/reference/cli/#db) - Review every database command and flag.
+- [`espalier db` reference](/reference/cli/#db) - Review every database command and flag.

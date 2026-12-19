@@ -45,7 +45,7 @@ function build() {
   return { prisma, settings, controller };
 }
 
-test('an admin choice can be cleared, so the chart default and orchardctl --routing apply again', async () => {
+test('an admin choice can be cleared, so the chart default and espalierctl --routing apply again', async () => {
   await withDefault('all', async () => {
     const { prisma, settings } = build();
     await settings.setFastBuilderRouting('off');

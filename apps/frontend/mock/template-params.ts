@@ -45,7 +45,7 @@ const appName = (fallback: string): MockParameter => ({
 const domain: MockParameter = {
 	name: 'domain',
 	displayName: 'Domain',
-	description: 'Leave empty to get an orchard.my address.',
+	description: 'Leave empty to get an espalier.my address.',
 	type: 'string',
 	placeholder: 'blog.example.com'
 };
@@ -207,7 +207,7 @@ const SPECIFIC: Record<string, { parameters: MockParameter[]; resources: MockRes
 				name: 'motd',
 				displayName: 'Message of the day',
 				type: 'string',
-				default: 'A Minecraft server on Orchard'
+				default: 'A Minecraft server on Espalier'
 			},
 			{
 				name: 'onlineMode',

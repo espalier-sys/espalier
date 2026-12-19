@@ -22,7 +22,7 @@
       <mj-column>
         <mj-image
           src="{{frontendUrl}}/logo/email.svg"
-          alt="Orchard"
+          alt="Espalier"
           width="140px"
           padding="0"
         />

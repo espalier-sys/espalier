@@ -8,7 +8,7 @@ CREATE TYPE "EdgePath" AS ENUM ('cloudflare', 'direct', 'vercel', 'elsewhere', '
 CREATE TYPE "EdgeProvider" AS ENUM ('direct', 'cloudflare', 'vercel');
 
 -- CreateEnum
-CREATE TYPE "EdgeOrigin" AS ENUM ('orchard', 'vercel', 'other', 'unknown');
+CREATE TYPE "EdgeOrigin" AS ENUM ('espalier', 'vercel', 'other', 'unknown');
 
 -- CreateEnum
 CREATE TYPE "EdgeLockMode" AS ENUM ('off', 'observe', 'enforce');

@@ -21,7 +21,7 @@ import {
   SuperAdmin,
   type AuthDoor,
   type StorageDoor
-} from '@orchardlabs/graft-sdk/server';
+} from '@espalierlabs/graft-sdk/server';
 import { ForumService } from './forum.service';
 
 const IMAGE_TYPES: Record<string, string> = {

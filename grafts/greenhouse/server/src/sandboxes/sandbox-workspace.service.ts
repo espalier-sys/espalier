@@ -161,7 +161,7 @@ export const LIST_REPOS_SCRIPT = [
   '  b=$(git -C "$r" rev-parse --abbrev-ref HEAD 2>/dev/null)',
   '  n=$(git -C "$r" status --porcelain 2>/dev/null | wc -l | tr -d " ")',
   '  u=$(git -C "$r" config --get remote.origin.url 2>/dev/null)',
-  '  i=$(git -C "$r" config --get orchard.icon 2>/dev/null)',
+  '  i=$(git -C "$r" config --get espalier.icon 2>/dev/null)',
   '  p=$r; l=0',
   '  [ -L "$r" ] && { l=1; p=$(realpath -e -- "$r" 2>/dev/null); }',
   '  printf \'%s|%s|%s|%s|%s|%s|%s\\n\' "$(e "${r##*/}")" "$(e "$b")" "$n" "$(e "$u")" "$(e "$i")" "$(e "$p")" "$l"',
@@ -688,7 +688,7 @@ export class SandboxWorkspaceService {
       authorization: `Bearer ${githubToken}`,
       accept: 'application/vnd.github+json',
       'content-type': 'application/json',
-      'user-agent': 'orchard-greenhouse'
+      'user-agent': 'espalier-greenhouse'
     };
     let base = body.base || resolved.session?.baseBranch || undefined;
     if (!base) {
@@ -945,8 +945,8 @@ export class SandboxWorkspaceService {
     const target = shellQuote(`/persist/home/${name}`);
     const write =
       icon === null
-        ? `git -C ${target} config --unset-all orchard.icon; rc=$?; [ $rc -eq 0 ] || [ $rc -eq 5 ] || exit $rc`
-        : `git -C ${target} config --replace-all orchard.icon ${shellQuote(icon)}`;
+        ? `git -C ${target} config --unset-all espalier.icon; rc=$?; [ $rc -eq 0 ] || [ $rc -eq 5 ] || exit $rc`
+        : `git -C ${target} config --replace-all espalier.icon ${shellQuote(icon)}`;
     const result = await this.devExec(sandbox, `[ -e ${target}/.git ] || exit 4\n${write}`);
     if (result.exitCode === 4) {
       throw new NotFoundException(`No repository named "${name}" on this machine`);
@@ -982,13 +982,13 @@ export class SandboxWorkspaceService {
     if (location) return this.cloneToLocation(sandbox, parsed, name, location, token, actor);
     const url = shellQuote(parsed.href);
     const target = shellQuote(`/persist/home/${name}`);
-    const staging = shellQuote(`/persist/home/.orchard/clones/${name}`);
+    const staging = shellQuote(`/persist/home/.espalier/clones/${name}`);
     const script = [
       gitExecPrelude(actor.identity, !!token),
       `[ -e ${target} ] && exit 4`,
       `[ -e ${staging} ] && exit 6`,
       `out=$(timeout ${CLONE_PREFLIGHT_SECONDS} ${git} ls-remote --heads ${url} 2>&1 >/dev/null) || { printf '%s\\n' "$out" | tail -n 5; exit 5; }`,
-      `mkdir -p /persist/home/.orchard/clones`,
+      `mkdir -p /persist/home/.espalier/clones`,
       `( trap '' HUP; ${git} clone ${url} ${staging} && mv -T ${staging} ${target} || rm -rf -- ${staging} ) >> /persist/home/.clone.log 2>&1 < /dev/null &`,
       'exit 0'
     ].join('\n');

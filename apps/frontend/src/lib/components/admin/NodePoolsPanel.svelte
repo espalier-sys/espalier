@@ -405,7 +405,7 @@
 				removeLabel={(sel) => `Remove ${sel.key || 'selector'}`}
 			>
 				{#snippet row(sel)}
-					<Input bind:value={sel.key} mono placeholder="orchard.io/pool" aria-label="Key" />
+					<Input bind:value={sel.key} mono placeholder="espalier.io/pool" aria-label="Key" />
 					<Dropdown bind:value={sel.operator} options={SELECTOR_OPERATORS} ariaLabel="Operator" />
 					<Input
 						bind:value={sel.values}
@@ -439,7 +439,7 @@
 				removeLabel={(tol) => `Remove ${tol.key || 'toleration'}`}
 			>
 				{#snippet row(tol)}
-					<Input bind:value={tol.key} mono placeholder="orchard.io/pool" aria-label="Key" />
+					<Input bind:value={tol.key} mono placeholder="espalier.io/pool" aria-label="Key" />
 					<Dropdown bind:value={tol.operator} options={TOLERATION_OPERATORS} ariaLabel="Operator" />
 					<Input
 						bind:value={tol.value}

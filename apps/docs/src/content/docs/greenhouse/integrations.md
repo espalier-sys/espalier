@@ -11,7 +11,7 @@ You can hand work to an agent from where the work is reported, without opening t
 
 - A running machine that you host. These integrations do not use machines you were invited to, and they do not start a stopped machine.
 - The integration set up on your instance. For the operator steps, refer to [Run Greenhouse](/operate/greenhouse/#set-up-integrations).
-- Your account on the other service linked to your Orchard account. Orchard does not match accounts by email address.
+- Your account on the other service linked to your Espalier account. Espalier does not match accounts by email address.
 
 ## Link your accounts
 
@@ -19,13 +19,13 @@ You can hand work to an agent from where the work is reported, without opening t
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | GitHub  | In **Account settings** > **Connections**, sign in with GitHub.                                                                                                                                                                                                                            |
 | Linear  | In **Account settings** > **Greenhouse** > **Connected accounts**, select **Connect** next to **Linear** and paste a personal API key. In Linear, create the key under **Settings** > **Account** > **Security & Access** > **Personal API keys**. Read access is enough to select issues. |
-| Slack   | In Slack, run `/greenhouse link`. Open the link that Slack shows you while signed in to Orchard, and confirm. The link works once and expires after 10 minutes.                                                                                                                            |
+| Slack   | In Slack, run `/greenhouse link`. Open the link that Slack shows you while signed in to Espalier, and confirm. The link works once and expires after 10 minutes.                                                                                                                           |
 
 :::note
 If Slack says `/greenhouse is not a valid command`, the Greenhouse app is not installed in that Slack workspace yet. An instance admin sets it up once. Refer to [Set up Slack](/operate/greenhouse/#slack).
 :::
 
-A Linear or Slack account can be linked to one Orchard user. To unlink Slack, run `/greenhouse unlink`, or select **Unlink** in **Settings** > **Integrations**. To disconnect Linear, select **Disconnect** in **Connected accounts**.
+A Linear or Slack account can be linked to one Espalier user. To unlink Slack, run `/greenhouse unlink`, or select **Unlink** in **Settings** > **Integrations**. To disconnect Linear, select **Disconnect** in **Connected accounts**.
 
 ## Start a session from the home page
 
@@ -57,10 +57,10 @@ Comment on an issue in a repository where your instance's [GitHub App](/operate/
 
 Greenhouse then does the following:
 
-1. It checks that your GitHub account is linked to an Orchard user. It ignores comments from other accounts and from bots.
+1. It checks that your GitHub account is linked to an Espalier user. It ignores comments from other accounts and from bots.
 2. It picks one of your running machines that has the repository cloned. If none has it, it uses the machine of your most recent session in that repository.
 3. It starts a session with the issue and your text as the prompt.
-4. It replies on the issue with a link to the session. If it cannot start a session, the reply asks you to open Greenhouse in Orchard.
+4. It replies on the issue with a link to the session. If it cannot start a session, the reply asks you to open Greenhouse in Espalier.
 
 Greenhouse ignores comments on pull requests.
 

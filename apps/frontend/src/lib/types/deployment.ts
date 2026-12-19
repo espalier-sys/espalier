@@ -71,7 +71,7 @@ export interface Ingress {
 		name: string;
 		port: number;
 	};
-	protectionMode?: 'none' | 'password' | 'orchard';
+	protectionMode?: 'none' | 'password' | 'espalier';
 	protectionBypassSecret?: string;
 }
 
@@ -137,7 +137,7 @@ export interface Deployment {
 	replicas: number;
 	availableReplicas: number;
 	// Mirrored from the live Deployment: what Kubernetes is asked to run, as
-	// opposed to `replicas`, which is what Orchard intends. Null until the
+	// opposed to `replicas`, which is what Espalier intends. Null until the
 	// mirror has seen the object.
 	// How many pods the usage totals are summed over, which is what the
 	// per-pod requests must be multiplied by to get a budget.

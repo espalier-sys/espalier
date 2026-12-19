@@ -4,7 +4,7 @@ import { isDeviceResource, liveDeviceQuantities, withDevices } from './devices';
 
 const MiB = 1024 * 1024;
 
-export const NO_LIMITS_ANNOTATION = 'orchard.my/no-limits';
+export const NO_LIMITS_ANNOTATION = 'espalier.my/no-limits';
 
 export const NO_LIMITS_APP_REQUESTS = { cpuMilli: 50, memoryBytes: 64 * MiB };
 export const NO_LIMITS_DATABASE_REQUESTS = { cpuMilli: 100, memoryBytes: 256 * MiB };

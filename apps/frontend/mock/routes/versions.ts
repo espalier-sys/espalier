@@ -281,7 +281,7 @@ export function versionRoutes(r: Router, { store }: MockContext) {
 		const to = latestMinor(Number(db.version));
 		if (from === to)
 			return reply(400, {
-				message: `The database already runs the newest Postgres ${db.version} image Orchard offers`
+				message: `The database already runs the newest Postgres ${db.version} image Espalier offers`
 			});
 		running.set(db.id, to);
 		store.touch(db);

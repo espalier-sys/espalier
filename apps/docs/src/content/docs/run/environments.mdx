@@ -1,6 +1,6 @@
 ---
 title: Manage variables and environments
-description: Set variables on an Orchard app, share values across an environment, store secrets, create environments, and pull variables to a local file.
+description: Set variables on an Espalier app, share values across an environment, store secrets, create environments, and pull variables to a local file.
 sidebar:
   order: 1
 ---
@@ -25,7 +25,7 @@ Saving variables restarts the app, because a process reads its environment at st
 <TabItem label="CLI">
 
 ```sh
-orchard deploy env set <id> LOG_LEVEL=info
+espalier deploy env set <id> LOG_LEVEL=info
 ```
 
 To store a value as a secret, add `--secret`. To read pairs from a file, use `--file`.
@@ -55,7 +55,7 @@ A shared variable belongs to an environment. An app receives a shared value only
 <TabItem label="CLI">
 
 ```sh
-orchard env vars set API_BASE_URL=https://api.example.com
+espalier env vars set API_BASE_URL=https://api.example.com
 ```
 
 </TabItem>
@@ -69,13 +69,13 @@ Set an app variable to a reference:
 API_BASE_URL=${{shared.API_BASE_URL}}
 ```
 
-Orchard resolves references when it starts the pod and when it builds the image. If you change a shared value, Orchard updates and restarts only the apps whose values change.
+Espalier resolves references when it starts the pod and when it builds the image. If you change a shared value, Espalier updates and restarts only the apps whose values change.
 
 ## Secrets
 
-Orchard encrypts secret values at rest. You can replace a secret value, but you cannot read it back from the dashboard, the CLI, the API, or MCP.
+Espalier encrypts secret values at rest. You can replace a secret value, but you cannot read it back from the dashboard, the CLI, the API, or MCP.
 
-Orchard passes a secret to the container through the app's Kubernetes Secret. The pod spec holds a reference and not the value.
+Espalier passes a secret to the container through the app's Kubernetes Secret. The pod spec holds a reference and not the value.
 
 ## Reference a database or another app
 
@@ -97,7 +97,7 @@ Each project has a `Production` environment by default. Each new environment get
 <TabItem label="CLI">
 
 ```sh
-orchard env create --name staging
+espalier env create --name staging
 ```
 
 </TabItem>
@@ -112,15 +112,15 @@ Deleting an environment permanently deletes its namespace and everything in it. 
 To match a cluster environment during local development, pull its variables:
 
 ```sh
-orchard env pull staging
+espalier env pull staging
 ```
 
-The command writes the environment's shared variables to `.env.orchard`. To change the path, use `--out`. To merge one app's variables on top, use `--deployment <id>`.
+The command writes the environment's shared variables to `.env.espalier`. To change the path, use `--out`. To merge one app's variables on top, use `--deployment <id>`.
 
 Secret values are write-only, so the file contains commented placeholders for them. Fill these in locally.
 
 ## Related resources
 
-- [`orchard env` reference](/reference/cli/#env) - Every `orchard env` command and flag, including `orchard env pull`.
-- [Attach an Orchard project](/greenhouse/projects/) - Load an environment's variables into a Greenhouse machine.
+- [`espalier env` reference](/reference/cli/#env) - Every `espalier env` command and flag, including `espalier env pull`.
+- [Attach an Espalier project](/greenhouse/projects/) - Load an environment's variables into a Greenhouse machine.
 - [Manage a project](/teams/projects/) - Create, share, transfer, move, and delete projects.

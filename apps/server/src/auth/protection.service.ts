@@ -122,12 +122,12 @@ export function upstreamPortFor(row: {
 
 export function protectionCookieName(row: { id: string; path?: string | null }): string {
   const prefix = rowPrefix(row);
-  return prefix ? `_orchard_protection_${row.id.replace(/-/g, '')}` : '_orchard_protection';
+  return prefix ? `_espalier_protection_${row.id.replace(/-/g, '')}` : '_espalier_protection';
 }
 
 export function redirectLocationFor(requestTarget: string, redirectTarget: string): string {
   const target = new URL(redirectTarget);
-  const incoming = new URL(requestTarget || '/', 'http://orchard.invalid');
+  const incoming = new URL(requestTarget || '/', 'http://espalier.invalid');
   const prefix = target.pathname.replace(/\/+$/, '');
   const location = new URL(target.origin);
   location.pathname = `${prefix}${incoming.pathname}`;
@@ -235,7 +235,7 @@ export class ProtectionService {
       throw new Error('JWT_SECRET environment variable is required');
     }
     this.jwtSecret = new TextEncoder().encode(jwtSecretString);
-    this.frontendUrl = process.env.FRONTEND_URL || 'https://orchard.my';
+    this.frontendUrl = process.env.FRONTEND_URL || 'https://espalier.my';
   }
 
   async resolveIngressFromHost(host: string, requestUrl = '/'): Promise<CachedIngress | null> {
@@ -332,7 +332,7 @@ export class ProtectionService {
     // Basic auth terminates here. There is no login page, no cookie and no
     // redirect to the control plane: the point of this mode is that it works
     // for clients that only speak `Authorization: Basic`, on clusters with no
-    // Cilium to run the Envoy filter. See https://docs.orchard.hackclub.com/deploy/protection/.
+    // Cilium to run the Envoy filter. See https://docs.espalier.systems/deploy/protection/.
     if (ingress.protectionMode === 'basic') {
       const challenge: ProtectionDecision = {
         allow: false,
@@ -366,14 +366,14 @@ export class ProtectionService {
       return challenge;
     }
 
-    const tokenMatch = originalPath.match(/[?&]__orchard_token=([^&]+)/);
+    const tokenMatch = originalPath.match(/[?&]__espalier_token=([^&]+)/);
     if (tokenMatch) {
       const exchangeToken = decodeURIComponent(tokenMatch[1]);
       const payload = await this.verifyProtectionJwt(exchangeToken, 'protection_exchange', ingress);
       if (payload) {
         const cookieJwt = await this.generateProtectionCookie(ingress, payload.sub as string);
         const cleanPath =
-          originalPath.replace(/[?&]__orchard_token=[^&]+/, '').replace(/\?$/, '') || '/';
+          originalPath.replace(/[?&]__espalier_token=[^&]+/, '').replace(/\?$/, '') || '/';
 
         return {
           allow: false,

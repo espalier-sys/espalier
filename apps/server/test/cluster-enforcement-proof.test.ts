@@ -317,15 +317,15 @@ test('the home self-test cluster keeps using the home client exactly as before',
   const previous = process.env.TENANT_RUNTIME_CLASS;
   process.env.TENANT_RUNTIME_CLASS = 'gvisor-home';
   try {
-    await home.createTenantNamespace('orchard-selftest-x-a', { 'orchard.my/selftest': 'st-1' });
-    await home.createPod('orchard-selftest-x-a', { name: 'listener', role: 'listener' });
-    await home.deleteNamespace('orchard-selftest-x-a');
+    await home.createTenantNamespace('espalier-selftest-x-a', { 'espalier.my/selftest': 'st-1' });
+    await home.createPod('espalier-selftest-x-a', { name: 'listener', role: 'listener' });
+    await home.deleteNamespace('espalier-selftest-x-a');
   } finally {
     if (previous === undefined) delete process.env.TENANT_RUNTIME_CLASS;
     else process.env.TENANT_RUNTIME_CLASS = previous;
   }
   assert.deepEqual(calls.createNamespace, [
-    ['orchard-selftest-x-a', undefined, { 'orchard.my/selftest': 'st-1' }]
+    ['espalier-selftest-x-a', undefined, { 'espalier.my/selftest': 'st-1' }]
   ]);
   assert.equal(calls.pods[0].who, 'home');
   assert.equal(calls.pods[0].pod.spec.runtimeClassName, 'gvisor-home');
@@ -336,18 +336,18 @@ test('the home self-test cluster keeps using the home client exactly as before',
 test('a member self-test cluster creates, probes and deletes on that cluster only', async () => {
   const { calls, kubernetes, namespaces, registry } = fakeKube();
   const member = new SelfTestClusterFactory(kubernetes, namespaces, registry).create('fra');
-  await member.createTenantNamespace('orchard-selftest-y-a', { 'orchard.my/selftest': 'st-2' });
-  await member.createPod('orchard-selftest-y-a', { name: 'probe', role: 'probe' });
-  await member.removeDenyPolicy('orchard-selftest-y-b');
-  await member.deleteNamespace('orchard-selftest-y-a');
+  await member.createTenantNamespace('espalier-selftest-y-a', { 'espalier.my/selftest': 'st-2' });
+  await member.createPod('espalier-selftest-y-a', { name: 'probe', role: 'probe' });
+  await member.removeDenyPolicy('espalier-selftest-y-b');
+  await member.deleteNamespace('espalier-selftest-y-a');
   assert.deepEqual(calls.createNamespace, [
-    ['orchard-selftest-y-a', undefined, { 'orchard.my/selftest': 'st-2' }, { clusterId: 'fra' }]
+    ['espalier-selftest-y-a', undefined, { 'espalier.my/selftest': 'st-2' }, { clusterId: 'fra' }]
   ]);
   assert.equal(calls.pods[0].who, 'fra');
   assert.equal(calls.pods[0].pod.spec.runtimeClassName, 'kata-fra');
-  assert.equal(calls.pods[0].pod.metadata.labels['orchard.my/selftest'], 'true');
-  assert.deepEqual(calls.deletedPolicies, ['orchard-selftest-y-b/default-deny-all']);
-  assert.deepEqual(calls.forgot, ['orchard-selftest-y-a']);
+  assert.equal(calls.pods[0].pod.metadata.labels['espalier.my/selftest'], 'true');
+  assert.deepEqual(calls.deletedPolicies, ['espalier-selftest-y-b/default-deny-all']);
+  assert.deepEqual(calls.forgot, ['espalier-selftest-y-a']);
   assert.throws(() => new SelfTestClusterFactory(kubernetes, namespaces, registry).create('ams'));
 });
 
@@ -463,7 +463,7 @@ test('a pending self-test is not a pass, and a passive enforcer never runs one',
     },
     apiGroups: [],
     daemonSets: [],
-    tenantSecretsRole: { name: 'orchard-tenant-secrets', exists: true },
+    tenantSecretsRole: { name: 'espalier-tenant-secrets', exists: true },
     runtimeClass: null,
     ...over
   });

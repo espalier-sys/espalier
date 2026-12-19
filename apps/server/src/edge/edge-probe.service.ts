@@ -206,8 +206,8 @@ export class EdgeProbeService {
           }
           if (!outcome.ok && row.lockMode === 'enforce') failingLocks.push(row.ingressId);
           const tags = [`edge_host:${normalizeHost(row.host)}`, `edge_provider:${row.provider}`];
-          gauge('orchard.edge.probe_ok', outcome.ok ? 1 : 0, tags);
-          if (outcome.ms !== null) gauge('orchard.edge.probe_ms', outcome.ms, tags);
+          gauge('espalier.edge.probe_ok', outcome.ok ? 1 : 0, tags);
+          if (outcome.ms !== null) gauge('espalier.edge.probe_ms', outcome.ms, tags);
         }
       })
     );

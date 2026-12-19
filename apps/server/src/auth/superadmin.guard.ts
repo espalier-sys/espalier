@@ -55,7 +55,7 @@ const ORG_SSO_SESSION_ALLOW = [
   'GET auth/tokens',
   'POST auth/tokens',
   'POST auth/mcp-token',
-  'POST auth/protect/exchange/orchard'
+  'POST auth/protect/exchange/espalier'
 ];
 
 const ORG_SSO_SESSION_TOKEN_EDIT = /^(PATCH|DELETE) auth\/tokens\/[^/]+$/;

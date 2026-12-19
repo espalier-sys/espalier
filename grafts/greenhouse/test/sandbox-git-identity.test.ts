@@ -128,14 +128,14 @@ const BOX = {
   userId: HOST,
   runner: 'kubernetes' as const,
   podName: 'sbx-x',
-  namespace: 'orchard-sandboxes',
+  namespace: 'espalier-sandboxes',
   externalId: null,
   runnerState: null,
   status: 'running',
   repoUrl: null
 };
 
-test('git identity uses the GitHub noreply address when GitHub is linked, else the Orchard one', () => {
+test('git identity uses the GitHub noreply address when GitHub is linked, else the Espalier one', () => {
   assert.deepEqual(gitIdentity(USERS[HOST]), {
     name: 'Hana Host',
     email: '1001+hana@users.noreply.github.com'
@@ -155,7 +155,7 @@ test('git identity uses the GitHub noreply address when GitHub is linked, else t
     lastName: null
   });
   assert.equal(evil.name, 'Eve root@x');
-  assert.equal(evil.email, 'sandbox@orchard.dev');
+  assert.equal(evil.email, 'sandbox@espalier.dev');
 });
 
 test('github is linked exactly when core hands back a usable token for the person', async () => {
@@ -188,12 +188,12 @@ test('a guest push runs with the guest identity and token, the token only on std
   const script = cmd[cmd.length - 1];
   assert.match(script, /GIT_AUTHOR_EMAIL='2002\+gus-gh@users\.noreply\.github\.com'/);
   assert.match(script, /GIT_COMMITTER_NAME='gus-gh'/);
-  assert.match(script, /IFS= read -r ORCHARD_GIT_TOKEN/);
+  assert.match(script, /IFS= read -r ESPALIER_GIT_TOKEN/);
   assert.match(script, /push --force-with-lease origin HEAD/);
   const reset = script.indexOf("-c 'credential.helper='");
   const helper = script.indexOf("-c 'credential.helper=!f()");
   assert.ok(reset > 0 && helper > reset, 'the inherited helper is cleared before ours is added');
-  assert.match(script, /"password=\$ORCHARD_GIT_TOKEN"/);
+  assert.match(script, /"password=\$ESPALIER_GIT_TOKEN"/);
   assert.match(script, /-c 'http\.extraHeader='/);
 });
 
@@ -273,7 +273,7 @@ test('merge refuses a guest with no GitHub link before touching GitHub', async (
 });
 
 test('the real git binary takes the actor token from the helper and never the inherited one', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-git-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-git-'));
   const globalConfig = join(dir, 'gitconfig');
   writeFileSync(
     globalConfig,
@@ -296,7 +296,7 @@ test('the real git binary takes the actor token from the helper and never the in
   assert.ok(!out.includes(`password=${HOST_TOKEN}`), 'the box helper was reset');
   assert.match(out, /author=2002\+gus-gh@users\.noreply\.github\.com/);
   const viaEnv = spawnSync('git', ['credential', 'fill'], {
-    env: { ...env, ...gitConfigEnv(gitAuthConfig(true)), ORCHARD_GIT_TOKEN: GUEST_TOKEN },
+    env: { ...env, ...gitConfigEnv(gitAuthConfig(true)), ESPALIER_GIT_TOKEN: GUEST_TOKEN },
     input: 'protocol=https\nhost=github.com\n\n'
   }).stdout.toString();
   assert.match(viaEnv, new RegExp(`password=${GUEST_TOKEN}`));
@@ -308,7 +308,7 @@ test('the real git binary takes the actor token from the helper and never the in
 });
 
 test('the credential helper only answers github.com over https and network git skips repo hooks', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-git-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-git-'));
   const env = {
     PATH: process.env.PATH ?? '',
     HOME: dir,
@@ -316,7 +316,7 @@ test('the credential helper only answers github.com over https and network git s
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_TERMINAL_PROMPT: '0',
     ...gitConfigEnv(gitAuthConfig(true)),
-    ORCHARD_GIT_TOKEN: GUEST_TOKEN
+    ESPALIER_GIT_TOKEN: GUEST_TOKEN
   };
   const fill = (input: string) =>
     spawnSync('git', ['credential', 'fill'], { env, input }).stdout.toString();
@@ -334,15 +334,15 @@ test('the credential helper only answers github.com over https and network git s
 test('guest terminals get their own tmux session and their own git env; host terminals are unchanged', () => {
   const base = { sessionId: SID, worktreePath: '/persist/home/.worktrees/app/fix', index: '0' };
   const host = sandboxTerminalCommand({ ...base, mode: 'rw' }, ENGINE).join(' ');
-  assert.match(host, /new-session -A -s '\\''orchard-3f2d7e6a-0'\\''/);
-  assert.doesNotMatch(host, /orchard-term/);
+  assert.match(host, /new-session -A -s '\\''espalier-3f2d7e6a-0'\\''/);
+  assert.doesNotMatch(host, /espalier-term/);
 
   const guestName = terminalTmuxName({ ...base, mode: 'rw', terminalUserId: GUEST }, ENGINE);
-  assert.equal(guestName, `orchard-3f2d7e6a-0-u${GUEST.replace(/-/g, '')}`);
+  assert.equal(guestName, `espalier-3f2d7e6a-0-u${GUEST.replace(/-/g, '')}`);
   assert.notEqual(guestName, terminalTmuxName({ ...base, mode: 'rw' }, ENGINE));
   assert.equal(
     terminalTmuxName({ ...base, index: 'setup', mode: 'ro', terminalUserId: GUEST }, ENGINE),
-    'orchard-3f2d7e6a-setup',
+    'espalier-3f2d7e6a-setup',
     'setup and run stay shared'
   );
   assert.throws(() => terminalTmuxName({ ...base, mode: 'rw', terminalUserId: 'nope' }, ENGINE));
@@ -362,7 +362,7 @@ test('guest terminals get their own tmux session and their own git env; host ter
   assert.ok(guest.includes(envFile));
   assert.match(guest, /rm -f/);
   assert.ok(!guest.includes(GUEST_TOKEN), 'the terminal command never carries the token');
-  assert.ok(!terminalTmuxEnvScript(actor.identity, true).includes('ORCHARD_GIT_TOKEN '));
+  assert.ok(!terminalTmuxEnvScript(actor.identity, true).includes('ESPALIER_GIT_TOKEN '));
 
   const watch = sandboxTerminalCommand({ ...base, mode: 'ro', terminalUserId: GUEST }, ENGINE).join(
     ' '
@@ -371,14 +371,14 @@ test('guest terminals get their own tmux session and their own git env; host ter
   assert.doesNotMatch(watch, /new-session/);
 
   const file = terminalEnvFile(actor);
-  assert.match(file, new RegExp(`ORCHARD_GIT_TOKEN='${GUEST_TOKEN}'`));
+  assert.match(file, new RegExp(`ESPALIER_GIT_TOKEN='${GUEST_TOKEN}'`));
   assert.match(file, /GIT_CONFIG_KEY_0='credential\.helper' GIT_CONFIG_VALUE_0=''/);
   assert.match(file, /GIT_AUTHOR_EMAIL='2002\+gus-gh@users\.noreply\.github\.com'/);
   assert.ok(!writeTerminalEnvScript(envFile).includes(GUEST_TOKEN));
   assert.match(writeTerminalEnvScript(envFile), /umask 077/);
   assert.throws(() => terminalEnvPath('../../etc/passwd'));
   const noToken = terminalEnvFile({ ...actor, token: null });
-  assert.doesNotMatch(noToken, /ORCHARD_GIT_TOKEN=/);
+  assert.doesNotMatch(noToken, /ESPALIER_GIT_TOKEN=/);
   assert.match(noToken, /GIT_CONFIG_COUNT='2'/);
 });
 
@@ -431,7 +431,7 @@ test('the host git identity reaches the box as an init file the bootstrap applie
     gitIdentity: gitIdentity(USERS[HOST])
   });
   assert.equal(files[GIT_IDENTITY_INIT_FILE], 'Hana Host\n1001+hana@users.noreply.github.com\n');
-  assert.match(SANDBOX_BOOTSTRAP_SCRIPT, /\/orchard-init\/git-identity/);
+  assert.match(SANDBOX_BOOTSTRAP_SCRIPT, /\/espalier-init\/git-identity/);
   assert.match(
     SANDBOX_BOOTSTRAP_SCRIPT,
     /git config --file \/persist\/home\/\.gitconfig user\.email/
@@ -439,7 +439,7 @@ test('the host git identity reaches the box as an init file the bootstrap applie
 });
 
 test('the PR state script reports whether the branch still has to be pushed', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-pr-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-pr-'));
   const git = (cwd: string, ...args: string[]) =>
     execFileSync('git', args, {
       cwd,
@@ -462,8 +462,8 @@ test('the PR state script reports whether the branch still has to be pushed', ()
   git(work, 'add', 'a');
   git(work, 'commit', '-qm', 'one');
   git(work, 'push', '-q', '-u', 'origin', 'main');
-  git(work, 'checkout', '-q', '-b', 'orchard/fix', '--track', 'origin/main');
-  assert.equal(state(work).branch, 'orchard/fix');
+  git(work, 'checkout', '-q', '-b', 'espalier/fix', '--track', 'origin/main');
+  assert.equal(state(work).branch, 'espalier/fix');
   assert.equal(state(work).needsPush, true, 'tracking another branch counts as not pushed');
   git(work, 'push', '-q', '-u', 'origin', 'HEAD');
   assert.equal(state(work).needsPush, false);
@@ -488,7 +488,7 @@ test('creating a PR pushes first as the actor and forwards draft to GitHub', asy
         const script = cmd[cmd.length - 1];
         if (script.includes('git remote get-url origin')) {
           return {
-            stdout: `https://github.com/acme/app.git\norchard/fix\n${ahead}\n`,
+            stdout: `https://github.com/acme/app.git\nespalier/fix\n${ahead}\n`,
             stderr: '',
             exitCode: 0,
             ok: true
@@ -530,7 +530,7 @@ test('creating a PR pushes first as the actor and forwards draft to GitHub', asy
     assert.doesNotMatch(push.cmd.join(' '), new RegExp(GUEST_TOKEN));
     const sent = JSON.parse(requests[0].init.body);
     assert.equal(sent.draft, true);
-    assert.equal(sent.head, 'orchard/fix');
+    assert.equal(sent.head, 'espalier/fix');
     assert.equal(requests[0].init.headers.authorization, `Bearer ${GUEST_TOKEN}`);
 
     calls.length = 0;
@@ -555,10 +555,10 @@ test('a guest terminal with no session can still be found when the guest is remo
     { sessionId: null, index: '0', mode: 'rw', terminalUserId: guest } as any,
     'ENGINE'
   );
-  assert.equal(name, `orchard-engine-u${guest.replace(/-/g, '')}`);
+  assert.equal(name, `espalier-engine-u${guest.replace(/-/g, '')}`);
   assert.equal(
     terminalTmuxName({ sessionId: null, index: '0', mode: 'rw', terminalUserId: null } as any, 'E'),
-    'orchard-e'
+    'espalier-e'
   );
 });
 
@@ -571,7 +571,7 @@ test('a collaborator terminal in a shared sandbox never carries their GitHub tok
   };
   const shell = sharedTerminalShell(actor);
   assert.ok(!shell.file.includes(GUEST_TOKEN));
-  assert.doesNotMatch(shell.file, /ORCHARD_GIT_TOKEN/);
+  assert.doesNotMatch(shell.file, /ESPALIER_GIT_TOKEN/);
   assert.match(shell.file, /GIT_AUTHOR_EMAIL='2002\+gus-gh@users\.noreply\.github\.com'/);
   assert.match(shell.file, /GIT_CONFIG_COUNT='2'/);
   assert.ok(!shell.file.includes("credential.helper' GIT_CONFIG_VALUE_1='!"));

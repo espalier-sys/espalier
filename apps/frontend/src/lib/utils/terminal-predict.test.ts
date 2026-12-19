@@ -694,9 +694,9 @@ class VtTerm implements PredictTarget {
 	}
 }
 
-const PROMPT_PLAIN = 'dev@4b1ac006-af9:~/.worktrees/orchard-releases/hi-67b406$ ';
+const PROMPT_PLAIN = 'dev@4b1ac006-af9:~/.worktrees/project-releases/hi-67b406$ ';
 const PROMPT =
-	'\x1b[32m\x1b[1mdev@4b1ac006-af9\x1b(B\x1b[m:\x1b[34m\x1b[1m~/.worktrees/orchard-releases/hi-67b406\x1b(B\x1b[m$ ';
+	'\x1b[32m\x1b[1mdev@4b1ac006-af9\x1b(B\x1b[m:\x1b[34m\x1b[1m~/.worktrees/project-releases/hi-67b406\x1b(B\x1b[m$ ';
 const PROMPT_TAIL = 'releases/hi-67b406$';
 
 async function vt(cols = 38, rows = 14) {

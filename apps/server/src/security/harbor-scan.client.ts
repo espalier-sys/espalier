@@ -40,7 +40,7 @@ export function readSystemInfo(status: number, body: unknown, base: string): Har
   }
   return {
     harbor: false,
-    reason: `The registry at ${base} isn't Harbor, so it can't scan images. Use the Orchard scanner instead.`,
+    reason: `The registry at ${base} isn't Harbor, so it can't scan images. Use the Espalier scanner instead.`,
     transient: false
   };
 }
@@ -54,7 +54,7 @@ function positiveInt(raw: string | undefined, fallback: number): number {
 export class HarborScanClient {
   private readonly pullRegistry = process.env.DOCKER_REGISTRY_PULL || '';
   private readonly pushRegistry = process.env.DOCKER_REGISTRY_PUSH || '';
-  private readonly project = process.env.REGISTRY_PROJECT || 'orchard';
+  private readonly project = process.env.REGISTRY_PROJECT || 'espalier';
   private readonly username = process.env.HARBOR_USERNAME || '';
   private readonly password = process.env.HARBOR_PASSWORD || '';
   private readonly apiBase = (

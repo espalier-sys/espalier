@@ -94,7 +94,7 @@ const KEY_TTL_MS = 6 * 60 * 60 * 1000;
 const RETIRE_AFTER_MS = 24 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 30;
 
-export const DRILL_NAMESPACE = () => process.env.DB_DRILL_NAMESPACE || 'orchard-restore-drills';
+export const DRILL_NAMESPACE = () => process.env.DB_DRILL_NAMESPACE || 'espalier-restore-drills';
 
 export const CROSS_CLUSTER_COPY_MESSAGE =
   "This database lives on a different cluster than the target environment. Copying a database between clusters isn't supported yet.";
@@ -727,8 +727,8 @@ export class DatabaseOperationsService {
 
     try {
       await this.k8sCnpg.createClusterFromSpec(ns, name, spec, {
-        'orchard.my/operation': op.id,
-        ...(src.databaseId ? { 'orchard/restore-source': src.clusterName } : {})
+        'espalier.my/operation': op.id,
+        ...(src.databaseId ? { 'espalier/restore-source': src.clusterName } : {})
       });
     } catch (e: any) {
       if (e?.response?.statusCode !== 409) throw e;
@@ -975,7 +975,7 @@ export class DatabaseOperationsService {
       archive: null
     });
     try {
-      await this.k8sCnpg.createClusterFromSpec(ns, name, spec, { 'orchard.my/operation': op.id });
+      await this.k8sCnpg.createClusterFromSpec(ns, name, spec, { 'espalier.my/operation': op.id });
     } catch (e: any) {
       if (e?.response?.statusCode !== 409) throw e;
     }

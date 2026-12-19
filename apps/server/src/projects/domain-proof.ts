@@ -1,11 +1,11 @@
 import { createHmac } from 'crypto';
 import { Resolver } from 'dns/promises';
 
-export const DOMAIN_PROOF_PREFIX = '_orchard-challenge';
+export const DOMAIN_PROOF_PREFIX = '_espalier-challenge';
 
 export function domainProofToken(projectId: string, host: string): string {
   const secret = process.env.JWT_SECRET || '';
-  return `orchard-domain=${createHmac('sha256', secret)
+  return `espalier-domain=${createHmac('sha256', secret)
     .update(`${projectId}:${host.toLowerCase()}`)
     .digest('hex')
     .slice(0, 40)}`;

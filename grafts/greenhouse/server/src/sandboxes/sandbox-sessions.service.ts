@@ -670,7 +670,7 @@ export class SandboxSessionsService {
         authorization: `Bearer ${token}`,
         accept: 'application/vnd.github+json',
         'x-github-api-version': '2022-11-28',
-        'user-agent': 'orchard-greenhouse',
+        'user-agent': 'espalier-greenhouse',
         ...(init.body !== undefined ? { 'content-type': 'application/json' } : {})
       },
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
@@ -1713,8 +1713,8 @@ export class SandboxSessionsService {
       if (opts.onlyIfConfigured) return false;
       throw new BadRequestException(
         name === 'setup'
-          ? 'No setup script in .orchard/greenhouse.json'
-          : 'That command is not in .orchard/greenhouse.json'
+          ? 'No setup script in .espalier/greenhouse.json'
+          : 'That command is not in .espalier/greenhouse.json'
       );
     }
     const launch = {
@@ -1964,7 +1964,7 @@ export class SandboxSessionsService {
             headers: {
               authorization: `Bearer ${token}`,
               accept: 'application/vnd.github+json',
-              'user-agent': 'orchard-greenhouse'
+              'user-agent': 'espalier-greenhouse'
             },
             redirect: 'follow',
             signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS)

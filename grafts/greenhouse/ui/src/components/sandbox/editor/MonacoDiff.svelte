@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type * as Monaco from 'monaco-editor';
 	import { onDestroy, onMount, untrack } from 'svelte';
-	import SegmentedControl from '@orchardlabs/graft-ui/components/ui/SegmentedControl.svelte';
-	import Skeleton from '@orchardlabs/graft-ui/components/ui/Skeleton.svelte';
-	import { effectiveAnimation } from '@orchardlabs/graft-ui/stores/preferences';
+	import SegmentedControl from '@espalierlabs/graft-ui/components/ui/SegmentedControl.svelte';
+	import Skeleton from '@espalierlabs/graft-ui/components/ui/Skeleton.svelte';
+	import { effectiveAnimation } from '@espalierlabs/graft-ui/stores/preferences';
 	import { terminalDisplay } from '../../../lib/stores/terminal-display.svelte';
 	import { greenhousePrefs } from '../../greenhouse/prefs.svelte';
 	import { ensureTerminalFont, monoFontFor } from '../../../lib/terminal/font';
@@ -181,7 +181,7 @@
 						Boolean(comments)
 					);
 					editor.addAction({
-						id: 'orchard.search',
+						id: 'espalier.search',
 						label: 'Search and actions',
 						keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK],
 						run: () => {

@@ -97,16 +97,16 @@ export function recordBuildPipeline(meta: {
     const kind = cacheClass(cache);
     const base = [`builder:${meta.builder}`, `build_type:${meta.buildType}`];
     const tags = [...base, `outcome:${meta.outcome}`, `cache:${kind}`];
-    statsd.increment('orchard.build.pipeline.count', 1, tags);
+    statsd.increment('espalier.build.pipeline.count', 1, tags);
     const { phases, totalMs } = phaseDurations(meta.stamps, meta.endedAt ?? Date.now());
-    if (totalMs !== null) statsd.distribution('orchard.build.pipeline.duration_ms', totalMs, tags);
+    if (totalMs !== null) statsd.distribution('espalier.build.pipeline.duration_ms', totalMs, tags);
     for (const [phase, ms] of Object.entries(phases)) {
-      statsd.distribution('orchard.build.phase.duration_ms', ms, [...tags, `phase:${phase}`]);
+      statsd.distribution('espalier.build.phase.duration_ms', ms, [...tags, `phase:${phase}`]);
     }
     if (cache.steps > 0 && meta.outcome === 'succeeded') {
-      statsd.distribution('orchard.build.cache.hit_pct', (cache.cached / cache.steps) * 100, base);
-      statsd.increment('orchard.build.cache.steps', cache.cached, [...base, 'result:cached']);
-      statsd.increment('orchard.build.cache.steps', cache.steps - cache.cached, [
+      statsd.distribution('espalier.build.cache.hit_pct', (cache.cached / cache.steps) * 100, base);
+      statsd.increment('espalier.build.cache.steps', cache.cached, [...base, 'result:cached']);
+      statsd.increment('espalier.build.cache.steps', cache.steps - cache.cached, [
         ...base,
         'result:executed'
       ]);

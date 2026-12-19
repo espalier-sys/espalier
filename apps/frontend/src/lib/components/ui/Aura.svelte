@@ -34,7 +34,7 @@
 
 	let {
 		src = undefined,
-		name = 'orchard',
+		name = 'espalier',
 		class: className = ''
 	}: {
 		src?: string | null;

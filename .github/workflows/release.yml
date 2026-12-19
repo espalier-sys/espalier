@@ -14,8 +14,12 @@ jobs:
   # Repository-gated so forks never attempt releases, image pushes, or
   # notifications that need org secrets.
   release-please:
-    if: github.repository == 'hackclub/orchard'
+    if: github.repository == 'espalier-sys/espalier'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     outputs:
       any: ${{ steps.rp1.outputs.releases_created || steps.rp2.outputs.releases_created || steps.rp3.outputs.releases_created }}
       platform: ${{ steps.rp1.outputs['apps/frontend--release_created'] || steps.rp2.outputs['apps/frontend--release_created'] || steps.rp3.outputs['apps/frontend--release_created'] || steps.rp1.outputs['apps/server--release_created'] || steps.rp2.outputs['apps/server--release_created'] || steps.rp3.outputs['apps/server--release_created'] || steps.rp1.outputs['apps/gateway--release_created'] || steps.rp2.outputs['apps/gateway--release_created'] || steps.rp3.outputs['apps/gateway--release_created'] || steps.rp1.outputs['apps/cli--release_created'] || steps.rp2.outputs['apps/cli--release_created'] || steps.rp3.outputs['apps/cli--release_created'] || steps.rp1.outputs['apps/r2-proxy--release_created'] || steps.rp2.outputs['apps/r2-proxy--release_created'] || steps.rp3.outputs['apps/r2-proxy--release_created'] || steps.rp1.outputs['apps/registry--release_created'] || steps.rp2.outputs['apps/registry--release_created'] || steps.rp3.outputs['apps/registry--release_created'] || steps.rp1.outputs['apps/fc-builder--release_created'] || steps.rp2.outputs['apps/fc-builder--release_created'] || steps.rp3.outputs['apps/fc-builder--release_created'] }}
@@ -44,11 +48,6 @@ jobs:
       pr: ${{ steps.rp1.outputs.pr || steps.rp2.outputs.pr || steps.rp3.outputs.pr }}
     environment: release
     steps:
-      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        id: app-token
-        with:
-          app-id: 1090304
-          private-key: ${{ secrets.LEAFDBOT_PRIVATE_KEY }}
       # release-please's merge-commit walk intermittently trips GitHub's GraphQL,
       # which answers "Something went wrong while executing your query" at a
       # random point (first page, or eighty commits deep). It is a known
@@ -59,7 +58,7 @@ jobs:
         id: rp1
         continue-on-error: true
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
 
       - if: steps.rp1.outcome == 'failure'
         run: sleep 20
@@ -68,7 +67,7 @@ jobs:
         if: steps.rp1.outcome == 'failure'
         continue-on-error: true
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
 
       - if: steps.rp1.outcome == 'failure' && steps.rp2.outcome == 'failure'
         run: sleep 45
@@ -76,7 +75,7 @@ jobs:
         id: rp3
         if: steps.rp1.outcome == 'failure' && steps.rp2.outcome == 'failure'
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
 
   image-frontend:
     needs: release-please
@@ -172,7 +171,7 @@ jobs:
       version: ${{ needs.release-please.outputs.registry_v }}
       latest: true
 
-  # The machine image bakes in the orchard CLI (it runs the in-machine daemon),
+  # The machine image bakes in the espalier CLI (it runs the in-machine daemon),
   # so it rebuilds when either the sandbox package or the cli releases. A cli-only
   # rebuild is tagged <sandbox version>-cli.<cli version> so tags never collide.
   sandbox-version:
@@ -238,17 +237,6 @@ jobs:
           cache-dependency-path: apps/cli/go.sum
       - name: Lay local semver tag for goreleaser
         run: git tag -f "v${CLI_VERSION}"
-      # The default GITHUB_TOKEN only covers this repo; mint a leafdbot token
-      # for the public releases repo + tap (the app must be installed on both).
-      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        id: publish-token
-        with:
-          app-id: 1090304
-          private-key: ${{ secrets.LEAFDBOT_PRIVATE_KEY }}
-          owner: LeafdTK
-          repositories: |
-            homebrew-tap
-            orchard-releases
       - uses: goreleaser/goreleaser-action@e435ccd777264be153ace6237001ef4d979d3a7a # v6.4.0
         with:
           version: "~> v2"
@@ -256,8 +244,7 @@ jobs:
           args: release --clean
         env:
           GORELEASER_CURRENT_TAG: v${{ needs.release-please.outputs.cli_v }}
-          GITHUB_TOKEN: ${{ steps.publish-token.outputs.token }}
-          HOMEBREW_TAP_TOKEN: ${{ steps.publish-token.outputs.token }}
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         id: attest
         with:
@@ -277,10 +264,10 @@ jobs:
             --clobber --repo "$GITHUB_REPOSITORY"
       - name: Publish the attestation next to the public binaries
         env:
-          GH_TOKEN: ${{ steps.publish-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "v${CLI_VERSION}" apps/cli/dist/attestation.sigstore.jsonl \
-            --clobber --repo LeafdTK/orchard-releases
+            --clobber --repo "$GITHUB_REPOSITORY"
 
   templates:
     needs: release-please
@@ -308,7 +295,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ui/v${{ needs.release-please.outputs.ui_v }}
-      - name: Publish the note to assets.orchard.my
+      - name: Publish the note to assets.espalier.systems
         run: |
           note="releases/ui/notes/$VERSION.md"
           test -f "$note" || { echo "::error::$note is missing, so there is nothing to show"; exit 1; }
@@ -327,7 +314,7 @@ jobs:
             --only-show-errors
       - name: Check what instances get
         run: |
-          curl -fsSL "https://assets.orchard.my/updates/ui/latest.json?v=$GITHUB_SHA" | jq -e --arg v "$VERSION" '.version == $v'
+          curl -fsSL "https://assets.espalier.systems/updates/ui/latest.json?v=$GITHUB_SHA" | jq -e --arg v "$VERSION" '.version == $v'
 
   installer:
     needs: release-please
@@ -356,7 +343,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Pack grafts
-        run: scripts/grafts-pack.sh "$RUNNER_TEMP/grafts" https://assets.orchard.my/registry
+        run: scripts/grafts-pack.sh "$RUNNER_TEMP/grafts" https://assets.espalier.systems/registry
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: grafts
@@ -410,34 +397,13 @@ jobs:
           "$RUNNER_TEMP/registry" sign-grafts -grafts "$RUNNER_TEMP/grafts"
           "$RUNNER_TEMP/registry" publish-grafts \
             -grafts "$RUNNER_TEMP/grafts" \
-            -public https://assets.orchard.my/registry \
+            -public https://assets.espalier.systems/registry \
             -revoked registry/grafts-revoked.txt
           echo "packed=true" >> "$GITHUB_OUTPUT"
       - if: steps.publish.outputs.packed == 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ runner.temp }}/grafts/*.graft
-
-  # kubeops follows each graft's $graftpolicy with `graft bump`; this tells
-  # it a new version exists instead of making it poll the marketplace.
-  notify-kubeops:
-    needs: grafts-publish
-    if: needs.grafts-publish.outputs.packed == 'true'
-    runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        id: kubeops-token
-        with:
-          app-id: 1090304
-          private-key: ${{ secrets.LEAFDBOT_PRIVATE_KEY }}
-          owner: hackclub
-          repositories: kubeops
-      - env:
-          GH_TOKEN: ${{ steps.kubeops-token.outputs.token }}
-        run: gh api repos/hackclub/kubeops/dispatches -f event_type=graft-published
 
   # Publishes the graft SDK and UI kit to npm when release-please cuts them, so
   # graft authors outside this repo can install them. npm trusted publishing
@@ -457,7 +423,7 @@ jobs:
         with:
           node-version: 24
       - run: npm install -g npm@12.2.2
-      - name: Publish @orchardlabs/graft-sdk and @orchardlabs/graft-ui
+      - name: Publish @espalierlabs/graft-sdk and @espalierlabs/graft-ui
         env:
           SDK_RELEASED: ${{ github.event_name == 'workflow_dispatch' || needs.release-please.outputs.graft_sdk == 'true' }}
           UI_RELEASED: ${{ github.event_name == 'workflow_dispatch' || needs.release-please.outputs.graft_ui == 'true' }}
@@ -486,7 +452,8 @@ jobs:
       group: release-pr-chart
       cancel-in-progress: false
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
     environment: release
     steps:
       - id: pr
@@ -498,20 +465,14 @@ jobs:
             release-please--*) echo "branch=$branch" >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::$branch is not a release-please branch"; exit 1 ;;
           esac
-      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        id: app-token
-        with:
-          app-id: 1090304
-          private-key: ${{ secrets.LEAFDBOT_PRIVATE_KEY }}
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ steps.pr.outputs.branch }}
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
       - name: Pin the release versions in the chart
         env:
           BRANCH: ${{ steps.pr.outputs.branch }}
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           curl -fsSL -o "$RUNNER_TEMP/yq" \
@@ -520,14 +481,13 @@ jobs:
           sudo install -m 0755 "$RUNNER_TEMP/yq" /usr/local/bin/yq
 
           scripts/chart-versions.sh
-          if git diff --quiet -- infra/charts/orchard; then
+          if git diff --quiet -- infra/charts/espalier; then
             echo "The chart already carries the release versions."
             exit 0
           fi
-          git diff -- infra/charts/orchard
-          user_id=$(gh api "/users/${APP_SLUG}[bot]" --jq .id)
-          git config user.name "${APP_SLUG}[bot]"
-          git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git diff -- infra/charts/espalier
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "chore(chart): pin the release versions"
           git push origin "HEAD:refs/heads/$BRANCH"
 
@@ -562,21 +522,21 @@ jobs:
           sudo install -m 0755 "$RUNNER_TEMP/yq" /usr/local/bin/yq
 
           scripts/chart-versions.sh
-          if ! git diff --quiet -- infra/charts/orchard; then
+          if ! git diff --quiet -- infra/charts/espalier; then
             echo "::warning::The chart on main did not carry the released versions, so this run pinned them. Check the release-pr-chart job of the release PR's last run."
-            git diff -- infra/charts/orchard
+            git diff -- infra/charts/espalier
           fi
 
           echo "${{ secrets.GHCR_PUSH_TOKEN || secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u ${{ vars.GHCR_PUSH_USER || github.actor }} --password-stdin
-          helm package infra/charts/orchard -d dist
-          out=$(helm push "$(ls dist/*.tgz)" oci://ghcr.io/hackclub/orchard/charts 2>&1)
+          helm package infra/charts/espalier -d dist
+          out=$(helm push "$(ls dist/*.tgz)" oci://ghcr.io/espalier-sys/espalier/charts 2>&1)
           echo "$out"
           digest=$(sed -n 's/^Digest: //p' <<<"$out")
           [[ "$digest" == sha256:* ]] || { echo "helm push printed no digest"; exit 1; }
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
-          helm package infra/charts/orchard-member -d dist-member --version "$(yq '.version' infra/charts/orchard/Chart.yaml)"
-          out=$(helm push "$(ls dist-member/*.tgz)" oci://ghcr.io/hackclub/orchard/charts 2>&1)
+          helm package infra/charts/espalier-member -d dist-member --version "$(yq '.version' infra/charts/espalier/Chart.yaml)"
+          out=$(helm push "$(ls dist-member/*.tgz)" oci://ghcr.io/espalier-sys/espalier/charts 2>&1)
           echo "$out"
           member=$(sed -n 's/^Digest: //p' <<<"$out")
           [[ "$member" == sha256:* ]] || { echo "helm push printed no digest for the member chart"; exit 1; }
@@ -589,11 +549,11 @@ jobs:
         run: |
           set -euo pipefail
           echo "$GH_TOKEN" | cosign login ghcr.io -u ${{ vars.GHCR_PUSH_USER || github.actor }} --password-stdin
-          cosign sign --yes "ghcr.io/hackclub/orchard/charts/orchard@${DIGEST}"
-          cosign sign --yes "ghcr.io/hackclub/orchard/charts/orchard-member@${MEMBER_DIGEST}"
+          cosign sign --yes "ghcr.io/espalier-sys/espalier/charts/espalier@${DIGEST}"
+          cosign sign --yes "ghcr.io/espalier-sys/espalier/charts/espalier-member@${MEMBER_DIGEST}"
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-name: ghcr.io/hackclub/orchard/charts/orchard
+          subject-name: ghcr.io/espalier-sys/espalier/charts/espalier
           subject-digest: ${{ steps.chart.outputs.digest }}
           push-to-registry: true
 
@@ -625,7 +585,7 @@ jobs:
         run: |
           set -euo pipefail
           latest() {
-            local released=$1 service=$2 version=$3 image=ghcr.io/hackclub/orchard/$2
+            local released=$1 service=$2 version=$3 image=ghcr.io/espalier-sys/espalier/$2
             [ "$released" = true ] || return 0
             docker buildx imagetools create -t "$image:latest" "$image:$version"
             echo "$service:latest is $version"
@@ -656,7 +616,7 @@ jobs:
             [ -n "$v" ] || return 0
             curl -fsS -X POST "https://api.${SITE}/api/v1/events" \
               -H "DD-API-KEY: ${DD_API_KEY}" -H "Content-Type: application/json" \
-              -d "{\"title\":\"Deploy ${svc} v${v}\",\"text\":\"orchard ${svc} ${v} via github actions %%% sha: ${{ github.sha }} %%%\",\"alert_type\":\"info\",\"tags\":[\"service:${svc}\",\"version:${v}\",\"env:production\",\"source:github\",\"event_type:deploy\"]}"
+              -d "{\"title\":\"Deploy ${svc} v${v}\",\"text\":\"Espalier ${svc} ${v} via github actions %%% sha: ${{ github.sha }} %%%\",\"alert_type\":\"info\",\"tags\":[\"service:${svc}\",\"version:${v}\",\"env:production\",\"source:github\",\"event_type:deploy\"]}"
             echo "marked ${svc} v${v}"
           }
           [ "${{ needs.release-please.outputs.frontend }}" = "true" ] && mark frontend "${{ needs.release-please.outputs.frontend_v }}"
@@ -686,4 +646,4 @@ jobs:
             exit 0
           fi
           curl -fsS -X POST "$FLUX_WEBHOOK_URL" -H "Content-Type: application/json" -d '{}'
-          echo "pinged Flux — orchard chart reconciles now."
+          echo "pinged Flux — the Espalier chart reconciles now."

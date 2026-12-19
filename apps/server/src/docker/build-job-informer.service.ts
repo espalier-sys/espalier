@@ -19,8 +19,8 @@ export interface BuildJobTerminalEvent extends BuildJobObservation {
   jobName: string;
 }
 
-const DEPLOYMENT_ID_LABEL = 'orchard.my/deployment-id';
-const FULL_IMAGE_ANNOTATIONS = ['orchard.my/full-image', 'orchard.dev/full-image'];
+const DEPLOYMENT_ID_LABEL = 'espalier.my/deployment-id';
+const FULL_IMAGE_ANNOTATIONS = ['espalier.my/full-image', 'espalier.dev/full-image'];
 
 export function buildJobTerminalOutcome(job: k8s.V1Job): {
   terminal: boolean;
@@ -47,7 +47,7 @@ export function observationFromJob(job: k8s.V1Job): BuildJobObservation {
 
   const deploymentId =
     job.metadata?.labels?.[DEPLOYMENT_ID_LABEL] ??
-    job.metadata?.labels?.['orchard.dev/deployment-id'] ??
+    job.metadata?.labels?.['espalier.dev/deployment-id'] ??
     null;
 
   const created = job.metadata?.creationTimestamp;

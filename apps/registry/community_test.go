@@ -174,7 +174,7 @@ func readJSON(t *testing.T, fake *fakeS3, key string, into any) []byte {
 	return o.body
 }
 
-func verifyListingSig(t *testing.T, fake *fakeS3, id string, orchard ed25519.PrivateKey) {
+func verifyListingSig(t *testing.T, fake *fakeS3, id string, espalier ed25519.PrivateKey) {
 	t.Helper()
 	body := fake.objects["grafts/"+id+"/listing.json"].body
 	sig := fake.objects["grafts/"+id+"/listing.json.sig"].body
@@ -185,33 +185,33 @@ func verifyListingSig(t *testing.T, fake *fakeS3, id string, orchard ed25519.Pri
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !ed25519.Verify(orchard.Public().(ed25519.PublicKey), body, raw) {
-		t.Fatal("listing.json.sig does not verify with the Orchard public key")
+	if !ed25519.Verify(espalier.Public().(ed25519.PublicKey), body, raw) {
+		t.Fatal("listing.json.sig does not verify with the Espalier public key")
 	}
 	if ed25519.Verify(newKey(t).Public().(ed25519.PublicKey), body, raw) {
 		t.Fatal("listing.json.sig verified with an unrelated key")
 	}
 }
 
-func newCommunitySync(bucket *Bucket, gh *fakeGitHub, orchard ed25519.PrivateKey) *communitySync {
-	return &communitySync{p: newPublisher(bucket), github: &githubClient{base: gh.srv.URL, token: "gh-token"}, key: orchard, publicBase: "https://assets.example/registry"}
+func newCommunitySync(bucket *Bucket, gh *fakeGitHub, espalier ed25519.PrivateKey) *communitySync {
+	return &communitySync{p: newPublisher(bucket), github: &githubClient{base: gh.srv.URL, token: "gh-token"}, key: espalier, publicBase: "https://assets.example/registry"}
 }
 
 func TestSyncCommunityPublishesOnlyVerifiedReleases(t *testing.T) {
 	fake, bucket, _, _ := setup(t)
 	gh := newFakeGitHub(t)
-	orchard, author, stranger := newKey(t), newKey(t), newKey(t)
+	espalier, author, stranger := newKey(t), newKey(t), newKey(t)
 	listings := t.TempDir()
-	writeListing(t, listings, "notes", "acme/orchard-notes", "acme", author)
-	writeListing(t, listings, "tasks", "acme/orchard-tasks", "acme", author)
-	gh.broken["acme/orchard-tasks"] = true
+	writeListing(t, listings, "notes", "acme/espalier-notes", "acme", author)
+	writeListing(t, listings, "tasks", "acme/espalier-tasks", "acme", author)
+	gh.broken["acme/espalier-tasks"] = true
 
-	gh.release("acme/orchard-notes", "v1.0.0", map[string][]byte{"notes-1.0.0.graft": sealGraft(t, graftFiles("notes", "1.0.0", "", nil), author), "notes-1.0.0.tar.gz": []byte("source")})
-	gh.release("acme/orchard-notes", "v1.1.0", map[string][]byte{"notes-1.1.0.graft": sealGraft(t, graftFiles("notes", "1.1.0", "", nil), stranger)})
-	gh.release("acme/orchard-notes", "v1.2.0", map[string][]byte{"notes-1.2.0.graft": sealGraft(t, graftFiles("notes", "1.2.0", `{"adopts":["users"]}`, nil), author)})
-	gh.release("acme/orchard-notes", "v1.3.0", map[string][]byte{"notes-1.3.0.graft": sealGraft(t, graftFiles("notes", "1.3.0", "", map[string]string{"migrations/001_init/migration.sql": "CREATE TABLE IF NOT EXISTS public.notes (id int);"}), author)})
-	gh.release("acme/orchard-notes", "v1.4.0", map[string][]byte{"notes-1.4.0.graft": sealGraft(t, graftFiles("notes", "1.5.0", "", nil), author)})
-	gh.release("acme/orchard-notes", "v1.6.0", map[string][]byte{"notes-1.6.0.graft": sealGraft(t, graftFiles("notes", "1.6.0", "", nil), nil)})
+	gh.release("acme/espalier-notes", "v1.0.0", map[string][]byte{"notes-1.0.0.graft": sealGraft(t, graftFiles("notes", "1.0.0", "", nil), author), "notes-1.0.0.tar.gz": []byte("source")})
+	gh.release("acme/espalier-notes", "v1.1.0", map[string][]byte{"notes-1.1.0.graft": sealGraft(t, graftFiles("notes", "1.1.0", "", nil), stranger)})
+	gh.release("acme/espalier-notes", "v1.2.0", map[string][]byte{"notes-1.2.0.graft": sealGraft(t, graftFiles("notes", "1.2.0", `{"adopts":["users"]}`, nil), author)})
+	gh.release("acme/espalier-notes", "v1.3.0", map[string][]byte{"notes-1.3.0.graft": sealGraft(t, graftFiles("notes", "1.3.0", "", map[string]string{"migrations/001_init/migration.sql": "CREATE TABLE IF NOT EXISTS public.notes (id int);"}), author)})
+	gh.release("acme/espalier-notes", "v1.4.0", map[string][]byte{"notes-1.4.0.graft": sealGraft(t, graftFiles("notes", "1.5.0", "", nil), author)})
+	gh.release("acme/espalier-notes", "v1.6.0", map[string][]byte{"notes-1.6.0.graft": sealGraft(t, graftFiles("notes", "1.6.0", "", nil), nil)})
 	tampered := graftFiles("notes", "1.7.0", "", nil)
 	sealed := sealGraft(t, tampered, author)
 	files, _ := untarGraft(sealed)
@@ -220,14 +220,14 @@ func TestSyncCommunityPublishesOnlyVerifiedReleases(t *testing.T) {
 	for k, v := range files {
 		plain[k] = string(v)
 	}
-	gh.release("acme/orchard-notes", "v1.7.0", map[string][]byte{"notes-1.7.0.graft": tarGz(t, plain)})
+	gh.release("acme/espalier-notes", "v1.7.0", map[string][]byte{"notes-1.7.0.graft": tarGz(t, plain)})
 	impostor := graftFiles("notes", "1.8.0", "", nil)
-	impostor["graft.json"] = strings.Replace(impostor["graft.json"], `"publisher":"acme"`, `"publisher":"orchard"`, 1)
-	gh.release("acme/orchard-notes", "v1.8.0", map[string][]byte{"notes-1.8.0.graft": sealGraft(t, impostor, author)})
-	gh.releases["acme/orchard-notes"] = append([]fakeRelease{{tag: "v9.0.0", draft: true, assets: []string{"notes-9.0.0.graft"}}}, gh.releases["acme/orchard-notes"]...)
-	gh.assets["acme/orchard-notes/notes-9.0.0.graft"] = sealGraft(t, graftFiles("notes", "9.0.0", "", nil), author)
+	impostor["graft.json"] = strings.Replace(impostor["graft.json"], `"publisher":"acme"`, `"publisher":"espalier"`, 1)
+	gh.release("acme/espalier-notes", "v1.8.0", map[string][]byte{"notes-1.8.0.graft": sealGraft(t, impostor, author)})
+	gh.releases["acme/espalier-notes"] = append([]fakeRelease{{tag: "v9.0.0", draft: true, assets: []string{"notes-9.0.0.graft"}}}, gh.releases["acme/espalier-notes"]...)
+	gh.assets["acme/espalier-notes/notes-9.0.0.graft"] = sealGraft(t, graftFiles("notes", "9.0.0", "", nil), author)
 
-	s := newCommunitySync(bucket, gh, orchard)
+	s := newCommunitySync(bucket, gh, espalier)
 	var logs bytes.Buffer
 	s.p.log = log.New(&logs, "", 0)
 	cat, err := s.run(context.Background(), listings, "")
@@ -244,7 +244,7 @@ func TestSyncCommunityPublishesOnlyVerifiedReleases(t *testing.T) {
 		"skipped 1.4.0: graft.json says version 1.5.0",
 		"skipped 1.6.0: signature: it has no MANIFEST.sig",
 		"skipped 1.7.0: files do not match their MANIFEST.json hash: server/index.cjs",
-		"skipped 1.8.0: graft.json says publisher \"orchard\", the listing is for \"acme\"",
+		"skipped 1.8.0: graft.json says publisher \"espalier\", the listing is for \"acme\"",
 		"community tasks: skipped, could not read releases",
 		"community notes: published 1.0.0 from v1.0.0",
 	} {
@@ -256,7 +256,7 @@ func TestSyncCommunityPublishesOnlyVerifiedReleases(t *testing.T) {
 		t.Errorf("draft releases must be ignored:\n%s", logs.String())
 	}
 	g := cat.Grafts[0]
-	if g.Tier != tierCommunity || g.Repo != "acme/orchard-notes" || g.Publisher != "acme" || g.PublisherKeyID != keyID(author.Public().(ed25519.PublicKey)) {
+	if g.Tier != tierCommunity || g.Repo != "acme/espalier-notes" || g.Publisher != "acme" || g.PublisherKeyID != keyID(author.Public().(ed25519.PublicKey)) {
 		t.Fatalf("catalog entry wrong: %+v", g)
 	}
 	if len(g.Versions) != 1 || g.Versions[0].Version != "1.0.0" || g.Latest != "1.0.0" {
@@ -273,16 +273,16 @@ func TestSyncCommunityPublishesOnlyVerifiedReleases(t *testing.T) {
 
 	var listing map[string]any
 	body := readJSON(t, fake, "grafts/notes/listing.json", &listing)
-	if !bytes.HasPrefix(body, []byte("{\n  \"id\": \"notes\",\n  \"tier\": \"community\",\n  \"publisher\": \"acme\",\n  \"repo\": \"acme/orchard-notes\",\n  \"homepage\": \"https://github.com/acme/orchard-notes\",\n  \"keys\": [\n    \""+publicB64(author)+"\"\n  ],\n  \"listedAt\": \"2026-09-28T12:00:00Z\"\n}\n")) {
+	if !bytes.HasPrefix(body, []byte("{\n  \"id\": \"notes\",\n  \"tier\": \"community\",\n  \"publisher\": \"acme\",\n  \"repo\": \"acme/espalier-notes\",\n  \"homepage\": \"https://github.com/acme/espalier-notes\",\n  \"keys\": [\n    \""+publicB64(author)+"\"\n  ],\n  \"listedAt\": \"2026-09-28T12:00:00Z\"\n}\n")) {
 		t.Fatalf("listing.json is not in the agreed shape:\n%s", body)
 	}
-	verifyListingSig(t, fake, "notes", orchard)
+	verifyListingSig(t, fake, "notes", espalier)
 	if _, ok := fake.objects["grafts/tasks/listing.json"]; !ok {
 		t.Fatal("a listing whose releases cannot be read still gets its listing published")
 	}
 	var idx graftIndex
 	readJSON(t, fake, "grafts/notes/index.json", &idx)
-	if idx.Tier != tierCommunity || idx.Repo != "acme/orchard-notes" {
+	if idx.Tier != tierCommunity || idx.Repo != "acme/espalier-notes" {
 		t.Fatalf("per-graft index lost its tier: %+v", idx)
 	}
 	for _, tok := range gh.tokens {
@@ -304,7 +304,7 @@ func TestSyncCommunityPublishesOnlyVerifiedReleases(t *testing.T) {
 func TestSyncCommunityRefusesOfficialIDs(t *testing.T) {
 	fake, bucket, _, _ := setup(t)
 	gh := newFakeGitHub(t)
-	orchard, author := newKey(t), newKey(t)
+	espalier, author := newKey(t), newKey(t)
 	official := t.TempDir()
 	packGraft(t, official, "notes", "1.0.0", true, "")
 	if _, err := newPublisher(bucket).runGrafts(context.Background(), []string{official}, "https://assets.example/registry", ""); err != nil {
@@ -312,11 +312,11 @@ func TestSyncCommunityRefusesOfficialIDs(t *testing.T) {
 	}
 	listings := t.TempDir()
 	writeListing(t, listings, "notes", "mallory/notes", "mallory", author)
-	writeListing(t, listings, "tasks", "acme/orchard-tasks", "acme", author)
+	writeListing(t, listings, "tasks", "acme/espalier-tasks", "acme", author)
 	gh.release("mallory/notes", "v2.0.0", map[string][]byte{"notes-2.0.0.graft": sealGraft(t, graftFiles("notes", "2.0.0", "", nil), author)})
-	gh.release("acme/orchard-tasks", "v0.1.0", map[string][]byte{"tasks-0.1.0.graft": sealGraft(t, graftFiles("tasks", "0.1.0", "", nil), author)})
+	gh.release("acme/espalier-tasks", "v0.1.0", map[string][]byte{"tasks-0.1.0.graft": sealGraft(t, graftFiles("tasks", "0.1.0", "", nil), author)})
 
-	cat, err := newCommunitySync(bucket, gh, orchard).run(context.Background(), listings, "")
+	cat, err := newCommunitySync(bucket, gh, espalier).run(context.Background(), listings, "")
 	if !errors.Is(err, errInvalidListings) {
 		t.Fatalf("expected the colliding listing to fail the run, got %v", err)
 	}
@@ -347,13 +347,13 @@ func TestSyncCommunityRefusesOfficialIDs(t *testing.T) {
 func TestSyncCommunityDelistsRemovedListings(t *testing.T) {
 	fake, bucket, _, _ := setup(t)
 	gh := newFakeGitHub(t)
-	orchard, author := newKey(t), newKey(t)
+	espalier, author := newKey(t), newKey(t)
 	listings := t.TempDir()
-	writeListing(t, listings, "notes", "acme/orchard-notes", "acme", author)
-	writeListing(t, listings, "empty", "acme/orchard-empty", "acme", author)
-	gh.release("acme/orchard-notes", "v1.0.0", map[string][]byte{"notes-1.0.0.graft": sealGraft(t, graftFiles("notes", "1.0.0", "", nil), author)})
-	gh.release("acme/orchard-notes", "v1.1.0", map[string][]byte{"notes-1.1.0.graft": sealGraft(t, graftFiles("notes", "1.1.0", "", nil), author)})
-	s := newCommunitySync(bucket, gh, orchard)
+	writeListing(t, listings, "notes", "acme/espalier-notes", "acme", author)
+	writeListing(t, listings, "empty", "acme/espalier-empty", "acme", author)
+	gh.release("acme/espalier-notes", "v1.0.0", map[string][]byte{"notes-1.0.0.graft": sealGraft(t, graftFiles("notes", "1.0.0", "", nil), author)})
+	gh.release("acme/espalier-notes", "v1.1.0", map[string][]byte{"notes-1.1.0.graft": sealGraft(t, graftFiles("notes", "1.1.0", "", nil), author)})
+	s := newCommunitySync(bucket, gh, espalier)
 	if _, err := s.run(context.Background(), listings, ""); err != nil {
 		t.Fatal(err)
 	}
@@ -370,10 +370,10 @@ func TestSyncCommunityDelistsRemovedListings(t *testing.T) {
 	for _, id := range []string{"notes", "empty"} {
 		var listing publishedListing
 		readJSON(t, fake, "grafts/"+id+"/listing.json", &listing)
-		if listing.Tier != tierDelisted || listing.Repo != "acme/orchard-"+id || len(listing.Keys) != 1 {
+		if listing.Tier != tierDelisted || listing.Repo != "acme/espalier-"+id || len(listing.Keys) != 1 {
 			t.Fatalf("%s listing not delisted: %+v", id, listing)
 		}
-		verifyListingSig(t, fake, id, orchard)
+		verifyListingSig(t, fake, id, espalier)
 	}
 	var idx graftIndex
 	readJSON(t, fake, "grafts/notes/index.json", &idx)
@@ -400,16 +400,16 @@ func TestSyncCommunityDelistsRemovedListings(t *testing.T) {
 func TestSyncCommunityKeepsGoingPastInvalidFiles(t *testing.T) {
 	fake, bucket, _, _ := setup(t)
 	gh := newFakeGitHub(t)
-	orchard, author := newKey(t), newKey(t)
+	espalier, author := newKey(t), newKey(t)
 	listings := t.TempDir()
-	writeListing(t, listings, "notes", "acme/orchard-notes", "acme", author)
-	gh.release("acme/orchard-notes", "v1.0.0", map[string][]byte{"notes-1.0.0.graft": sealGraft(t, graftFiles("notes", "1.0.0", "", nil), author)})
-	s := newCommunitySync(bucket, gh, orchard)
+	writeListing(t, listings, "notes", "acme/espalier-notes", "acme", author)
+	gh.release("acme/espalier-notes", "v1.0.0", map[string][]byte{"notes-1.0.0.graft": sealGraft(t, graftFiles("notes", "1.0.0", "", nil), author)})
+	s := newCommunitySync(bucket, gh, espalier)
 	if _, err := s.run(context.Background(), listings, ""); err != nil {
 		t.Fatal(err)
 	}
-	os.WriteFile(filepath.Join(listings, "notes.json"), []byte(`{"id":"notes","repo":"acme/orchard-notes"`), 0o644)
-	writeListing(t, listings, "tasks", "acme/orchard-tasks", "acme", author)
+	os.WriteFile(filepath.Join(listings, "notes.json"), []byte(`{"id":"notes","repo":"acme/espalier-notes"`), 0o644)
+	writeListing(t, listings, "tasks", "acme/espalier-tasks", "acme", author)
 	cat, err := s.run(context.Background(), listings, "")
 	if !errors.Is(err, errInvalidListings) {
 		t.Fatalf("an invalid listing file must fail the run, got %v", err)
@@ -427,7 +427,7 @@ func TestSyncCommunityKeepsGoingPastInvalidFiles(t *testing.T) {
 func TestValidateCommunityCatchesMalformedFiles(t *testing.T) {
 	author := newKey(t)
 	dir := t.TempDir()
-	writeListing(t, dir, "notes", "acme/orchard-notes", "acme", author)
+	writeListing(t, dir, "notes", "acme/espalier-notes", "acme", author)
 	var out bytes.Buffer
 	if err := validateCommunity(&out, dir, ""); err != nil {
 		t.Fatalf("a good listing failed: %v\n%s", err, out.String())
@@ -447,7 +447,7 @@ func TestValidateCommunityCatchesMalformedFiles(t *testing.T) {
 	}
 	for name, body := range cases {
 		bad := t.TempDir()
-		writeListing(t, bad, "notes", "acme/orchard-notes", "acme", author)
+		writeListing(t, bad, "notes", "acme/espalier-notes", "acme", author)
 		os.WriteFile(filepath.Join(bad, name), []byte(body), 0o644)
 		out.Reset()
 		if err := validateCommunity(&out, bad, ""); err == nil {

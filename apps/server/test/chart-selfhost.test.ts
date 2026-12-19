@@ -7,7 +7,7 @@ import { loadAll } from 'js-yaml';
 import { recoveryClusterSpec } from '../src/kubernetes/cnpg-recovery';
 import { toolAvailable } from './support/tools';
 
-const chart = resolve(__dirname, '../../../infra/charts/orchard');
+const chart = resolve(__dirname, '../../../infra/charts/espalier');
 
 function helmAvailable(): boolean {
   return toolAvailable('helm', ['version', '--short']);
@@ -16,7 +16,7 @@ function helmAvailable(): boolean {
 const skip = !helmAvailable();
 
 function render(sets: string[], valuesFile?: string): string {
-  const args = ['template', 'orchard', chart, '--namespace', 'orchard'];
+  const args = ['template', 'espalier', chart, '--namespace', 'espalier'];
   if (valuesFile) args.push('-f', valuesFile);
   for (const s of sets) args.push('--set', s);
   return execFileSync('helm', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -38,7 +38,7 @@ test(
   { skip },
   () => {
     const out = render([], minimal);
-    assert.doesNotMatch(out, /db\.orchard\.my/);
+    assert.doesNotMatch(out, /db\.espalier\.my/);
     assert.doesNotMatch(out, /longhorn/);
     for (const doc of parsed(out)) {
       for (const container of doc.spec?.template?.spec?.containers ?? []) {
@@ -82,7 +82,7 @@ test('every install guide carries the same minimal values', () => {
   const example = readFileSync(minimal, 'utf8');
   for (const doc of [
     'apps/docs/src/content/docs/start/install.md',
-    'infra/charts/orchard/README.md'
+    'infra/charts/espalier/README.md'
   ]) {
     const text = readFileSync(join(repo, doc), 'utf8');
     const inNumberedStep = text.replace(/^ {3}/gm, '');
@@ -94,7 +94,7 @@ test('the chart creates a missing network namespace and keeps it', { skip }, () 
   const network = namespaces(render([])).find((d) => d.metadata.name === 'network');
   assert.ok(network);
   assert.equal(network.metadata.annotations['helm.sh/resource-policy'], 'keep');
-  const release = namespaces(render([])).find((d) => d.metadata.name === 'orchard');
+  const release = namespaces(render([])).find((d) => d.metadata.name === 'espalier');
   assert.equal(release.metadata.annotations, undefined);
 });
 
@@ -104,7 +104,7 @@ test(
   () => {
     const names = namespaces(render(['createNamespace=false'])).map((d) => d.metadata.name);
     assert.ok(!names.includes('network'));
-    assert.ok(!names.includes('orchard'));
+    assert.ok(!names.includes('espalier'));
   }
 );
 
@@ -156,9 +156,9 @@ test('status and vanity hosts route to the frontend in the release namespace', {
 
 test('an operator supplying env from a Secret keeps its platform target', { skip }, () => {
   const out = render([
-    'server.envFrom[0].secretRef.name=orchard-server-env',
+    'server.envFrom[0].secretRef.name=espalier-server-env',
     'server.env[0].name=BASE_DOMAIN',
-    'server.env[0].value=orchard.my'
+    'server.env[0].value=espalier.my'
   ]);
   assert.doesNotMatch(deployment(out, 'server'), /PLATFORM_(NAMESPACE|SERVICE_NAME|SERVICE_PORT)/);
   assert.doesNotMatch(deployment(out, 'frontend'), /PUBLIC_BASE_DOMAIN|PUBLIC_PLATFORM_ORIGIN/);
@@ -183,12 +183,12 @@ test('the frontend learns the vanity domain and where the api really is', { skip
       'server.env[0].name=BASE_DOMAIN',
       'server.env[0].value=apps.example.com',
       'server.env[1].name=FRONTEND_URL',
-      'server.env[1].value=https://orchard.example.com'
+      'server.env[1].value=https://espalier.example.com'
     ]),
     'frontend'
   );
   assert.match(env, /name: PUBLIC_BASE_DOMAIN, value: "apps.example.com"/);
-  assert.match(env, /name: PUBLIC_PLATFORM_ORIGIN, value: "https:\/\/orchard.example.com"/);
+  assert.match(env, /name: PUBLIC_PLATFORM_ORIGIN, value: "https:\/\/espalier.example.com"/);
 });
 
 test('node exporter serves its metrics to vmagent with credentials', { skip }, () => {

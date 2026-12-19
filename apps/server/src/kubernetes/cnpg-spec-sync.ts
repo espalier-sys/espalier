@@ -1,7 +1,7 @@
 import { parseCpu, parseMemory } from './quantity';
 import { deriveDbTuning, MANAGED_DB_MIN_MEMORY_BYTES, parsePgMemory } from './db-tuning';
 import { MANAGED_DATABASE_MIN_MEMORY_BYTES } from './presets';
-import { normalizePgParam, ORCHARD_PG_DEFAULTS, PG_PARAM_BOUNDS } from './pg-params';
+import { normalizePgParam, ESPALIER_PG_DEFAULTS, PG_PARAM_BOUNDS } from './pg-params';
 import { toQuartzCron } from '../projects/projects.utils';
 import {
   containerResourcesPatch,
@@ -178,7 +178,7 @@ export function hibernationTransition(
   return null;
 }
 
-export const APPLIED_SHARED_BUFFERS_ANNOTATION = 'orchard.my/applied-shared-buffers';
+export const APPLIED_SHARED_BUFFERS_ANNOTATION = 'espalier.my/applied-shared-buffers';
 
 export function appliedSharedBuffers(value: unknown): Record<string, string> | undefined {
   return typeof value === 'string' && value
@@ -275,7 +275,7 @@ export function planParameterAdoption(
       continue;
     }
     if (value === stored[key]) continue;
-    if (stored[key] === undefined && ORCHARD_PG_DEFAULTS[key] === value) continue;
+    if (stored[key] === undefined && ESPALIER_PG_DEFAULTS[key] === value) continue;
     next[key] = value;
     changed.push(key);
   }

@@ -41,11 +41,11 @@ test('custom prefixes are cleaned into something the server accepts', () => {
   }
 });
 
-test('the mode picks the prefix and falls back to orchard', () => {
-  assert.equal(branchPrefixFor('orchard', 'ignored', 'leafd'), 'orchard');
+test('the mode picks the prefix and falls back to espalier', () => {
+  assert.equal(branchPrefixFor('espalier', 'ignored', 'leafd'), 'espalier');
   assert.equal(branchPrefixFor('github', '', 'Leafd'), 'Leafd');
-  assert.equal(branchPrefixFor('github', '', null), 'orchard');
+  assert.equal(branchPrefixFor('github', '', null), 'espalier');
   assert.equal(branchPrefixFor('custom', 'seb/wip', null), 'seb/wip');
-  assert.equal(branchPrefixFor('custom', '///', null), 'orchard');
+  assert.equal(branchPrefixFor('custom', '///', null), 'espalier');
   assert.equal(branchPrefixFor('none', 'seb', 'leafd'), '');
 });

@@ -5,7 +5,7 @@ import type { DockerfileHealthCheck } from '../github/dockerfile-healthcheck';
  *
  * A repo that declares `HEALTHCHECK` in its Dockerfile has already answered
  * the question, and that answer travels with the code, so it wins over
- * Orchard's own defaults without anyone opening the settings tab. The stored
+ * Espalier's own defaults without anyone opening the settings tab. The stored
  * configuration is still kept, untouched, behind `healthCheckOverride`: that
  * flag is the user saying "I know what the image says, do this instead".
  */

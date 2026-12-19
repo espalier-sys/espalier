@@ -149,7 +149,7 @@ export const routes: GeneratedRoute[] = [
   { method: 'POST', path: '/auth/password', auth: 'public' },
   { method: 'POST', path: '/auth/password/set', auth: 'authenticated' },
   { method: 'GET', path: '/auth/protect/check', auth: 'public' },
-  { method: 'POST', path: '/auth/protect/exchange/orchard', auth: 'authenticated' },
+  { method: 'POST', path: '/auth/protect/exchange/espalier', auth: 'authenticated' },
   { method: 'POST', path: '/auth/protect/exchange/password', auth: 'public' },
   { method: 'GET', path: '/auth/protect/info', auth: 'public' },
   { method: 'GET', path: '/auth/sessions', auth: 'authenticated' },

@@ -14,20 +14,20 @@ import {
 test('the proxy carries the build cache whenever it serves the cache bucket', () => {
   const proxy = {
     BACKUP_PROXY_ENABLED: 'true',
-    BACKUP_PROXY_ENDPOINT: 'http://r2-proxy.orchard-r2-proxy.svc.cluster.local:9000'
+    BACKUP_PROXY_ENDPOINT: 'http://r2-proxy.espalier-r2-proxy.svc.cluster.local:9000'
   };
-  assert.deepEqual(s3CacheRoute(proxy, 'orchard-backups'), {
+  assert.deepEqual(s3CacheRoute(proxy, 'espalier-backups'), {
     via: 'proxy',
     endpoint: proxy.BACKUP_PROXY_ENDPOINT,
-    bucket: 'orchard-backups',
+    bucket: 'espalier-backups',
     basePrefix: PROXIED_CACHE_PREFIX
   });
   assert.equal(
-    s3CacheRoute({ ...proxy, BUILDKIT_S3_BUCKET: 'orchard-backups' }, 'orchard-backups').via,
+    s3CacheRoute({ ...proxy, BUILDKIT_S3_BUCKET: 'espalier-backups' }, 'espalier-backups').via,
     'proxy'
   );
   assert.equal(
-    s3CacheRoute({ ...proxy, BUILDKIT_S3_BUCKET: 'other' }, 'orchard-backups').via,
+    s3CacheRoute({ ...proxy, BUILDKIT_S3_BUCKET: 'other' }, 'espalier-backups').via,
     'direct'
   );
   assert.equal(
@@ -79,16 +79,16 @@ const baseEnv = {
   BUILDKIT_S3_CACHE_PREFIX: undefined,
   BUILDKIT_S3_SHARED_KEY: undefined,
   BACKUP_PROXY_ENABLED: 'true',
-  BACKUP_PROXY_ENDPOINT: 'http://r2-proxy.orchard-r2-proxy.svc.cluster.local:9000',
+  BACKUP_PROXY_ENDPOINT: 'http://r2-proxy.espalier-r2-proxy.svc.cluster.local:9000',
   R2_ENDPOINT: 'https://account.r2.example',
   R2_ACCESS_KEY_ID: 'platform',
   R2_SECRET_ACCESS_KEY: 'platformsecret',
-  R2_BACKUP_BUCKET: 'orchard-backups',
+  R2_BACKUP_BUCKET: 'espalier-backups',
   BUILDER_RUNTIME_CLASS: 'kata',
   BUILDER_SIDECAR_PUSH: 'false',
   DOCKER_REGISTRY_PUSH: 'registry.example.invalid',
   DOCKER_REGISTRY_PULL: 'registry.example.invalid',
-  REGISTRY_PROJECT: 'orchard'
+  REGISTRY_PROJECT: 'espalier'
 };
 
 async function createJob(
@@ -169,9 +169,9 @@ test('S3 build cache goes through the proxy with a key limited to the tenant pre
   const script = builder(job()).args![0];
   assert.match(
     script,
-    /endpoint_url=http:\/\/r2-proxy\.orchard-r2-proxy\.svc\.cluster\.local:9000/
+    /endpoint_url=http:\/\/r2-proxy\.espalier-r2-proxy\.svc\.cluster\.local:9000/
   );
-  assert.match(script, /bucket=orchard-backups/);
+  assert.match(script, /bucket=espalier-backups/);
   assert.match(script, /prefix=_build-cache\/acme-web\/app\//);
   assert.match(script, /touch_refresh=/);
   assert.doesNotMatch(script, /account\.r2\.example/);
@@ -181,12 +181,12 @@ test('S3 build cache goes through the proxy with a key limited to the tenant pre
   assert.equal(JSON.stringify(job()).includes(minted[0].accessKey), false);
 
   const env = builder(job()).env!;
-  const keyRef = env.find((e) => e.name === 'ORCHARD_S3_CACHE_KEY_ID')!.valueFrom!.secretKeyRef!;
+  const keyRef = env.find((e) => e.name === 'ESPALIER_S3_CACHE_KEY_ID')!.valueFrom!.secretKeyRef!;
   assert.match(keyRef.name!, /^benv-[0-9a-f]{32}$/);
   assert.ok(!JSON.stringify(env).includes('buildkit-s3-cache-creds'));
   const data = secrets.get(keyRef.name!)!.stringData!;
-  assert.equal(data['orchard.s3-cache-key-id'], minted[0].accessKey);
-  assert.equal(data['orchard.s3-cache-secret'], minted[0].secret);
+  assert.equal(data['espalier.s3-cache-key-id'], minted[0].accessKey);
+  assert.equal(data['espalier.s3-cache-secret'], minted[0].secret);
   assert.ok(!Object.values(data).includes('bucketwidesecret'));
   assert.ok(!Object.values(data).includes('platformsecret'));
 });
@@ -212,7 +212,7 @@ for (const direct of [
     const container = builder(job());
     assert.doesNotMatch(container.args![0], /type=s3/);
     assert.ok(!JSON.stringify(container.env).includes('buildkit-s3-cache-creds'));
-    assert.ok(!JSON.stringify(container.env).includes('ORCHARD_S3_CACHE'));
+    assert.ok(!JSON.stringify(container.env).includes('ESPALIER_S3_CACHE'));
   });
 }
 
@@ -224,7 +224,7 @@ test('a single-tenant opt-in keeps the instance key, in the environment only', a
   await run;
   assert.equal(minted.length, 0);
   const container = builder(job());
-  const ref = container.env!.find((e) => e.name === 'ORCHARD_S3_CACHE_KEY_ID')!.valueFrom!
+  const ref = container.env!.find((e) => e.name === 'ESPALIER_S3_CACHE_KEY_ID')!.valueFrom!
     .secretKeyRef!;
   assert.equal(ref.name, 'buildkit-s3-cache-creds');
   const script = container.args![0];
@@ -238,7 +238,7 @@ test('when a scoped key cannot be minted the build runs without the S3 cache', a
   await run;
   const script = builder(job()).args![0];
   assert.doesNotMatch(script, /type=s3/);
-  assert.ok(!JSON.stringify(builder(job()).env).includes('ORCHARD_S3_CACHE'));
+  assert.ok(!JSON.stringify(builder(job()).env).includes('ESPALIER_S3_CACHE'));
 });
 
 test('a key minted for a job that never started is revoked', async (t) => {

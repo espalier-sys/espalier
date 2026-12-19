@@ -18,19 +18,19 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      frontend: ${{ steps.filter.outputs.frontend == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      server: ${{ steps.filter.outputs.server == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      hostctl: ${{ steps.filter.outputs.hostctl == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      gateway: ${{ steps.filter.outputs.gateway == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      cli: ${{ steps.filter.outputs.cli == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      contracts: ${{ steps.filter.outputs.contracts == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      r2_proxy: ${{ steps.filter.outputs.r2_proxy == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      fc_builder: ${{ steps.filter.outputs.fc_builder == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      registry: ${{ steps.filter.outputs.registry == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      frontend: ${{ steps.filter.outputs.frontend == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      server: ${{ steps.filter.outputs.server == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      espalierctl: ${{ steps.filter.outputs.espalierctl == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      gateway: ${{ steps.filter.outputs.gateway == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      cli: ${{ steps.filter.outputs.cli == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      contracts: ${{ steps.filter.outputs.contracts == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      r2_proxy: ${{ steps.filter.outputs.r2_proxy == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      fc_builder: ${{ steps.filter.outputs.fc_builder == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      registry: ${{ steps.filter.outputs.registry == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
       chart: ${{ steps.filter.outputs.chart }}
-      docs: ${{ steps.filter.outputs.docs == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      landing: ${{ steps.filter.outputs.landing == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
-      deps: ${{ steps.filter.outputs.deps == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      docs: ${{ steps.filter.outputs.docs == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      landing: ${{ steps.filter.outputs.landing == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
+      deps: ${{ steps.filter.outputs.deps == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
@@ -63,9 +63,9 @@ jobs:
               - '.oxlintrc.json'
               - '.oxfmtrc.json'
               - '.github/workflows/**'
-            hostctl:
-              - 'apps/server/hostctl/**'
-              - 'infra/charts/orchard/values.yaml'
+            espalierctl:
+              - 'apps/server/espalierctl/**'
+              - 'infra/charts/espalier/values.yaml'
               - 'apps/server/src/docker/buildkit-image.ts'
               - 'apps/server/src/docker/image-builder.service.ts'
               - '.github/workflows/**'
@@ -120,52 +120,15 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
-    env:
-      SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.LEAFDBOT_PRIVATE_KEY != '' }}
     steps:
-      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        id: app-token
-        if: env.SAME_REPO == 'true'
-        with:
-          app-id: 1090304
-          private-key: ${{ secrets.LEAFDBOT_PRIVATE_KEY }}
-          permission-contents: write
-          repositories: ${{ github.event.repository.name }}
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        if: env.SAME_REPO == 'true'
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          ref: ${{ github.head_ref }}
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        if: env.SAME_REPO != 'true'
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Oxfmt (auto-fix + self-commit)
-        id: fmt
-        if: env.SAME_REPO == 'true'
-        run: |
-          pnpm exec oxfmt
-          if git diff --quiet; then echo "already formatted"; exit 0; fi
-          if ! pnpm exec oxfmt --check >/dev/null 2>&1; then
-            echo "oxfmt output failed re-validation — refusing to commit" >&2
-            git checkout -- .; exit 1
-          fi
-          git config user.name "leafdbot[bot]"
-          git config user.email "192038741+leafdbot[bot]@users.noreply.github.com"
-          git commit -am "chore(ci): apply formatter fixes"
-          echo "committed=true" >> "$GITHUB_OUTPUT"
-      - name: Push formatter fixes
-        if: env.SAME_REPO == 'true' && steps.fmt.outputs.committed == 'true'
-        env:
-          TOKEN: ${{ steps.app-token.outputs.token }}
-        run: git push "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${GITHUB_HEAD_REF}"
-      - name: Oxfmt (check only)
-        if: env.SAME_REPO != 'true'
+      - name: Oxfmt
         run: pnpm format:check
       - name: Oxlint
         run: pnpm exec oxlint --quiet --format github
@@ -263,7 +226,7 @@ jobs:
       - name: Typecheck (TypeScript 7)
         run: node scripts/typecheck.mjs
       - name: Contracts tests
-        run: pnpm --filter @orchard/contracts test
+        run: pnpm --filter @espalier/contracts test
 
   server-build-test:
     needs: changes
@@ -314,17 +277,17 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: orchard
-          POSTGRES_PASSWORD: orchard
-          POSTGRES_DB: orchard
+          POSTGRES_USER: espalier
+          POSTGRES_PASSWORD: espalier
+          POSTGRES_DB: espalier
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U orchard"
+          --health-cmd "pg_isready -U espalier"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://orchard:orchard@localhost:5432/orchard
-      TEST_DATABASE_URL: postgresql://orchard:orchard@localhost:5432/orchard
+      DATABASE_URL: postgresql://espalier:espalier@localhost:5432/espalier
+      TEST_DATABASE_URL: postgresql://espalier:espalier@localhost:5432/espalier
       JWT_SECRET: ci-e2e-secret-ci-e2e-secret-ci-e2e-secret
       PORT: '3001'
       SERVER_URL: http://localhost:3001
@@ -374,19 +337,19 @@ jobs:
           done
           pnpm --filter server test:rbac
 
-  # orchardctl dispatches on the name it was invoked by, and a mistake there
+  # espalierctl dispatches on the name it was invoked by, and a mistake there
   # turns a host command into a help screen rather than an error. Cheap to pin.
-  hostctl:
+  espalierctl:
     needs: changes
-    if: needs.changes.outputs.hostctl == 'true'
+    if: needs.changes.outputs.espalierctl == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version-file: apps/server/hostctl/go.mod
-          cache-dependency-path: apps/server/hostctl/go.sum
-      - run: cd apps/server/hostctl && go vet ./... && go test ./... -count=1
+          go-version-file: apps/server/espalierctl/go.mod
+          cache-dependency-path: apps/server/espalierctl/go.sum
+      - run: cd apps/server/espalierctl && go vet ./... && go test ./... -count=1
 
   go-cli:
     needs: changes
@@ -497,36 +460,36 @@ jobs:
       - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version-file: infra/charts/orchard/policies/celtest/go.mod
-          cache-dependency-path: infra/charts/orchard/policies/celtest/go.sum
+          go-version-file: infra/charts/espalier/policies/celtest/go.mod
+          cache-dependency-path: infra/charts/espalier/policies/celtest/go.sum
       - name: CEL policy tests
-        run: cd infra/charts/orchard/policies/celtest && go test ./...
-      - run: helm lint infra/charts/orchard
+        run: cd infra/charts/espalier/policies/celtest && go test ./...
+      - run: helm lint infra/charts/espalier
       - name: The documented minimal values render clean
         run: |
-          helm template orchard infra/charts/orchard --namespace orchard \
-            -f infra/charts/orchard/examples/minimal-values.yaml > minimal.yaml
-          if grep -nE 'db\.orchard\.my|longhorn' minimal.yaml; then exit 1; fi
+          helm template espalier infra/charts/espalier --namespace espalier \
+            -f infra/charts/espalier/examples/minimal-values.yaml > minimal.yaml
+          if grep -nE 'db\.espalier\.my|longhorn' minimal.yaml; then exit 1; fi
           dupes=$(yq -N 'select(.spec.template.spec.containers) | .spec.template.spec.containers[] | (.env // []) | map(.name) | group_by(.) | map(select(length > 1) | .[0]) | .[]' minimal.yaml)
           test -z "$dupes" || { echo "duplicate env names: $dupes"; exit 1; }
       - name: The Flannel policy enforcer renders only when enabled
         run: |
           if grep -n 'kube-router' minimal.yaml; then exit 1; fi
-          helm template orchard infra/charts/orchard --namespace orchard \
-            -f infra/charts/orchard/examples/minimal-values.yaml \
+          helm template espalier infra/charts/espalier --namespace espalier \
+            -f infra/charts/espalier/examples/minimal-values.yaml \
             --set networkPolicy.enforcer.enabled=true > enforcer.yaml
-          test "$(yq -N 'select(.kind == "DaemonSet" and .metadata.name == "kube-router") | .metadata.namespace' enforcer.yaml)" = orchard-netpol
-          test "$(yq -N 'select(.kind == "Namespace" and .metadata.name == "orchard-netpol") | .metadata.labels["pod-security.kubernetes.io/enforce"]' enforcer.yaml)" = privileged
+          test "$(yq -N 'select(.kind == "DaemonSet" and .metadata.name == "kube-router") | .metadata.namespace' enforcer.yaml)" = espalier-netpol
+          test "$(yq -N 'select(.kind == "Namespace" and .metadata.name == "espalier-netpol") | .metadata.labels["pod-security.kubernetes.io/enforce"]' enforcer.yaml)" = privileged
       - name: The member chart lints and renders
         run: |
-          helm lint infra/charts/orchard-member --set clusterId=ci \
+          helm lint infra/charts/espalier-member --set clusterId=ci \
             --set home.metricsRemoteWriteUrl=https://ingest.example.com/api/v1/write \
             --set home.logsUrl=https://ingest.example.com
-          helm template orchard-member infra/charts/orchard-member --namespace orchard \
+          helm template espalier-member infra/charts/espalier-member --namespace espalier \
             --set clusterId=ci \
             --set home.metricsRemoteWriteUrl=https://ingest.example.com/api/v1/write \
             --set home.logsUrl=https://ingest.example.com > member.yaml
-          if helm template orchard-member infra/charts/orchard-member --set clusterId=home > /dev/null 2>&1; then exit 1; fi
+          if helm template espalier-member infra/charts/espalier-member --set clusterId=home > /dev/null 2>&1; then exit 1; fi
 
   validate-images:
     needs: changes
@@ -543,7 +506,7 @@ jobs:
       - name: Build changed images (no push)
         run: |
           arch=$(dpkg --print-architecture)
-          build() { docker buildx build "$3" -f "$2" --build-arg VERSION=0.0.0-ci -t "ci/$1" --load=false --cache-from "type=registry,ref=ghcr.io/hackclub/orchard/$1:buildcache-$arch"; }
+          build() { docker buildx build "$3" -f "$2" --build-arg VERSION=0.0.0-ci -t "ci/$1" --load=false --cache-from "type=registry,ref=ghcr.io/espalier-sys/espalier/$1:buildcache-$arch"; }
           if [ "${{ needs.changes.outputs.frontend }}" = "true" ]; then build frontend apps/frontend/Dockerfile .; fi
           if [ "${{ needs.changes.outputs.server }}" = "true" ]; then build server apps/server/Dockerfile .; build mcp apps/server/Dockerfile.mcp .; fi
           if [ "${{ needs.changes.outputs.r2_proxy }}" = "true" ]; then build r2-proxy apps/r2-proxy/Dockerfile apps/r2-proxy; fi
@@ -551,7 +514,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [changes, lint, commitlint, secret-scan, audit, frontend, frontend-e2e, typecheck, server-build-test, e2e, hostctl, go-cli, go-gateway, go-r2-proxy, go-fc-builder, go-registry, landing, docs, helm-lint, validate-images]
+    needs: [changes, lint, commitlint, secret-scan, audit, frontend, frontend-e2e, typecheck, server-build-test, e2e, espalierctl, go-cli, go-gateway, go-r2-proxy, go-fc-builder, go-registry, landing, docs, helm-lint, validate-images]
     runs-on: ubuntu-latest
     steps:
       - env:

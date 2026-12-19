@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/hackclub/orchard/fc-builder/internal/auth"
-	"github.com/hackclub/orchard/fc-builder/internal/builds"
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
-	"github.com/hackclub/orchard/fc-builder/internal/vm"
+	"github.com/espalier-sys/espalier/fc-builder/internal/auth"
+	"github.com/espalier-sys/espalier/fc-builder/internal/builds"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/vm"
 )
 
 type StatusSource func() proto.HostStatus

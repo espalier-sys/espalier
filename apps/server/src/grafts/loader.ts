@@ -41,7 +41,7 @@ export type LoadOptions = {
 };
 
 export function graftsDir(env: NodeJS.ProcessEnv = process.env): string {
-  return resolve(env.ORCHARD_GRAFTS_DIR ?? '/app/grafts');
+  return resolve(env.ESPALIER_GRAFTS_DIR ?? '/app/grafts');
 }
 
 function truthy(value: string | undefined): boolean {
@@ -249,8 +249,8 @@ export async function loadGrafts(options: LoadOptions = {}): Promise<GraftRecord
   registerDoors(DOOR_CLASSES.map((cls) => cls.meta));
   const env = options.env ?? process.env;
   const root = options.dir ?? graftsDir(env);
-  if (truthy(env.ORCHARD_GRAFTS_SAFE_MODE)) {
-    logger.warn('ORCHARD_GRAFTS_SAFE_MODE is set; no grafts are loaded');
+  if (truthy(env.ESPALIER_GRAFTS_SAFE_MODE)) {
+    logger.warn('ESPALIER_GRAFTS_SAFE_MODE is set; no grafts are loaded');
     setGraftRecords([]);
     return [];
   }
@@ -260,10 +260,10 @@ export async function loadGrafts(options: LoadOptions = {}): Promise<GraftRecord
     setGraftRecords([]);
     return [];
   }
-  const dev = truthy(env.ORCHARD_GRAFTS_DEV);
+  const dev = truthy(env.ESPALIER_GRAFTS_DEV);
   const trust = graftTrustFromEnv(env);
   const platform = platformVersion();
-  if (dev) logger.warn('ORCHARD_GRAFTS_DEV is set; graft integrity checks are skipped');
+  if (dev) logger.warn('ESPALIER_GRAFTS_DEV is set; graft integrity checks are skipped');
 
   const records: GraftRecord[] = ids.map((id) => ({
     id,
@@ -296,12 +296,14 @@ export async function loadGrafts(options: LoadOptions = {}): Promise<GraftRecord
     const m = record.manifest;
     const problems: string[] = [];
     if (!satisfies(platform, m.engines.platform))
-      problems.push(`needs Orchard ${m.engines.platform}, this is ${platform}`);
+      problems.push(`needs Espalier ${m.engines.platform}, this is ${platform}`);
     if (!satisfies(GRAFT_SDK_VERSION, m.engines.sdk))
-      problems.push(`needs graft SDK ${m.engines.sdk}, this Orchard provides ${GRAFT_SDK_VERSION}`);
+      problems.push(
+        `needs graft SDK ${m.engines.sdk}, this Espalier provides ${GRAFT_SDK_VERSION}`
+      );
     const missing = missingDoors(m.uses);
     if (missing.length)
-      problems.push(`uses doors this Orchard does not provide: ${missing.join(', ')}`);
+      problems.push(`uses doors this Espalier does not provide: ${missing.join(', ')}`);
     if (problems.length) {
       failGraft(record, 'compat', problems.join('; '));
       continue;
@@ -420,25 +422,25 @@ export async function loadGrafts(options: LoadOptions = {}): Promise<GraftRecord
       );
   }
 
-  if (env.ORCHARD_GRAFT_POOLS?.trim() && !Object.keys(poolOverrides(env)).length) {
+  if (env.ESPALIER_GRAFT_POOLS?.trim() && !Object.keys(poolOverrides(env)).length) {
     logger.warn(
-      'ORCHARD_GRAFT_POOLS is set but is not a JSON object of graft id to pool size; ignoring it'
+      'ESPALIER_GRAFT_POOLS is set but is not a JSON object of graft id to pool size; ignoring it'
     );
   }
   if (options.migrate !== false && databaseUrl) {
     const budget = await checkDbBudget(databaseUrl, records, env);
     if (budget && budget.level !== 'ok') {
       logger.warn(`database connections ${budget.level}: ${budget.summary}`);
-      if (budget.level === 'over' && truthy(env.ORCHARD_GRAFTS_STRICT)) {
-        throw new Error(`ORCHARD_GRAFTS_STRICT: ${budget.summary}`);
+      if (budget.level === 'over' && truthy(env.ESPALIER_GRAFTS_STRICT)) {
+        throw new Error(`ESPALIER_GRAFTS_STRICT: ${budget.summary}`);
       }
     }
   }
 
   const failed = records.filter((r) => r.status === 'failed');
-  if (failed.length && truthy(env.ORCHARD_GRAFTS_STRICT)) {
+  if (failed.length && truthy(env.ESPALIER_GRAFTS_STRICT)) {
     throw new Error(
-      `ORCHARD_GRAFTS_STRICT: ${failed.map((r) => `${r.id} (${r.phase}: ${r.reason})`).join('; ')}`
+      `ESPALIER_GRAFTS_STRICT: ${failed.map((r) => `${r.id} (${r.phase}: ${r.reason})`).join('; ')}`
     );
   }
   setGraftRecords(records);

@@ -126,7 +126,7 @@
 						<Input
 							id="ob-bucket"
 							mono
-							placeholder="orchard-backups"
+							placeholder="espalier-backups"
 							bind:value={backupBucket}
 							autocomplete="off"
 							spellcheck="false"

@@ -152,15 +152,15 @@ async function generateMcp() {
   const groups = [...new Set(collected.map((t) => t.group))].sort();
   let body = `---
 title: MCP tools
-description: Every Model Context Protocol tool Orchard exposes, generated from the server's tool registry.
+description: Every Model Context Protocol tool Espalier exposes, generated from the server's tool registry.
 sidebar:
   order: 2
 ---
 
 ${BANNER.trim()}
 
-Orchard exposes **${collected.length} MCP tools** across ${groups.length} groups. Point any MCP
-client at \`https://mcp.your-orchard-domain\` and these are the calls it can make. Every tool
+Espalier exposes **${collected.length} MCP tools** across ${groups.length} groups. Point any MCP
+client at \`https://mcp.your-espalier-domain\` and these are the calls it can make. Every tool
 runs as the user who authorised the connection, so the same permissions apply.
 
 Tools are grouped into toolsets. A connection lists every toolset by default. To list fewer, add
@@ -261,17 +261,17 @@ function generateCli() {
 
   let body = `---
 title: CLI reference
-description: Every orchard CLI command, generated from the binary's own command tree.
+description: Every espalier CLI command, generated from the binary's own command tree.
 sidebar:
   order: 1
 ---
 
 ${BANNER.trim()}
 
-The \`orchard\` CLI speaks the same API as the dashboard. Output is human-readable in a
+The \`espalier\` CLI speaks the same API as the dashboard. Output is human-readable in a
 terminal and JSON when piped, so your scripts get the same powers you do.
 
-${fence('bash', 'brew install --cask leafdtk/tap/orchard-cli')}
+${fence('bash', 'brew install --cask leafdtk/tap/espalier-cli')}
 
 Every command accepts \`-o json\` for machine-readable output, and \`--org\` / \`--env\` to
 override the saved context. **${visible.length} commands** are available.
@@ -281,9 +281,9 @@ override the saved context. **${visible.length} commands** are available.
   for (const [top, cmds] of [...groups.entries()].sort()) {
     body += `## ${top}\n\n`;
     for (const c of cmds) {
-      body += `### \`orchard ${c.name}\`\n\n`;
+      body += `### \`espalier ${c.name}\`\n\n`;
       if (c.short) body += `${esc(c.short)}\n\n`;
-      body += `${fence('bash', ['orchard', c.name, ...c.use.split(' ').slice(1)].join(' '))}\n\n`;
+      body += `${fence('bash', ['espalier', c.name, ...c.use.split(' ').slice(1)].join(' '))}\n\n`;
       if (c.aliases?.length) body += `Aliases: ${c.aliases.map((a) => `\`${a}\``).join(', ')}\n\n`;
 
       const own = c.flags?.filter((f) => !f.persistent) ?? [];
@@ -352,14 +352,14 @@ function generateConfig() {
   const sections = [...new Set(entries.map((e) => e.section))];
   let body = `---
 title: Environment variables
-description: Every environment variable the Orchard server reads, generated from .env.example.
+description: Every environment variable the Espalier server reads, generated from .env.example.
 sidebar:
   order: 3
 ---
 
 ${BANNER.trim()}
 
-Orchard reads its configuration from the environment. The server recognises ${entries.length} variables,
+Espalier reads its configuration from the environment. The server recognises ${entries.length} variables,
 grouped below as they appear in \`.env.example\`. Only \`DATABASE_URL\` and \`JWT_SECRET\` are required to
 start the server. The other variables are optional, unless their description says otherwise.
 
@@ -440,12 +440,12 @@ sidebar:
   order: 4
 ---
 
-${BANNER}Grafts reach Orchard through doors. Each door has a version, and a stable door
+${BANNER}Grafts reach Espalier through doors. Each door has a version, and a stable door
 never changes shape: a change ships as a new version next to the old one, which
 stays for at least one major release. \`graft pack\` records which doors a graft
-uses, and \`orchardctl graft add\` refuses a graft that needs a door this Orchard
+uses, and \`espalierctl graft add\` refuses a graft that needs a door this Espalier
 does not have. Inject a door with \`@Inject(Doors.<name>)\` from
-\`@orchardlabs/graft-sdk/server\`.
+\`@espalierlabs/graft-sdk/server\`.
 
 ${doors.length} doors are available.
 
@@ -481,7 +481,7 @@ ${rows.join('\n')}
     'graft-slots.mdx',
     `---
 title: Graft UI slots
-description: Every place in the Orchard UI a graft can add to, generated from the frontend's slot map.
+description: Every place in the Espalier UI a graft can add to, generated from the frontend's slot map.
 sidebar:
   order: 5
 ---

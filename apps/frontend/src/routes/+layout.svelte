@@ -151,7 +151,7 @@
 		if (!dev && $updated && !updatePromptShown) {
 			updatePromptShown = true;
 			toasts.add({
-				title: 'Orchard was updated',
+				title: 'Espalier was updated',
 				description: 'Reload to get the latest version.',
 				color: 'info',
 				duration: 0,
@@ -260,7 +260,7 @@
 </script>
 
 <svelte:head>
-	<title>Orchard Dashboard</title>
+	<title>Espalier Dashboard</title>
 	{#if secretRoute($page.url.pathname)}<meta name="referrer" content="no-referrer" />{/if}
 </svelte:head>
 

@@ -40,7 +40,7 @@ const HOSTILE = [
 ];
 
 function withDir<T>(fn: (dir: string) => T): T {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-inject-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-inject-'));
   try {
     return fn(dir);
   } finally {
@@ -178,16 +178,16 @@ test('the graft door refuses to store a hostile branch', async () => {
 test('a local clone does not inherit the server environment', () => {
   const env = localGitEnv({
     PATH: '/opt/bin',
-    HOME: '/home/orchard',
+    HOME: '/home/espalier',
     HTTPS_PROXY: 'http://proxy:3128',
-    DATABASE_URL: 'postgres://u:p@db/orchard',
+    DATABASE_URL: 'postgres://u:p@db/espalier',
     JWT_SECRET: 'jwt',
     GITHUB_APP_PRIVATE_KEY: 'key',
     GIT_SSH_COMMAND: 'touch pwned'
   });
   assert.deepEqual(env, {
     PATH: '/opt/bin',
-    HOME: '/home/orchard',
+    HOME: '/home/espalier',
     HTTPS_PROXY: 'http://proxy:3128',
     GIT_TERMINAL_PROMPT: '0'
   });

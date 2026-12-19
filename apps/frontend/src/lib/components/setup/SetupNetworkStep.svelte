@@ -81,7 +81,7 @@
 			{#snippet hint()}
 				Needs a wildcard DNS record, *.{appDomain || 'apps.example.com'}. If blank, apps get no URL.
 				<a
-					href="https://docs.orchard.hackclub.com/operate/wildcard-certificates/"
+					href="https://docs.espalier.systems/operate/wildcard-certificates/"
 					target="_blank"
 					rel="noreferrer">Set up wildcard certificates</a
 				>
@@ -99,14 +99,14 @@
 		<Field
 			label="Custom domains target"
 			for="{uid}-cname"
-			hint="People point a CNAME here. If blank, Orchard can't check their domains."
+			hint="People point a CNAME here. If blank, Espalier can't check their domains."
 		>
 			<Input
 				id="{uid}-cname"
 				size="lg"
 				bind:value={cname}
 				disabled={overview.locked.cname}
-				placeholder="orchard.example.com"
+				placeholder="espalier.example.com"
 				autocomplete="off"
 				spellcheck="false"
 			/>

@@ -122,7 +122,7 @@
 		return () => clearInterval(id);
 	});
 
-	const DENSITY_KEY = 'orchard-dev-density';
+	const DENSITY_KEY = 'espalier-dev-density';
 	let density = $state(
 		typeof localStorage !== 'undefined' && localStorage.getItem(DENSITY_KEY) === 'compact'
 			? 'compact'

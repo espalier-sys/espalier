@@ -5,14 +5,14 @@
 </script>
 
 <svelte:head>
-	<title>{page.status} · Templates · Orchard</title>
+	<title>{page.status} · Templates · Espalier</title>
 </svelte:head>
 
 <div class="flex min-h-screen flex-col bg-crimson text-white">
 	<div class="shell pt-8">
 		<nav class="flex items-center justify-between gap-4" aria-label="Main">
-			<a href="/" aria-label="Orchard home"><Logo /></a>
-			<a href={links.install} class="pill pill-sm">Install Orchard</a>
+			<a href="/" aria-label="Espalier home"><Logo /></a>
+			<a href={links.install} class="pill pill-sm">Install Espalier</a>
 		</nav>
 	</div>
 	<main class="shell flex flex-1 flex-col items-center justify-center py-24 text-center">

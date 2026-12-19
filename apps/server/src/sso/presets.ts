@@ -78,7 +78,7 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     scopes: 'read:user user:email',
     fields: ['clientId', 'clientSecret'],
     docsUrl: 'https://github.com/settings/developers',
-    hint: 'GitHub has no OIDC discovery, so Orchard reads the primary verified email from its API.'
+    hint: 'GitHub has no OIDC discovery, so Espalier reads the primary verified email from its API.'
   },
   {
     id: 'gitlab',

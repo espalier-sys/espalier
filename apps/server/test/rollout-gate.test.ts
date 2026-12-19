@@ -125,7 +125,7 @@ test('green is blue with its own name and selector, the candidate image, and no 
       uid: 'u',
       resourceVersion: '9',
       generation: 4,
-      labels: { 'app.kubernetes.io/name': 'web', 'app.kubernetes.io/managed-by': 'orchard' },
+      labels: { 'app.kubernetes.io/name': 'web', 'app.kubernetes.io/managed-by': 'espalier' },
       annotations: { 'deployment.kubernetes.io/revision': '4', keep: 'me' }
     },
     spec: {
@@ -155,8 +155,8 @@ test('green is blue with its own name and selector, the candidate image, and no 
   });
   assert.deepEqual(green.spec?.template?.metadata?.labels, {
     'app.kubernetes.io/name': 'web--green',
-    'orchard.my/app': 'web',
-    'orchard.my/slot': 'green'
+    'espalier.my/app': 'web',
+    'espalier.my/slot': 'green'
   });
   assert.equal(green.spec?.strategy?.type, 'RollingUpdate');
   assert.equal(green.spec?.template?.spec?.containers?.[0]?.image, 'new');

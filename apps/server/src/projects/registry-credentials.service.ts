@@ -117,7 +117,7 @@ export class RegistryCredentialsService {
 
     if (!this.crypto.enabled) {
       throw new BadRequestException(
-        "This instance has no SECRETS_ENCRYPTION_KEY, so Orchard can't store registry tokens encrypted. Ask an instance admin to set one."
+        "This instance has no SECRETS_ENCRYPTION_KEY, so Espalier can't store registry tokens encrypted. Ask an instance admin to set one."
       );
     }
 

@@ -1,4 +1,4 @@
-const SERVER_OWNED_PREFIXES = ['cert-manager.io/', 'acme.cert-manager.io/', 'orchard.my/'];
+const SERVER_OWNED_PREFIXES = ['cert-manager.io/', 'acme.cert-manager.io/', 'espalier.my/'];
 
 export const ISSUER_ANNOTATION = 'cert-manager.io/cluster-issuer';
 

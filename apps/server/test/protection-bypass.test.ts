@@ -36,7 +36,7 @@ test('a prefix or longer value of the secret never matches', () => {
 });
 
 test('only the legacy header is always consumed; the standard ones only when they are the secret', () => {
-  assert.equal(isConsumedBypassHeader('X-Orchard-Protection-Bypass', 'anything', SECRET), true);
+  assert.equal(isConsumedBypassHeader('X-Espalier-Protection-Bypass', 'anything', SECRET), true);
   assert.equal(isConsumedBypassHeader('X-Access-Token', SECRET, SECRET), true);
   assert.equal(isConsumedBypassHeader('x-auth-token', SECRET, SECRET), true);
   assert.equal(isConsumedBypassHeader('x-auth-token', 'app-token', SECRET), false);

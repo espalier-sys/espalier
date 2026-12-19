@@ -20,7 +20,7 @@ func TestVersionCommandMatchesTheFlag(t *testing.T) {
 	if err := root.ExecuteContext(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.TrimSpace(out.String()); got != "orchard version "+Version {
+	if got := strings.TrimSpace(out.String()); got != "espalier version "+Version {
 		t.Fatalf("unexpected output %q", got)
 	}
 }

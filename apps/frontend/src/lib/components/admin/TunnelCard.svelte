@@ -120,7 +120,7 @@
 
 			{#if !state.canEditDns}
 				<Alert tone="info" title="No zone ID">
-					Orchard adds the route but not the DNS record. Point each hostname at
+					Espalier adds the route but not the DNS record. Point each hostname at
 					<code class="code">{'<tunnel-id>'}.cfargotunnel.com</code> yourself, or add the zone ID below.
 				</Alert>
 			{/if}

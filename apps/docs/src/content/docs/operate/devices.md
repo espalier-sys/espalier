@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Apps such as Jellyfin, Immich, model servers and remote desktops need a host device: an NVIDIA GPU, or `/dev/dri` for Intel and AMD graphics. Orchard does not mount host paths into tenant pods, because a host path escapes tenant isolation. Instead, a [device plugin](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/) on the node advertises each device as an extended resource, such as `nvidia.com/gpu`, and Kubernetes gives a pod that requests it only that device.
+Apps such as Jellyfin, Immich, model servers and remote desktops need a host device: an NVIDIA GPU, or `/dev/dri` for Intel and AMD graphics. Espalier does not mount host paths into tenant pods, because a host path escapes tenant isolation. Instead, a [device plugin](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/) on the node advertises each device as an extended resource, such as `nvidia.com/gpu`, and Kubernetes gives a pod that requests it only that device.
 
 You decide which devices apps may attach. You must be able to change the Helm values of your instance.
 
@@ -49,7 +49,7 @@ devices:
 
 Without Helm, set `DEVICE_CLASSES` on the server to the same list as JSON. The server logs a warning that names any entry it cannot use, such as an invalid resource or RuntimeClass name, and leaves that entry out. If the value is not a JSON array, no devices are offered.
 
-People who can edit an app can then attach the device in **Settings** > **Resources**, with `orchard deploy devices set`, or through MCP. Before it changes a running app, Orchard checks that the nodes the app can run on have a free device for every replica, and refuses if they do not, so the app is not stopped to wait for a device. Orchard does not count devices against [quotas](/teams/quotas/), so anyone who can edit an app can take a device that another app is waiting for.
+People who can edit an app can then attach the device in **Settings** > **Resources**, with `espalier deploy devices set`, or through MCP. Before it changes a running app, Espalier checks that the nodes the app can run on have a free device for every replica, and refuses if they do not, so the app is not stopped to wait for a device. Espalier does not count devices against [quotas](/teams/quotas/), so anyone who can edit an app can take a device that another app is waiting for.
 
 ## Devices and the tenant sandbox
 

@@ -12,11 +12,11 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
-// orchard top: one screen, no navigation, the canonical k9s/htop shape. It
+// espalier top: one screen, no navigation, the canonical k9s/htop shape. It
 // polls the same endpoints the web overview reads and stretches the poll
 // interval while the org event stream is up, since the API allows 200
 // requests a minute and a watcher left open should not spend them.
@@ -460,7 +460,7 @@ func (m *topModel) header() string {
 	if m.db {
 		kind = "database"
 	}
-	left := stHeaderBar.Render(" orchard top ") + " " + stTitle.Render(name) + " " + stMuted.Render(kind) + "  " + statusDot(m.status)
+	left := stHeaderBar.Render(" espalier top ") + " " + stTitle.Render(name) + " " + stMuted.Render(kind) + "  " + statusDot(m.status)
 	live := stMuted.Render("polling")
 	if m.sseUp {
 		live = stGreen.Render("● live")

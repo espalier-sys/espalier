@@ -36,7 +36,7 @@ export function guestShellKillScript(userId: string): string {
   const suffix = `-u${userId.replace(/-/g, '').toLowerCase()}`;
   return [
     'command -v tmux >/dev/null 2>&1 || exit 0',
-    `tmux ls -F '#{session_name}' 2>/dev/null | while IFS= read -r s; do case "$s" in orchard-*${suffix}) tmux kill-session -t "=$s" ;; esac; done`,
+    `tmux ls -F '#{session_name}' 2>/dev/null | while IFS= read -r s; do case "$s" in espalier-*${suffix}) tmux kill-session -t "=$s" ;; esac; done`,
     'exit 0'
   ].join('\n');
 }

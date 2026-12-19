@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/tui"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/tui"
 )
 
-func startOrchard(t *testing.T) *httptest.Server {
+func startEspalier(t *testing.T) *httptest.Server {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -34,9 +34,9 @@ func firstRunHome(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("ORCHARD_API_URL", "")
-	t.Setenv("ORCHARD_API_TOKEN", "")
-	t.Setenv("ORCHARD_CONTEXT", "")
+	t.Setenv("ESPALIER_API_URL", "")
+	t.Setenv("ESPALIER_API_TOKEN", "")
+	t.Setenv("ESPALIER_CONTEXT", "")
 	return home
 }
 
@@ -73,7 +73,7 @@ func execLogin(t *testing.T, args ...string) error {
 
 func writeConfig(t *testing.T, home, body string) string {
 	t.Helper()
-	dir := filepath.Join(home, ".orchard")
+	dir := filepath.Join(home, ".espalier")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -90,11 +90,11 @@ func TestNoInstanceWithoutTerminalNamesTheFlagAndEnv(t *testing.T) {
 	loginErr := execLogin(t, "--token", "orch_x")
 	_, _, clientErr := client()
 	for _, err := range []error{loginErr, clientErr} {
-		if err == nil || !strings.Contains(err.Error(), "--api-url") || !strings.Contains(err.Error(), "ORCHARD_API_URL") {
-			t.Fatalf("err = %v, want it to name --api-url and ORCHARD_API_URL", err)
+		if err == nil || !strings.Contains(err.Error(), "--api-url") || !strings.Contains(err.Error(), "ESPALIER_API_URL") {
+			t.Fatalf("err = %v, want it to name --api-url and ESPALIER_API_URL", err)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(home, ".orchard", "config.json")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(home, ".espalier", "config.json")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("config written without an instance: %v", err)
 	}
 }
@@ -108,7 +108,7 @@ func TestCIIsNeverAskedForAnInstance(t *testing.T) {
 
 func TestFirstLoginAsksThenSignsIn(t *testing.T) {
 	firstRunHome(t)
-	srv := startOrchard(t)
+	srv := startEspalier(t)
 	stubPrompt(t, true, answer(srv.URL+"/"))
 	if err := execLogin(t, "--token", "orch_first"); err != nil {
 		t.Fatal(err)
@@ -129,14 +129,14 @@ func TestFirstLoginCancelSavesNothing(t *testing.T) {
 	if err := execLogin(t, "--token", "orch_x"); err == nil || !strings.Contains(err.Error(), "aborted") {
 		t.Fatalf("err = %v, want aborted", err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".orchard", "config.json")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(home, ".espalier", "config.json")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("config written after cancel: %v", err)
 	}
 }
 
 func TestFirstCommandContinuesIntoSignIn(t *testing.T) {
 	firstRunHome(t)
-	srv := startOrchard(t)
+	srv := startEspalier(t)
 	stubPrompt(t, true, answer(srv.URL))
 	old := browserLogin
 	t.Cleanup(func() { browserLogin = old })
@@ -157,13 +157,13 @@ func TestFirstCommandContinuesIntoSignIn(t *testing.T) {
 
 func TestFirstCommandWithEnvTokenNeverStoresIt(t *testing.T) {
 	firstRunHome(t)
-	t.Setenv("ORCHARD_API_TOKEN", "orch_env")
-	srv := startOrchard(t)
+	t.Setenv("ESPALIER_API_TOKEN", "orch_env")
+	srv := startEspalier(t)
 	stubPrompt(t, true, answer(srv.URL))
 	old := browserLogin
 	t.Cleanup(func() { browserLogin = old })
 	browserLogin = func(*config.Config, string, bool) error {
-		t.Fatal("signed in despite ORCHARD_API_TOKEN")
+		t.Fatal("signed in despite ESPALIER_API_TOKEN")
 		return nil
 	}
 	_, cfg, err := client()
@@ -202,29 +202,29 @@ func TestSavedContextIsNeitherPromptedNorProbed(t *testing.T) {
 
 func TestLoginWithEnvURLLeavesCurrentContextAlone(t *testing.T) {
 	home := firstRunHome(t)
-	writeConfig(t, home, `{"current":"acme","contexts":{"acme":{"apiUrl":"https://orchard.acme.dev","token":"orch_acme"}}}`)
-	srv := startOrchard(t)
-	t.Setenv("ORCHARD_API_URL", srv.URL)
+	writeConfig(t, home, `{"current":"acme","contexts":{"acme":{"apiUrl":"https://espalier.acme.dev","token":"orch_acme"}}}`)
+	srv := startEspalier(t)
+	t.Setenv("ESPALIER_API_URL", srv.URL)
 	stubPrompt(t, false, neverAsk(t))
 	if err := execLogin(t, "--token", "orch_new"); err != nil {
 		t.Fatal(err)
 	}
 	f, _ := config.LoadFile()
-	if e := f.Contexts["acme"]; e.APIURL != "https://orchard.acme.dev" || e.Token != "orch_acme" || len(f.Contexts) != 2 {
+	if e := f.Contexts["acme"]; e.APIURL != "https://espalier.acme.dev" || e.Token != "orch_acme" || len(f.Contexts) != 2 {
 		t.Fatalf("current context overwritten: %+v", f.Contexts)
 	}
 }
 
-func TestLoginRejectsAHostThatIsNotOrchard(t *testing.T) {
+func TestLoginRejectsAHostThatIsNotEspalier(t *testing.T) {
 	home := firstRunHome(t)
 	srv := httptest.NewServer(http.NotFoundHandler())
 	t.Cleanup(srv.Close)
 	stubPrompt(t, false, neverAsk(t))
 	err := execLogin(t, "--token", "orch_x", "--api-url", srv.URL)
-	if err == nil || !strings.Contains(err.Error(), "doesn't look like an Orchard instance") {
+	if err == nil || !strings.Contains(err.Error(), "doesn't look like an Espalier instance") {
 		t.Fatalf("err = %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".orchard", "config.json")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(home, ".espalier", "config.json")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("config written for a rejected host: %v", err)
 	}
 }
@@ -249,14 +249,14 @@ func TestSigningOutWithNothingConfiguredWritesNothing(t *testing.T) {
 	if err := c.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".orchard", "config.json")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(home, ".espalier", "config.json")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("logout created a config: %v", err)
 	}
 }
 
 func TestTokenlessCommandsAskWithoutSigningIn(t *testing.T) {
 	firstRunHome(t)
-	srv := startOrchard(t)
+	srv := startEspalier(t)
 	stubPrompt(t, true, answer(srv.URL))
 	old := browserLogin
 	t.Cleanup(func() { browserLogin = old })

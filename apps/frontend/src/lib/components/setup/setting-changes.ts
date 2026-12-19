@@ -59,26 +59,26 @@ function installerChanges(overview: SetupOverview): SettingChanges {
 		dashboard: {
 			title: 'Dashboard domain',
 			how: run('domain'),
-			command: `sudo orchardctl hostname set ${host} --apply`,
+			command: `sudo espalierctl hostname set ${host} --apply`,
 			effect: `Everyone signs in again, and passkeys stop working.${firstStep(overview.mode, null)}`
 		},
 		apps: {
 			title: 'Apps domain',
 			how: run('domain'),
-			command: `sudo orchardctl apps-domain set ${apps} --apply`,
+			command: `sudo espalierctl apps-domain set ${apps} --apply`,
 			effect: `Only new apps use it. Deployed apps keep their addresses.${firstStep(overview.mode, `*.${apps}`)}`
 		},
 		mcp: overview.mcp.deployed
 			? {
 					title: 'MCP hostname',
 					how: run('hostname'),
-					command: `sudo orchardctl mcp enable ${mcpHost || '<new-hostname>'} --apply`,
+					command: `sudo espalierctl mcp enable ${mcpHost || '<new-hostname>'} --apply`,
 					effect: `Agents reconnect at the new address.${overview.mode === 'lan' ? '' : ' A name directly under the apps domain needs no DNS record of its own.'}`
 				}
 			: {
 					title: 'MCP endpoint',
 					how: 'Run this on the server.',
-					command: 'sudo orchardctl mcp enable --apply',
+					command: 'sudo espalierctl mcp enable --apply',
 					effect: 'Deploys the endpoint so that AI agents can connect.'
 				}
 	};
@@ -87,9 +87,9 @@ function installerChanges(overview: SetupOverview): SettingChanges {
 		changes.letsencrypt = {
 			title: "Let's Encrypt email",
 			how: run('address'),
-			command: 'sudo orchardctl letsencrypt-email set you@example.com',
+			command: 'sudo espalierctl letsencrypt-email set you@example.com',
 			effect: "Changes where Let's Encrypt sends notices. Certificates don't change.",
-			note: 'To read the current address, run sudo orchardctl letsencrypt-email.'
+			note: 'To read the current address, run sudo espalierctl letsencrypt-email.'
 		};
 	}
 
@@ -97,10 +97,10 @@ function installerChanges(overview: SetupOverview): SettingChanges {
 		changes['public-ip'] = {
 			title: 'Public IP',
 			how: run('address'),
-			command: `sudo orchardctl public-ip set ${overview.publicIp || '<ip>'} --apply`,
+			command: `sudo espalierctl public-ip set ${overview.publicIp || '<ip>'} --apply`,
 			effect:
 				'Ports and databases that are already public stay on the old address until you turn public access off and on again.',
-			note: 'To edit it here instead, run sudo orchardctl public-ip unset --apply.'
+			note: 'To edit it here instead, run sudo espalierctl public-ip unset --apply.'
 		};
 	}
 
@@ -108,10 +108,10 @@ function installerChanges(overview: SetupOverview): SettingChanges {
 		changes['custom-domains'] = {
 			title: 'Custom domains target',
 			how: run('hostname'),
-			command: `sudo orchardctl env set INGRESS_CNAME ${overview.cname || '<new-hostname>'} --apply`,
+			command: `sudo espalierctl env set INGRESS_CNAME ${overview.cname || '<new-hostname>'} --apply`,
 			effect:
-				'Domains already added keep working while their CNAME reaches this server. Orchard checks new domains against the new target.',
-			note: 'To edit it here instead, run sudo orchardctl env unset INGRESS_CNAME --apply.'
+				'Domains already added keep working while their CNAME reaches this server. Espalier checks new domains against the new target.',
+			note: 'To edit it here instead, run sudo espalierctl env unset INGRESS_CNAME --apply.'
 		};
 	}
 
@@ -119,7 +119,7 @@ function installerChanges(overview: SetupOverview): SettingChanges {
 		changes.limits = {
 			title: 'Resource limits',
 			how: 'Run this on the server to choose here instead.',
-			command: 'sudo orchardctl env unset INSTANCE_RESOURCE_LIMITS --apply',
+			command: 'sudo espalierctl env unset INSTANCE_RESOURCE_LIMITS --apply',
 			effect: 'Limits stay as they are until you choose.'
 		};
 	}
@@ -128,7 +128,7 @@ function installerChanges(overview: SetupOverview): SettingChanges {
 }
 
 function helmChanges(overview: SetupOverview): SettingChanges {
-	const host = dashboardHost(overview) || 'orchard.example.com';
+	const host = dashboardHost(overview) || 'espalier.example.com';
 	const apps = overview.appDomain || 'apps.example.com';
 	const suggestedMcp = `mcp.${parentDomain(host)}`;
 	const mcpHost = hostOf(overview.mcp.url) || suggestedMcp;
@@ -189,7 +189,7 @@ server:
 	if (overview.certIssuer) {
 		changes.letsencrypt = {
 			title: 'Certificate issuer email',
-			how: "The Orchard chart doesn't manage this issuer. Set the address where you manage cert-manager.",
+			how: "The Espalier chart doesn't manage this issuer. Set the address where you manage cert-manager.",
 			language: 'yaml',
 			values: `apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
@@ -225,7 +225,7 @@ spec:
     - name: INGRESS_CNAME
       value: ${overview.cname || 'ingress.example.com'}`,
 			effect:
-				'Domains already added keep working while their CNAME reaches this instance. Orchard checks new domains against the new target.',
+				'Domains already added keep working while their CNAME reaches this instance. Espalier checks new domains against the new target.',
 			note: 'To edit it here instead, remove it from your values.'
 		};
 	}

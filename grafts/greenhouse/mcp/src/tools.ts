@@ -1,8 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/server';
-import type { McpRegister } from '@orchardlabs/graft-sdk/server';
+import type { McpRegister } from '@espalierlabs/graft-sdk/server';
 import { z } from 'zod';
 
-export type OrchardClient = Parameters<McpRegister>[1];
+export type EspalierClient = Parameters<McpRegister>[1];
 
 export function json(value: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(value) }] };
@@ -11,12 +11,12 @@ export function json(value: unknown) {
 const sandboxId = z.string().uuid().describe('The sandbox (Greenhouse machine) UUID');
 const sessionId = z.string().uuid().describe('The session UUID (from list_sandbox_sessions)');
 
-const execScope = { 'orchard/scope': 'exec' };
+const execScope = { 'espalier/scope': 'exec' };
 
 const sandboxPath = (id: string, ...rest: string[]) =>
   [`/sandboxes/${encodeURIComponent(id)}`, ...rest.map(encodeURIComponent)].join('/');
 
-export function registerSandboxTools(server: McpServer, client: OrchardClient) {
+export function registerSandboxTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'list_sandboxes',
     {
@@ -65,7 +65,7 @@ export function registerSandboxTools(server: McpServer, client: OrchardClient) {
   server.registerTool(
     'list_sandbox_sessions',
     {
-      description: `List the agent sessions on a Greenhouse machine. Each session is a git worktree on its own branch (orchard/<slug>) with an agent chat (opencode, Claude Code, fx or Codex), plus its agent, diffstat, ahead/behind, activity (idle, working, needs_input, done) and pull request.`,
+      description: `List the agent sessions on a Greenhouse machine. Each session is a git worktree on its own branch (espalier/<slug>) with an agent chat (opencode, Claude Code, fx or Codex), plus its agent, diffstat, ahead/behind, activity (idle, working, needs_input, done) and pull request.`,
       annotations: { readOnlyHint: true, idempotentHint: true },
       inputSchema: {
         sandboxId,

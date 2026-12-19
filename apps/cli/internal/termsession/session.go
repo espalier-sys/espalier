@@ -23,7 +23,7 @@ type resizeMsg struct {
 // changes are sent as {type:"resize"} JSON (matching PodTerminal.svelte).
 // Stdin is put in raw mode when it is a TTY, so Ctrl-C reaches the remote
 // shell; the session ends when the server closes or ctx is cancelled.
-// The same pump backs `orchard pod shell`, `orchard db psql`, and the TUI's
+// The same pump backs `espalier pod shell`, `espalier db psql`, and the TUI's
 // shell tab (via tea.Exec).
 func Run(ctx context.Context, conn *websocket.Conn, stdin io.Reader, stdout io.Writer) error {
 	ctx, cancel := context.WithCancel(ctx)

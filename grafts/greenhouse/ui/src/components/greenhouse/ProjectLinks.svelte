@@ -1,11 +1,11 @@
 <script lang="ts" module>
 	import * as api from './api';
-	import type { GhEnvironment, GhOrchardProject, GhProjectLink } from './types';
+	import type { GhEnvironment, GhEspalierProject, GhProjectLink } from './types';
 
 	export class ProjectLinkStore {
 		links = $state.raw<GhProjectLink[]>([]);
 		loaded = $state(false);
-		projects = $state.raw<GhOrchardProject[]>([]);
+		projects = $state.raw<GhEspalierProject[]>([]);
 		environments = $state.raw<GhEnvironment[]>([]);
 		projectId = $state('');
 		environmentId = $state('');
@@ -99,7 +99,7 @@
 
 <script lang="ts">
 	import { FolderGit2, X } from 'lucide-svelte';
-	import { Field, Select } from '@orchardlabs/graft-ui';
+	import { Field, Select } from '@espalierlabs/graft-ui';
 	import { toasts } from '../../host/stores';
 	import { getGreenhouseApp } from './app.svelte';
 	import FormError from './FormError.svelte';

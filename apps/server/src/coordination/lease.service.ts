@@ -4,7 +4,7 @@ import { readFileSync } from 'fs';
 import { KubernetesService } from '../kubernetes/kubernetes.service';
 import { Elector, LeaseElector, StaticElector } from '../engine/core/lease-elector';
 
-export const GLOBAL_LEADER_LEASE = 'orchard-global-leader';
+export const GLOBAL_LEADER_LEASE = 'espalier-global-leader';
 
 const SA_NAMESPACE_PATH = '/var/run/secrets/kubernetes.io/serviceaccount/namespace';
 
@@ -23,7 +23,7 @@ export class LeaseService implements OnApplicationShutdown {
   }
 
   private static resolveNamespace(): string | null {
-    if (process.env.ORCHARD_CONTROL_NAMESPACE) return process.env.ORCHARD_CONTROL_NAMESPACE;
+    if (process.env.ESPALIER_CONTROL_NAMESPACE) return process.env.ESPALIER_CONTROL_NAMESPACE;
     try {
       const ns = readFileSync(SA_NAMESPACE_PATH, 'utf-8').trim();
       if (ns) return ns;
@@ -68,7 +68,7 @@ export class LeaseService implements OnApplicationShutdown {
       const holder = !this.kubernetes.kc && process.env.NODE_ENV !== 'production';
       if (!holder) {
         this.logger.error(
-          `lease ${name} can't be held (no ${!this.kubernetes.kc ? 'kubeconfig' : 'control namespace: set ORCHARD_CONTROL_NAMESPACE for out-of-cluster deployments'}); leader-only work is disabled on this replica`
+          `lease ${name} can't be held (no ${!this.kubernetes.kc ? 'kubeconfig' : 'control namespace: set ESPALIER_CONTROL_NAMESPACE for out-of-cluster deployments'}); leader-only work is disabled on this replica`
         );
       } else {
         this.logger.log(`lease ${name}: out-of-cluster dev mode, acting as sole holder`);

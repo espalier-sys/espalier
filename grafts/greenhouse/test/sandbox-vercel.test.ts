@@ -351,7 +351,7 @@ function vercelRunner(
 }
 
 function driveOf(sandboxId: string) {
-  return `orchard-${sandboxId}`;
+  return `espalier-${sandboxId}`;
 }
 
 const ROW = {
@@ -453,12 +453,12 @@ test('on vercel the host token only replaces the host placeholder, so a guest pu
 test('a guest git exec on vercel carries the token on stdin, never in the command', async () => {
   const box = new FakeSandbox(REF.podName, 'running');
   const { runner } = vercelRunner({ ...ROW, status: 'running' }, { existing: box });
-  await runner.exec(REF, ['su', '-l', 'dev', '-c', 'IFS= read -r ORCHARD_GIT_TOKEN; git push'], {
+  await runner.exec(REF, ['su', '-l', 'dev', '-c', 'IFS= read -r ESPALIER_GIT_TOKEN; git push'], {
     stdin: Buffer.from('ghu_guest_tok\n')
   });
   const command = box.session.commands.at(-1);
   assert.ok(!JSON.stringify(command).includes('ghu_guest_tok'));
-  const staged = box.session.writes.find((w) => w.path.startsWith('/tmp/orchard-stdin-'));
+  const staged = box.session.writes.find((w) => w.path.startsWith('/tmp/espalier-stdin-'));
   assert.ok(staged, 'stdin is staged as a file');
   assert.equal(staged!.mode, 0o600);
   assert.match(command.args[1], /rm -f "\$f"/);
@@ -467,7 +467,7 @@ test('a guest git exec on vercel carries the token on stdin, never in the comman
     wrapper.indexOf('rm -f "$f"') < wrapper.indexOf('"$@"'),
     'the staged stdin is removed before the command runs'
   );
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-stdin-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-stdin-'));
   const staged2 = join(dir, 'in');
   writeFileSync(staged2, 'hello\n');
   const out = execFileSync('/bin/sh', [
@@ -505,9 +505,9 @@ test('provisioning creates a persistent box with no tokens in create, then stage
     assert.ok(!flat.includes(secret), `${secret} leaked into create()`);
   }
   assert.deepEqual(params.tags, {
-    orchard_instance: 'inst-1',
-    orchard_sandbox: REF.id,
-    orchard_user: REF.userId
+    espalier_instance: 'inst-1',
+    espalier_sandbox: REF.id,
+    espalier_user: REF.userId
   });
 
   const session = current()!.session;
@@ -530,11 +530,11 @@ test('provisioning creates a persistent box with no tokens in create, then stage
   assert.deepEqual(boot.args, [`${VERCEL_INIT_STAGE}/bootstrap.sh`]);
   assert.equal(boot.sudo, true);
   assert.equal(boot.detached, true);
-  assert.equal(boot.env.ORCHARD_INIT_STAGE, VERCEL_INIT_STAGE);
+  assert.equal(boot.env.ESPALIER_INIT_STAGE, VERCEL_INIT_STAGE);
   assert.equal(boot.env.SANDBOX_HOME_MODE, 'none');
   assert.equal(boot.env.CLAUDE_CODE_OAUTH_TOKEN, 'sk-ant-vercel-secret');
-  assert.ok(boot.env.ORCHARD_BRIDGE_URL.startsWith('https://'));
-  assert.equal(boot.env.ORCHARD_BRIDGE_SHA256, 'ab'.repeat(32));
+  assert.ok(boot.env.ESPALIER_BRIDGE_URL.startsWith('https://'));
+  assert.equal(boot.env.ESPALIER_BRIDGE_SHA256, 'ab'.repeat(32));
 
   const settled = updates.find((u) => u.data?.status === 'running');
   assert.ok(settled, 'row marked running');
@@ -591,9 +591,9 @@ test('vercel httpTarget follows a bumped secret epoch and a sync restarts openco
     assert.equal(staged('opencode-password')?.mode, 0o600);
     assert.equal(staged('bridge-token')?.mode, 0o600);
     const bootstrap = Buffer.from(staged('bootstrap.sh')!.content).toString('utf8');
-    assert.match(bootstrap, /opencode_password_sync < \/orchard-init\/opencode-password/);
+    assert.match(bootstrap, /opencode_password_sync < \/espalier-init\/opencode-password/);
     assert.match(bootstrap, /pkill -f '\[o\]pencode serve'/);
-    assert.match(bootstrap, /--token-file \/orchard-init\/bridge-token/);
+    assert.match(bootstrap, /--token-file \/espalier-init\/bridge-token/);
     assert.equal(box.session.commands.length, 1);
   } finally {
     if (prev === undefined) delete process.env.SECRETS_ENCRYPTION_KEY;
@@ -658,30 +658,30 @@ test('missing credentials are reported without exposing the token', () => {
 test('mcp is left out of opencode config when the box could not reach it', () => {
   const internal = JSON.parse(
     opencodeConfigJson('tok', {
-      mcpUrl: 'http://orchard.svc.cluster.local/mcp',
+      mcpUrl: 'http://espalier.svc.cluster.local/mcp',
       requireHttpsMcp: true
     })
   );
   assert.equal(internal.mcp, undefined);
   const pub = JSON.parse(
-    opencodeConfigJson('tok', { mcpUrl: 'https://orchard.example.com/mcp', requireHttpsMcp: true })
+    opencodeConfigJson('tok', { mcpUrl: 'https://espalier.example.com/mcp', requireHttpsMcp: true })
   );
-  assert.equal(pub.mcp.orchard.headers.Authorization, 'Bearer tok');
+  assert.equal(pub.mcp.espalier.headers.Authorization, 'Bearer tok');
   assert.equal(
-    pub.mcp.orchard.url,
-    'https://orchard.example.com/mcp?toolsets=default%2Cdatabases%2Cgreenhouse'
+    pub.mcp.espalier.url,
+    'https://espalier.example.com/mcp?toolsets=default%2Cdatabases%2Cgreenhouse'
   );
   const pinned = JSON.parse(
-    opencodeConfigJson('tok', { mcpUrl: 'https://orchard.example.com/mcp?toolsets=all' })
+    opencodeConfigJson('tok', { mcpUrl: 'https://espalier.example.com/mcp?toolsets=all' })
   );
-  assert.equal(pinned.mcp.orchard.url, 'https://orchard.example.com/mcp?toolsets=all');
+  assert.equal(pinned.mcp.espalier.url, 'https://espalier.example.com/mcp?toolsets=all');
   const files = stagedInitFiles(SECRETS, { mcpUrl: 'https://o.example/mcp' });
   assert.equal(files.authorized_keys, 'ssh-ed25519 AAAA owner\n');
   assert.equal(files['bootstrap.sh'], SANDBOX_BOOTSTRAP_SCRIPT);
 });
 
 test('the bootstrap script parses as bash', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-bootstrap-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-bootstrap-'));
   const path = join(dir, 'bootstrap.sh');
   writeFileSync(path, SANDBOX_BOOTSTRAP_SCRIPT);
   execFileSync('bash', ['-n', path]);
@@ -701,7 +701,7 @@ test('host keys are parsed, deduplicated and sorted, ignoring junk', () => {
   assert.deepEqual(keys, ['ssh-ed25519 AAAAC3Nz', 'ssh-rsa AAAAB3Nza']);
   assert.deepEqual(cachedHostKeys({ hostKeys: ['a', 1, 'b'] }), ['a', 'b']);
   assert.deepEqual(cachedHostKeys(null), []);
-  assert.equal(sandboxSshHost('box'), 'orchard-box');
+  assert.equal(sandboxSshHost('box'), 'espalier-box');
 });
 
 function connectService(
@@ -762,7 +762,7 @@ test('a box that cannot be reached falls back to the remembered host keys', asyn
 test('connect info names the ssh host and says whether a key is registered', async () => {
   const { service } = connectService(async () => ({ stdout: '' }));
   assert.deepEqual(await service.connectInfo({ name: 'box', userId: REF.userId }), {
-    sshHost: 'orchard-box',
+    sshHost: 'espalier-box',
     user: 'dev',
     sshReady: true
   });
@@ -774,8 +774,8 @@ test('the bridge checksum comes from the pinned release and is cached', async ()
     calls.push(url);
     return new Response(
       [
-        `${'11'.repeat(32)}  orchard_0.9.0_darwin_arm64.tar.gz`,
-        `${'AB'.repeat(32)}  orchard_0.9.0_linux_amd64.tar.gz`
+        `${'11'.repeat(32)}  espalier_0.9.0_darwin_arm64.tar.gz`,
+        `${'AB'.repeat(32)}  espalier_0.9.0_linux_amd64.tar.gz`
       ].join('\n')
     );
   }, '0.9.0');
@@ -783,9 +783,9 @@ test('the bridge checksum comes from the pinned release and is cached', async ()
   assert.equal(await resolver.resolve(url, null), 'ab'.repeat(32));
   assert.equal(await resolver.resolve(url, null), 'ab'.repeat(32));
   assert.deepEqual(calls, [bridgeChecksumsUrl('0.9.0')]);
-  assert.equal(await resolver.resolve('https://mirror.example.com/orchard.tar.gz', null), null);
+  assert.equal(await resolver.resolve('https://mirror.example.com/espalier.tar.gz', null), null);
   assert.equal(
-    await resolver.resolve('https://mirror.example.com/orchard.tar.gz', 'CD'.repeat(32)),
+    await resolver.resolve('https://mirror.example.com/espalier.tar.gz', 'CD'.repeat(32)),
     'cd'.repeat(32)
   );
   assert.equal(await resolver.resolve(url, 'not-a-sha'), null);
@@ -795,34 +795,34 @@ test('the bridge checksum comes from the pinned release and is cached', async ()
   );
   assert.equal(await failing.resolve(url, null), null);
   assert.equal(
-    checksumFor(`${'ef'.repeat(32)} *orchard_x.tar.gz`, 'orchard_x.tar.gz'),
+    checksumFor(`${'ef'.repeat(32)} *espalier_x.tar.gz`, 'espalier_x.tar.gz'),
     'ef'.repeat(32)
   );
 });
 
 test('an overridden bridge url needs a pinned checksum, which reaches the bootstrap', async () => {
   const { runner } = vercelRunner(ROW, {
-    values: { bridgeBinaryUrl: 'https://mirror.example.com/orchard.tar.gz' }
+    values: { bridgeBinaryUrl: 'https://mirror.example.com/espalier.tar.gz' }
   });
   assert.match(runner.configError() ?? '', /bridgeBinarySha256/);
   const pinned = vercelRunner(ROW, {
     values: {
-      bridgeBinaryUrl: 'https://mirror.example.com/orchard.tar.gz',
+      bridgeBinaryUrl: 'https://mirror.example.com/espalier.tar.gz',
       bridgeBinarySha256: 'CD'.repeat(32)
     }
   }).runner;
   assert.equal(pinned.configError(), null);
   const sha = await pinned.bridgeSha256();
   const env = pinned.bootstrapEnv(ROW, SECRETS, sha);
-  assert.equal(env.ORCHARD_BRIDGE_URL, 'https://mirror.example.com/orchard.tar.gz');
-  assert.equal(env.ORCHARD_BRIDGE_SHA256, 'cd'.repeat(32));
-  assert.equal(runner.bootstrapEnv(ROW, SECRETS).ORCHARD_BRIDGE_SHA256, undefined);
+  assert.equal(env.ESPALIER_BRIDGE_URL, 'https://mirror.example.com/espalier.tar.gz');
+  assert.equal(env.ESPALIER_BRIDGE_SHA256, 'cd'.repeat(32));
+  assert.equal(runner.bootstrapEnv(ROW, SECRETS).ESPALIER_BRIDGE_SHA256, undefined);
 });
 
 test('the bootstrap refuses an unverified bridge and checks the archive hash', () => {
   assert.match(
     SANDBOX_BOOTSTRAP_SCRIPT,
-    /if \[ -n "\$bridge_source" \] && \[ -z "\$bridge_sha" \]; then\n\s+log "no ORCHARD_BRIDGE_SHA256/
+    /if \[ -n "\$bridge_source" \] && \[ -z "\$bridge_sha" \]; then\n\s+log "no ESPALIER_BRIDGE_SHA256/
   );
   assert.match(SANDBOX_BOOTSTRAP_SCRIPT, /sha256sum -c -/);
   assert.match(SANDBOX_BOOTSTRAP_SCRIPT, /"\$bridge_source \$bridge_sha" > "\$bridge_marker"/);
@@ -840,18 +840,18 @@ test('the bridge is picked for the machine architecture with a checksum for each
   assert.deepEqual(arm, { url: defaultBridgeBinaryUrl(undefined, 'arm64'), sha: 'ef'.repeat(32) });
   assert.match(arm!.url, /linux_arm64\.tar\.gz$/);
   const env = runner.bootstrapEnv(ROW, SECRETS, await runner.bridgeSha256(), arm);
-  assert.equal(env.ORCHARD_BRIDGE_SHA256, 'ab'.repeat(32));
-  assert.equal(env.ORCHARD_BRIDGE_URL_ARM64, arm!.url);
-  assert.equal(env.ORCHARD_BRIDGE_SHA256_ARM64, 'ef'.repeat(32));
+  assert.equal(env.ESPALIER_BRIDGE_SHA256, 'ab'.repeat(32));
+  assert.equal(env.ESPALIER_BRIDGE_URL_ARM64, arm!.url);
+  assert.equal(env.ESPALIER_BRIDGE_SHA256_ARM64, 'ef'.repeat(32));
   const custom = vercelRunner(ROW, {
     values: {
-      bridgeBinaryUrl: 'https://mirror.example.com/orchard.tar.gz',
+      bridgeBinaryUrl: 'https://mirror.example.com/espalier.tar.gz',
       bridgeBinarySha256: 'cd'.repeat(32)
     }
   }).runner;
   assert.equal(await custom.bridgeArm64(), null);
   assert.match(SANDBOX_BOOTSTRAP_SCRIPT, /case "\$\(uname -m\)" in/);
-  assert.match(SANDBOX_BOOTSTRAP_SCRIPT, /ORCHARD_BRIDGE_SHA256_ARM64/);
+  assert.match(SANDBOX_BOOTSTRAP_SCRIPT, /ESPALIER_BRIDGE_SHA256_ARM64/);
 });
 
 test('a new machine gets its own drive in its region, mounted read-write, and snapshots that never expire', async () => {
@@ -915,13 +915,13 @@ test('an existing machine gets its drive and snapshot retention before it resume
 
 test('a machine with its drive mounted keeps it, even after the configured size changes', async () => {
   const box = new FakeSandbox(REF.podName, 'stopped');
-  box.mounts = { [VERCEL_DRIVE_ROOT]: { drive: 'orchard-existing', mode: 'read-write' } };
+  box.mounts = { [VERCEL_DRIVE_ROOT]: { drive: 'espalier-existing', mode: 'read-write' } };
   box.snapshotExpiration = 0;
   box.keepLastSnapshots = { count: 3, expiration: 0 };
   const sdk = new FakeSdk();
-  sdk.addDrive('orchard-existing', 'iad1', 50 * GIB);
+  sdk.addDrive('espalier-existing', 'iad1', 50 * GIB);
   const { handlers, updates } = vercelRunner(
-    { ...ROW, status: 'starting', runnerState: { driveName: 'orchard-existing' } },
+    { ...ROW, status: 'starting', runnerState: { driveName: 'espalier-existing' } },
     { existing: box, sdk, values: { vercelDriveGiB: '200' } }
   );
   await handlers.get(VERCEL_OP_START)!({ manifest: { sandboxId: REF.id } });
@@ -929,11 +929,11 @@ test('a machine with its drive mounted keeps it, even after the configured size 
     box.updates.map((u) => Object.keys(u)),
     [['networkPolicy'], ['ports']]
   );
-  assert.equal(sdk.drives.get('orchard-existing')?.maxSize, 50 * GIB);
+  assert.equal(sdk.drives.get('espalier-existing')?.maxSize, 50 * GIB);
   assert.ok(
     updates
       .filter((u) => u.data?.runnerState)
-      .every((u) => u.data.runnerState.driveName === 'orchard-existing')
+      .every((u) => u.data.runnerState.driveName === 'espalier-existing')
   );
   assert.equal(box.session.commands[0].env.SANDBOX_DRIVE_ROOT, VERCEL_DRIVE_ROOT);
 });
@@ -1009,7 +1009,7 @@ test('destroy deletes the drive after the sandbox is gone, retrying while it is 
 
 test('destroy keeps the row when the drive cannot be deleted, so the retry still knows the drive', async () => {
   const sdk = new FakeSdk();
-  const drive = sdk.addDrive('orchard-custom');
+  const drive = sdk.addDrive('espalier-custom');
   drive.deleteErrors = [apiError(500, 'internal')];
   const box = new FakeSandbox(REF.podName, 'stopped');
   const { handlers, deleted } = vercelRunner(
@@ -1017,7 +1017,7 @@ test('destroy keeps the row when the drive cannot be deleted, so the retry still
       ...ROW,
       status: 'deleting',
       desiredState: 'deleted',
-      runnerState: { driveName: 'orchard-custom' }
+      runnerState: { driveName: 'espalier-custom' }
     },
     { existing: box, sdk }
   );
@@ -1077,8 +1077,8 @@ function forkRows(sourceState: Record<string, unknown>) {
 
 test('a fork gets a fork of the source drive, mounted where the source had it', async () => {
   const sdk = new FakeSdk();
-  sdk.addDrive('orchard-source', 'iad1');
-  const { target, rows } = forkRows({ driveName: 'orchard-source' });
+  sdk.addDrive('espalier-source', 'iad1');
+  const { target, rows } = forkRows({ driveName: 'espalier-source' });
   const sourceBox = new FakeSandbox(SOURCE_POD, 'stopped');
   const { handlers, forked, updates } = vercelRunner(target, {
     rows,
@@ -1088,7 +1088,7 @@ test('a fork gets a fork of the source drive, mounted where the source had it', 
   await handlers.get(VERCEL_OP_FORK)!({
     manifest: { sandboxId: FORK_ID, sourceSandboxId: REF.id }
   });
-  assert.ok(sdk.events.includes(`drive.fork orchard-source -> ${driveOf(FORK_ID)}`));
+  assert.ok(sdk.events.includes(`drive.fork espalier-source -> ${driveOf(FORK_ID)}`));
   assert.equal(forked.length, 1);
   assert.equal(forked[0].sourceSandbox, SOURCE_POD);
   assert.deepEqual(forked[0].mounts, {
@@ -1099,14 +1099,14 @@ test('a fork gets a fork of the source drive, mounted where the source had it', 
     updates.find((u) => u.data?.runnerState?.driveName)?.data.runnerState.driveName,
     driveOf(FORK_ID)
   );
-  assert.ok(sdk.drives.has('orchard-source'), 'the source drive is untouched');
+  assert.ok(sdk.drives.has('espalier-source'), 'the source drive is untouched');
 });
 
 test('a fork fails clearly when the plan has no drive forks, and the runner stops offering forks', async () => {
   const sdk = new FakeSdk();
-  const source = sdk.addDrive('orchard-source', 'iad1');
+  const source = sdk.addDrive('espalier-source', 'iad1');
   source.forkError = apiError(403, 'forbidden', 'Drive forking is in private beta.');
-  const { target, rows } = forkRows({ driveName: 'orchard-source' });
+  const { target, rows } = forkRows({ driveName: 'espalier-source' });
   const { runner, handlers, forked, updates } = vercelRunner(target, {
     rows,
     sdk,
@@ -1121,7 +1121,7 @@ test('a fork fails clearly when the plan has no drive forks, and the runner stop
   assert.equal(failed?.data.statusMessage, VERCEL_DRIVE_FORK_UNAVAILABLE);
   assert.equal(runner.capabilities.fork, false);
   assert.equal(
-    await runner.forkSupport({ ...REF, runnerState: { driveName: 'orchard-source' } }),
+    await runner.forkSupport({ ...REF, runnerState: { driveName: 'espalier-source' } }),
     VERCEL_DRIVE_FORK_UNAVAILABLE
   );
 });
@@ -1218,7 +1218,7 @@ function runDriveBlock(env: Record<string, string>, mounted: string | null): str
 }
 
 test('the drive migration runs once, keeps modes, and leaves the old home in place', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-drive-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-drive-'));
   const old = join(dir, 'old');
   const drive = join(dir, 'drive');
   mkdirSync(join(old, 'home', '.ssh'), { recursive: true });

@@ -95,7 +95,7 @@ jobs:
           load: true
           provenance: false
           build-args: VERSION=0.0.0-e2e
-          tags: ghcr.io/hackclub/orchard/server:e2e
+          tags: ghcr.io/espalier-sys/espalier/server:e2e
           cache-from: type=gha,scope=e2e-server-amd64
           cache-to: type=gha,mode=max,scope=e2e-server-amd64
 
@@ -107,21 +107,21 @@ jobs:
           load: true
           provenance: false
           build-args: VERSION=0.0.0-e2e
-          tags: ghcr.io/hackclub/orchard/frontend:e2e
+          tags: ghcr.io/espalier-sys/espalier/frontend:e2e
           cache-from: type=gha,scope=e2e-frontend-amd64
           cache-to: type=gha,mode=max,scope=e2e-frontend-amd64
 
       - name: Save the images for k3s
         run: |
           mkdir -p "$RUNNER_TEMP/images"
-          docker save ghcr.io/hackclub/orchard/server:e2e ghcr.io/hackclub/orchard/frontend:e2e \
-            | zstd -T0 -3 -q -o "$RUNNER_TEMP/images/orchard-e2e.tar.zst"
+          docker save ghcr.io/espalier-sys/espalier/server:e2e ghcr.io/espalier-sys/espalier/frontend:e2e \
+            | zstd -T0 -3 -q -o "$RUNNER_TEMP/images/espalier-e2e.tar.zst"
           ls -lh "$RUNNER_TEMP/images"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: orchard-e2e-images
-          path: ${{ runner.temp }}/images/orchard-e2e.tar.zst
+          name: espalier-e2e-images
+          path: ${{ runner.temp }}/images/espalier-e2e.tar.zst
           compression-level: 0
           retention-days: 1
 
@@ -153,13 +153,13 @@ jobs:
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: orchard-e2e-images
+          name: espalier-e2e-images
           path: ${{ runner.temp }}/images
 
       - name: Preload the images into k3s
         run: |
           sudo mkdir -p /var/lib/rancher/k3s/agent/images
-          sudo mv "$RUNNER_TEMP/images/orchard-e2e.tar.zst" /var/lib/rancher/k3s/agent/images/
+          sudo mv "$RUNNER_TEMP/images/espalier-e2e.tar.zst" /var/lib/rancher/k3s/agent/images/
           docker system prune -af >/dev/null
           sudo systemctl stop docker.socket docker
           sudo iptables -P FORWARD ACCEPT
@@ -182,7 +182,7 @@ jobs:
           token=$(printf '{"a":"%s","t":"%s","s":"%s"}' "$account" "$id" "$secret" | base64 -w0)
           {
             echo "TUNNEL_REAL=false"
-            echo "TUNNEL_DOMAIN=orchard.e2e.example.com"
+            echo "TUNNEL_DOMAIN=espalier.e2e.example.com"
             echo "TUNNEL_ID=$id"
             echo "FAKE_TUNNEL_TOKEN=$token"
           } >> "$GITHUB_ENV"
@@ -191,27 +191,27 @@ jobs:
         run: |
           sudo apt-get install -y -qq apache2-utils jq >/dev/null
           sudo rm -f "$(command -v helm)"
-          args=(--mcp false --metrics false --chart ./infra/charts/orchard --image-tag e2e --image-pull-policy IfNotPresent)
+          args=(--mcp false --metrics false --chart ./infra/charts/espalier --image-tag e2e --image-pull-policy IfNotPresent)
           case "$MODE" in
             lan) args+=(--mode lan) ;;
             public) args+=(--mode public --email none) ;;
             tunnel) args+=(--mode tunnel --domain "$TUNNEL_DOMAIN") ;;
           esac
           if [ "$MODE" = tunnel ] && [ "$TUNNEL_REAL" = true ]; then
-            export ORCHARD_TUNNEL_TOKEN=$E2E_TUNNEL_TOKEN
+            export ESPALIER_TUNNEL_TOKEN=$E2E_TUNNEL_TOKEN
           else
-            export ORCHARD_TUNNEL_TOKEN=${FAKE_TUNNEL_TOKEN:-}
+            export ESPALIER_TUNNEL_TOKEN=${FAKE_TUNNEL_TOKEN:-}
           fi
-          sudo --preserve-env=ORCHARD_TUNNEL_TOKEN ORCHARD_ASSUME_YES=true ORCHARD_NO_PACING=1 NO_COLOR=1 \
+          sudo --preserve-env=ESPALIER_TUNNEL_TOKEN ESPALIER_ASSUME_YES=true ESPALIER_NO_PACING=1 NO_COLOR=1 \
             bash install/install.sh "${args[@]}"
-          sudo rm -f /var/lib/rancher/k3s/agent/images/orchard-e2e.tar.zst
+          sudo rm -f /var/lib/rancher/k3s/agent/images/espalier-e2e.tar.zst
           df -h /var/lib/rancher
 
       - name: Find the way in
         run: |
           source .github/e2e/lib.sh
           node_ip=$(ip -4 -o addr show scope global | awk '{print $4}' | cut -d/ -f1 | head -1)
-          host=$(sudo yq -r '.ingress.host' /etc/orchard/values.yaml)
+          host=$(sudo yq -r '.ingress.host' /etc/espalier/values.yaml)
           insecure=false
           case "$MODE" in
             lan) scheme=http; port=80; addr=$node_ip ;;
@@ -243,9 +243,9 @@ jobs:
       - name: The mode's ingress is wired the way it says
         run: |
           source .github/e2e/lib.sh
-          settings=$($KUBECTL -n orchard exec deploy/server -- node dist/scripts/install-settings.js show)
+          settings=$($KUBECTL -n espalier exec deploy/server -- node dist/scripts/install-settings.js show)
           echo "$settings"
-          frontend_url=$(sudo yq -r '.server.env[] | select(.name == "FRONTEND_URL") | .value' /etc/orchard/values.yaml)
+          frontend_url=$(sudo yq -r '.server.env[] | select(.name == "FRONTEND_URL") | .value' /etc/espalier/values.yaml)
           echo "FRONTEND_URL=$frontend_url"
           traefik_type=$($KUBECTL -n traefik get svc traefik -o jsonpath='{.spec.type}')
           echo "traefik service: $traefik_type"
@@ -257,10 +257,10 @@ jobs:
             public)
               [[ "$frontend_url" == https://*.sslip.io ]]
               test "$traefik_type" = LoadBalancer
-              test "$(sudo yq -r '.ingress.tls.enabled' /etc/orchard/values.yaml)" = true
+              test "$(sudo yq -r '.ingress.tls.enabled' /etc/espalier/values.yaml)" = true
               $KUBECTL get clusterissuer letsencrypt -o json | jq -e '.spec.acme.server | test("letsencrypt")'
-              retry 36 bash -c "$KUBECTL -n orchard get certificate -o name | grep -q ."
-              $KUBECTL -n orchard get certificate -o wide
+              retry 36 bash -c "$KUBECTL -n espalier get certificate -o name | grep -q ."
+              $KUBECTL -n espalier get certificate -o wide
               retry 36 bash -c "$KUBECTL get orders.acme.cert-manager.io -A -o name | grep -q ."
               $KUBECTL get orders.acme.cert-manager.io,challenges.acme.cert-manager.io -A -o wide || true
               ;;
@@ -372,7 +372,7 @@ jobs:
           ORG_B=$(session "$RUNNER_TEMP/jar" -d "{\"name\":\"Tenant B\",\"slug\":\"tenant-b-e2e\",\"primaryOwnerEmail\":\"$email\"}" \
             "$BASE/admin/organizations" | jq -r '.organization.id // .id')
           [[ "$ORG_B" =~ ^[0-9a-f-]{36}$ ]]
-          code=$($KUBECTL -n orchard exec deploy/server -- node -e '
+          code=$($KUBECTL -n espalier exec deploy/server -- node -e '
             const { PrismaClient } = require("@prisma/client");
             const otp = require("./dist/auth/otp-code");
             const prisma = new PrismaClient();
@@ -592,7 +592,7 @@ jobs:
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: orchard-e2e-images
+          name: espalier-e2e-images
           path: ${{ runner.temp }}/images
 
       - name: Stop Docker
@@ -605,19 +605,19 @@ jobs:
         run: |
           sudo apt-get install -y -qq apache2-utils jq >/dev/null
           sudo rm -f "$(command -v helm)"
-          curl -fsSL https://assets.orchard.my/install.sh -o "$RUNNER_TEMP/published-install.sh"
-          ghcr=$(curl -fsS "https://ghcr.io/token?scope=repository:hackclub/orchard/charts/orchard:pull" | jq -r .token)
-          version=$(curl -fsS -H "authorization: Bearer $ghcr" "https://ghcr.io/v2/hackclub/orchard/charts/orchard/tags/list?n=10000" \
+          curl -fsSL https://assets.espalier.systems/install.sh -o "$RUNNER_TEMP/published-install.sh"
+          ghcr=$(curl -fsS "https://ghcr.io/token?scope=repository:espalier-sys/espalier/charts/espalier:pull" | jq -r .token)
+          version=$(curl -fsS -H "authorization: Bearer $ghcr" "https://ghcr.io/v2/espalier-sys/espalier/charts/espalier/tags/list?n=10000" \
             | jq -r '.tags[]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
           echo "latest published chart: $version"
           test -n "$version"
-          sudo ORCHARD_ASSUME_YES=true ORCHARD_NO_PACING=1 NO_COLOR=1 bash "$RUNNER_TEMP/published-install.sh" \
+          sudo ESPALIER_ASSUME_YES=true ESPALIER_NO_PACING=1 NO_COLOR=1 bash "$RUNNER_TEMP/published-install.sh" \
             --mode lan \
             --mcp false \
             --metrics false \
             --chart-version "$version"
-          from=$(sudo helm --kubeconfig /etc/rancher/k3s/k3s.yaml -n orchard list -o json | jq -r '.[] | select(.name == "orchard") | .chart')
-          server=$($KUBECTL -n orchard get deploy server -o jsonpath='{.spec.template.spec.containers[0].image}')
+          from=$(sudo helm --kubeconfig /etc/rancher/k3s/k3s.yaml -n espalier list -o json | jq -r '.[] | select(.name == "espalier") | .chart')
+          server=$($KUBECTL -n espalier get deploy server -o jsonpath='{.spec.template.spec.containers[0].image}')
           echo "installed $from, server image $server"
           [[ "$server" =~ :v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "FROM_CHART=$from" >> "$GITHUB_ENV"
@@ -683,20 +683,20 @@ jobs:
       - name: Upgrade to the images built from this commit
         run: |
           source .github/e2e/lib.sh
-          zstd -dc "$RUNNER_TEMP/images/orchard-e2e.tar.zst" | sudo k3s ctr -n k8s.io images import -
-          rm -f "$RUNNER_TEMP/images/orchard-e2e.tar.zst"
-          sudo ORCHARD_ASSUME_YES=true ORCHARD_NO_PACING=1 NO_COLOR=1 bash install/install.sh \
-            --chart ./infra/charts/orchard \
+          zstd -dc "$RUNNER_TEMP/images/espalier-e2e.tar.zst" | sudo k3s ctr -n k8s.io images import -
+          rm -f "$RUNNER_TEMP/images/espalier-e2e.tar.zst"
+          sudo ESPALIER_ASSUME_YES=true ESPALIER_NO_PACING=1 NO_COLOR=1 bash install/install.sh \
+            --chart ./infra/charts/espalier \
             --image-tag e2e \
             --image-pull-policy IfNotPresent
-          $KUBECTL -n orchard rollout status deploy/server --timeout=5m
-          $KUBECTL -n orchard rollout status deploy/frontend --timeout=5m
+          $KUBECTL -n espalier rollout status deploy/server --timeout=5m
+          $KUBECTL -n espalier rollout status deploy/frontend --timeout=5m
           for svc in server frontend; do
-            image=$($KUBECTL -n orchard get deploy "$svc" -o jsonpath='{.spec.template.spec.containers[0].image}')
+            image=$($KUBECTL -n espalier get deploy "$svc" -o jsonpath='{.spec.template.spec.containers[0].image}')
             echo "$svc runs $image"
-            test "$image" = "ghcr.io/hackclub/orchard/$svc:e2e"
+            test "$image" = "ghcr.io/espalier-sys/espalier/$svc:e2e"
           done
-          echo "upgraded from $FROM_CHART to $(sudo helm --kubeconfig /etc/rancher/k3s/k3s.yaml -n orchard list -o json | jq -r '.[] | select(.name == "orchard") | .chart')"
+          echo "upgraded from $FROM_CHART to $(sudo helm --kubeconfig /etc/rancher/k3s/k3s.yaml -n espalier list -o json | jq -r '.[] | select(.name == "espalier") | .chart')"
 
       - name: The app, its env, its URL and its data survived
         timeout-minutes: 15

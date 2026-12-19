@@ -44,7 +44,7 @@ export type ProbeOutcome =
 export function isolationMessage(isolation: IsolationOutcome): string | null {
   if (!isolation) return null;
   if ('error' in isolation) {
-    return `Orchard couldn't verify tenant isolation on this cluster, so no organization can be placed on it yet: ${isolation.error}`;
+    return `Espalier couldn't verify tenant isolation on this cluster, so no organization can be placed on it yet: ${isolation.error}`;
   }
   if (!isolation.gaps.length) return null;
   return ['Not ready for organizations yet. This cluster is missing:', ...isolation.gaps].join(
@@ -86,7 +86,7 @@ export function nextClusterState(
     }
     return {
       status: 'mismatch',
-      statusMessage: `These credentials now reach a different cluster (kube-system uid ${kubeSystemUid}, expected ${row.kubeSystemUid}). Orchard stopped using it until a kubeconfig for the original cluster is saved.`,
+      statusMessage: `These credentials now reach a different cluster (kube-system uid ${kubeSystemUid}, expected ${row.kubeSystemUid}). Espalier stopped using it until a kubeconfig for the original cluster is saved.`,
       kubeSystemUid: row.kubeSystemUid,
       kubernetesVersion: row.kubernetesVersion,
       seen: false

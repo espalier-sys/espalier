@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type * as Monaco from 'monaco-editor';
 	import { onDestroy, onMount, untrack } from 'svelte';
-	import Skeleton from '@orchardlabs/graft-ui/components/ui/Skeleton.svelte';
-	import { effectiveAnimation } from '@orchardlabs/graft-ui/stores/preferences';
+	import Skeleton from '@espalierlabs/graft-ui/components/ui/Skeleton.svelte';
+	import { effectiveAnimation } from '@espalierlabs/graft-ui/stores/preferences';
 	import { terminalDisplay } from '../../../lib/stores/terminal-display.svelte';
 	import { greenhousePrefs } from '../../greenhouse/prefs.svelte';
 	import { ensureTerminalFont, monoFontFor } from '../../../lib/terminal/font';
@@ -92,7 +92,7 @@
 					minimap: { enabled: minimap }
 				});
 				instance.addAction({
-					id: 'orchard.save',
+					id: 'espalier.save',
 					label: 'Save',
 					keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS],
 					run: () => {
@@ -100,7 +100,7 @@
 					}
 				});
 				instance.addAction({
-					id: 'orchard.search',
+					id: 'espalier.search',
 					label: 'Search and actions',
 					keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK],
 					run: () => {

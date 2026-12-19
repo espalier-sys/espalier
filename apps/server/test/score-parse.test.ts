@@ -7,9 +7,9 @@ apiVersion: score.dev/v1b1
 metadata:
   name: midnight-web
   annotations:
-    orchard.my/domain: midnight.example.com
-    orchard.my/replicas: "2"
-    orchard.my/health-path: /healthz
+    espalier.my/domain: midnight.example.com
+    espalier.my/replicas: "2"
+    espalier.my/health-path: /healthz
 containers:
   web:
     image: .
@@ -97,7 +97,7 @@ apiVersion: score.dev/v1b1
 metadata:
   name: app
   annotations:
-    orchard.my/replicas: many
+    espalier.my/replicas: many
 containers:
   main:
     image: ghcr.io/o/app:1

@@ -1,12 +1,13 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { YAML_FORMAT_GUIDE } from './query';
 
-export const DOCS_URL = (
-  process.env.ORCHARD_DOCS_URL || 'https://docs.orchard.hackclub.com'
-).replace(/\/$/, '');
+export const DOCS_URL = (process.env.ESPALIER_DOCS_URL || 'https://docs.espalier.systems').replace(
+  /\/$/,
+  ''
+);
 
-export const TEMPLATE_GUIDE_URI = 'orchard://docs/template-yaml-guide';
-export const LLMS_TXT_URI = 'orchard://docs/llms.txt';
+export const TEMPLATE_GUIDE_URI = 'espalier://docs/template-yaml-guide';
+export const LLMS_TXT_URI = 'espalier://docs/llms.txt';
 
 const LLMS_TIMEOUT_MS = 5_000;
 
@@ -26,7 +27,7 @@ export function registerDocResources(server: McpServer) {
     'template-yaml-guide',
     TEMPLATE_GUIDE_URI,
     {
-      title: 'Orchard template YAML guide',
+      title: 'Espalier template YAML guide',
       description:
         'The leaf/v1 template format: parameters, resource types, interpolation and a full example.',
       mimeType: 'text/markdown'
@@ -40,8 +41,8 @@ export function registerDocResources(server: McpServer) {
     'llms-txt',
     LLMS_TXT_URI,
     {
-      title: 'Orchard docs index (llms.txt)',
-      description: `Index of the Orchard documentation for agents, from ${DOCS_URL}/llms.txt.`,
+      title: 'Espalier docs index (llms.txt)',
+      description: `Index of the Espalier documentation for agents, from ${DOCS_URL}/llms.txt.`,
       mimeType: 'text/plain'
     },
     async (uri) => ({

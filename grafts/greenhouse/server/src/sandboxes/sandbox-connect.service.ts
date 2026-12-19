@@ -26,7 +26,7 @@ export function cachedHostKeys(runnerState: unknown): string[] {
 }
 
 export function sandboxSshHost(name: string): string {
-  return `orchard-${name}`;
+  return `espalier-${name}`;
 }
 
 @Injectable()

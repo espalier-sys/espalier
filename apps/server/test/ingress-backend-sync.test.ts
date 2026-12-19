@@ -48,13 +48,13 @@ test('a protected domain stays on the proxy and never gets a port patched onto i
       {
         id: 'i1',
         path: '/',
-        protectionMode: 'orchard',
+        protectionMode: 'espalier',
         redirectTarget: null,
         servicePort: null,
         service: service()
       }
     ],
-    new Map([['/', { name: 'orchard-protection-proxy', port: 3001 }]])
+    new Map([['/', { name: 'espalier-protection-proxy', port: 3001 }]])
   );
   assert.equal(await svc.syncIngressBackends('ns', 'web-abc'), 'proxy');
   assert.equal(proxied(), 1);

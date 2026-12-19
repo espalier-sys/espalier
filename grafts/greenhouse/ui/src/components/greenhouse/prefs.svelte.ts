@@ -5,7 +5,7 @@ export type SendWith = 'enter' | 'mod-enter';
 export type FollowUp = 'queue' | 'steer';
 export type SoundChoice = SoundName | 'none';
 export type SoundEvent = 'done' | 'attention' | 'error';
-export type BranchPrefixMode = 'orchard' | 'github' | 'custom' | 'none';
+export type BranchPrefixMode = 'espalier' | 'github' | 'custom' | 'none';
 
 export const ZOOM_STEPS = [0.9, 1, 1.1, 1.25] as const;
 export const CHAT_SIZES: readonly ChatSize[] = ['sm', 'md', 'lg'];
@@ -62,7 +62,7 @@ export const PREF_DEFAULTS: PrefValues = {
   expandTools: false,
   showReasoning: true,
   coloredDiffs: true,
-  branchPrefixMode: 'orchard',
+  branchPrefixMode: 'espalier',
   branchPrefixCustom: '',
   deleteBranchOnArchive: false
 };
@@ -127,7 +127,7 @@ function clean(raw: Record<string, unknown>): PrefValues {
     coloredDiffs: bool(raw.coloredDiffs, d.coloredDiffs),
     branchPrefixMode: oneOf(
       raw.branchPrefixMode,
-      ['orchard', 'github', 'custom', 'none'] as const,
+      ['espalier', 'github', 'custom', 'none'] as const,
       d.branchPrefixMode
     ),
     branchPrefixCustom: text(raw.branchPrefixCustom, 40),

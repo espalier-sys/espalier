@@ -17,17 +17,17 @@
 			bash: {
 				label: 'Bash',
 				image: 'debian:12-slim',
-				placeholder: '#!/bin/bash\nset -euo pipefail\n\necho "hello from orchard"'
+				placeholder: '#!/bin/bash\nset -euo pipefail\n\necho "hello from espalier"'
 			},
 			python: {
 				label: 'Python 3.12',
 				image: 'python:3.12-slim',
-				placeholder: 'import os\n\nprint("hello from orchard")'
+				placeholder: 'import os\n\nprint("hello from espalier")'
 			},
 			node: {
 				label: 'Node 24',
 				image: 'node:24-slim',
-				placeholder: 'console.log("hello from orchard");'
+				placeholder: 'console.log("hello from espalier");'
 			}
 		};
 

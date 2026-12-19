@@ -32,7 +32,7 @@ async function extensionTelemetry(): Promise<Record<string, number>> {
 export const TELEMETRY_CONSENT_KEY = 'telemetry_consent';
 export const TELEMETRY_INSTANCE_ID_KEY = 'telemetry_instance_id';
 export const TELEMETRY_LAST_SENT_KEY = 'telemetry_last_sent';
-const TELEMETRY_ENV = 'ORCHARD_TELEMETRY';
+const TELEMETRY_ENV = 'ESPALIER_TELEMETRY';
 
 export const TELEMETRY_HOST = 'https://us.i.posthog.com';
 const TELEMETRY_KEY = 'phc_xiowCAioeXBqQJJJkZPpLYDL3SLojssyWKzetRLGeZsZ';

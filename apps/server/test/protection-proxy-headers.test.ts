@@ -87,9 +87,9 @@ test('a request with no prior forwarding chain still names its peer', async () =
 test('the bypass secret is never handed to the app', async () => {
   const seen = await proxyAndCaptureHeaders({
     host: 'staging.attend.hackclub.com',
-    'x-orchard-protection-bypass': 'super-secret'
+    'x-espalier-protection-bypass': 'super-secret'
   });
-  assert.equal(seen['x-orchard-protection-bypass'], undefined);
+  assert.equal(seen['x-espalier-protection-bypass'], undefined);
 });
 
 test('the standard bypass headers are removed when they carry the secret', async () => {
@@ -117,8 +117,8 @@ test("an app's own x-auth-token or x-access-token reaches it untouched", async (
 
 test('the legacy bypass header is removed even when it is wrong', async () => {
   const seen = await proxyAndCaptureHeaders(
-    { host: 'staging.attend.hackclub.com', 'x-orchard-protection-bypass': 'guess' },
+    { host: 'staging.attend.hackclub.com', 'x-espalier-protection-bypass': 'guess' },
     'super-secret'
   );
-  assert.equal(seen['x-orchard-protection-bypass'], undefined);
+  assert.equal(seen['x-espalier-protection-bypass'], undefined);
 });

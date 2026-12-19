@@ -89,22 +89,22 @@ export interface DoctorInputs {
 }
 
 export const DENY_POLICY_NAME = 'default-deny-all';
-export const ORG_QUOTA_NAME = 'orchard-org-quota';
-export const ABUSE_QUOTA_NAME = 'orchard-abuse-quota';
-export const PRIORITY_CLASS_NAME = 'orchard-platform';
-export const IMAGE_POLICY_NAME = 'orchard-tenant-images';
+export const ORG_QUOTA_NAME = 'espalier-org-quota';
+export const ABUSE_QUOTA_NAME = 'espalier-abuse-quota';
+export const PRIORITY_CLASS_NAME = 'espalier-platform';
+export const IMAGE_POLICY_NAME = 'espalier-tenant-images';
 
 export const EXPECTED_POLICIES = [
-  'orchard-tenant-pods',
-  'orchard-tenant-pods-hardening',
-  'orchard-tenant-services',
-  'orchard-tenant-endpointslices',
-  'orchard-tenant-ingresses',
-  'orchard-tenant-pvcs',
-  'orchard-tenant-networkpolicies',
-  'orchard-tenant-rolebindings',
-  'orchard-tenant-cnpg-clusters',
-  'orchard-managed-namespaces'
+  'espalier-tenant-pods',
+  'espalier-tenant-pods-hardening',
+  'espalier-tenant-services',
+  'espalier-tenant-endpointslices',
+  'espalier-tenant-ingresses',
+  'espalier-tenant-pvcs',
+  'espalier-tenant-networkpolicies',
+  'espalier-tenant-rolebindings',
+  'espalier-tenant-cnpg-clusters',
+  'espalier-managed-namespaces'
 ];
 
 const ENFORCING_CNIS: { name: string; daemonSets: RegExp; group?: string }[] = [
@@ -123,7 +123,7 @@ const CNI_FIX =
   'Install a CNI that enforces NetworkPolicy (Cilium or Calico), or enable your cloud provider network policy add-on. Then run the isolation self-test to confirm enforcement.';
 
 const FLANNEL_FIX =
-  'Set networkPolicy.enforcer.enabled=true in the Orchard chart to run kube-router as a policy-only enforcer next to Flannel, or install a CNI that enforces NetworkPolicy (Cilium or Calico). Then run the isolation self-test to confirm enforcement.';
+  'Set networkPolicy.enforcer.enabled=true in the Espalier chart to run kube-router as a policy-only enforcer next to Flannel, or install a CNI that enforces NetworkPolicy (Cilium or Calico). Then run the isolation self-test to confirm enforcement.';
 
 const unreadable = (id: string, title: string, error: string, fix: string): DoctorCheck =>
   check(id, title, 'unknown', `Could not read it: ${error}`, fix);
@@ -173,14 +173,14 @@ function cniByName(inputs: DoctorInputs, id: string, title: string): DoctorCheck
         title,
         'warn',
         `kube-router runs next to ${alongside}. Two controllers program rules for the same policies.`,
-        'Run one NetworkPolicy enforcer. If the kube-router daemonset is the Orchard enforcer, set networkPolicy.enforcer.enabled=false, unless k3s runs with --disable-network-policy.'
+        'Run one NetworkPolicy enforcer. If the kube-router daemonset is the Espalier enforcer, set networkPolicy.enforcer.enabled=false, unless k3s runs with --disable-network-policy.'
       );
     }
     return check(
       id,
       title,
       'pass',
-      `${found.join(', ')} detected (CRDs or daemonset). Detection shows the CNI is installed, not that it enforces. Run orchard doctor --selftest to prove enforcement.`
+      `${found.join(', ')} detected (CRDs or daemonset). Detection shows the CNI is installed, not that it enforces. Run espalier doctor --selftest to prove enforcement.`
     );
   }
   if (k3sNodes) {
@@ -189,7 +189,7 @@ function cniByName(inputs: DoctorInputs, id: string, title: string): DoctorCheck
       title,
       'unknown',
       'k3s or RKE2 nodes: the distribution ships an embedded NetworkPolicy controller that is not visible as a daemonset, and it can be disabled. Cannot tell passively.',
-      'Run orchard doctor --selftest. Make sure k3s was not started with --disable-network-policy.'
+      'Run espalier doctor --selftest. Make sure k3s was not started with --disable-network-policy.'
     );
   }
   if (daemonSets.some((d) => NON_ENFORCING_CNIS.test(d.name))) {
@@ -206,7 +206,7 @@ function cniByName(inputs: DoctorInputs, id: string, title: string): DoctorCheck
     title,
     'unknown',
     'No known policy-enforcing CNI was found by name. The name match is only a hint: managed CNIs (GKE Dataplane V2, the AWS VPC CNI network policy agent, AKS network policy) and CNIs it does not list can enforce without matching.',
-    'Run orchard doctor --selftest. The isolation self-test proves enforcement whatever the CNI, and this check uses its last result. If it reports that a tenant pod reached another tenant, ' +
+    'Run espalier doctor --selftest. The isolation self-test proves enforcement whatever the CNI, and this check uses its last result. If it reports that a tenant pod reached another tenant, ' +
       CNI_FIX
   );
 }
@@ -316,7 +316,7 @@ export function tenantRuntimeCheck(inputs: DoctorInputs): DoctorCheck {
       'warn',
       `${source} is not set. Tenant pods run on the node runtime and share the host kernel with each other and with the platform.`,
       inputs.member
-        ? "Set tenantSandbox.enabled=true in the orchard-member chart (gVisor) on nodes that provide the runtime, then set the cluster's tenant runtime class to it."
+        ? "Set tenantSandbox.enabled=true in the espalier-member chart (gVisor) on nodes that provide the runtime, then set the cluster's tenant runtime class to it."
         : 'Set tenantSandbox.enabled=true in the chart (gVisor) on nodes that provide the runtime, or set TENANT_RUNTIME_CLASS to your sandbox RuntimeClass.'
     );
   }
@@ -380,7 +380,7 @@ export function podSecurityCheck(inputs: DoctorInputs): DoctorCheck {
   const id = 'pod-security-labels';
   const title = 'Pod Security Admission labels on managed namespaces';
   const fix =
-    'Label the namespaces pod-security.kubernetes.io/enforce=baseline (Orchard sets this on creation). kubectl label ns <name> pod-security.kubernetes.io/enforce=baseline --overwrite';
+    'Label the namespaces pod-security.kubernetes.io/enforce=baseline (Espalier sets this on creation). kubectl label ns <name> pod-security.kubernetes.io/enforce=baseline --overwrite';
   if (!inputs.namespaces.ok) return unreadable(id, title, inputs.namespaces.error, fix);
   const namespaces = inputs.namespaces.value;
   const weak = namespaces.filter((ns) => {
@@ -420,7 +420,7 @@ export function admissionCheck(inputs: DoctorInputs): DoctorCheck {
       id,
       title,
       'warn',
-      'None of the Orchard ValidatingAdmissionPolicies are installed. Object shapes Orchard never creates are not refused at the API.',
+      'None of the Espalier ValidatingAdmissionPolicies are installed. Object shapes Espalier never creates are not refused at the API.',
       fix
     );
   }
@@ -874,7 +874,7 @@ export function metricsCheck(inputs: DoctorInputs): DoctorCheck {
     'metrics-stack',
     'Metrics stack reachable',
     inputs.metrics,
-    'Check the VictoriaMetrics deployment in the orchard-metrics namespace and VICTORIAMETRICS_URL.',
+    'Check the VictoriaMetrics deployment in the espalier-metrics namespace and VICTORIAMETRICS_URL.',
     'VictoriaMetrics'
   );
 }
@@ -893,7 +893,7 @@ export function isolationPrereqsCheck(inputs: DoctorInputs): DoctorCheck {
   const id = 'isolation-prereqs';
   const title = 'Tenant isolation prerequisites on this cluster';
   const fix =
-    'Install the orchard-member chart on this cluster with admission policies, the NetworkPolicy enforcer and the tenant sandbox enabled. Orchard does not place tenants on a cluster until this passes.';
+    'Install the espalier-member chart on this cluster with admission policies, the NetworkPolicy enforcer and the tenant sandbox enabled. Espalier does not place tenants on a cluster until this passes.';
   if (!inputs.isolation) return check(id, title, 'unknown', 'Not evaluated.', fix);
   if (!inputs.isolation.ok) return unreadable(id, title, inputs.isolation.error, fix);
   const gaps = isolationGaps(inputs.isolation.value);

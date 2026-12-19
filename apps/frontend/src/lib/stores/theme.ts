@@ -41,9 +41,9 @@ export type ThemeState = {
 };
 
 const MODE_KEY = 'theme';
-const SPEC_KEY = 'orchard-theme';
-const SAVED_KEY = 'orchard-saved-themes';
-const BOOT_KEY = 'orchard-theme-boot';
+const SPEC_KEY = 'espalier-theme';
+const SAVED_KEY = 'espalier-saved-themes';
+const BOOT_KEY = 'espalier-theme-boot';
 const LEGACY_THEMES_KEY = 'custom-themes';
 const LEGACY_ACTIVE_KEY = 'active-theme-id';
 
@@ -503,8 +503,8 @@ function createThemeStore() {
 			const current = get(state);
 			return JSON.stringify(
 				{
-					orchardTheme: 2,
-					name: name.trim() || 'Orchard theme',
+					espalierTheme: 2,
+					name: name.trim() || 'Espalier theme',
 					mode: current.mode,
 					spec: current.spec,
 					overrides: current.overrides,

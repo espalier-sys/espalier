@@ -45,7 +45,7 @@ COPY --from=build /out/fc-guest /rootfs-src/fc-guest
 RUN sh /rootfs-src/build-rootfs.sh /out/rootfs.ext4 /rootfs-src/fc-guest /dl/buildkit.tgz /dl/railpack.tgz /rootfs-src/init
 
 FROM alpine:3.22
-LABEL org.opencontainers.image.source="https://github.com/hackclub/orchard"
+LABEL org.opencontainers.image.source="https://github.com/espalier-sys/espalier"
 RUN apk add --no-cache iproute2 iptables e2fsprogs tini ca-certificates
 COPY --from=assets /out/ /opt/fc/
 COPY --from=build /out/fc-host /usr/local/bin/fc-host

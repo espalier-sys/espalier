@@ -1,15 +1,15 @@
 ---
 title: Upgrade Postgres
-description: Upgrade an Orchard managed database to a newer Postgres major version, and review known vulnerabilities in the running version.
+description: Upgrade an Espalier managed database to a newer Postgres major version, and review known vulnerabilities in the running version.
 sidebar:
   order: 7
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-The Postgres project supports each major version for a fixed period, so a long-lived database eventually needs a major upgrade. Orchard runs the upgrade for you: it can rehearse on a copy first, takes a checkpoint, and puts the database back on the previous version if the upgrade fails. The database is offline during the upgrade step.
+The Postgres project supports each major version for a fixed period, so a long-lived database eventually needs a major upgrade. Espalier runs the upgrade for you: it can rehearse on a copy first, takes a checkpoint, and puts the database back on the previous version if the upgrade fails. The database is offline during the upgrade step.
 
-Minor releases contain bug and security fixes only. To apply one, select **Update to `<version>`** on the database's **Security** tab, or run `orchard db update <dbId>`. Instances restart one at a time, standbys first. To have Orchard apply minor releases for you, an organization admin turns on **Apply minor updates automatically** under **Organization settings** > **Database defaults**. Orchard then updates a few databases each morning (UTC). An operator can turn automatic updates off for the whole instance.
+Minor releases contain bug and security fixes only. To apply one, select **Update to `<version>`** on the database's **Security** tab, or run `espalier db update <dbId>`. Instances restart one at a time, standbys first. To have Espalier apply minor releases for you, an organization admin turns on **Apply minor updates automatically** under **Organization settings** > **Database defaults**. Espalier then updates a few databases each morning (UTC). An operator can turn automatic updates off for the whole instance.
 
 ## Prerequisites
 
@@ -33,13 +33,13 @@ The **Version and security** card shows the running version and its support date
 To read the running version and known vulnerabilities, run the following command:
 
 ```sh
-orchard db security <dbId>
+espalier db security <dbId>
 ```
 
 To list the versions that this instance offers, run the following command:
 
 ```sh
-orchard db versions
+espalier db versions
 ```
 
 </TabItem>
@@ -63,7 +63,7 @@ To follow the upgrade, go to the **Backups** tab.
 <TabItem label="CLI">
 
 ```sh
-orchard db upgrade <dbId> --to 18 --wait
+espalier db upgrade <dbId> --to 18 --wait
 ```
 
 To skip the rehearsal, add `--no-rehearse`. To change how long `--wait` blocks, use `--timeout`. The default is 10 minutes.
@@ -73,13 +73,13 @@ To skip the rehearsal, add `--no-rehearse`. To change how long `--wait` blocks, 
 
 ## How an upgrade runs
 
-1. If rehearsal is on, Orchard upgrades a copy of the database to check that the upgrade works.
-2. Orchard takes a [checkpoint](/data/backups/).
-3. Orchard upgrades the database. The database is offline during this step.
-4. Orchard runs `ANALYZE`.
-5. If backup storage is set, Orchard starts a new backup.
+1. If rehearsal is on, Espalier upgrades a copy of the database to check that the upgrade works.
+2. Espalier takes a [checkpoint](/data/backups/).
+3. Espalier upgrades the database. The database is offline during this step.
+4. Espalier runs `ANALYZE`.
+5. If backup storage is set, Espalier starts a new backup.
 
-If the upgrade fails, Orchard returns the database to the previous version.
+If the upgrade fails, Espalier returns the database to the previous version.
 
 If a previous rehearsal measured the upgrade time, the upgrade dialog shows that time as the expected offline period.
 
@@ -92,4 +92,4 @@ To resolve the warning or the error, upgrade to a newer major version.
 ## Related resources
 
 - [Back up and restore a database](/data/backups/) - Restore to a checkpoint if you need to undo an upgrade later.
-- [`orchard db upgrade` reference](/reference/cli/#db) - Review the upgrade flags, including `--no-rehearse` and `--timeout`.
+- [`espalier db upgrade` reference](/reference/cli/#db) - Review the upgrade flags, including `--no-rehearse` and `--timeout`.

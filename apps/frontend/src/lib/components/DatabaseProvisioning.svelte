@@ -205,7 +205,7 @@
 		if (/connection refused|could not connect to server/i.test(m)) {
 			return {
 				title: "Can't reach the source database",
-				hint: "Orchard can't reach the host in the migration URL, or the source server is rejecting the connection."
+				hint: "Espalier can't reach the host in the migration URL, or the source server is rejecting the connection."
 			};
 		}
 		if (/password authentication failed|role .* does not exist/i.test(m)) {

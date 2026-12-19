@@ -832,7 +832,7 @@
 							: 'Using the cached image',
 				description:
 					next === null
-						? 'Orchard picks the policy from the image tag again.'
+						? 'Espalier picks the policy from the image tag again.'
 						: next === 'Always'
 							? 'Restart the app to pick up a new push to this tag.'
 							: 'Restarting reuses the image already on the node.',
@@ -3092,7 +3092,7 @@
 					<div class="sse-reload-body">
 						<span class="sse-reload-title">Live updates disconnected</span>
 						<span class="sse-reload-text"
-							>Orchard couldn't reconnect. What you see may be out of date. Reload to get the
+							>Espalier couldn't reconnect. What you see may be out of date. Reload to get the
 							latest.</span
 						>
 					</div>

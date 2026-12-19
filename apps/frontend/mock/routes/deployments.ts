@@ -174,7 +174,7 @@ function stripMock<T extends { warningLines?: string[] }>(pod: T) {
 	return rest;
 }
 
-const PUBLIC_HOST = 'tcp.orchard.my';
+const PUBLIC_HOST = 'tcp.espalier.my';
 const MOCK_LIVE_PORTS = new Set([31337]);
 
 function withPublicState<
@@ -236,7 +236,7 @@ function service(store: Store, d: MockDeployment) {
 				nodePort: null,
 				publicEnabled: d.name === 'game-server',
 				publicPort: d.name === 'game-server' ? 30565 : null,
-				publicAddress: d.name === 'game-server' ? 'tcp.orchard.my:30565' : null,
+				publicAddress: d.name === 'game-server' ? 'tcp.espalier.my:30565' : null,
 				...(d.name === 'game-server'
 					? { publicStatus: { state: 'ready', addresses: ['203.0.113.10'], reason: null } }
 					: {}),
@@ -994,7 +994,7 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 			const start = Number(query.get('start')) || end - 3_600_000;
 			const limit = Math.min(Number(query.get('limit') ?? 100), 500);
 			const pods = podsOf(store, d).map((p) => p.name);
-			const host = d.host ?? `${d.name}.orchard.app`;
+			const host = d.host ?? `${d.name}.espalier.app`;
 			const requests = since(d, pods, Math.max(start, end - 3 * 3_600_000), end)
 				.flatMap((l) => {
 					const m = /^(GET|POST|PATCH|PUT|DELETE) (\S+) (\d{3}) (\d+)ms/.exec(l.message);
@@ -1151,7 +1151,7 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 				return out;
 			};
 			const traefik = _d.name === 'web';
-			const host = _d.host ?? `${_d.name}.orchard.app`;
+			const host = _d.host ?? `${_d.name}.espalier.app`;
 			return {
 				source: traefik ? 'traefik' : 'haproxy',
 				requestRate: pts(14, 6),
@@ -1185,9 +1185,9 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 						latencyMs: 182
 					},
 					{
-						id: 'orchard-protection-proxy',
+						id: 'espalier-protection-proxy',
 						label: `admin.${host}`,
-						service: 'orchard-protection-proxy',
+						service: 'espalier-protection-proxy',
 						requestRate: 0.4,
 						errorRate: 0,
 						errorPercent: 0,
@@ -1494,7 +1494,7 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 					name: pod.name,
 					namespace: namespaceOf(store, d),
 					creationTimestamp: pod.startTime,
-					labels: { app: d.name, 'orchard.my/deployment': d.id }
+					labels: { app: d.name, 'espalier.my/deployment': d.id }
 				},
 				spec: {
 					nodeName: pod.nodeName,
@@ -1881,7 +1881,7 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 		const labels = host.split('.');
 		const records =
 			labels.length > 2
-				? [{ type: 'CNAME', name: labels.slice(0, -2).join('.'), value: 'ingress.orchard.my' }]
+				? [{ type: 'CNAME', name: labels.slice(0, -2).join('.'), value: 'ingress.espalier.my' }]
 				: [
 						{ type: 'A', name: '@', value: '203.0.113.10' },
 						{ type: 'A', name: '@', value: '203.0.113.11' }
@@ -1890,8 +1890,8 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 			const relative = labels.slice(0, -2).join('.');
 			records.push({
 				type: 'TXT',
-				name: relative ? `_orchard-challenge.${relative}` : '_orchard-challenge',
-				value: `orchard-domain=${sha(host).slice(0, 40)}`
+				name: relative ? `_espalier-challenge.${relative}` : '_espalier-challenge',
+				value: `espalier-domain=${sha(host).slice(0, 40)}`
 			});
 		}
 		checks.set(host, (checks.get(host) ?? 0) + 1);
@@ -1902,14 +1902,14 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 		const proofHost = String(body?.host ?? '').toLowerCase();
 		if (store.requireDomainProof && (checks.get(proofHost) ?? 0) <= 2) {
 			const relative = proofHost.split('.').slice(0, -2).join('.');
-			const value = `orchard-domain=${sha(proofHost).slice(0, 40)}`;
+			const value = `espalier-domain=${sha(proofHost).slice(0, 40)}`;
 			return reply(400, {
 				error: 'domain_proof_required',
-				message: `Prove you own ${proofHost}: add a TXT record named _orchard-challenge.${proofHost} with the value ${value}, then try again.`,
+				message: `Prove you own ${proofHost}: add a TXT record named _espalier-challenge.${proofHost} with the value ${value}, then try again.`,
 				records: [
 					{
 						type: 'TXT',
-						name: relative ? `_orchard-challenge.${relative}` : '_orchard-challenge',
+						name: relative ? `_espalier-challenge.${relative}` : '_espalier-challenge',
 						value
 					}
 				]
@@ -1987,12 +1987,12 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 			buildLogs: '',
 			replicas: Number(body?.replicas ?? 1),
 			stopped: false,
-			image: body?.image ?? `registry.orchard.my/${p.slug}/${name}:latest`,
+			image: body?.image ?? `registry.espalier.my/${p.slug}/${name}:latest`,
 			githubRepo: repo,
 			githubBranch: repo ? (body?.branch ?? body?.githubBranch ?? 'main') : null,
 			buildType: body?.buildType ?? 'railpack',
 			framework: body?.framework ?? null,
-			host: body?.autoUrl === false ? null : `${name}-${p.slug}.orchard.my`,
+			host: body?.autoUrl === false ? null : `${name}-${p.slug}.espalier.my`,
 			port: Number(body?.ports?.[0]?.containerPort ?? body?.port ?? 3000),
 			cpuRequestMilli: Number(body?.cpuRequestMilli ?? 500),
 			memoryRequestBytes: Number(body?.memoryRequestBytes ?? 512 * MIB),

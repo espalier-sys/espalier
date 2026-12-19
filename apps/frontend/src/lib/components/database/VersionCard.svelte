@@ -64,7 +64,7 @@
 		if (!a) return '';
 		if (!a.instance) return 'Turned off for this whole instance by its operator.';
 		if (a.enabled)
-			return 'On for this organization. Orchard applies them a few at a time each morning (UTC).';
+			return 'On for this organization. Espalier applies them a few at a time each morning (UTC).';
 		return 'Off for this organization. Nothing changes until someone updates it here, or an org admin turns them on.';
 	});
 

@@ -9,8 +9,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -69,7 +69,7 @@ func ingressTarget(m map[string]any) string {
 // expectedCNAME mirrors the frontend's PUBLIC_INGRESS_CNAME default; the
 // validate-dns endpoint deliberately never echoes DNS details back.
 func expectedCNAME() string {
-	if v := os.Getenv("ORCHARD_INGRESS_CNAME"); v != "" {
+	if v := os.Getenv("ESPALIER_INGRESS_CNAME"); v != "" {
 		return v
 	}
 	return "your instance's hostname"
@@ -181,7 +181,7 @@ func domainCreateCmd() *cobra.Command {
 		Long: "Add a domain to a deployment.\n\n" +
 			"A subdomain of your instance's app domain works immediately; a custom\n" +
 			"domain needs a CNAME pointed at your instance first. Check readiness with\n" +
-			"`orchard domain validate-dns <host>`.",
+			"`espalier domain validate-dns <host>`.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
 			if err != nil {
@@ -376,12 +376,12 @@ func domainProtectionGetCmd() *cobra.Command {
 
 func normalizeProtectionMode(mode string) (string, error) {
 	switch strings.ToLower(mode) {
-	case "none", "password", "orchard":
+	case "none", "password", "espalier":
 		return strings.ToLower(mode), nil
-	case "orchard-auth":
-		return "orchard", nil
+	case "espalier-auth":
+		return "espalier", nil
 	}
-	return "", fmt.Errorf("invalid --mode %q: use none, password, or orchard", mode)
+	return "", fmt.Errorf("invalid --mode %q: use none, password, or espalier", mode)
 }
 
 func domainProtectionSetCmd() *cobra.Command {
@@ -431,7 +431,7 @@ func domainProtectionSetCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().StringVar(&mode, "mode", "", "protection mode: none|password|orchard")
+	c.Flags().StringVar(&mode, "mode", "", "protection mode: none|password|espalier")
 	c.Flags().StringVar(&password, "password", "", "password (required with --mode password)")
 	_ = c.MarkFlagRequired("mode")
 	return c

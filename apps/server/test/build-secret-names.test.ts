@@ -21,7 +21,7 @@ function harness(t: TestContext, conflict = false) {
     BUILDER_RUNTIME_CLASS: 'kata',
     DOCKER_REGISTRY_PUSH: 'registry.example.invalid',
     DOCKER_REGISTRY_PULL: 'registry.example.invalid',
-    REGISTRY_PROJECT: 'orchard'
+    REGISTRY_PROJECT: 'espalier'
   });
   const created: V1Secret[] = [];
   const replaced: string[] = [];

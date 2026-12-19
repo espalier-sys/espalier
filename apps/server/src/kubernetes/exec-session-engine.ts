@@ -413,7 +413,7 @@ export class ExecSessionEngine {
     url: URL,
     match: RegExpMatchArray
   ): Promise<void> {
-    const proxyHeader = req.headers['x-orchard-exec-proxy'];
+    const proxyHeader = req.headers['x-espalier-exec-proxy'];
     const viaProxy = typeof proxyHeader === 'string' && proxyHeader.length > 0;
     const reject = (code: number, msg: string) => {
       if (viaProxy) {
@@ -945,7 +945,7 @@ export class ExecSessionEngine {
     return new Promise<boolean>((resolve) => {
       let settled = false;
       const upstream = new WebSocket(target.toString(), {
-        headers: { 'x-orchard-exec-proxy': token },
+        headers: { 'x-espalier-exec-proxy': token },
         handshakeTimeout: PROXY_DIAL_MS
       });
       const settle = (ok: boolean) => {

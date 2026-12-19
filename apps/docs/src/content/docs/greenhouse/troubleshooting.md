@@ -41,12 +41,12 @@ Sandbox feature is not enabled for your account
 
 These logs are on the machine. Read them from a terminal or over SSH.
 
-| File                          | Contents                                                       |
-| ----------------------------- | -------------------------------------------------------------- |
-| `~/.setup.log`                | The [machine setup script](/greenhouse/machines/#setup-script) |
-| `~/.clone.log`                | The repository named at creation                               |
-| `~/.opencode-serve.log`       | The agent server                                               |
-| `/var/log/orchard-bridge.log` | The SSH bridge, on Vercel machines                             |
+| File                           | Contents                                                       |
+| ------------------------------ | -------------------------------------------------------------- |
+| `~/.setup.log`                 | The [machine setup script](/greenhouse/machines/#setup-script) |
+| `~/.clone.log`                 | The repository named at creation                               |
+| `~/.opencode-serve.log`        | The agent server                                               |
+| `/var/log/espalier-bridge.log` | The SSH bridge, on Vercel machines                             |
 
 ## Sandbox did not become ready in time
 
@@ -61,12 +61,12 @@ Sandbox resource never appeared in the cluster
 
 ## A machine shows Apply failed
 
-**Cause:** Orchard carries out starts, stops, deletes, and credential syncs through a queue. A worker retries a failed change up to 10 times, with increasing delays. Transient errors clear without action. After the last attempt, the error stays on the machine.
+**Cause:** Espalier carries out starts, stops, deletes, and credential syncs through a queue. A worker retries a failed change up to 10 times, with increasing delays. Transient errors clear without action. After the last attempt, the error stays on the machine.
 
 **Fix:** Fix the cause, then queue the failed changes again. The host or an organization admin can select **Retry** in the machine menu, or run the following command:
 
 ```bash
-orchard sandbox retry my-machine
+espalier sandbox retry my-machine
 ```
 
 If the error returns, or the machine shows **Applying** for more than a few minutes, contact your operator.
@@ -100,22 +100,22 @@ The **New machine** sheet offers only available runners.
 
 ## The machine is in Error
 
-| Message                                         | Cause and fix                                                                                                                |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `Sandbox resource disappeared from the cluster` | Something outside Orchard deleted the resource. Start the machine to recreate it. If its disk is also gone, it starts empty. |
-| `The Vercel sandbox no longer exists`           | The sandbox is gone on Vercel. Start the machine to recreate it.                                                             |
-| `The Vercel sandbox failed`                     | Vercel reported a failure. Start the machine again.                                                                          |
-| `Failed to create sandbox: ...`                 | Creation failed. The rest of the message states why.                                                                         |
+| Message                                         | Cause and fix                                                                                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `Sandbox resource disappeared from the cluster` | Something outside Espalier deleted the resource. Start the machine to recreate it. If its disk is also gone, it starts empty. |
+| `The Vercel sandbox no longer exists`           | The sandbox is gone on Vercel. Start the machine to recreate it.                                                              |
+| `The Vercel sandbox failed`                     | Vercel reported a failure. Start the machine again.                                                                           |
+| `Failed to create sandbox: ...`                 | Creation failed. The rest of the message states why.                                                                          |
 
 ## SSH reports that the host key changed
 
-**Cause:** Host keys stay the same across stops and starts. Deleting a machine and creating another with the same name changes them. The stale key is in a `known_hosts` file that Orchard does not manage.
+**Cause:** Host keys stay the same across stops and starts. Deleting a machine and creating another with the same name changes them. The stale key is in a `known_hosts` file that Espalier does not manage.
 
 **Fix:** Run the installer and remove the stale entry:
 
 ```bash
-orchard sandbox ssh-config --install
-ssh-keygen -R orchard-<name>
+espalier sandbox ssh-config --install
+ssh-keygen -R espalier-<name>
 ```
 
 ## Permission denied (publickey)
@@ -126,7 +126,7 @@ Permission denied (publickey)
 
 **Cause:** None of your [SSH identities](/account/ssh-identities/) matches the key your client offered.
 
-**Fix:** Run `orchard sandbox ssh-config --install`, or add your key in **Account settings** > **Greenhouse** > **SSH identities**.
+**Fix:** Run `espalier sandbox ssh-config --install`, or add your key in **Account settings** > **Greenhouse** > **SSH identities**.
 
 ## Link GitHub to push
 
@@ -152,7 +152,7 @@ No GitHub account is linked to read checks
 | --------------------------------------------------- | ---------------------------------------------------------------------------- |
 | `"<repo>" is not a git repository in this sandbox`  | The repository is not cloned yet, or the clone failed. Check `~/.clone.log`. |
 | `Could not find the base branch in that repository` | Select another base branch.                                                  |
-| `This session is archived`                          | Restore it with `orchard sandbox session archive --restore`.                 |
+| `This session is archived`                          | Restore it with `espalier sandbox session archive --restore`.                |
 | `Sandbox is not running`                            | Start the machine.                                                           |
 
 ## A terminal does not open
@@ -164,14 +164,14 @@ No GitHub account is linked to read checks
 
 ## Previews do not open
 
-| Message                                             | Cause and fix                                                                                                                              |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Previews need a preview domain; ...`               | Your operator has not set a preview domain, so Kubernetes previews are off.                                                                |
-| `That port cannot be previewed`                     | Use 3000, 3001, 4173, 5173, 8000, 8080, or 8787, or declare the port in [`.orchard/greenhouse.json`](/greenhouse/scripts/#file-reference). |
-| `This preview link has expired or was already used` | Links are single use and last 60 seconds. Open the preview again from Greenhouse.                                                          |
-| `Nothing is answering on this port in the sandbox`  | Nothing listens on the port, or it listens on `localhost` only. Bind to `0.0.0.0`.                                                         |
-| `Cross-site requests to previews are not allowed`   | Another site called your preview. Open the preview directly.                                                                               |
-| `You no longer have access to this sandbox`         | You were removed from the machine.                                                                                                         |
+| Message                                             | Cause and fix                                                                                                                               |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Previews need a preview domain; ...`               | Your operator has not set a preview domain, so Kubernetes previews are off.                                                                 |
+| `That port cannot be previewed`                     | Use 3000, 3001, 4173, 5173, 8000, 8080, or 8787, or declare the port in [`.espalier/greenhouse.json`](/greenhouse/scripts/#file-reference). |
+| `This preview link has expired or was already used` | Links are single use and last 60 seconds. Open the preview again from Greenhouse.                                                           |
+| `Nothing is answering on this port in the sandbox`  | Nothing listens on the port, or it listens on `localhost` only. Bind to `0.0.0.0`.                                                          |
+| `Cross-site requests to previews are not allowed`   | Another site called your preview. Open the preview directly.                                                                                |
+| `You no longer have access to this sandbox`         | You were removed from the machine.                                                                                                          |
 
 ## A fork fails
 

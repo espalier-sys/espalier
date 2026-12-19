@@ -9,7 +9,7 @@ import (
 )
 
 func TestGenerateShape(t *testing.T) {
-	priv, pub, err := Generate("orchard-cli@test")
+	priv, pub, err := Generate("espalier-cli@test")
 	if err != nil {
 		t.Fatalf("generate: %v", err)
 	}
@@ -17,7 +17,7 @@ func TestGenerateShape(t *testing.T) {
 		t.Errorf("private key header = %q", strings.SplitN(string(priv), "\n", 2)[0])
 	}
 	fields := strings.Fields(pub)
-	if len(fields) != 3 || fields[0] != "ssh-ed25519" || fields[2] != "orchard-cli@test" {
+	if len(fields) != 3 || fields[0] != "ssh-ed25519" || fields[2] != "espalier-cli@test" {
 		t.Errorf("public key = %q", pub)
 	}
 }
@@ -36,7 +36,7 @@ func TestGenerateRoundTripsThroughSSHKeygen(t *testing.T) {
 	if err != nil {
 		t.Skip("ssh-keygen not on PATH")
 	}
-	priv, pub, err := Generate("orchard-cli@test")
+	priv, pub, err := Generate("espalier-cli@test")
 	if err != nil {
 		t.Fatalf("generate: %v", err)
 	}

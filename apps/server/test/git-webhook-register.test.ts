@@ -4,7 +4,7 @@ import { providerFor } from '../src/git/providers';
 import type { ConnectionConfig } from '../src/git/git-provider';
 import { setGuardedFetchTransport } from '../src/notifications/webhook-guard';
 
-const HOOK = 'https://orchard.example.com/apiv1/git/webhooks/conn-1';
+const HOOK = 'https://espalier.example.com/apiv1/git/webhooks/conn-1';
 
 function stubFetch(
   routes: Record<string, (init?: RequestInit) => { status: number; body: unknown }>

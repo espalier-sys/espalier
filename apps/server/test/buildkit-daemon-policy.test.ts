@@ -9,18 +9,18 @@ import {
 import { BuildKitPoolService } from '../src/docker/buildkit-pool.service';
 
 const daemonLabels = (tenant: string) => ({
-  'orchard.my/buildkit-daemon': 'true',
-  'orchard.my/tenant-key': daemonTenantLabel(tenant),
+  'espalier.my/buildkit-daemon': 'true',
+  'espalier.my/tenant-key': daemonTenantLabel(tenant),
   'app.kubernetes.io/name': 'buildkit-daemon'
 });
 const clientLabels = (tenant: string) => ({
   'app.kubernetes.io/name': 'image-builder',
-  'orchard.my/tenant-key': daemonTenantLabel(tenant)
+  'espalier.my/tenant-key': daemonTenantLabel(tenant)
 });
 
 test('a daemon admits build pods of its own tenant only', () => {
   const policy = daemonTenantIngressPolicy({
-    namespace: 'orchard-builders',
+    namespace: 'espalier-builders',
     name: 'p-a',
     tenantLabel: daemonTenantLabel('tenant-a')
   });
@@ -89,8 +89,8 @@ test('pool writes a per-tenant policy, drops the broad one, and omits registry c
   assert.deepEqual(deleted, [LEGACY_DAEMON_INGRESS_POLICY]);
   assert.equal(policies.size, 1);
   const [policy] = [...policies.values()];
-  assert.equal(policy.spec.podSelector.matchLabels['orchard.my/tenant-key'], 'tenant-a');
-  assert.equal(pod.metadata.labels['orchard.my/tenant-key'], 'tenant-a');
+  assert.equal(policy.spec.podSelector.matchLabels['espalier.my/tenant-key'], 'tenant-a');
+  assert.equal(pod.metadata.labels['espalier.my/tenant-key'], 'tenant-a');
   assert.equal(
     pod.spec.volumes.some((v: any) => v.name === 'docker-config'),
     false
@@ -118,7 +118,7 @@ test('a legacy-labelled daemon is replaced, not reused, because the policies no 
   };
   const core = {
     listNamespacedPod: async (_ns: string, ...rest: any[]) => ({
-      body: { items: String(rest[4]).includes('orchard.dev/') ? [legacyPod] : [] }
+      body: { items: String(rest[4]).includes('espalier.dev/') ? [legacyPod] : [] }
     }),
     deleteNamespacedPod: async (name: string) => {
       calls.push(`delete:${name}`);

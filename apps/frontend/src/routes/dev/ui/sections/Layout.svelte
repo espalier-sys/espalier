@@ -38,7 +38,7 @@
 	<div class="toast toast--{variant}" class:toast--reticule={reticule}>
 		<span class="glyph"><Check size={14} strokeWidth={2.5} /></span>
 		<span class="toast-title">Deployed hackclub-site</span>
-		<span class="toast-desc">Live at hackclub-site.orchard.my in 42s</span>
+		<span class="toast-desc">Live at hackclub-site.espalier.my in 42s</span>
 		{#if reticule}
 			<span class="guide guide--v guide--icon" aria-hidden="true"
 				><i>{variant === 'do' ? 12 : 8}</i></span

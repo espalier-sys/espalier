@@ -1,0 +1,96 @@
+{{- if .Values.frontend.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "espalier.labels" (dict "root" . "name" "frontend") | nindent 4 }}
+spec:
+  {{- if not .Values.frontend.autoscaling.enabled }}
+  replicas: {{ .Values.frontend.replicas }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: frontend
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        {{- include "espalier.labels" (dict "root" . "name" "frontend") | nindent 8 }}
+      {{- if include "espalier.graftsOn" . }}{{- include "espalier.graftAnnotations" . }}{{- end }}
+    spec:
+      {{- include "espalier.pullSecrets" . | nindent 6 }}
+      {{- if include "espalier.graftsOn" . }}{{- include "espalier.graftInit" . }}{{- end }}
+      {{- include "espalier.priorityClass" $ | nindent 6 }}
+      containers:
+        - name: frontend
+          image: {{ include "espalier.image" (list . .Values.frontend.image.name .Values.frontend.image.tag) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - { name: NODE_ENV, value: production }
+            - { name: PORT, value: "3000" }
+            - { name: HOST, value: "0.0.0.0" }
+            {{- with (include "espalier.mcpUrl" .) }}
+            - { name: PUBLIC_MCP_URL, value: {{ . | quote }} }
+            {{- end }}
+            {{- if and .Values.frontend.sourceUrl (not (include "espalier.envHas" (dict "env" .Values.frontend.env "key" "PUBLIC_SOURCE_URL"))) }}
+            - { name: PUBLIC_SOURCE_URL, value: {{ .Values.frontend.sourceUrl | quote }} }
+            {{- end }}
+            {{- if not (include "espalier.envHas" (dict "env" .Values.frontend.env "key" "PUBLIC_APP_DOMAIN")) }}
+            {{- with (include "espalier.appDomain" .) }}
+            - { name: PUBLIC_APP_DOMAIN, value: {{ . | quote }} }
+            {{- end }}
+            {{- end }}
+            {{- with (include "espalier.baseDomain" .) }}
+            {{- if not (include "espalier.envHas" (dict "env" $.Values.frontend.env "key" "PUBLIC_BASE_DOMAIN")) }}
+            - { name: PUBLIC_BASE_DOMAIN, value: {{ . | quote }} }
+            {{- end }}
+            {{- if not (include "espalier.envHas" (dict "env" $.Values.frontend.env "key" "PUBLIC_PLATFORM_ORIGIN")) }}
+            {{- with (include "espalier.frontendUrl" $) }}
+            - { name: PUBLIC_PLATFORM_ORIGIN, value: {{ . | quote }} }
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- if include "espalier.graftsOn" . }}{{- include "espalier.graftEnv" . }}{{- end }}
+            {{- with .Values.frontend.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
+          readinessProbe:
+            tcpSocket: { port: http }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: { port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
+          {{- if include "espalier.graftsOn" . }}{{- include "espalier.graftMount" . }}{{- end }}
+      {{- if include "espalier.graftsOn" . }}{{- include "espalier.graftVolume" . }}{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "espalier.labels" (dict "root" . "name" "frontend") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: frontend
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: {{ .Values.frontend.service.port }}
+      targetPort: http
+{{- end }}

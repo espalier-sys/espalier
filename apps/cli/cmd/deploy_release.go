@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -25,7 +25,7 @@ func deployRollbackCmd() *cobra.Command {
 		Long: "Without a history id, rolls back to the release before the current one.\n" +
 			"Pass an id from `deploy history` to pick a specific image.\n" +
 			"With --restore-databases, every bound database also goes back to the checkpoint\n" +
-			"Orchard took right before the current release rolled out.",
+			"Espalier took right before the current release rolled out.",
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			target := "the previous release"
@@ -54,7 +54,7 @@ func deployRollbackCmd() *cobra.Command {
 			}
 			output.Successf("rolled back %s to %s", args[0], target)
 			if restores, ok := raw["databaseRestores"].([]any); ok {
-				output.Successf("started %d database restore(s); follow them with `orchard db ops list`", len(restores))
+				output.Successf("started %d database restore(s); follow them with `espalier db ops list`", len(restores))
 			}
 			if *wait {
 				return waitAndEmit(cmd, cl, args[0], api.PinFrom(raw), *timeout, deployWaitRunning(args[0]))
@@ -112,7 +112,7 @@ func previousImageHistoryID(ctx context.Context, cl *api.Client, id string) (str
 			return str(e["id"]), nil
 		}
 	}
-	return "", errors.New("no previous release to roll back to; see `orchard deploy history`")
+	return "", errors.New("no previous release to roll back to; see `espalier deploy history`")
 }
 
 func deployImageCmd() *cobra.Command {

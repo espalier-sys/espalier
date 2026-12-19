@@ -11,7 +11,7 @@
       "component": "server",
       "exclude-paths": [
         "apps/server/THIRD_PARTY_NOTICES.txt",
-        "apps/server/hostctl/internal/notices/THIRD_PARTY_NOTICES.txt"
+        "apps/server/espalierctl/internal/notices/THIRD_PARTY_NOTICES.txt"
       ]
     },
     "apps/frontend": {

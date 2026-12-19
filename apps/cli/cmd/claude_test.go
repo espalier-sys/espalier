@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
 func writeFixture(t *testing.T, root string, files map[string]string) {
@@ -52,7 +52,7 @@ func claudeFixture(t *testing.T) string {
 		}}`,
 		".claude.json": `{"numStartups":3,"mcpServers":{
 			"github":{"type":"stdio","command":"npx","args":["-y","@modelcontextprotocol/server-github"],"env":{"GITHUB_TOKEN":"ghp_secret","EMPTY":""}},
-			"orchard":{"type":"http","url":"https://orchard.example/mcp"}
+			"espalier":{"type":"http","url":"https://espalier.example/mcp"}
 		},"projects":{"/x":{"mcpServers":{"nested":{"command":"ignored"}}}}}`,
 	})
 	if err := os.Symlink(filepath.Join(home, ".claude/CLAUDE.md"), filepath.Join(home, ".claude/skills/pdf/linked.md")); err != nil {
@@ -134,15 +134,15 @@ func TestScanClaudeMapsEveryKind(t *testing.T) {
 	if lin := got["mcp/linear"]; !reflect.DeepEqual(lin.Secrets, []string{"Authorization"}) {
 		t.Errorf("linear secrets = %v", lin.Secrets)
 	}
-	if _, ok := got["mcp/orchard"]; ok {
-		t.Error("the reserved orchard mcp server must never be imported")
+	if _, ok := got["mcp/espalier"]; ok {
+		t.Error("the reserved espalier mcp server must never be imported")
 	}
 	if _, ok := got["mcp/nested"]; ok {
 		t.Error("per-project mcpServers must not be imported")
 	}
 
 	notes := strings.Join(scan.Skipped, "\n")
-	for _, want := range []string{`agent "bad name!"`, "agent huge: over the 256 KiB file limit", "mcp orchard", "skill pdf", "logo.png"} {
+	for _, want := range []string{`agent "bad name!"`, "agent huge: over the 256 KiB file limit", "mcp espalier", "skill pdf", "logo.png"} {
 		if !strings.Contains(notes, want) {
 			t.Errorf("skipped notes missing %q:\n%s", want, notes)
 		}
@@ -221,8 +221,8 @@ func TestContextImportPostsItems(t *testing.T) {
 		"POST /apiv1/me/context/import": `{"imported":7,"items":[]}`,
 	})
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	if err := runContext(t, "claude", "import", "--dir", dir, "--yes"); err != nil {
 		t.Fatalf("context import: %v", err)
@@ -259,8 +259,8 @@ func TestContextImportDryRunSkipsAPI(t *testing.T) {
 	dir := claudeFixture(t)
 	srv, calls := githubTestServer(t, map[string]string{})
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	if err := runContext(t, "claude", "import", "--dir", dir, "--dry-run"); err != nil {
 		t.Fatalf("dry run: %v", err)
@@ -274,8 +274,8 @@ func TestContextImportNonTTYNeedsYes(t *testing.T) {
 	dir := claudeFixture(t)
 	srv, calls := githubTestServer(t, map[string]string{})
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	err := runContext(t, "claude", "import", "--dir", dir)
 	if !errors.Is(err, output.ErrPromptRefused) {
@@ -294,8 +294,8 @@ func TestContextRemoveResolvesThenDeletes(t *testing.T) {
 		"POST /apiv1/me/context/import": `{}`,
 	})
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	if err := runContext(t, "claude", "remove", "command/git/commit", "--yes"); err != nil {
 		t.Fatalf("context remove: %v", err)
@@ -317,8 +317,8 @@ func TestContextList(t *testing.T) {
 		"GET /apiv1/me/context": `{"items":[{"id":"c1","kind":"agent","name":"reviewer","enabled":true,"sizeBytes":10,"updatedAt":"2026-10-09T00:00:00Z"}]}`,
 	})
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	if err := runContext(t, "claude", "list"); err != nil {
 		t.Fatalf("context list: %v", err)

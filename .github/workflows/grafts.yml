@@ -46,7 +46,7 @@ jobs:
         run: '"$RUNNER_TEMP/registry" validate-community -listings registry/community -official grafts'
 
   community:
-    if: ${{ github.event_name != 'pull_request' && github.repository == 'hackclub/orchard' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name != 'pull_request' && github.repository == 'espalier-sys/espalier' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     environment: registry
     concurrency:
@@ -76,5 +76,5 @@ jobs:
           go build -C apps/registry -o "$RUNNER_TEMP/registry" .
           "$RUNNER_TEMP/registry" sync-community \
             -listings registry/community \
-            -public https://assets.orchard.my/registry \
+            -public https://assets.espalier.systems/registry \
             -revoked registry/grafts-revoked.txt

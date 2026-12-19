@@ -10,7 +10,7 @@ import {
 import { ModuleRef, Reflector } from '@nestjs/core';
 import { UNIFORM_NOT_FOUND_MESSAGE } from '../http/uniform-not-found.interceptor';
 
-const SSE_PREFLIGHT_KEY = 'orchard:sse-preflight';
+const SSE_PREFLIGHT_KEY = 'espalier:sse-preflight';
 
 @Injectable()
 export class SsePreflightGuard implements CanActivate {

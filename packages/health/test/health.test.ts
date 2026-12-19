@@ -533,7 +533,7 @@ test('pods without facts fall back to their status', () => {
 });
 
 const memoryQuota =
-  'pods "web-x" is forbidden: exceeded quota: orchard-org-quota, requested: limits.memory=200Mi, used: limits.memory=300Mi, limited: limits.memory=375Mi';
+  'pods "web-x" is forbidden: exceeded quota: espalier-org-quota, requested: limits.memory=200Mi, used: limits.memory=300Mi, limited: limits.memory=375Mi';
 
 test('a pod blocked by the memory limit says which limit is used up', () => {
   assert.equal(

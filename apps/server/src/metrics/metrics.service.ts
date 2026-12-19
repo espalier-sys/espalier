@@ -36,7 +36,7 @@ const PROVISIONING_TTL_MS = 30_000;
 const PEAKS_FRESH_MS = 3 * 60_000;
 const PEAKS_KEEP_MS = 30 * 60_000;
 const PEAKS_LOCK_MS = 90_000;
-const PEAKS_KEY = 'orchard:usage-peaks:v1';
+const PEAKS_KEY = 'espalier:usage-peaks:v1';
 
 type ProvisioningReport = Awaited<ReturnType<MetricsService['computeOrgActualVsProvisioned']>>;
 
@@ -133,7 +133,7 @@ export class MetricsService implements OnModuleInit, OnModuleDestroy {
       const grouped = async <K extends string>(queries: Record<K, string>) => {
         const out = {} as Record<K, Map<string, number>>;
         for (const field of Object.keys(queries) as K[]) {
-          out[field] = await metrics.queryInstantGrouped(queries[field], 'orchard_key');
+          out[field] = await metrics.queryInstantGrouped(queries[field], 'espalier_key');
         }
         return out;
       };

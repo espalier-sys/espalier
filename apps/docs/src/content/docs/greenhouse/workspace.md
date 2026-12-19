@@ -50,24 +50,24 @@ The right side of the title bar has the avatars of other people on the machine, 
 
 A session row shows the agent's state, the title, the branch, and the diffstat against the base branch. Open the **...** menu on a row to rename the session, copy its branch name, open its pull request, archive it, or delete it.
 
-A repository icon is stored in the repository's git config as `orchard.icon`. Everyone on the machine sees the same icon.
+A repository icon is stored in the repository's git config as `espalier.icon`. Everyone on the machine sees the same icon.
 
 ## Settings
 
 Select the gear icon in the sidebar, or press `CMD + ,`.
 
-| Group   | Section      | Contents                                                                                                                                                      |
-| ------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Machine | Machine      | Name, SSH key, people, [setup script](/greenhouse/machines/#setup-script), [attached projects](/greenhouse/projects/), and machine deletion.                  |
-| Machine | Usage        | CPU, memory, disk, and time limits.                                                                                                                           |
-| You     | Preferences  | **Send messages with**, **Follow-up behavior**, **Auto-accept permissions**, **Agent notifications**, and transcript options such as **Show reasoning**.      |
-| You     | Sounds       | The sound for each agent event.                                                                                                                               |
-| You     | Appearance   | Theme, zoom, text sizes, and fonts.                                                                                                                           |
-| You     | Git          | **Branch name prefix** and **Delete branch on archive**.                                                                                                      |
-| You     | Agents       | The coding agents on this machine, their sign-in state, and Claude usage limits. Requires a running machine.                                                  |
-| You     | Context      | Your `CLAUDE.md`, subagents, slash commands, skills, and MCP servers. To import them from Claude Code, run [`orchard claude import`](/reference/cli/#claude). |
-| You     | Integrations | Your [GitHub, Linear, and Slack accounts](/greenhouse/integrations/#link-your-accounts).                                                                      |
-| You     | Shortcuts    | Every keyboard shortcut and command.                                                                                                                          |
+| Group   | Section      | Contents                                                                                                                                                       |
+| ------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Machine | Machine      | Name, SSH key, people, [setup script](/greenhouse/machines/#setup-script), [attached projects](/greenhouse/projects/), and machine deletion.                   |
+| Machine | Usage        | CPU, memory, disk, and time limits.                                                                                                                            |
+| You     | Preferences  | **Send messages with**, **Follow-up behavior**, **Auto-accept permissions**, **Agent notifications**, and transcript options such as **Show reasoning**.       |
+| You     | Sounds       | The sound for each agent event.                                                                                                                                |
+| You     | Appearance   | Theme, zoom, text sizes, and fonts.                                                                                                                            |
+| You     | Git          | **Branch name prefix** and **Delete branch on archive**.                                                                                                       |
+| You     | Agents       | The coding agents on this machine, their sign-in state, and Claude usage limits. Requires a running machine.                                                   |
+| You     | Context      | Your `CLAUDE.md`, subagents, slash commands, skills, and MCP servers. To import them from Claude Code, run [`espalier claude import`](/reference/cli/#claude). |
+| You     | Integrations | Your [GitHub, Linear, and Slack accounts](/greenhouse/integrations/#link-your-accounts).                                                                       |
+| You     | Shortcuts    | Every keyboard shortcut and command.                                                                                                                           |
 
 Greenhouse saves **Preferences**, **Appearance**, and **Git** on the current device.
 
@@ -142,7 +142,7 @@ Type `/` in the composer to list commands. Built-in commands act on Greenhouse. 
 | `/status`                     | Shows machine and branch status.                                   |
 | `/share`                      | Opens the share sheet.                                             |
 | `/settings`, `/config`        | Opens settings.                                                    |
-| `/bug`, `/feedback`           | Opens a new issue on the Orchard repository.                       |
+| `/bug`, `/feedback`           | Opens a new issue on the Espalier repository.                      |
 
 Commands that the agent server reports for the repository, such as skills and MCP prompts, appear under **Repository**.
 
@@ -223,4 +223,4 @@ The **Send messages with** preference changes the send and new-line keys. **Sett
 ## Related resources
 
 - [Share a machine](/greenhouse/sharing/) - Invite people into the workspace and review what each role can do.
-- [Keyboard shortcuts and search](/account/command-palette/) - Use the shortcuts and search of the Orchard dashboard.
+- [Keyboard shortcuts and search](/account/command-palette/) - Use the shortcuts and search of the Espalier dashboard.

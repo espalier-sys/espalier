@@ -25,7 +25,7 @@
 		'Goose'
 	];
 
-	const PROMPT = 'ship hackclub/site to production and give it a postgres database';
+	const PROMPT = 'ship your-org/site to production and give it a postgres database';
 	const INTRO = "I'll confirm GitHub access, deploy the repo, then attach a database.";
 	const CALLS: Call[] = [
 		{
@@ -37,7 +37,7 @@
 		},
 		{
 			tool: 'deploy_from_github',
-			args: 'projectId: "c3a9…", name: "site", githubRepo: "hackclub/site", branch: "main"',
+			args: 'projectId: "c3a9…", name: "site", githubRepo: "your-org/site", branch: "main"',
 			result: 'Created site · build started',
 			verb: 'Deploying',
 			ms: 1400
@@ -65,7 +65,7 @@
 		}
 	];
 	const OUTRO =
-		'site is live at https://site.myorchardinstance.orchard.my with Postgres attached. Both replicas are passing health checks.';
+		'site is live at https://site.myespalierinstance.espalier.systems with Postgres attached. Both replicas are passing health checks.';
 
 	const GLYPHS = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
 
@@ -215,7 +215,7 @@
 </script>
 
 <section id="agents" class="relative scroll-mt-24 bg-crimson text-white">
-	<WaveEdge fill="#f9445a" class="absolute inset-x-0 bottom-full" />
+	<WaveEdge fill="#5bc0de" class="absolute inset-x-0 bottom-full" />
 
 	<div
 		class="shell grid grid-cols-1 items-center gap-12 py-[clamp(5rem,9vw,144px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16"
@@ -281,7 +281,7 @@
 			<div
 				class="overflow-hidden rounded-xl bg-[#fbfaf7] text-[#2a2520] shadow-[0_50px_100px_-40px_rgb(60_0_10/0.75)] ring-1 ring-black/10"
 				role="img"
-				aria-label="A Claude Code session: asked to ship hackclub/site with a Postgres database, the agent calls Orchard's list_github_deploy_targets, deploy_from_github, create_database, set_env_vars and get_deployment tools, then reports the app is live."
+				aria-label="A Claude Code session: asked to ship your-org/site with a Postgres database, the agent calls Espalier's list_github_deploy_targets, deploy_from_github, create_database, set_env_vars and get_deployment tools, then reports the app is live."
 			>
 				<div
 					class="relative flex items-center gap-2 border-b border-black/8 bg-[#f1eee8] px-3.5 py-2.5"
@@ -318,7 +318,7 @@
 											>⏺</span
 										>
 										<span class="min-w-0 break-words">
-											<span class="font-bold">orchard - {block.tool}</span>
+											<span class="font-bold">espalier - {block.tool}</span>
 											<span class="text-[#8a847b]">(MCP)</span>{#if block.args}<span
 													class="text-[#8a847b]">({block.args})</span
 												>{/if}
@@ -373,14 +373,14 @@
 		{/each}
 	</div>
 
-	<WaveEdge fill="#ffdfe3" class="absolute inset-x-0 bottom-0" />
+	<WaveEdge fill="#eef1fb" class="absolute inset-x-0 bottom-0" />
 </section>
 
 <style>
 	.slot {
 		perspective: 400px;
 		transition: width 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
-		box-shadow: 0 0.08em 0 rgb(195 16 38 / 0.35);
+		box-shadow: 0 0.08em 0 rgb(31 111 120 / 0.35);
 	}
 
 	.running {

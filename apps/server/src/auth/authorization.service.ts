@@ -19,7 +19,7 @@ export const INSTANCE_SSO_BLOCKED: ReadonlySet<AuthMethod> = new Set<AuthMethod>
 ]);
 
 export const INSTANCE_SSO_REQUIRED_MESSAGE =
-  'This Orchard instance requires single sign-on. Use one of the sign-in providers on the sign-in page.';
+  'This Espalier instance requires single sign-on. Use one of the sign-in providers on the sign-in page.';
 
 export interface OrgAccess {
   organizationId: string;

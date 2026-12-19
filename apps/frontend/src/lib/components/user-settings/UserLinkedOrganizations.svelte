@@ -86,7 +86,7 @@
 					<Field
 						label="Organization"
 						for="link-org-slug"
-						hint="The name in its sign-in link, like acme in orchard.example/acme/login. You'll sign in with its single sign-on."
+						hint="The name in its sign-in link, like acme in espalier.example/acme/login. You'll sign in with its single sign-on."
 					>
 						<Input id="link-org-slug" bind:value={slug} placeholder="acme" autocomplete="off" />
 					</Field>

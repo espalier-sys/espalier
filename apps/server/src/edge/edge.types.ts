@@ -4,7 +4,7 @@ export type LockMode = 'off' | 'observe' | 'enforce';
 export type RateLimitTier = 'off' | 'standard' | 'strict';
 export type GateAdapterId = 'haproxy' | 'traefik' | 'none';
 export type EdgeProvider = 'direct' | 'cloudflare' | 'vercel';
-export type EdgeOrigin = 'orchard' | 'vercel' | 'other' | 'unknown';
+export type EdgeOrigin = 'espalier' | 'vercel' | 'other' | 'unknown';
 
 export const LOCK_MODES: readonly LockMode[] = ['off', 'observe', 'enforce'];
 export const RATE_LIMIT_TIERS: readonly RateLimitTier[] = ['off', 'standard', 'strict'];

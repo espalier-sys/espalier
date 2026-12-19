@@ -3,7 +3,7 @@ import { loadUntrustedYaml } from '../security/untrusted-yaml';
 export const SCORE_FILES = ['score.yaml', 'score.yml'] as const;
 export const SCORE_API_VERSION = 'score.dev/v1b1';
 
-const ANNOTATION_PREFIX = 'orchard.my/';
+const ANNOTATION_PREFIX = 'espalier.my/';
 const NAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 const ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const PLACEHOLDER_RE =
@@ -116,8 +116,8 @@ function port(v: unknown): number | null {
 
 /**
  * A Score workload, or null when the file is not one. Everything Score does
- * not model that Orchard needs lives under `metadata.annotations` with the
- * `orchard.my/` prefix, which is Score's own escape hatch. Unknown keys are
+ * not model that Espalier needs lives under `metadata.annotations` with the
+ * `espalier.my/` prefix, which is Score's own escape hatch. Unknown keys are
  * ignored and unknown resource types are kept so the caller can say so.
  */
 export function parseScore(contents: string | null | undefined): ScorePlan | null {
@@ -205,7 +205,7 @@ export function parseScore(contents: string | null | undefined): ScorePlan | nul
         ? Number(replicasRaw)
         : null;
   if (replicasRaw != null && replicas === null) {
-    warnings.push("orchard.my/replicas isn't a whole number and was ignored");
+    warnings.push("espalier.my/replicas isn't a whole number and was ignored");
   }
   const healthPath = str(ann('health-path'));
 

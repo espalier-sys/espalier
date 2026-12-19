@@ -1,8 +1,8 @@
 import type * as k8s from '@kubernetes/client-node';
 import { dockerConfigJson, type RegistryAuths } from '../docker/registry-pull-auth';
 
-export const SCAN_LABEL = 'orchard.my/image-scan';
-export const SCAN_TOKEN_HEADER = 'x-orchard-scan-token';
+export const SCAN_LABEL = 'espalier.my/image-scan';
+export const SCAN_TOKEN_HEADER = 'x-espalier-scan-token';
 export const MAX_SCAN_ERROR = 900;
 const SERVER_WAIT_TRIES = 30;
 
@@ -73,7 +73,7 @@ const SCRIPT = [
   `  msg=$(tail -c ${MAX_SCAN_ERROR} /tmp/trivy.err | tr '\\n\\t' '  ' | tr -cd ' -~' | tr -d '"\\\\')`,
   '  printf \'{"error":"%s"}\' "$msg" > /tmp/report.json',
   'fi',
-  'wget -q -O /dev/null --header "X-Orchard-Scan-Token: $SCAN_TOKEN" --header "Content-Type: application/json" --post-file /tmp/report.json "$RESULT_URL"',
+  'wget -q -O /dev/null --header "X-Espalier-Scan-Token: $SCAN_TOKEN" --header "Content-Type: application/json" --post-file /tmp/report.json "$RESULT_URL"',
   'exit $status'
 ].join('\n');
 
@@ -82,7 +82,7 @@ export function scanJobManifest(input: ScanJobInput): k8s.V1Job {
   const labels = {
     [SCAN_LABEL]: input.scanId,
     'app.kubernetes.io/name': 'image-scan',
-    'app.kubernetes.io/part-of': 'orchard'
+    'app.kubernetes.io/part-of': 'espalier'
   };
   const fromSecret = (envName: string, key: string): k8s.V1EnvVar => ({
     name: envName,

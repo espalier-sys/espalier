@@ -5,7 +5,7 @@ import type { MockDeployment } from '../types.ts';
 
 type EdgePath = 'cloudflare' | 'direct' | 'vercel' | 'elsewhere' | 'unresolved' | 'unknown';
 type EdgeKind = 'zone' | 'saas' | 'unsupported';
-type EdgeOrigin = 'orchard' | 'vercel' | 'other' | 'unknown';
+type EdgeOrigin = 'espalier' | 'vercel' | 'other' | 'unknown';
 type EdgeProvider = 'direct' | 'cloudflare' | 'vercel';
 type LockMode = 'off' | 'observe' | 'enforce';
 type RateLimitTier = 'off' | 'standard' | 'strict';
@@ -68,8 +68,8 @@ const REASONS = {
 	cloudflareOverVercel: 'Not available when using Vercel.',
 	vercelOverCloudflare: 'Not available when using Cloudflare.',
 	vercelGenerated: 'Needs your own domain.',
-	vercelNoOrigin: 'Needs an Orchard domain that skips Cloudflare.',
-	notOrchard: 'Point it at Orchard first.',
+	vercelNoOrigin: 'Needs an Espalier domain that skips Cloudflare.',
+	notEspalier: 'Point it at Espalier first.',
 	lockNeedsProvider: 'Pick Cloudflare or Vercel first.',
 	lockNeedsApplied: 'Still setting up.',
 	lockNeedsProbe: 'Waiting for traffic through the provider.'
@@ -117,7 +117,7 @@ function vercelRecordsFor(host: string): VercelRecord[] {
 const SEEDED: Record<string, Partial<HostState>> = {
 	'something.hackclub.com': {
 		path: 'cloudflare',
-		origin: 'orchard',
+		origin: 'espalier',
 		seenCloudflare: true,
 		provider: 'cloudflare',
 		appliedProvider: 'cloudflare',
@@ -141,9 +141,9 @@ const SEEDED: Record<string, Partial<HostState>> = {
 		vercelDomainOk: true,
 		probe: probeOk('vercel', 41)
 	},
-	'mercury.hackclub.com': { path: 'direct', origin: 'orchard' },
+	'mercury.hackclub.com': { path: 'direct', origin: 'espalier' },
 	'api.flavortown.hackclub.com': { path: 'unknown', origin: 'unknown' },
-	'worker-arcade-leaderboard.orchard.my': { path: 'unresolved', origin: 'unknown' }
+	'worker-arcade-leaderboard.espalier.my': { path: 'unresolved', origin: 'unknown' }
 };
 
 function defaultPresets(): Presets {
@@ -241,7 +241,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 	}
 
 	function isAuto(host: string) {
-		return host.endsWith('.orchard.my') || host.endsWith('.k.hackclub.dev');
+		return host.endsWith('.espalier.my') || host.endsWith('.k.hackclub.dev');
 	}
 
 	function hostState(ingressId: string, host: string): HostState {
@@ -250,7 +250,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 			const zone = kindOf(host) === 'zone';
 			h = {
 				path: zone ? 'cloudflare' : 'direct',
-				origin: 'orchard',
+				origin: 'espalier',
 				cnameChain: [],
 				seenCloudflare: zone,
 				seenVercel: false,
@@ -294,16 +294,16 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 		else if (kind === 'unsupported') cloudflare = blocked(REASONS.kindUnsupported);
 		else if (atVercel) cloudflare = blocked(REASONS.cloudflareOverVercel);
 		else if (h.provider === 'cloudflare') cloudflare = ALLOWED;
-		else if (h.origin === 'orchard') cloudflare = ALLOWED;
+		else if (h.origin === 'espalier') cloudflare = ALLOWED;
 		else if (kind === 'saas' && h.path === 'unresolved') cloudflare = ALLOWED;
-		else cloudflare = blocked(REASONS.notOrchard);
+		else cloudflare = blocked(REASONS.notEspalier);
 		let vercel: ProviderOption;
 		if (!status.gate.header) vercel = blocked(REASONS.gateNoHeader);
 		else if (!vercelReady()) vercel = blocked(REASONS.vercelNotReady);
 		else if (isAuto(host)) vercel = blocked(REASONS.vercelGenerated);
 		else if (behindCf) vercel = blocked(REASONS.vercelOverCloudflare);
 		else if (h.provider === 'vercel') vercel = ALLOWED;
-		else if (h.path !== 'direct' && h.path !== 'unresolved') vercel = blocked(REASONS.notOrchard);
+		else if (h.path !== 'direct' && h.path !== 'unresolved') vercel = blocked(REASONS.notEspalier);
 		else if (!origin || origin === host) vercel = blocked(REASONS.vercelNoOrigin);
 		else vercel = ALLOWED;
 		return { direct: ALLOWED, cloudflare, vercel };
@@ -614,7 +614,7 @@ export function edgeRoutes(r: Router, { store }: MockContext) {
 				provider === 'direct' || !riskOrigin
 					? null
 					: { at: new Date().toISOString(), origin: riskOrigin };
-			if (provider === 'direct' && previous === 'cloudflare' && h.origin === 'orchard') {
+			if (provider === 'direct' && previous === 'cloudflare' && h.origin === 'espalier') {
 				const zone = kindOf(i.host) === 'zone';
 				h.path = zone ? 'cloudflare' : 'direct';
 				h.seenCloudflare = zone;

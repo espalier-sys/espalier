@@ -3,7 +3,7 @@ kind: Template
 metadata:
   name: docker-registry
   displayName: 'Docker Registry'
-  description: 'A private container registry. Put it behind Orchard protection or an auth proxy; the registry itself is open.'
+  description: 'A private container registry. Put it behind Espalier protection or an auth proxy; the registry itself is open.'
   icon: https://github.com/distribution.png?size=256
   version: '1.2.0'
   category: developer

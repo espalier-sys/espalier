@@ -32,7 +32,7 @@
 </script>
 
 <section class="setup-step">
-	<h2>Help improve Orchard</h2>
+	<h2>Help improve Espalier</h2>
 	<p>{TELEMETRY_PITCH}</p>
 
 	<div class="setup-body">

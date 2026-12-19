@@ -102,7 +102,7 @@ test('shell quoting survives every hostile character a branch or path could carr
 });
 
 test('git refs follow check-ref-format and reject injection', () => {
-  for (const ok of ['main', 'release/1.2', 'feat/x-y_z', 'v1.0.0', 'orchard/fix-login-a1b2']) {
+  for (const ok of ['main', 'release/1.2', 'feat/x-y_z', 'v1.0.0', 'espalier/fix-login-a1b2']) {
     assert.equal(isValidGitRef(ok), true, ok);
   }
   for (const bad of [
@@ -136,7 +136,7 @@ test('git refs follow check-ref-format and reject injection', () => {
 });
 
 test('repo names, slugs and worktree paths are tightly shaped', () => {
-  assert.equal(isValidRepoName('orchard'), true);
+  assert.equal(isValidRepoName('espalier'), true);
   assert.equal(isValidRepoName('my.repo-1'), true);
   for (const bad of ['', '.hidden', '../x', 'a/b', 'a..b', 'x.lock', '-x', 'a b']) {
     assert.equal(isValidRepoName(bad), false, bad);
@@ -168,11 +168,11 @@ test('slugs are derived from the title and always valid', () => {
   }
 });
 
-test('worktree creation quotes every input and branches under orchard/', () => {
+test('worktree creation quotes every input and branches under espalier/', () => {
   const script = buildWorktreeAddScript({ repo: 'app', slug: 'fix-a1b2', baseBranch: 'main' });
   assert.match(
     script,
-    /git -C '\/persist\/home\/app' worktree add --quiet --no-track -b 'orchard\/fix-a1b2' '\/persist\/home\/\.worktrees\/app\/fix-a1b2' "\$start"/
+    /git -C '\/persist\/home\/app' worktree add --quiet --no-track -b 'espalier\/fix-a1b2' '\/persist\/home\/\.worktrees\/app\/fix-a1b2' "\$start"/
   );
   assert.match(script, /base='main'/);
   const auto = buildWorktreeAddScript({ repo: 'app', slug: 'fix-a1b2', baseBranch: null });
@@ -209,7 +209,7 @@ test('worktree creation only blocks on fetch when the remote ref is missing', ()
 test('inline co-author hook install embeds the hook verbatim and reports its outcome', () => {
   const inline = buildCoauthorHookInlineInstall(SID, '/persist/home/.worktrees/app/fix-a1b2');
   assert.ok(inline.includes(COAUTHOR_HOOK_SCRIPT.replace(/\n$/, '')));
-  assert.match(inline, /<<'ORCHARD_COAUTHOR_HOOK_EOF' \|\| exit 1\n/);
+  assert.match(inline, /<<'ESPALIER_COAUTHOR_HOOK_EOF' \|\| exit 1\n/);
   assert.match(inline, /echo '@@hook@@ok'; else echo '@@hook@@fail'; fi$/);
   assert.ok(inline.includes('[ -n "$1" ] && [ -f "$1" ] || exit 0'));
   const script = buildWorktreeAddScript({
@@ -218,14 +218,14 @@ test('inline co-author hook install embeds the hook verbatim and reports its out
     baseBranch: null,
     extra: inline
   });
-  assert.ok(script.indexOf('@@commit@@') < script.indexOf('ORCHARD_COAUTHOR_HOOK_EOF'));
+  assert.ok(script.indexOf('@@commit@@') < script.indexOf('ESPALIER_COAUTHOR_HOOK_EOF'));
   assert.throws(() => buildCoauthorHookInlineInstall('nope', '/persist/home/.worktrees/app/x'));
 });
 
 test('branch prefixes follow git ref rules, may be empty, and cap at 40 characters', () => {
   for (const ok of [
     '',
-    'orchard',
+    'espalier',
     'leafd',
     'seb/wip',
     'feat_x',
@@ -237,8 +237,8 @@ test('branch prefixes follow git ref rules, may be empty, and cap at 40 characte
   }
   for (const bad of [
     'x'.repeat(41),
-    '/orchard',
-    'orchard/',
+    '/espalier',
+    'espalier/',
     'a//b',
     'a..b',
     '..',
@@ -268,23 +268,23 @@ test('branch prefixes follow git ref rules, may be empty, and cap at 40 characte
     null,
     undefined,
     42,
-    ['orchard']
+    ['espalier']
   ]) {
     assert.equal(isValidBranchPrefix(bad), false, String(bad));
   }
 });
 
 test('session branches join the prefix and slug, or use the slug alone with no prefix', () => {
-  assert.equal(sessionBranch('fix-a1b2'), 'orchard/fix-a1b2');
+  assert.equal(sessionBranch('fix-a1b2'), 'espalier/fix-a1b2');
   assert.equal(sessionBranch('fix-a1b2', 'leafd'), 'leafd/fix-a1b2');
   assert.equal(sessionBranch('fix-a1b2', 'seb/wip'), 'seb/wip/fix-a1b2');
   assert.equal(sessionBranch('fix-a1b2', ''), 'fix-a1b2');
-  for (const prefix of ['', 'orchard', 'leafd', 'seb/wip', 'x'.repeat(40)]) {
+  for (const prefix of ['', 'espalier', 'leafd', 'seb/wip', 'x'.repeat(40)]) {
     assert.equal(isValidGitRef(sessionBranch('fix-a1b2', prefix)), true, prefix);
   }
   assert.equal(branchOf({ slug: 'fix-a1b2', branch: 'leafd/fix-a1b2' }), 'leafd/fix-a1b2');
-  assert.equal(branchOf({ slug: 'fix-a1b2', branch: null }), 'orchard/fix-a1b2');
-  assert.equal(branchOf({ slug: 'fix-a1b2', branch: '$(id)' }), 'orchard/fix-a1b2');
+  assert.equal(branchOf({ slug: 'fix-a1b2', branch: null }), 'espalier/fix-a1b2');
+  assert.equal(branchOf({ slug: 'fix-a1b2', branch: '$(id)' }), 'espalier/fix-a1b2');
   assert.equal(branchOf({ slug: null, branch: null }), null);
 });
 
@@ -314,7 +314,7 @@ test('worktree scripts use the stored branch, quoted, and refuse an unsafe one',
     restore,
     /worktree add --quiet '\/persist\/home\/\.worktrees\/app\/fix-a1b2' 'leafd\/fix-a1b2'/
   );
-  assert.match(buildWorktreeRestoreScript('app', 'fix-a1b2'), /'orchard\/fix-a1b2'/);
+  assert.match(buildWorktreeRestoreScript('app', 'fix-a1b2'), /'espalier\/fix-a1b2'/);
   assert.throws(() => buildWorktreeRestoreScript('app', 'fix-a1b2', '$(id)'));
   const remove = buildWorktreeRemoveScript('app', 'fix-a1b2', SID, {
     deleteBranch: true,
@@ -330,23 +330,23 @@ test('archiving keeps the branch, deleting can remove it, and tmux sessions are 
   const archive = buildWorktreeRemoveScript('app', 'fix-a1b2', SID);
   assert.match(archive, /worktree remove --force '\/persist\/home\/\.worktrees\/app\/fix-a1b2'/);
   assert.doesNotMatch(archive, /branch -D/);
-  assert.match(archive, /'orchard-3f2d7e6a-'/);
+  assert.match(archive, /'espalier-3f2d7e6a-'/);
   const remove = buildWorktreeRemoveScript('app', 'fix-a1b2', SID, {
     deleteBranch: true,
     purgeState: true
   });
-  assert.match(remove, /branch -D 'orchard\/fix-a1b2'/);
-  assert.match(remove, new RegExp(`rm -rf -- '/persist/home/.orchard/sessions/${SID}'`));
-  assert.equal(tmuxSessionName(SID, '0'), 'orchard-3f2d7e6a-0');
-  assert.equal(tmuxSessionName(SID, 'setup'), 'orchard-3f2d7e6a-setup');
+  assert.match(remove, /branch -D 'espalier\/fix-a1b2'/);
+  assert.match(remove, new RegExp(`rm -rf -- '/persist/home/.espalier/sessions/${SID}'`));
+  assert.equal(tmuxSessionName(SID, '0'), 'espalier-3f2d7e6a-0');
+  assert.equal(tmuxSessionName(SID, 'setup'), 'espalier-3f2d7e6a-setup');
 });
 
 test('removing a repo deletes its clone and worktrees, quoted, and refuses unsafe names', () => {
-  const script = buildRepoRemoveScript('orchard-releases');
-  assert.match(script, /\[ -e '\/persist\/home\/orchard-releases'\/\.git \] \|\| exit 4/);
+  const script = buildRepoRemoveScript('espalier-releases');
+  assert.match(script, /\[ -e '\/persist\/home\/espalier-releases'\/\.git \] \|\| exit 4/);
   assert.match(
     script,
-    /rm -rf -- '\/persist\/home\/\.worktrees\/orchard-releases' '\/persist\/home\/orchard-releases'/
+    /rm -rf -- '\/persist\/home\/\.worktrees\/espalier-releases' '\/persist\/home\/espalier-releases'/
   );
   for (const bad of ['..', '../etc', 'a/b', '', '.hidden', 'x;rm -rf /', 'a b']) {
     assert.throws(() => buildRepoRemoveScript(bad), /invalid repo/);
@@ -354,14 +354,14 @@ test('removing a repo deletes its clone and worktrees, quoted, and refuses unsaf
 });
 
 test('clone failures say whether to link github or that the repo is out of reach', () => {
-  const repo = { label: 'hackclub/orchard', github: true, withToken: false };
+  const repo = { label: 'espalier-sys/espalier', github: true, withToken: false };
   assert.equal(
     cloneErrorMessage("fatal: could not read Username for 'https://github.com'", repo),
-    'Link your GitHub account in Settings to clone hackclub/orchard'
+    'Link your GitHub account in Settings to clone espalier-sys/espalier'
   );
   assert.equal(
     cloneErrorMessage('remote: Repository not found.', { ...repo, withToken: true }),
-    'hackclub/orchard was not found, or your GitHub account cannot read it'
+    'espalier-sys/espalier was not found, or your GitHub account cannot read it'
   );
   assert.equal(
     cloneErrorMessage('fatal: unable to access: Could not resolve host: gitlab.com', {
@@ -371,10 +371,10 @@ test('clone failures say whether to link github or that the repo is out of reach
     }),
     'Could not reach me/app from this machine'
   );
-  assert.equal(cloneErrorMessage('', repo), 'Could not clone hackclub/orchard');
+  assert.equal(cloneErrorMessage('', repo), 'Could not clone espalier-sys/espalier');
 });
 
-test('.orchard/greenhouse.json parsing tolerates junk and bounds what it keeps', () => {
+test('.espalier/greenhouse.json parsing tolerates junk and bounds what it keeps', () => {
   assert.deepEqual(
     parseGreenhouseConfig(
       '{"setup":"pnpm i","run":["pnpm dev","echo hi"],"ports":[3000,"5173",0,70000,3000,"x",80,1023,22,2222,4096,1024,65535]}'
@@ -438,14 +438,14 @@ test('run can be a map of named commands with labels and icons', () => {
 
 test('a pooled setup is recorded so the setup tab shows its log instead of waiting', () => {
   const script = buildPoolSetupAdopt(SID, 'spare-abc');
-  assert.match(script, /\.orchard\/pool\/spare-abc\.setup\.log/);
+  assert.match(script, /\.espalier\/pool\/spare-abc\.setup\.log/);
   assert.match(script, /setup\.status/);
   assert.doesNotMatch(buildPoolSetupAdopt(SID, '../../etc'), /etc/);
 });
 
 test('the scripts probe splits on a per-call nonce so config content cannot spoof sections', () => {
   const nonce = 'abc123';
-  const out = `@@${nonce}:config@@\n{"run":"echo @@x:setup@@"}\n@@${nonce}:setup@@\nfailed 2\n\n@@${nonce}:run@@\norchard-0b9f4c1e-run 0\norchard-0b9f4c1e-run-db 1\norchard-0b9f4c1e-run-api 0\nnot a pane\n`;
+  const out = `@@${nonce}:config@@\n{"run":"echo @@x:setup@@"}\n@@${nonce}:setup@@\nfailed 2\n\n@@${nonce}:run@@\nespalier-0b9f4c1e-run 0\nespalier-0b9f4c1e-run-db 1\nespalier-0b9f4c1e-run-api 0\nnot a pane\n`;
   assert.deepEqual(parseScriptsProbe(out, nonce), {
     configText: '{"run":"echo @@x:setup@@"}',
     setupStatus: 'failed 2',
@@ -473,11 +473,11 @@ test('setup and run launch in their own tmux session and wait for the pipe befor
     repoPath: '/persist/home/app'
   };
   const files = scriptFiles(launch);
-  assert.equal(files.userPath, `/persist/home/.orchard/sessions/${SID}/setup.user.sh`);
-  assert.match(files.wrapper, /tmux wait-for 'orchard-3f2d7e6a-setup-go'/);
-  assert.match(files.wrapper, /ORCHARD_ROOT_PATH='\/persist\/home\/app'/);
+  assert.equal(files.userPath, `/persist/home/.espalier/sessions/${SID}/setup.user.sh`);
+  assert.match(files.wrapper, /tmux wait-for 'espalier-3f2d7e6a-setup-go'/);
+  assert.match(files.wrapper, /ESPALIER_ROOT_PATH='\/persist\/home\/app'/);
   const script = buildScriptLaunch(launch);
-  assert.match(script, /new-session -d -s 'orchard-3f2d7e6a-setup' -n 'setup'/);
+  assert.match(script, /new-session -d -s 'espalier-3f2d7e6a-setup' -n 'setup'/);
   assert.match(script, /remain-on-exit on/);
   assert.match(script, /pipe-pane/);
   assert.ok(script.indexOf('pipe-pane') < script.indexOf('wait-for -S'));
@@ -679,7 +679,7 @@ test('ports skip the agent, tmux, ssh, the bridge and language servers', () => {
     '21 /persist/home/.worktrees/app/fix node\tnode /persist/home/.cache/opencode/node_modules/typescript-language-server/lib/cli.mjs --stdio',
     '22 /persist/home/.worktrees/app/fix node\tnode /persist/home/.worktrees/app/fix/node_modules/.bin/vite --port 3000',
     '23 /persist/home/.worktrees/app/fix gopls\t/persist/home/go/bin/gopls -listen=127.0.0.1:8080',
-    '24 /persist/home tmux: server\ttmux -u new-session -A -s orchard-3f2d7e6a-0',
+    '24 /persist/home tmux: server\ttmux -u new-session -A -s espalier-3f2d7e6a-0',
     '25 /persist/home/.worktrees/app/fix python3\tpython3 -m http.server 5000',
     '26 /persist/home/.worktrees/app/fix deno\tdeno lsp',
     '27 /persist/home/.worktrees/app/fix node\tnode /usr/lib/node_modules/pyright/langserver.index.js --stdio',
@@ -694,7 +694,7 @@ test('ports skip the agent, tmux, ssh, the bridge and language servers', () => {
     ]
   );
   assert.equal(isInfrastructureProcess('sshd', null), true);
-  assert.equal(isInfrastructureProcess('orchard', '/usr/local/bin/orchard sandbox bridge'), true);
+  assert.equal(isInfrastructureProcess('espalier', '/usr/local/bin/espalier sandbox bridge'), true);
   assert.equal(isInfrastructureProcess('rust-analyzer', null), true);
   assert.equal(isInfrastructureProcess('node', 'node /x/node_modules/.bin/next dev'), false);
   assert.equal(isInfrastructureProcess('bun', 'bun run dev'), false);
@@ -714,15 +714,15 @@ test('preview ports follow the runner: vercel exposes its fixed list, kubernetes
 });
 
 test('chats match their worktree even when the agent stored the resolved home path', () => {
-  const worktree = '/persist/home/.worktrees/orchard-releases/hi-67b406';
+  const worktree = '/persist/home/.worktrees/espalier-releases/hi-67b406';
   assert.equal(inWorktree(worktree, worktree), true);
   assert.equal(
-    inWorktree('/vercel/sandbox/orchard/home/.worktrees/orchard-releases/hi-67b406', worktree),
+    inWorktree('/vercel/sandbox/espalier/home/.worktrees/espalier-releases/hi-67b406', worktree),
     true
   );
-  assert.equal(inWorktree('/persist/home/.worktrees/orchard-releases/hi-other', worktree), false);
-  assert.equal(inWorktree('/vercel/sandbox/orchard/home/.worktrees/x/hi-67b406', worktree), false);
-  assert.equal(inWorktree('/vercel/sandbox/orchard/home', worktree), false);
+  assert.equal(inWorktree('/persist/home/.worktrees/espalier-releases/hi-other', worktree), false);
+  assert.equal(inWorktree('/vercel/sandbox/espalier/home/.worktrees/x/hi-67b406', worktree), false);
+  assert.equal(inWorktree('/vercel/sandbox/espalier/home', worktree), false);
   assert.equal(inWorktree(undefined, worktree), false);
   assert.equal(inWorktree('/persist/home/x', null), false);
 });
@@ -730,7 +730,7 @@ test('chats match their worktree even when the agent stored the resolved home pa
 test('ports map a symlinked /persist back to the logical worktree path', () => {
   const out = [
     '@@home@@',
-    '/vercel/sandbox/orchard/home',
+    '/vercel/sandbox/espalier/home',
     '@@listen@@',
     '00000000:0BB8 111',
     '00000000:0BB9 222',
@@ -738,8 +738,8 @@ test('ports map a symlinked /persist back to the logical worktree path', () => {
     '/proc/10/fd socket:[111]',
     '/proc/11/fd socket:[222]',
     '@@proc@@',
-    '10 /vercel/sandbox/orchard/home/.worktrees/app/fix/web node',
-    '11 /vercel/sandbox/orchard/homework python3'
+    '10 /vercel/sandbox/espalier/home/.worktrees/app/fix/web node',
+    '11 /vercel/sandbox/espalier/homework python3'
   ].join('\n');
   assert.deepEqual(
     parsePortsOutput(out, '/persist/home/.worktrees/app/fix').map((p) => [p.port, p.inSession]),
@@ -753,22 +753,22 @@ test('ports map a symlinked /persist back to the logical worktree path', () => {
 test('terminal commands attach to per-session tmux names and viewers are read-only', () => {
   const base = { sessionId: SID, worktreePath: '/persist/home/.worktrees/app/fix' };
   const rw = sandboxTerminalCommand({ ...base, index: '0', mode: 'rw' }, SID2).join(' ');
-  assert.match(rw, /new-session -A -s '\\''orchard-3f2d7e6a-0'\\''/);
+  assert.match(rw, /new-session -A -s '\\''espalier-3f2d7e6a-0'\\''/);
   assert.match(rw, /exec tmux -u set-option -gq mouse off \\; .*smcup@:rmcup@.* \\; new-session/);
   assert.match(rw, /exec su -l dev -c/);
   assert.doesNotMatch(rw, /attach-session -r/);
   const ro = sandboxTerminalCommand({ ...base, index: '1', mode: 'ro' }, SID2).join(' ');
-  assert.match(ro, /attach-session -r -t '\\''=orchard-3f2d7e6a-1'\\''/);
+  assert.match(ro, /attach-session -r -t '\\''=espalier-3f2d7e6a-1'\\''/);
   assert.match(ro, /mouse off \\; .* \\; attach-session -r/);
   assert.doesNotMatch(ro, /new-session/);
   const setup = sandboxTerminalCommand({ ...base, index: 'setup', mode: 'ro' }, SID2).join(' ');
-  assert.match(setup, /orchard-3f2d7e6a-setup/);
+  assert.match(setup, /espalier-3f2d7e6a-setup/);
   assert.match(setup, /setup\.log/);
   const legacy = sandboxTerminalCommand(
     { sessionId: null, worktreePath: null, index: '0', mode: 'rw' },
     SID2
   ).join(' ');
-  assert.match(legacy, new RegExp(`orchard-${SID2}`));
+  assert.match(legacy, new RegExp(`espalier-${SID2}`));
   assert.match(legacy, /cd '\\''\/persist\/home'\\''/);
   const evil = sandboxTerminalCommand(
     { sessionId: SID, worktreePath: "/tmp/x'; rm -rf /", index: '0', mode: 'rw' },
@@ -891,11 +891,11 @@ test('declared ports get a per-machine NetworkPolicy from the kubernetes runner'
   assert.equal(item.manifest.kind, 'NetworkPolicy');
   assert.equal(item.manifest.metadata.name, `sbx-${SID}-previews`);
   assert.deepEqual(item.manifest.spec.podSelector, {
-    matchLabels: { 'orchard.my/sandbox-id': SID }
+    matchLabels: { 'espalier.my/sandbox-id': SID }
   });
   assert.deepEqual(item.manifest.spec.policyTypes, ['Ingress']);
   assert.deepEqual(item.manifest.spec.ingress[0].ports, [{ port: 9229, protocol: 'TCP' }]);
-  assert.equal(item.manifest.metadata.labels['orchard.my/instance'], 'inst-1');
+  assert.equal(item.manifest.metadata.labels['espalier.my/instance'], 'inst-1');
   await runner.requestPreviewPorts(ref, [22, 4096]);
   assert.equal(enqueued.length, 1);
 });
@@ -1017,7 +1017,7 @@ test('GET ports lists declared ports before anything listens and records them', 
 });
 
 function hookRepo() {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-coauthor-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-coauthor-'));
   const env = {
     ...process.env,
     GIT_AUTHOR_NAME: 'Hana Host',
@@ -1045,13 +1045,13 @@ function hookRepo() {
   git(repo, 'commit', '-qm', 'hooks');
   git(repo, 'config', 'core.hooksPath', '.husky');
   const wt = join(dir, 'wt');
-  git(repo, 'worktree', 'add', '-q', '-b', 'orchard/fix', wt);
+  git(repo, 'worktree', 'add', '-q', '-b', 'espalier/fix', wt);
   const state = join(dir, 'state');
   const hooks = join(state, 'hooks');
   mkdirSync(hooks, { recursive: true });
-  writeFileSync(join(hooks, 'orchard-hook'), COAUTHOR_HOOK_SCRIPT);
-  chmodSync(join(hooks, 'orchard-hook'), 0o755);
-  for (const name of COAUTHOR_HOOK_NAMES) symlinkSync('orchard-hook', join(hooks, name));
+  writeFileSync(join(hooks, 'espalier-hook'), COAUTHOR_HOOK_SCRIPT);
+  chmodSync(join(hooks, 'espalier-hook'), 0o755);
+  for (const name of COAUTHOR_HOOK_NAMES) symlinkSync('espalier-hook', join(hooks, name));
   git(wt, 'config', 'extensions.worktreeConfig', 'true');
   git(wt, 'config', '--worktree', 'core.hooksPath', hooks);
   return { dir, repo, wt, state, git };
@@ -1094,7 +1094,7 @@ test('the co-author hook adds the turn authors, keeps the repo hooks and skips t
 });
 
 test('co-author list updates reset on a new turn and append while the agent works', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-coauthor-list-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-coauthor-list-'));
   try {
     const local = (script: string) => script.split(sessionStateDir(SID)).join(join(dir, 'state'));
     const run = (mode: 'reset' | 'append', line: string) =>
@@ -1117,7 +1117,7 @@ test('co-author list updates reset on a new turn and append while the agent work
   assert.match(install, /config extensions\.worktreeConfig true/);
   assert.match(
     install,
-    /config --worktree core\.hooksPath '\/persist\/home\/\.orchard\/sessions\/3f2d7e6a-1b0c-4d5e-8f90-123456789abc\/hooks'/
+    /config --worktree core\.hooksPath '\/persist\/home\/\.espalier\/sessions\/3f2d7e6a-1b0c-4d5e-8f90-123456789abc\/hooks'/
   );
   assert.match(install, /cat > /);
   assert.match(install, /prepare-commit-msg/);
@@ -1183,7 +1183,7 @@ test('a prompt picks the co-author list mode from the agent status and skips the
   await idle?.written;
   assert.equal(idle?.mode, 'reset');
   assert.equal(writes[0].stdin, 'Gus Guest <2002+gus@users.noreply.github.com>\n');
-  assert.match(writes[0].script, /> '\/persist\/home\/\.orchard\/sessions\/[^']+\/coauthors'/);
+  assert.match(writes[0].script, /> '\/persist\/home\/\.espalier\/sessions\/[^']+\/coauthors'/);
   status = { ses_abc: { type: 'busy' } };
   const busy = await svc.onPrompt({ ...base, userId: GUEST });
   assert.equal(busy?.mode, 'append');
@@ -1210,7 +1210,7 @@ test('the first prompt of a new session is attributed to its creator with a mess
     title: 'Fix login',
     slug: 'fix-login-abc123',
     repo: 'app',
-    branch: 'orchard/fix-login-abc123',
+    branch: 'espalier/fix-login-abc123',
     worktreePath: '/persist/home/.worktrees/app/fix-login-abc123',
     createdById: SID2,
     archivedAt: null,
@@ -1291,7 +1291,7 @@ function preparingHarness(exec: (script: string) => Promise<any>) {
     title: 'Fix login',
     slug: 'fix-login-abc123',
     repo: 'app',
-    branch: 'orchard/fix-login-abc123',
+    branch: 'espalier/fix-login-abc123',
     baseBranch: null,
     baseCommit: null,
     worktreePath: '/persist/home/.worktrees/app/fix-login-abc123',
@@ -1463,7 +1463,7 @@ test('session create branches under the requested prefix, or bare with an empty 
     repo: 'app',
     title: 'Fix login'
   });
-  assert.match(standard.branch ?? '', /^orchard\/fix-login-[a-f0-9]{6}$/);
+  assert.match(standard.branch ?? '', /^espalier\/fix-login-[a-f0-9]{6}$/);
 });
 
 test('session create refuses a branch prefix that is not a safe git ref', async () => {
@@ -1538,7 +1538,7 @@ test('a session stuck preparing past the window reports an interrupted setup', (
     title: 't',
     slug: 'fix',
     repo: 'app',
-    branch: 'orchard/fix',
+    branch: 'espalier/fix',
     baseBranch: null,
     baseCommit: null,
     worktreePath: '/persist/home/.worktrees/app/fix',
@@ -1573,15 +1573,15 @@ function realpathShim(dir: string): string {
 }
 
 test('viewer file reads stay inside the workspace even through symlinks', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-confine-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-confine-'));
   try {
     const home = join(dir, 'home');
     const wt = join(home, '.worktrees', 'app', 'fix');
     mkdirSync(join(home, 'app', 'src'), { recursive: true });
-    mkdirSync(join(home, '.config', 'orchard'), { recursive: true });
+    mkdirSync(join(home, '.config', 'espalier'), { recursive: true });
     mkdirSync(wt, { recursive: true });
     writeFileSync(join(home, '.git-credentials'), 'https://x:ghp_secret@github.com');
-    writeFileSync(join(home, '.config', 'orchard', 'env'), 'TOKEN=secret');
+    writeFileSync(join(home, '.config', 'espalier', 'env'), 'TOKEN=secret');
     writeFileSync(join(home, 'notes.txt'), 'notes');
     writeFileSync(join(home, 'app', 'src', 'a.txt'), 'hello');
     writeFileSync(join(wt, 'b.txt'), 'worktree');
@@ -1610,14 +1610,14 @@ test('viewer file reads stay inside the workspace even through symlinks', () => 
     const app = `${HOME_ROOT}/app`;
     assert.equal(read(app, 'src/a.txt'), 'hello');
     assert.equal(read(app, 'creds'), READ_EXIT.outside);
-    assert.equal(read(app, 'cfg/orchard/env'), READ_EXIT.outside);
+    assert.equal(read(app, 'cfg/espalier/env'), READ_EXIT.outside);
     assert.equal(read(app, 'sys/hosts'), READ_EXIT.outside);
     assert.equal(read(app, 'missing.txt'), READ_EXIT.missing);
     assert.equal(read(app, 'src'), READ_EXIT.notFile);
     assert.equal(read(HOME_ROOT, 'notes.txt'), 'notes');
     assert.equal(read(HOME_ROOT, '.git-credentials'), READ_EXIT.outside);
-    assert.equal(read(HOME_ROOT, '.config/orchard/env'), READ_EXIT.outside);
-    assert.equal(read(`${HOME_ROOT}/evil`, 'orchard/env'), READ_EXIT.outside);
+    assert.equal(read(HOME_ROOT, '.config/espalier/env'), READ_EXIT.outside);
+    assert.equal(read(`${HOME_ROOT}/evil`, 'espalier/env'), READ_EXIT.outside);
     const worktree = `${HOME_ROOT}/.worktrees/app/fix`;
     assert.equal(read(worktree, 'b.txt'), 'worktree');
     assert.equal(read(worktree, 'leak'), READ_EXIT.outside);
@@ -1716,8 +1716,8 @@ test('dotfiles in a session worktree can be read and written, but not .git or ho
     repoUrl: null
   };
   const session = { session: SID };
-  await svc.writeFile(box as never, session, '.orchard/greenhouse.json', '{}');
-  assert.deepEqual(writes, ['/persist/home/.worktrees/app/fix/.orchard/greenhouse.json']);
+  await svc.writeFile(box as never, session, '.espalier/greenhouse.json', '{}');
+  assert.deepEqual(writes, ['/persist/home/.worktrees/app/fix/.espalier/greenhouse.json']);
   assert.equal(
     (await svc.readFile(box as never, session, '.github/workflows/ci.yml')).content,
     '{}'
@@ -1778,7 +1778,7 @@ test('a warm spare from the pool makes a session ready in the create response', 
   assert.equal(dto.baseCommit, 'abcdef1234567');
   assert.equal(dto.worktreePath, '/persist/home/.worktrees/app/pool-1a2b3c4d');
   assert.equal(dto.slug, 'pool-1a2b3c4d');
-  assert.match(dto.branch!, /^orchard\/fix-the-login-[0-9a-f]{6}$/);
+  assert.match(dto.branch!, /^espalier\/fix-the-login-[0-9a-f]{6}$/);
   assert.equal(dto.agent, 'acp:claude');
   assert.match(dto.agentChatId!, /^acp_[0-9a-f]{24}$/);
   const claim = calls.find((c) => c.method === 'claim')!.args[1];

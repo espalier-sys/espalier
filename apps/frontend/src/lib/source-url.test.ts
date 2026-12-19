@@ -10,10 +10,10 @@ test('the source link defaults to the upstream repository', () => {
 
 test('an operator can point the source link at a fork', () => {
 	assert.equal(
-		sourceUrl('https://git.example.com/me/orchard'),
-		'https://git.example.com/me/orchard'
+		sourceUrl('https://git.example.com/me/espalier'),
+		'https://git.example.com/me/espalier'
 	);
-	assert.equal(sourceUrl('  http://git.lan/orchard '), 'http://git.lan/orchard');
+	assert.equal(sourceUrl('  http://git.lan/espalier '), 'http://git.lan/espalier');
 });
 
 test('a value that is not a web address falls back to the default', () => {

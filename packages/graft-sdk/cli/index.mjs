@@ -258,12 +258,12 @@ function scaffold(dir, id) {
   const files = {
     'graft.json': JSON.stringify(
       {
-        $schema: 'https://orchard.my/schemas/graft.json',
+        $schema: 'https://espalier.my/schemas/graft.json',
         id,
         name: id.replace(/(^|-)(\w)/g, (_m, dash, c) => (dash ? ' ' : '') + c.toUpperCase()),
         version: '0.1.0',
         publisher: 'you',
-        description: 'What this graft adds to Orchard.',
+        description: 'What this graft adds to Espalier.',
         engines: { platform: '>=2.67.0 <3', sdk: '^1.0.0' },
         capabilities: [],
         ui: { screens: [{ id: 'home', path: `/${id}`, layout: 'shell', title: id }] }
@@ -277,7 +277,7 @@ function scaffold(dir, id) {
         private: true,
         type: 'module',
         scripts: { build: 'graft build', pack: 'graft pack', dev: 'graft dev' },
-        dependencies: { '@orchardlabs/graft-sdk': '^1.0.0', '@orchardlabs/graft-ui': '^1.0.0' },
+        dependencies: { '@espalierlabs/graft-sdk': '^1.0.0', '@espalierlabs/graft-ui': '^1.0.0' },
         devDependencies: {
           '@nestjs/common': '^11.0.0',
           '@nestjs/core': '^11.0.0',
@@ -307,7 +307,7 @@ function scaffold(dir, id) {
       2
     ),
     'server/src/index.ts': `import { Controller, Get, Inject, Module } from '@nestjs/common';
-import { Auth, Doors, GraftUserId, type ContextDoor } from '@orchardlabs/graft-sdk/server';
+import { Auth, Doors, GraftUserId, type ContextDoor } from '@espalierlabs/graft-sdk/server';
 
 @Controller('hello')
 class HelloController {
@@ -324,7 +324,7 @@ class HelloController {
 export default class GraftModule {}
 `,
     'ui/src/client.ts': `import { mount, unmount } from 'svelte';
-import { defineGraft } from '@orchardlabs/graft-sdk/client';
+import { defineGraft } from '@espalierlabs/graft-sdk/client';
 import Home from './Home.svelte';
 
 export default defineGraft({
@@ -340,8 +340,8 @@ export default defineGraft({
 });
 `,
     'ui/src/Home.svelte': `<script lang="ts">
-  import type { HostApi } from '@orchardlabs/graft-sdk/client';
-  import { Button, SectionCard } from '@orchardlabs/graft-ui';
+  import type { HostApi } from '@espalierlabs/graft-sdk/client';
+  import { Button, SectionCard } from '@espalierlabs/graft-ui';
 
   let { host }: { host: HostApi } = $props();
   const user = host.stores.user;
@@ -360,7 +360,7 @@ export default defineGraft({
 </SectionCard>
 `,
     'migrations/0001_init/migration.sql': "-- graft migrations run in this graft's own schema\n",
-    'README.md': `# ${id}\n\nAn Orchard graft. Build it with \`graft pack\`.\n`
+    'README.md': `# ${id}\n\nAn Espalier graft. Build it with \`graft pack\`.\n`
   };
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
@@ -424,7 +424,7 @@ async function dev(input) {
   await rebuild();
   out('');
   out('point your dev server at it:');
-  out(`  ORCHARD_GRAFTS_DIR=${root} ORCHARD_GRAFTS_DEV=1`);
+  out(`  ESPALIER_GRAFTS_DIR=${root} ESPALIER_GRAFTS_DEV=1`);
   out('UI changes are picked up on reload; restart the API server for server changes.');
   const { watch } = await import('node:fs');
   let timer = null;
@@ -438,25 +438,25 @@ async function dev(input) {
   }
 }
 
-const HELP = `graft: build and package Orchard grafts (Orchard's extensions)
+const HELP = `graft: build and package Espalier grafts (Espalier's extensions)
 
   graft init <id> [dir]      scaffold a new graft
   graft build [dir]          build server, mcp and ui into dist/
   graft pack [dir] [--key <pem|base64>] [--output <file>]
                              build, hash every file, sign, and write <id>-<version>.graft
-  graft dev [dir]            rebuild on change into .graft-dev/ for a local Orchard
+  graft dev [dir]            rebuild on change into .graft-dev/ for a local Espalier
   graft doctor [dir]         check graft.json and migrations for common mistakes
   graft keygen [file]        create an ed25519 signing key; prints the public key and its keyId
   graft tap init <dir> --name <name> --key <pem|base64> [--description <text>]
                              start a tap: a folder of grafts you host yourself
   graft tap add <dir> <file.graft>
                              check a graft is signed with the tap key and publish it in the tap
-  graft bump <values.yaml...> [--platform <orchard version>] [--marketplace <url>] [--check]
+  graft bump <values.yaml...> [--platform <espalier version>] [--marketplace <url>] [--check]
                              move every graft whose version carries a # {"$graftpolicy": "^1"}
                              marker to the newest signed marketplace version the policy and
                              --platform allow, updating its digest with it
 
-Grafts run with the same access as Orchard. Only ship what you would install yourself.`;
+Grafts run with the same access as Espalier. Only ship what you would install yourself.`;
 
 function flag(args, name) {
   const i = args.indexOf(name);
@@ -480,8 +480,8 @@ function tap(args) {
       out(`public key: ${result.publicKey}`);
       out(`keyId: ${result.keyId}`);
       out('');
-      out('serve this folder over https, then on an Orchard host:');
-      out(`  sudo orchardctl graft tap add ${result.name} <https url of this folder>`);
+      out('serve this folder over https, then on an Espalier host:');
+      out(`  sudo espalierctl graft tap add ${result.name} <https url of this folder>`);
       return;
     }
     if (sub === 'add') {
@@ -489,7 +489,7 @@ function tap(args) {
       const result = tapAdd(args[0], args[1]);
       out(`added ${result.id} ${result.version} to the ${result.tap} tap`);
       out(`digest ${result.digest}`);
-      out(`install with: sudo orchardctl graft add ${result.tap}/${result.id}@${result.version}`);
+      out(`install with: sudo espalierctl graft add ${result.tap}/${result.id}@${result.version}`);
       return;
     }
   } catch (err) {
@@ -574,7 +574,7 @@ export async function run(argv) {
           changed++;
           out(`bumped ${c.id} ${c.from} -> ${c.to} (${relative(process.cwd(), report.file)})`);
         }
-        for (const h of report.held) out(`held ${h.id} ${h.version}: needs Orchard ${h.needs}`);
+        for (const h of report.held) out(`held ${h.id} ${h.version}: needs Espalier ${h.needs}`);
         for (const s of report.skipped) out(`skipped ${s.id}: ${s.reason}`);
       }
       if (!changed) out('every graft is already at the newest version its policy allows');

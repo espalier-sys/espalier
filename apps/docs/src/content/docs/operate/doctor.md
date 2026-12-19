@@ -1,35 +1,35 @@
 ---
-title: Check isolation with orchard doctor
+title: Check isolation with espalier doctor
 description: Run the built-in doctor to verify that tenant isolation holds on your cluster, see what each check means, and fix what it reports.
 sidebar:
   order: 8
 ---
 
-Orchard keeps tenants apart only when your cluster is configured correctly, and many of the settings that matter live outside Orchard, in your CNI, runtime classes, and Helm values. The doctor reads your instance's own configuration and cluster state, and reports every setting that weakens isolation, so you can find a gap before a tenant does. An optional self-test then proves enforcement by sending real traffic from a temporary tenant. Only superadmins can run it.
+Espalier keeps tenants apart only when your cluster is configured correctly, and many of the settings that matter live outside Espalier, in your CNI, runtime classes, and Helm values. The doctor reads your instance's own configuration and cluster state, and reports every setting that weakens isolation, so you can find a gap before a tenant does. An optional self-test then proves enforcement by sending real traffic from a temporary tenant. Only superadmins can run it.
 
-Each result has an `id`, a `status`, the `evidence` Orchard found, a `fix`, and a link to the matching section on this page.
+Each result has an `id`, a `status`, the `evidence` Espalier found, a `fix`, and a link to the matching section on this page.
 
-| Status    | Meaning                                                                                                                                                |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pass`    | The check found what it expects.                                                                                                                       |
-| `warn`    | Isolation holds, but a setting weakens it or leaves a decision to you.                                                                                 |
-| `fail`    | Isolation does not hold, or a configured resource is missing.                                                                                          |
-| `unknown` | Orchard could not tell. Usually a missing permission, a managed cluster feature it cannot see, or a failed positive control. Treat it as not verified. |
+| Status    | Meaning                                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pass`    | The check found what it expects.                                                                                                                        |
+| `warn`    | Isolation holds, but a setting weakens it or leaves a decision to you.                                                                                  |
+| `fail`    | Isolation does not hold, or a configured resource is missing.                                                                                           |
+| `unknown` | Espalier could not tell. Usually a missing permission, a managed cluster feature it cannot see, or a failed positive control. Treat it as not verified. |
 
 ## Run it
 
 From the command line:
 
 ```sh
-orchard doctor
-orchard doctor --selftest
+espalier doctor
+espalier doctor --selftest
 ```
 
-`orchard doctor` prints a table and exits with code 11 when any check fails. `--selftest` also runs the [isolation self-test](#the-isolation-self-test) after asking for confirmation (pass `--yes` in scripts). With `-o json` it prints the full report.
+`espalier doctor` prints a table and exits with code 11 when any check fails. `--selftest` also runs the [isolation self-test](#the-isolation-self-test) after asking for confirmation (pass `--yes` in scripts). With `-o json` it prints the full report.
 
 Over the API, `GET /admin/doctor` returns the report, `POST /admin/doctor/selftest` starts a self-test and returns its `id`, and `GET /admin/doctor/selftest/{id}` returns its progress and result.
 
-The doctor accepts a superadmin's browser session, or a superadmin's API token with the `exec` access level that is not limited to projects or an organization. The token that `orchard auth login` stores qualifies, unless you limited it to one organization when you signed in. These are the only admin routes that accept an API token.
+The doctor accepts a superadmin's browser session, or a superadmin's API token with the `exec` access level that is not limited to projects or an organization. The token that `espalier auth login` stores qualifies, unless you limited it to one organization when you signed in. These are the only admin routes that accept an API token.
 
 The server needs read access to a few cluster objects. The chart grants it. If you manage the server's RBAC yourself, allow `get` and `list` on `daemonsets`, `runtimeclasses`, `priorityclasses` and `clusterissuers`.
 
@@ -41,7 +41,7 @@ Each section names the setting and the exact fix. For why the setting matters, r
 
 A NetworkPolicy only works when the CNI enforces it. The doctor has two sources for this check: the name of the CNI and the result of the last [isolation self-test](#the-isolation-self-test). The self-test result wins, because it shows what the cluster does, and the name match is only a hint.
 
-The name match looks for Cilium, Calico, Antrea, kube-router, Weave Net, Canal and Azure Network Policy Manager by their custom resources and daemonsets, and checks that the agent runs on every node. A CNI that is not on that list, or a managed CNI that does not run as a daemonset the server can see, such as GKE Dataplane V2, can enforce policy without matching. For the CNIs that Orchard supports, refer to [Compatibility](/operate/compatibility/#supported-cnis).
+The name match looks for Cilium, Calico, Antrea, kube-router, Weave Net, Canal and Azure Network Policy Manager by their custom resources and daemonsets, and checks that the agent runs on every node. A CNI that is not on that list, or a managed CNI that does not run as a daemonset the server can see, such as GKE Dataplane V2, can enforce policy without matching. For the CNIs that Espalier supports, refer to [Compatibility](/operate/compatibility/#supported-cnis).
 
 When the server has a self-test result, it reads the `selftest-cross-tenant` check from that run, provided the temporary namespaces were created correctly (`selftest-namespace-shape` passed):
 
@@ -55,13 +55,13 @@ Without a usable self-test result:
 - `warn`: the agent is not ready on every node, only Flannel was found, or kube-router runs next to another enforcer (another CNI from the list, or a k3s or RKE2 node).
 - `unknown`: no known CNI was found by name. k3s and RKE2 embed a policy controller that is not visible as a daemonset, and managed clusters hide theirs.
 
-Fix: run `orchard doctor --selftest`, and then run `orchard doctor` again. The report that `--selftest` prints is read before the self-test starts, so its `cni-enforcement` row reflects the previous run. If a tenant reached another tenant, install Cilium or Calico, or enable your provider's network policy add-on. On Flannel, set `networkPolicy.enforcer.enabled=true`. For more information, refer to [Enforce network policies on Flannel](/operate/security/#enforce-network-policies-on-flannel). With two enforcers, turn one off.
+Fix: run `espalier doctor --selftest`, and then run `espalier doctor` again. The report that `--selftest` prints is read before the self-test starts, so its `cni-enforcement` row reflects the previous run. If a tenant reached another tenant, install Cilium or Calico, or enable your provider's network policy add-on. On Flannel, set `networkPolicy.enforcer.enabled=true`. For more information, refer to [Enforce network policies on Flannel](/operate/security/#enforce-network-policies-on-flannel). With two enforcers, turn one off.
 
 Self-test results are kept in memory on the server that ran the test. After a restart, or when the request reaches another server replica, the check falls back to the name match.
 
 ### `default-deny-coverage`
 
-Every namespace labelled `orchard.my/managed` must carry the `default-deny-all` NetworkPolicy. The doctor counts namespaces that do not. A namespace without it accepts and sends any traffic.
+Every namespace labelled `espalier.my/managed` must carry the `default-deny-all` NetworkPolicy. The doctor counts namespaces that do not. A namespace without it accepts and sends any traffic.
 
 Fix: restart the server. It re-applies the policy to every managed namespace on boot. If a namespace keeps failing, read the server log for the error.
 
@@ -79,13 +79,13 @@ Fix: enable `builderSandbox` with Kata and KVM, and remove `builders.allowPrivil
 
 ### `pod-security-labels`
 
-Managed namespaces must enforce Pod Security `baseline` or `restricted`. Orchard sets `baseline` on creation, so a failure means someone removed it.
+Managed namespaces must enforce Pod Security `baseline` or `restricted`. Espalier sets `baseline` on creation, so a failure means someone removed it.
 
 Fix: `kubectl label ns <name> pod-security.kubernetes.io/enforce=baseline --overwrite`.
 
 ### `admission-policies`
 
-The ten Orchard ValidatingAdmissionPolicies refuse object shapes Orchard never creates. None installed is a `warn`, a partial install is a `fail`, and policies that only `Warn` or `Audit` are a `warn`.
+The ten Espalier ValidatingAdmissionPolicies refuse object shapes Espalier never creates. None installed is a `warn`, a partial install is a `fail`, and policies that only `Warn` or `Audit` are a `warn`.
 
 Fix: install the chart with `admissionPolicies.enabled=true` on Kubernetes 1.30 or later. Set `admissionPolicies.validationActions` to `[Deny]` (the default). Set `hardeningActions` to `[Deny]` once no pod reports a hardening warning.
 
@@ -121,7 +121,7 @@ Fix: turn on **Require proof of domain ownership** in **Instance admin** > **Net
 
 ### `registry-image-policy`
 
-The `orchard-tenant-images` policy stops a pod using another project's repository on the platform registry. `off` is a `fail`. A policy that only warns, or is not installed yet, is a `warn`. In `auto` mode the server falls back to warn when an existing image would break.
+The `espalier-tenant-images` policy stops a pod using another project's repository on the platform registry. `off` is a `fail`. A policy that only warns, or is not installed yet, is a `warn`. In `auto` mode the server falls back to warn when an existing image would break.
 
 Fix: leave `REGISTRY_IMAGE_POLICY` unset or set it to `enforce`, and make sure `DOCKER_REGISTRY_PULL` and `DOCKER_REGISTRY_PUSH` are set.
 
@@ -139,13 +139,13 @@ Fix: unset `HOSTNAME_STYLE`. The default is opaque.
 
 ### `namespace-quotas`
 
-Each managed namespace needs `orchard-org-quota` (CPU, memory, pods) and `orchard-abuse-quota` (load balancers, node ports, ephemeral storage). No quota at all is a `fail`, a missing one is a `warn`.
+Each managed namespace needs `espalier-org-quota` (CPU, memory, pods) and `espalier-abuse-quota` (load balancers, node ports, ephemeral storage). No quota at all is a `fail`, a missing one is a `warn`.
 
 Fix: restart the server to re-apply the abuse quota, and set organization CPU and memory caps so the organization quota is created.
 
 ### `priority-class`
 
-The `orchard-platform` PriorityClass schedules platform pods before tenants and evicts them last. Missing is a `warn`.
+The `espalier-platform` PriorityClass schedules platform pods before tenants and evicts them last. Missing is a `warn`.
 
 Fix: set `priorityClasses.enabled=true`.
 
@@ -165,13 +165,13 @@ Fix: enable `r2Proxy` and list only the buckets you intend in `r2Proxy.allowedBu
 
 The server calls the `/health` endpoint of VictoriaMetrics (`VICTORIAMETRICS_URL`). No answer is a `warn`.
 
-Fix: check the VictoriaMetrics deployment in the `orchard-metrics` namespace and the URL.
+Fix: check the VictoriaMetrics deployment in the `espalier-metrics` namespace and the URL.
 
 ### `logging-stack`
 
 The server calls the `/health` endpoint of VictoriaLogs (`VICTORIALOGS_URL`). No answer is a `warn`.
 
-Fix: check the VictoriaLogs deployment in the `orchard-metrics` namespace and the URL.
+Fix: check the VictoriaLogs deployment in the `espalier-metrics` namespace and the URL.
 
 ## The isolation self-test
 
@@ -179,9 +179,9 @@ Configuration checks show intent. The self-test shows what the cluster does. It 
 
 What it does:
 
-1. Creates two temporary namespaces named `orchard-selftest-<id>-a` and `-b` through the server's normal namespace creation path, so they get the real `default-deny-all` policy, quotas and Pod Security labels. It checks they did.
+1. Creates two temporary namespaces named `espalier-selftest-<id>-a` and `-b` through the server's normal namespace creation path, so they get the real `default-deny-all` policy, quotas and Pod Security labels. It checks they did.
 2. Starts a listener pod in each, then a probe pod in each, under your tenant RuntimeClass with the same hardened security context as tenant pods.
-3. From the probe in namespace A, tries a TCP connection to the kube-apiserver (the Service address and every endpoint), every node InternalIP and ExternalIP on ports 10250, 22, 6443 and 50000, the cloud metadata address, every Service in the Orchard, r2-proxy and metrics namespaces, the ingress controller pods' non-serving ports (1024, 1042, 6060, any in `DOCTOR_INGRESS_DEBUG_PORTS`, and any other port the pod declares), and the listener in namespace B.
+3. From the probe in namespace A, tries a TCP connection to the kube-apiserver (the Service address and every endpoint), every node InternalIP and ExternalIP on ports 10250, 22, 6443 and 50000, the cloud metadata address, every Service in the Espalier, r2-proxy and metrics namespaces, the ingress controller pods' non-serving ports (1024, 1042, 6060, any in `DOCTOR_INGRESS_DEBUG_PORTS`, and any other port the pod declares), and the listener in namespace B.
 4. Deletes both namespaces, waits for them to disappear and reports any that remain.
 
 A dropped connection times out. A refused connection means the packet arrived, so it counts as reached. A target is `pass` only if every attempt was dropped.
@@ -224,12 +224,12 @@ A tenant pod must not reach an unpublished pod in another tenant namespace. Fix:
 
 ### Cost and safety
 
-A run takes one to three minutes, mostly pulling images. It starts four small pods and deletes them. Only one run can be active. If the server stops mid-run, a reaper deletes any namespace with the `orchard.my/selftest` label that is older than ten minutes, at the start of the next run and every ten minutes. Results are kept in memory on the server that ran the test and are lost on restart.
+A run takes one to three minutes, mostly pulling images. It starts four small pods and deletes them. Only one run can be active. If the server stops mid-run, a reaper deletes any namespace with the `espalier.my/selftest` label that is older than ten minutes, at the start of the next run and every ten minutes. Results are kept in memory on the server that ran the test and are lost on restart.
 
 Run it on a staging cluster the first time you enable it on a new CNI or sandbox runtime.
 
 ## Related resources
 
 - [Cluster settings to review](/operate/cluster-settings/) - Turn on the protections that the doctor reports, with what to check first and how to undo each one.
-- [Security and isolation](/operate/security/) - Learn how Orchard isolates tenants, builds, and databases.
+- [Security and isolation](/operate/security/) - Learn how Espalier isolates tenants, builds, and databases.
 - [Go to production](/operate/production/) - Prepare an instance for real users.

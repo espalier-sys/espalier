@@ -23,7 +23,7 @@ const MAX_CHAIN = 8;
 
 export const DNS_TIMEOUT_MS = 3_000;
 export const PROBE_TIMEOUT_MS = 4_000;
-export const EDGE_PROBE_PATH = '/.well-known/orchard-edge';
+export const EDGE_PROBE_PATH = '/.well-known/espalier-edge';
 
 export function systemDns(timeoutMs = DNS_TIMEOUT_MS): DnsLookup {
   const resolver = new dnsPromises.Resolver({ timeout: timeoutMs, tries: 2 });
@@ -191,7 +191,7 @@ export const httpsProbe: HttpProbe = (host, address, path) =>
         method: 'GET',
         path,
         servername: isIP(host) ? undefined : host,
-        headers: { host, 'user-agent': 'orchard-edge-probe', accept: 'application/json' },
+        headers: { host, 'user-agent': 'espalier-edge-probe', accept: 'application/json' },
         rejectUnauthorized: false,
         timeout: PROBE_TIMEOUT_MS
       },
@@ -265,14 +265,14 @@ function chainHitsOrigin(chain: string[], originNames: string[]): boolean {
 async function recordOrigin(record: ZoneRecord, ctx: FactsContext): Promise<EdgeOrigin> {
   const content = normalizeHost(record.content);
   if (isVercelName(content)) return 'vercel';
-  if (ctx.originNames.map(normalizeHost).includes(content)) return 'orchard';
+  if (ctx.originNames.map(normalizeHost).includes(content)) return 'espalier';
   const answers = await lookupHost(content, ctx.dns);
   if (answers.failed) return 'unknown';
   const known = new Set(ctx.origin.addresses.map(canonicalIp));
-  if (answers.addresses.some((a) => known.has(canonicalIp(a)))) return 'orchard';
+  if (answers.addresses.some((a) => known.has(canonicalIp(a)))) return 'espalier';
   const { chain } = await cnameChain(content, ctx.dns);
   if (chain.some(isVercelName)) return 'vercel';
-  if (chainHitsOrigin(chain, ctx.originNames)) return 'orchard';
+  if (chainHitsOrigin(chain, ctx.originNames)) return 'espalier';
   return answers.addresses.length > 0 ? 'other' : 'unknown';
 }
 
@@ -304,13 +304,13 @@ export async function detectFacts(host: string, ctx: FactsContext): Promise<Dete
       lookupFailed = true;
     }
   }
-  if (path === 'direct') origin = 'orchard';
+  if (path === 'direct') origin = 'espalier';
   else if (seenVercel) origin = 'vercel';
   else if (record) {
     origin = await recordOrigin(record, ctx);
     if (origin === 'unknown') lookupFailed = true;
-  } else if (chainHitsOrigin(chain, ctx.originNames)) origin = 'orchard';
-  else if (!lookupFailed && probe?.reached) origin = 'orchard';
+  } else if (chainHitsOrigin(chain, ctx.originNames)) origin = 'espalier';
+  else if (!lookupFailed && probe?.reached) origin = 'espalier';
   else if (path === 'elsewhere') origin = 'other';
 
   const definitive = path !== 'unknown' && !chainResult.failed && !lookupFailed;

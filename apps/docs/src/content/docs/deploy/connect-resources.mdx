@@ -1,13 +1,13 @@
 ---
 title: Connect an app to a database or app
-description: Read the connection details of a database or another Orchard app through a variable that stays current.
+description: Read the connection details of a database or another Espalier app through a variable that stays current.
 sidebar:
   order: 11
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Connect an app to a database or to another app in the same project, and the app reads the connection details from a [variable](/run/environments/). Orchard stores a reference instead of a copied value, so the variable stays correct after a password rotation or a restore, and you never paste a password by hand.
+Connect an app to a database or to another app in the same project, and the app reads the connection details from a [variable](/run/environments/). Espalier stores a reference instead of a copied value, so the variable stays correct after a password rotation or a restore, and you never paste a password by hand.
 
 A reference has this format:
 
@@ -31,7 +31,7 @@ ${{resource.<connection>.<field>}}
 4. Select a database or app.
 5. Select **Save**.
 
-For a database, Orchard adds the variable `DATABASE_URL` if the name is free. For an app, Orchard adds a variable named `<NAME>_URL`.
+For a database, Espalier adds the variable `DATABASE_URL` if the name is free. For an app, Espalier adds a variable named `<NAME>_URL`.
 
 To read a different field, select the reference in the variable row, then select the field. To replace the reference with text, select **Type a value instead**.
 
@@ -41,13 +41,13 @@ To read a different field, select the reference in the variable row, then select
 To connect a database and add `DATABASE_URL`, run the following command:
 
 ```sh
-orchard deploy bindings add <id> --database <name>
+espalier deploy bindings add <id> --database <name>
 ```
 
 To connect an app, run the following command:
 
 ```sh
-orchard deploy bindings add <id> --app <name>
+espalier deploy bindings add <id> --app <name>
 ```
 
 | Flag       | Description                                                                          |
@@ -59,7 +59,7 @@ orchard deploy bindings add <id> --app <name>
 To list the resources that you can connect, run the following command:
 
 ```sh
-orchard deploy bindings options <id>
+espalier deploy bindings options <id>
 ```
 
 </TabItem>
@@ -96,7 +96,7 @@ App fields come from the app's first service. An app with no service has no fiel
 3. Remove all variables that use the connection.
 4. Select **Save**.
 
-Orchard removes a connection when no variable uses it.
+Espalier removes a connection when no variable uses it.
 
 </TabItem>
 <TabItem label="CLI">
@@ -104,7 +104,7 @@ Orchard removes a connection when no variable uses it.
 Remove all variables that use the connection, then run the following command:
 
 ```sh
-orchard deploy bindings remove <id> <name>
+espalier deploy bindings remove <id> <name>
 ```
 
 </TabItem>
@@ -114,10 +114,10 @@ You cannot delete a database while an app is connected to it.
 
 ## Unresolved references
 
-If a variable refers to a connection or field that does not exist, the app does not start. Orchard does not pass an empty value to the app.
+If a variable refers to a connection or field that does not exist, the app does not start. Espalier does not pass an empty value to the app.
 
 ## Related resources
 
 - [Create and manage a database](/data/databases/) - Create the Postgres database an app connects to.
 - [score.yaml](/deploy/score/) - Declare database connections in a file in the repository.
-- [`orchard deploy bindings` reference](/reference/cli/#deploy) - Every flag of the `orchard deploy bindings` commands.
+- [`espalier deploy bindings` reference](/reference/cli/#deploy) - Every flag of the `espalier deploy bindings` commands.

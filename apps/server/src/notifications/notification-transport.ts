@@ -101,7 +101,7 @@ export class NotificationTransport {
         inline: true
       })),
       footer: {
-        text: message.projectName ? `Orchard · ${truncate(message.projectName, 100)}` : 'Orchard'
+        text: message.projectName ? `Espalier · ${truncate(message.projectName, 100)}` : 'Espalier'
       },
       timestamp: new Date().toISOString()
     }));
@@ -174,12 +174,12 @@ export class NotificationTransport {
         : { ...render(messages[0]), timestamp: new Date().toISOString() };
     const raw = JSON.stringify(payload);
     const headers: Record<string, string> = {
-      'x-orchard-event': messages.length > 1 ? 'batch' : messages[0].event
+      'x-espalier-event': messages.length > 1 ? 'batch' : messages[0].event
     };
     if (target.config.secret) {
       const ts = Date.now().toString();
-      headers['x-orchard-timestamp'] = ts;
-      headers['x-orchard-signature'] = `sha256=${createHmac('sha256', target.config.secret)
+      headers['x-espalier-timestamp'] = ts;
+      headers['x-espalier-signature'] = `sha256=${createHmac('sha256', target.config.secret)
         .update(`${ts}.${raw}`)
         .digest('hex')}`;
     }
@@ -274,7 +274,7 @@ export class NotificationTransport {
           headers: {
             'content-type': 'application/json',
             'content-length': payload.length,
-            'user-agent': 'Orchard-Notifications/2.0',
+            'user-agent': 'Espalier-Notifications/2.0',
             ...headers
           },
           lookup: guardedLookup,

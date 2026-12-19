@@ -17,9 +17,9 @@ usually a forward to production) or when no database is configured at all. Point
 them at a throwaway Postgres instead:
 
 ```bash
-docker run -d --name orchard-test-db -p 15432:5432 \
-  -e POSTGRES_USER=orchard -e POSTGRES_PASSWORD=orchard -e POSTGRES_DB=orchard postgres:16
-export TEST_DATABASE_URL=postgresql://orchard:orchard@127.0.0.1:15432/orchard
+docker run -d --name espalier-test-db -p 15432:5432 \
+  -e POSTGRES_USER=espalier -e POSTGRES_PASSWORD=espalier -e POSTGRES_DB=espalier postgres:16
+export TEST_DATABASE_URL=postgresql://espalier:espalier@127.0.0.1:15432/espalier
 DATABASE_URL=$TEST_DATABASE_URL pnpm prisma migrate deploy
 pnpm test:apply-queue
 ```

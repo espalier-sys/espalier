@@ -204,8 +204,8 @@ export function settingsRoutes(r: Router, { store }: MockContext) {
 	r.get('/organizations/:id/backup-settings', ({ params }) => ({
 		postgresAutoUpdate: !!orgAutoUpdate.get(params.id),
 		postgresAutoUpdateAllowed: true,
-		endpoint: 'https://r2.orchard.my',
-		bucket: 'orchard-backups',
+		endpoint: 'https://r2.espalier.my',
+		bucket: 'espalier-backups',
 		region: 'auto',
 		accessKeyConfigured: true,
 		accessKeyLast4: 'f00d',
@@ -235,7 +235,7 @@ export function settingsRoutes(r: Router, { store }: MockContext) {
 	]);
 	r.post('/organizations/:id/notification-channels/:cid/test', () => ({ success: true }));
 	r.get('/organizations/:id/scim/tokens', () => ({
-		baseUrl: 'https://orchard.my/apiv1/scim/v2',
+		baseUrl: 'https://espalier.my/apiv1/scim/v2',
 		tokens: []
 	}));
 	r.get('/organizations/:id/status-pages', () => []);

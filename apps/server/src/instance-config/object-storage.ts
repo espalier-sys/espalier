@@ -286,7 +286,7 @@ export function storageFeatures(): StorageFeatures {
 }
 
 export const LOCAL_DEPLOYS_NEED_S3 =
-  'Local deploys need S3 storage. Add it under Instance admin, or run: sudo orchardctl backups s3 set';
+  'Local deploys need S3 storage. Add it under Instance admin, or run: sudo espalierctl backups s3 set';
 
 const BUCKET_IN_PATH = /^s3:\/\/([^/]+)/;
 

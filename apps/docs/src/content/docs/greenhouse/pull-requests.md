@@ -9,7 +9,7 @@ When a session's work is ready, you can take it all the way to your repository w
 
 ## Prerequisites
 
-- A GitHub account linked to Orchard. Link it in **Account settings** > **Connections**. Until you link it, the pull request button reads **Link GitHub to push**. You can still commit.
+- A GitHub account linked to Espalier. Link it in **Account settings** > **Connections**. Until you link it, the pull request button reads **Link GitHub to push**. You can still commit.
 - [Host or guest access](/greenhouse/sharing/#roles) to the machine. Read-only guests cannot commit or push.
 
 Pushes, pull requests, and merges use your own GitHub account, on any machine you can edit.
@@ -22,7 +22,7 @@ Pushes, pull requests, and merges use your own GitHub account, on any machine yo
 
 To amend the last commit, open the menu next to **Commit** and select **Amend last commit**.
 
-Your commit carries your name and your GitHub `noreply` address. If you have not linked GitHub, it carries your Orchard name and email.
+Your commit carries your name and your GitHub `noreply` address. If you have not linked GitHub, it carries your Espalier name and email.
 
 ## 2. Open a pull request
 

@@ -1,18 +1,18 @@
 ---
 title: Run Greenhouse
-description: Install the Greenhouse graft on an Orchard instance, configure the Kubernetes and Vercel runners, previews, and integrations, and review the Greenhouse security model.
+description: Install the Greenhouse graft on an Espalier instance, configure the Kubernetes and Vercel runners, previews, and integrations, and review the Greenhouse security model.
 sidebar:
   order: 8
 ---
 
 [Greenhouse](/greenhouse/) gives the people on your instance cloud machines where coding agents work on their repositories. As an operator, you install the graft, choose where machines run (pods on your own cluster, Vercel Sandboxes, or both), and decide who can use it. Because a machine holds its host's agent and GitHub credentials, this page also describes the security model, so you can judge what sharing and previews expose.
 
-For the internal design, refer to [`docs/ai-sandbox.md`](https://github.com/hackclub/orchard/blob/main/docs/ai-sandbox.md) in the repository.
+For the internal design, refer to [`docs/ai-sandbox.md`](https://github.com/espalier-sys/espalier/blob/main/docs/ai-sandbox.md) in the repository.
 
 ## Prerequisites
 
-- An Orchard instance, and access to the host or to its Helm values.
-- For the Kubernetes runner, the [agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox) controller and its CRDs (`agents.x-k8s.io/v1beta1`). Install them at a pinned release. The Orchard chart does not install them.
+- An Espalier instance, and access to the host or to its Helm values.
+- For the Kubernetes runner, the [agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox) controller and its CRDs (`agents.x-k8s.io/v1beta1`). Install them at a pinned release. The Espalier chart does not install them.
 - For the Vercel runner, a Vercel access token, team ID, and project ID, and `SECRETS_ENCRYPTION_KEY` set on the server.
 
 ## Install the graft
@@ -24,8 +24,8 @@ The graft needs cluster resources for the Kubernetes runner: a namespace, a Reso
 On an installer host, run the following commands:
 
 ```sh
-sudo orchardctl config set sandbox.enabled true
-sudo orchardctl graft add greenhouse --apply
+sudo espalierctl config set sandbox.enabled true
+sudo espalierctl graft add greenhouse --apply
 ```
 
 For GitOps, set the same values in the chart:
@@ -39,7 +39,7 @@ grafts:
     digest: sha256:<digest>
 ```
 
-The [Extension Marketplace page](https://orchard.hackclub.com/extensions/greenhouse) shows the current version and digest. The rollout works like an [Orchard upgrade](/operate/upgrades/).
+The [Extension Marketplace page](https://espalier.systems/extensions/greenhouse) shows the current version and digest. The rollout works like an [Espalier upgrade](/operate/upgrades/).
 
 ### Control who can use Greenhouse
 
@@ -54,22 +54,22 @@ To change how many machines each person can keep, go to **Instance admin** > **G
 To remove the graft and keep its data, run the following command:
 
 ```sh
-sudo orchardctl graft remove greenhouse --apply
+sudo espalierctl graft remove greenhouse --apply
 ```
 
 To also delete its data, run the following command:
 
 ```sh
-sudo orchardctl graft remove greenhouse --purge --apply
+sudo espalierctl graft remove greenhouse --purge --apply
 ```
 
 `--purge` deletes the `ext_greenhouse` schema and cannot be undone. The command asks you to type the graft's ID.
 
 ### Upgrade from a built-in Greenhouse
 
-Earlier Orchard releases shipped Greenhouse as part of Orchard. The first migration of the graft moves the Greenhouse tables from the `public` schema into `ext_greenhouse`, in one transaction. It leaves views with the old names in `public`, so that pods on the previous release keep working during the rollout. It also moves per-person limits from `users.max_sandboxes` to `ext_greenhouse.user_limits`.
+Earlier Espalier releases shipped Greenhouse as part of Espalier. The first migration of the graft moves the Greenhouse tables from the `public` schema into `ext_greenhouse`, in one transaction. It leaves views with the old names in `public`, so that pods on the previous release keep working during the rollout. It also moves per-person limits from `users.max_sandboxes` to `ext_greenhouse.user_limits`.
 
-Install the graft in the same change that upgrades Orchard. Otherwise, Greenhouse is unavailable until you install it. No data is lost in that time.
+Install the graft in the same change that upgrades Espalier. Otherwise, Greenhouse is unavailable until you install it. No data is lost in that time.
 
 ## Configure the Kubernetes runner
 
@@ -89,13 +89,13 @@ To allow [forking](/greenhouse/machines/#forking), add a VolumeSnapshotClass who
 
 ### Image
 
-Machines start from `ghcr.io/hackclub/orchard/sandbox:latest`, built from `infra/images/sandbox`. It includes `sshd`, `git`, `tmux`, Node.js 22, the supported agents and their adapters, and the `orchard` binary.
+Machines start from `ghcr.io/espalier-sys/espalier/sandbox:latest`, built from `infra/images/sandbox`. It includes `sshd`, `git`, `tmux`, Node.js 22, the supported agents and their adapters, and the `espalier` binary.
 
 You can set another image with `sandbox.image`. The bootstrap installs what is missing on `apt` and `dnf` based images, which takes a few minutes. The Kubernetes root filesystem does not persist across a stop, so this repeats on each start.
 
 ### Resources
 
-Each machine has these resources, labeled `orchard.my/instance=<id>` and `orchard.my/sandbox-id=<machine id>`:
+Each machine has these resources, labeled `espalier.my/instance=<id>` and `espalier.my/sandbox-id=<machine id>`:
 
 | Resource                  | Name                    | Notes                                                                                   |
 | ------------------------- | ----------------------- | --------------------------------------------------------------------------------------- |
@@ -105,18 +105,18 @@ Each machine has these resources, labeled `orchard.my/instance=<id>` and `orchar
 | `VolumeSnapshot`          | `sbx-<id>-fork`         | Only during a fork.                                                                     |
 | `NetworkPolicy`           | `sbx-<id>-previews`     | Only when a repository declares extra preview ports.                                    |
 
-The instance label keeps a second Orchard install on the same cluster from seeing or deleting these resources.
+The instance label keeps a second Espalier install on the same cluster from seeing or deleting these resources.
 
 ### Network policy
 
 The `sandbox-isolation` policy in the machine namespace allows the following:
 
-- **Ingress:** Orchard server pods only, on TCP 22, 4096, 4097, and the preview ports 3000, 3001, 4173, 5173, 8000, 8080, and 8787.
+- **Ingress:** Espalier server pods only, on TCP 22, 4096, 4097, and the preview ports 3000, 3001, 4173, 5173, 8000, 8080, and 8787.
 - **Egress:** kube-dns, and the internet except 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, and 100.64.0.0/10.
 
 The chart renders this policy, and the server applies the same object when it becomes leader. Machine pods run without a service account token.
 
-When a repository declares extra ports in [`.orchard/greenhouse.json`](/greenhouse/scripts/#file-reference), the server adds a `sbx-<id>-previews` policy. It selects only that machine's pod and allows only Orchard server pods.
+When a repository declares extra ports in [`.espalier/greenhouse.json`](/greenhouse/scripts/#file-reference), the server adds a `sbx-<id>-previews` policy. It selects only that machine's pod and allows only Espalier server pods.
 
 ### Servers outside the cluster
 
@@ -132,7 +132,7 @@ A server outside the cluster cannot reach pod IPs. Set `sandbox.tunnelMode` to `
 To set the token through Helm, read it from a Secret:
 
 ```bash
-kubectl -n orchard create secret generic orchard-vercel --from-literal=token=<token>
+kubectl -n espalier create secret generic espalier-vercel --from-literal=token=<token>
 ```
 
 ```yaml
@@ -140,22 +140,22 @@ sandbox:
   runners:
     vercel:
       enabled: true
-      tokenSecret: { name: orchard-vercel, key: token }
+      tokenSecret: { name: espalier-vercel, key: token }
       teamId: team_abc123
       projectId: prj_abc123
 ```
 
 ### Persistence
 
-Orchard creates each machine as a persistent sandbox. A stop snapshots the whole root filesystem. Running processes are not kept, so each start re-runs the bootstrap.
+Espalier creates each machine as a persistent sandbox. A stop snapshots the whole root filesystem. Running processes are not kept, so each start re-runs the bootstrap.
 
-- **Snapshots:** Orchard sets `snapshotExpiration: 0` and keeps the last three snapshots.
-- **Drive:** Each machine has a [Vercel drive](https://vercel.com/docs/sandbox/concepts/drives) named `orchard-<machine id>`, mounted at `/mnt/orchard-drive`. `/persist` points to it. A new sandbox can mount the same drive if Vercel loses the original.
+- **Snapshots:** Espalier sets `snapshotExpiration: 0` and keeps the last three snapshots.
+- **Drive:** Each machine has a [Vercel drive](https://vercel.com/docs/sandbox/concepts/drives) named `espalier-<machine id>`, mounted at `/mnt/espalier-drive`. `/persist` points to it. A new sandbox can mount the same drive if Vercel loses the original.
 - **Migration:** A machine without a drive copies its home onto a new drive on its next start. The old copy stays in place. If the copy fails, the machine keeps the old home and retries on the next start.
 - **Deletion:** Only deleting a machine deletes its drive.
 
 :::caution
-Vercel lets you delete a drive while a stopped sandbox still mounts it. Do not delete `orchard-*` drives unless the machine is gone.
+Vercel lets you delete a drive while a stopped sandbox still mounts it. Do not delete `espalier-*` drives unless the machine is gone.
 :::
 
 If the team cannot create drives (`402` or `403` from Vercel), the runner logs the error, keeps new machines on snapshots, and tries again an hour later. A machine that already has a drive fails to start until the drive is reachable. To turn off drives for new machines, set **Vercel drive size in GiB** to `0`, or set `SANDBOX_VERCEL_DRIVE_GIB=0`.
@@ -164,7 +164,7 @@ Forking a machine with a drive needs Vercel drive forks. The runner checks for t
 
 ### SSH bridge
 
-Machines reach SSH through a bridge, which is the `orchard` CLI. By default, the server reads the expected SHA-256 from `checksums.txt` of the release that matches the server. To use a mirror, set **Bridge binary URL** and **Bridge binary SHA-256** in **Greenhouse runners**.
+Machines reach SSH through a bridge, which is the `espalier` CLI. By default, the server reads the expected SHA-256 from `checksums.txt` of the release that matches the server. To use a mirror, set **Bridge binary URL** and **Bridge binary SHA-256** in **Greenhouse runners**.
 
 A machine does not install a bridge it cannot verify. SSH to that machine fails until the checksum is available.
 
@@ -172,7 +172,7 @@ A machine does not install a bridge it cannot verify. SSH to that machine fails 
 
 - **GitHub:** The host's GitHub token is set as a Vercel network policy that adds the `Authorization` header at Vercel's egress proxy. On `github.com`, the proxy adds the token only when a request carries the machine's placeholder credential, so a guest's own token keeps their identity. On `api.github.com`, it adds the token to each request, so `gh` and `curl` on the machine act as the host.
 - **Claude and OpenAI:** Passed as environment variables to the bootstrap command on each start. They are not given to `Sandbox.create`.
-- **Files:** `authorized_keys`, the opencode credentials, and project env files go to `/orchard-init`, with mode 600 for secret files.
+- **Files:** `authorized_keys`, the opencode credentials, and project env files go to `/espalier-init`, with mode 600 for secret files.
 
 ### Public ports
 
@@ -184,7 +184,7 @@ Each exposed port has a public Vercel URL.
 | 2222          | A per-machine bearer token. Behind it, `sshd` requires the host's SSH key. |
 | Preview ports | None. The **Ports** tab labels them **Public**.                            |
 
-The password and token are `HMAC-SHA256(SECRETS_ENCRYPTION_KEY, "orchard-sandbox:<purpose>:<machine id>[:<epoch>]")`. Orchard derives them on demand and does not store them. The epoch increases when a guest is removed or made read-only. Orchard then writes the new values to the machine and restarts the agent server. If you rotate `SECRETS_ENCRYPTION_KEY`, restart your Vercel machines.
+The password and token are `HMAC-SHA256(SECRETS_ENCRYPTION_KEY, "espalier-sandbox:<purpose>:<machine id>[:<epoch>]")`. Espalier derives them on demand and does not store them. The epoch increases when a guest is removed or made read-only. Espalier then writes the new values to the machine and restarts the agent server. If you rotate `SECRETS_ENCRYPTION_KEY`, restart your Vercel machines.
 
 :::caution
 A snapshot and a drive contain the host's Claude token, the agent server password, the bridge token, the `dev` user's files, and project env files. Anyone with access to the Vercel project's sandboxes, snapshots, and drives can read them.
@@ -194,7 +194,7 @@ A snapshot and a drive contain the host's Claude token, the agent server passwor
 
 Vercel previews use Vercel's public URLs and need no configuration. Kubernetes [previews](/greenhouse/previews/#open-a-preview) need a domain of their own. Users open `https://<port>-<machine>.<previewDomain>/`.
 
-1. **Choose a preview domain.** It must not be, contain, or sit under Orchard's cookie domain, Orchard's hostname, or a hostname in `PLATFORM_ORIGINS`. Previews run code that users wrote, and a same-site page could set cookies for Orchard. Orchard checks this when you save the setting, and turns previews off with a log line if the environment later makes the domain unsafe.
+1. **Choose a preview domain.** It must not be, contain, or sit under Espalier's cookie domain, Espalier's hostname, or a hostname in `PLATFORM_ORIGINS`. Previews run code that users wrote, and a same-site page could set cookies for Espalier. Espalier checks this when you save the setting, and turns previews off with a log line if the environment later makes the domain unsafe.
 2. **Add wildcard DNS.** Point `*.<previewDomain>` at your ingress.
 3. **Set the domain.** Set `sandbox.runners.previewDomain`, or **Preview domain** in **Greenhouse runners**.
 4. **Add a route and a certificate.** With `sandbox.runners.previewDomain` set in the chart, the chart renders a Traefik IngressRoute on `ingress.entryPoints` and a cert-manager Certificate for `*.<previewDomain>`:
@@ -211,8 +211,8 @@ Vercel previews use Vercel's public URLs and need no configuration. Kubernetes [
    apiVersion: traefik.io/v1alpha1
    kind: IngressRoute
    metadata:
-     name: orchard-sandbox-previews
-     namespace: orchard
+     name: espalier-sandbox-previews
+     namespace: espalier
    spec:
      entryPoints: [websecure]
      routes:
@@ -231,32 +231,32 @@ The Kubernetes runner then reports `previews: proxy` in its capabilities, or `no
 
 ### GitHub issues
 
-`/greenhouse` comments arrive through the GitHub App that Orchard uses for deploys, on the same webhook URL. The GitHub App needs these settings:
+`/greenhouse` comments arrive through the GitHub App that Espalier uses for deploys, on the same webhook URL. The GitHub App needs these settings:
 
 1. **Repository permissions** > **Issues**: **Read and write**.
 2. **Subscribe to events** > **Issue comment**.
 
-An App that Orchard created for you, with **Connect a GitHub App** on **Instance admin** > **Overview**, already has both. For another App, change them in its settings on GitHub. Each installation must then accept the new permission.
+An App that Espalier created for you, with **Connect a GitHub App** on **Instance admin** > **Overview**, already has both. For another App, change them in its settings on GitHub. Each installation must then accept the new permission.
 
 ### Slack
 
 Slack sends slash commands and mentions to your instance over HTTPS, so the instance must be reachable from the internet. Public and tunnel installs work. A LAN-only install cannot receive Slack requests.
 
 1. Go to [api.slack.com/apps](https://api.slack.com/apps) and select **Create New App** > **From a manifest**.
-2. Select the workspace, then paste this manifest. Replace `orchard.example.com` with your Orchard address in both URLs.
+2. Select the workspace, then paste this manifest. Replace `espalier.example.com` with your Espalier address in both URLs.
 
    ```yaml
    display_information:
      name: Greenhouse
-     description: Start Orchard Greenhouse sessions from Slack
+     description: Start Espalier Greenhouse sessions from Slack
    features:
      bot_user:
        display_name: Greenhouse
        always_online: false
      slash_commands:
        - command: /greenhouse
-         url: https://orchard.example.com/apiv1/integrations/slack/commands
-         description: Start a Greenhouse session, or link your Orchard account
+         url: https://espalier.example.com/apiv1/integrations/slack/commands
+         description: Start a Greenhouse session, or link your Espalier account
          usage_hint: '[what to do] | link | unlink | help'
          should_escape: false
    oauth_config:
@@ -267,7 +267,7 @@ Slack sends slash commands and mentions to your instance over HTTPS, so the inst
          - commands
    settings:
      event_subscriptions:
-       request_url: https://orchard.example.com/apiv1/integrations/slack/events
+       request_url: https://espalier.example.com/apiv1/integrations/slack/events
        bot_events:
          - app_mention
      org_deploy_enabled: false
@@ -276,28 +276,28 @@ Slack sends slash commands and mentions to your instance over HTTPS, so the inst
    ```
 
 3. Create the app, then select **Install to Workspace** and allow it.
-4. In Orchard, go to **Instance admin** > **Configuration** > **Slack app**.
+4. In Espalier, go to **Instance admin** > **Configuration** > **Slack app**.
 5. Enter the **Signing secret** from Slack's **Basic Information** page.
 6. Enter the **Bot token** (`xoxb-...`) from Slack's **OAuth & Permissions** page.
-7. (Optional) Enter the **App id** from **Basic Information**. Orchard then ignores events from any other app.
-8. Save. Slack shows **URL verification failed** under **Event Subscriptions** until the signing secret is saved in Orchard. After you save it, select **Retry** on that page.
+7. (Optional) Enter the **App id** from **Basic Information**. Espalier then ignores events from any other app.
+8. Save. Slack shows **URL verification failed** under **Event Subscriptions** until the signing secret is saved in Espalier. After you save it, select **Retry** on that page.
 9. In Slack, run `/greenhouse help` to check the app responds.
 
 You can set the same values with `SLACK_SIGNING_SECRET`, `SLACK_BOT_TOKEN` and `SLACK_APP_ID` instead. Refer to [Settings reference](#settings-reference).
 
-Then each person runs `/greenhouse link` once to connect their Slack account to their Orchard account. The link opens on the address in `FRONTEND_URL`, so that must be your Orchard address. To get mentions and thread updates in a channel, invite the app with `/invite @Greenhouse`.
+Then each person runs `/greenhouse link` once to connect their Slack account to their Espalier account. The link opens on the address in `FRONTEND_URL`, so that must be your Espalier address. To get mentions and thread updates in a channel, invite the app with `/invite @Greenhouse`.
 
-| Problem                                               | Cause                                                                                                                                          |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/greenhouse is not a valid command`                  | The app is not installed in this Slack workspace. Do steps 1 to 3 in that workspace.                                                           |
-| `/greenhouse failed with the error "dispatch_failed"` | Slack could not reach the commands URL. Check that the URL in the manifest is your Orchard address and that it is reachable from the internet. |
-| The link points to `localhost`                        | `FRONTEND_URL` is not set on the server.                                                                                                       |
-| Mentions get no reply                                 | The app is not in the channel, or Event Subscriptions is not verified. Invite the app and retry the verification.                              |
+| Problem                                               | Cause                                                                                                                                           |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/greenhouse is not a valid command`                  | The app is not installed in this Slack workspace. Do steps 1 to 3 in that workspace.                                                            |
+| `/greenhouse failed with the error "dispatch_failed"` | Slack could not reach the commands URL. Check that the URL in the manifest is your Espalier address and that it is reachable from the internet. |
+| The link points to `localhost`                        | `FRONTEND_URL` is not set on the server.                                                                                                        |
+| Mentions get no reply                                 | The app is not in the channel, or Event Subscriptions is not verified. Invite the app and retry the verification.                               |
 
 ### Linear
 
 1. In Linear, go to **Settings** > **API** > **Webhooks** and create a webhook.
-2. Set the URL to `https://orchard.example.com/apiv1/integrations/linear/webhook`.
+2. Set the URL to `https://espalier.example.com/apiv1/integrations/linear/webhook`.
 3. Select **Comments** under events.
 4. Copy the signing secret to **Instance admin** > **Configuration** > **Linear** > **Webhook secret**.
 
@@ -312,7 +312,7 @@ Each person connects a personal Linear API key. That key identifies them and pos
 | `/apiv1/integrations/slack/events`   | Slack signing secret, timestamp within 5 minutes      | 300 per minute  |
 | `/apiv1/integrations/linear/webhook` | Linear signature, `webhookTimestamp` within 5 minutes | 120 per minute  |
 
-Orchard records each delivery and ignores a repeat. Each person can start up to five sessions per minute from integrations.
+Espalier records each delivery and ignores a repeat. Each person can start up to five sessions per minute from integrations.
 
 ## Settings reference
 
@@ -322,21 +322,21 @@ These settings are in **Instance admin** > **Configuration**. Setting the enviro
 
 **Greenhouse runners**
 
-| Field                         | Variable                            | Default                         | Notes                                                                                     |
-| ----------------------------- | ----------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- |
-| **Kubernetes runner**         | `SANDBOX_RUNNER_KUBERNETES_ENABLED` | On                              |                                                                                           |
-| **Vercel runner**             | `SANDBOX_RUNNER_VERCEL_ENABLED`     | Off                             |                                                                                           |
-| **Default runner**            | `SANDBOX_DEFAULT_RUNNER`            | First available runner          | `kubernetes` or `vercel`.                                                                 |
-| **Vercel token**              | `SANDBOX_VERCEL_TOKEN`              |                                 | Secret.                                                                                   |
-| **Vercel team id**            | `SANDBOX_VERCEL_TEAM_ID`            |                                 |                                                                                           |
-| **Vercel project id**         | `SANDBOX_VERCEL_PROJECT_ID`         |                                 |                                                                                           |
-| **Vercel image**              | `SANDBOX_VERCEL_IMAGE`              | `vercel/sandbox/universal`      |                                                                                           |
-| **Vercel vCPUs**              | `SANDBOX_VERCEL_VCPUS`              | 2                               | 1 to 8.                                                                                   |
-| **Vercel timeout in minutes** | `SANDBOX_VERCEL_TIMEOUT_MINUTES`    | 60                              | 1 to 1440. Orchard extends the timeout by 30 minutes at a time while a machine is in use. |
-| **Vercel drive size in GiB**  | `SANDBOX_VERCEL_DRIVE_GIB`          | 50                              | 0 to 16384. 0 turns drives off. Applies to new drives only.                               |
-| **Bridge binary URL**         | `SANDBOX_BRIDGE_BINARY_URL`         | The release matching the server | `https://` only. The Linux amd64 `orchard` CLI tarball.                                   |
-| **Bridge binary SHA-256**     | `SANDBOX_BRIDGE_BINARY_SHA256`      | From the release's checksums    | 64 hex characters. Required with **Bridge binary URL**.                                   |
-| **Preview domain**            | `SANDBOX_PREVIEW_DOMAIN`            |                                 | A bare domain. Refer to [Configure previews](#configure-previews).                        |
+| Field                         | Variable                            | Default                         | Notes                                                                                      |
+| ----------------------------- | ----------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Kubernetes runner**         | `SANDBOX_RUNNER_KUBERNETES_ENABLED` | On                              |                                                                                            |
+| **Vercel runner**             | `SANDBOX_RUNNER_VERCEL_ENABLED`     | Off                             |                                                                                            |
+| **Default runner**            | `SANDBOX_DEFAULT_RUNNER`            | First available runner          | `kubernetes` or `vercel`.                                                                  |
+| **Vercel token**              | `SANDBOX_VERCEL_TOKEN`              |                                 | Secret.                                                                                    |
+| **Vercel team id**            | `SANDBOX_VERCEL_TEAM_ID`            |                                 |                                                                                            |
+| **Vercel project id**         | `SANDBOX_VERCEL_PROJECT_ID`         |                                 |                                                                                            |
+| **Vercel image**              | `SANDBOX_VERCEL_IMAGE`              | `vercel/sandbox/universal`      |                                                                                            |
+| **Vercel vCPUs**              | `SANDBOX_VERCEL_VCPUS`              | 2                               | 1 to 8.                                                                                    |
+| **Vercel timeout in minutes** | `SANDBOX_VERCEL_TIMEOUT_MINUTES`    | 60                              | 1 to 1440. Espalier extends the timeout by 30 minutes at a time while a machine is in use. |
+| **Vercel drive size in GiB**  | `SANDBOX_VERCEL_DRIVE_GIB`          | 50                              | 0 to 16384. 0 turns drives off. Applies to new drives only.                                |
+| **Bridge binary URL**         | `SANDBOX_BRIDGE_BINARY_URL`         | The release matching the server | `https://` only. The Linux amd64 `espalier` CLI tarball.                                   |
+| **Bridge binary SHA-256**     | `SANDBOX_BRIDGE_BINARY_SHA256`      | From the release's checksums    | 64 hex characters. Required with **Bridge binary URL**.                                    |
+| **Preview domain**            | `SANDBOX_PREVIEW_DOMAIN`            |                                 | A bare domain. Refer to [Configure previews](#configure-previews).                         |
 
 Turning a runner off stops new machines on it. Existing machines keep working.
 
@@ -356,25 +356,25 @@ Turning a runner off stops new machines on it. Existing machines keep working.
 
 ### Environment variables
 
-| Variable                       | Default                                   | Description                                                                    |
-| ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------ |
-| `SANDBOX_NAMESPACE`            | `orchard-sandboxes`                       | Namespace for Kubernetes machines.                                             |
-| `SANDBOX_IMAGE`                | `ghcr.io/hackclub/orchard/sandbox:latest` | Image for new Kubernetes machines.                                             |
-| `SANDBOX_DEFAULT_AGENT`        | `opencode`                                | Agent for new sessions when none is selected, for example `acp:claude`.        |
-| `SANDBOX_DAEMON`               |                                           | `off` stops the server from using the machine daemon.                          |
-| `SANDBOX_WARM_POOL`            |                                           | `off` stops machines from keeping spare worktrees.                             |
-| `SANDBOX_RUNTIME_CLASS`        |                                           | RuntimeClass, usually `kata`. Empty uses the default runtime.                  |
-| `SANDBOX_HOME_MODE`            | `auto`                                    | `block`, `filesystem`, or `auto`, which is `block` when a RuntimeClass is set. |
-| `SANDBOX_STORAGE_CLASS`        | Cluster default                           | StorageClass for home volumes.                                                 |
-| `SANDBOX_DISK_SIZE`            | `10Gi`                                    | Home volume size for new machines.                                             |
-| `SANDBOX_CPU_LIMIT`            | `2`                                       | CPU limit per Kubernetes machine.                                              |
-| `SANDBOX_MEMORY_LIMIT`         | `4Gi`                                     | Memory limit per Kubernetes machine. Keep at least `1Gi` under Kata.           |
-| `SANDBOX_TUNNEL_MODE`          |                                           | `portforward` for servers outside the cluster.                                 |
-| `SANDBOX_MAX_PER_USER`         | `1`                                       | Default machine limit per person.                                              |
-| `SANDBOX_IDLE_TIMEOUT_MINUTES` | `60`                                      | Stops running machines that are idle this long. `0` turns it off.              |
-| `SANDBOX_MAX_LIFETIME_HOURS`   | `168`                                     | Stops machines this long after their last start. `0` turns it off.             |
-| `SANDBOX_MCP_URL`              | Derived from the MCP host                 | The MCP endpoint for each machine's agent. Vercel machines require `https://`. |
-| `ORCHARD_SERVER_NAMESPACE`     | `orchard`                                 | The server's namespace, used in the NetworkPolicy.                             |
+| Variable                       | Default                                        | Description                                                                    |
+| ------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `SANDBOX_NAMESPACE`            | `espalier-sandboxes`                           | Namespace for Kubernetes machines.                                             |
+| `SANDBOX_IMAGE`                | `ghcr.io/espalier-sys/espalier/sandbox:latest` | Image for new Kubernetes machines.                                             |
+| `SANDBOX_DEFAULT_AGENT`        | `opencode`                                     | Agent for new sessions when none is selected, for example `acp:claude`.        |
+| `SANDBOX_DAEMON`               |                                                | `off` stops the server from using the machine daemon.                          |
+| `SANDBOX_WARM_POOL`            |                                                | `off` stops machines from keeping spare worktrees.                             |
+| `SANDBOX_RUNTIME_CLASS`        |                                                | RuntimeClass, usually `kata`. Empty uses the default runtime.                  |
+| `SANDBOX_HOME_MODE`            | `auto`                                         | `block`, `filesystem`, or `auto`, which is `block` when a RuntimeClass is set. |
+| `SANDBOX_STORAGE_CLASS`        | Cluster default                                | StorageClass for home volumes.                                                 |
+| `SANDBOX_DISK_SIZE`            | `10Gi`                                         | Home volume size for new machines.                                             |
+| `SANDBOX_CPU_LIMIT`            | `2`                                            | CPU limit per Kubernetes machine.                                              |
+| `SANDBOX_MEMORY_LIMIT`         | `4Gi`                                          | Memory limit per Kubernetes machine. Keep at least `1Gi` under Kata.           |
+| `SANDBOX_TUNNEL_MODE`          |                                                | `portforward` for servers outside the cluster.                                 |
+| `SANDBOX_MAX_PER_USER`         | `1`                                            | Default machine limit per person.                                              |
+| `SANDBOX_IDLE_TIMEOUT_MINUTES` | `60`                                           | Stops running machines that are idle this long. `0` turns it off.              |
+| `SANDBOX_MAX_LIFETIME_HOURS`   | `168`                                          | Stops machines this long after their last start. `0` turns it off.             |
+| `SANDBOX_MCP_URL`              | Derived from the MCP host                      | The MCP endpoint for each machine's agent. Vercel machines require `https://`. |
+| `ESPALIER_SERVER_NAMESPACE`    | `espalier`                                     | The server's namespace, used in the NetworkPolicy.                             |
 
 For all server variables, refer to the [configuration reference](/reference/configuration/).
 
@@ -406,19 +406,19 @@ A value under `sandbox.runners` left empty, or `null` for booleans, renders no v
 
 ## How machine changes apply
 
-- **Writes are queued.** Creating, starting, stopping, deleting, and syncing credentials record the desired state and add an item to the [apply queue](/operate/architecture/#writes). Workers retry with backoff from 5 seconds up to 10 minutes, for 10 attempts. After the last attempt, the machine keeps showing the error. To queue the change again, run `orchard sandbox retry <name>`.
-- **Reads come from the [Orchard Engine](/operate/architecture/#reads).** On Kubernetes, the `sandboxes` shard watches Sandbox resources, pods, volumes, and secrets (metadata only), and writes them to Postgres.
+- **Writes are queued.** Creating, starting, stopping, deleting, and syncing credentials record the desired state and add an item to the [apply queue](/operate/architecture/#writes). Workers retry with backoff from 5 seconds up to 10 minutes, for 10 attempts. After the last attempt, the machine keeps showing the error. To queue the change again, run `espalier sandbox retry <name>`.
+- **Reads come from the [Espalier Engine](/operate/architecture/#reads).** On Kubernetes, the `sandboxes` shard watches Sandbox resources, pods, volumes, and secrets (metadata only), and writes them to Postgres.
 - **Vercel is polled.** It has no watch API. The leader polls Vercel and writes what it sees to the same columns.
 
-The queue drains only on a server that is a member of the cluster: in-cluster, or outside the cluster with `ORCHARD_CONTROL_NAMESPACE` and a kubeconfig. `APPLY_WORKER_DISABLED=true` makes a replica enqueue only.
+The queue drains only on a server that is a member of the cluster: in-cluster, or outside the cluster with `ESPALIER_CONTROL_NAMESPACE` and a kubeconfig. `APPLY_WORKER_DISABLED=true` makes a replica enqueue only.
 
 ## Machine daemon and agents
 
-Each machine runs `orchard sandbox agentd` on port 4097. The server keeps one WebSocket per machine to it, authenticated with a per-machine bearer token. It runs the server's scripts, drives the coding agents, and keeps a pool of spare worktrees. If the daemon is not reachable, the server falls back to exec.
+Each machine runs `espalier sandbox agentd` on port 4097. The server keeps one WebSocket per machine to it, authenticated with a per-machine bearer token. It runs the server's scripts, drives the coding agents, and keeps a pool of spare worktrees. If the daemon is not reachable, the server falls back to exec.
 
-A session's chat runs on the built-in opencode server (`opencode`), or on an agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com): `acp:claude`, `acp:opencode`, `acp:fx`, or `acp:codex`. The daemon keeps each chat's events in `~/.orchard/chats/<chat>/events.jsonl`, and snapshots the worktree into `refs/orchard/checkpoints/` before each turn.
+A session's chat runs on the built-in opencode server (`opencode`), or on an agent that speaks the [Agent Client Protocol](https://agentclientprotocol.com): `acp:claude`, `acp:opencode`, `acp:fx`, or `acp:codex`. The daemon keeps each chat's events in `~/.espalier/chats/<chat>/events.jsonl`, and snapshots the worktree into `refs/espalier/checkpoints/` before each turn.
 
-To add or override agents on a machine, create `~/.config/orchard/agents.json` with a list of `{ "id", "label", "command" }`. An entry with an empty `command` hides a built-in agent.
+To add or override agents on a machine, create `~/.config/espalier/agents.json` with a list of `{ "id", "label", "command" }`. An entry with an empty `command` hides a built-in agent.
 
 For the three repositories used most recently on a machine, the daemon keeps a spare worktree on the default branch, with the `setup` script already run. Creating a session claims the spare. The pool refetches every two minutes, and stops filling when the home disk is less than 20% free.
 
@@ -430,11 +430,11 @@ The host owns a machine. The host invites guests and read-only guests from the s
 
 Each REST route checks the minimum role on the server. The live connection checks the role for each message type and drops writes from read-only guests. Terminal, SSH, and live connections recheck access every 15 seconds and when membership changes.
 
-Each WebSocket upgrade authenticated by session cookie must come from one of Orchard's own origins. Upgrades on a preview host go only to the preview proxy.
+Each WebSocket upgrade authenticated by session cookie must come from one of Espalier's own origins. Upgrades on a preview host go only to the preview proxy.
 
 API tokens restricted to specific projects cannot use Greenhouse. Sessions scoped to one organization reach only machines in that organization.
 
-File reads and file operations resolve the path inside the machine. They refuse anything outside the session worktree or the repository, or directly under a dot directory of the home directory, including through symlinks. This keeps read-only guests and share links away from `~/.git-credentials`, `~/.config/orchard`, and `~/.claude`.
+File reads and file operations resolve the path inside the machine. They refuse anything outside the session worktree or the repository, or directly under a dot directory of the home directory, including through symlinks. This keeps read-only guests and share links away from `~/.git-credentials`, `~/.config/espalier`, and `~/.claude`.
 
 ### Disclosure to guests
 
@@ -447,11 +447,11 @@ A guest runs the host's agent on the host's Claude subscription, with access to 
 | Claude and OpenAI tokens                  | Encrypted in Postgres (AES-256-GCM)                                                                                           | The machine's Secret (Kubernetes) or bootstrap environment (Vercel)                   |
 | The host's GitHub token, for the agent    | Encrypted in Postgres                                                                                                         | The machine's Secret (Kubernetes), or an egress header (Vercel)                       |
 | A person's GitHub token, for their pushes | Encrypted in Postgres                                                                                                         | The environment of the one git command they run. A guest's terminal never receives it |
-| Agent server password, SSH bridge token   | Not stored. Derived with HMAC from `SECRETS_ENCRYPTION_KEY` and the machine's epoch                                           | Files in `/orchard-init`, mode 600                                                    |
+| Agent server password, SSH bridge token   | Not stored. Derived with HMAC from `SECRETS_ENCRYPTION_KEY` and the machine's epoch                                           | Files in `/espalier-init`, mode 600                                                   |
 | Share link tokens                         | SHA-256 hash only                                                                                                             | Never                                                                                 |
 | Slack link tokens                         | SHA-256 hash only, single use, 10 minutes                                                                                     | Never                                                                                 |
 | Linear API keys                           | Encrypted in Postgres                                                                                                         | Never                                                                                 |
-| The agent's Orchard MCP token             | A 60-day token on a per-machine session of the host, confined to the machine's organization, and refused on superadmin routes | The agent's MCP configuration                                                         |
+| The agent's Espalier MCP token            | A 60-day token on a per-machine session of the host, confined to the machine's organization, and refused on superadmin routes | The agent's MCP configuration                                                         |
 
 Tokens do not appear in these places:
 
@@ -475,7 +475,7 @@ Attached project env files skip names such as `GIT_*`, `LD_*`, `NODE_OPTIONS`, `
 
 Preview tickets are signed, single use, and valid for 60 seconds. The cookie they exchange for is `HttpOnly`, `Secure`, and `SameSite=Lax`, scoped to one preview host, and valid for 12 hours. Each request rechecks access, cached for up to 15 seconds.
 
-Orchard strips its own cookies and authorization headers before a request reaches the machine. Cookies the app sets cannot name a parent domain. Orchard refuses cross-site requests. The server connects only to the allowed preview ports of the machine named in the host.
+Espalier strips its own cookies and authorization headers before a request reaches the machine. Cookies the app sets cannot name a parent domain. Espalier refuses cross-site requests. The server connects only to the allowed preview ports of the machine named in the host.
 
 A preview WebSocket that is already open stays open after its user loses access, until either side closes it. On Vercel, previews are public URLs.
 
@@ -487,5 +487,5 @@ Greenhouse records these actions under `sandbox.`: `create`, `start`, `stop`, `d
 
 - [Install grafts](/grafts/install/) - Learn how grafts are installed, trusted, and upgraded.
 - [Troubleshooting Greenhouse](/greenhouse/troubleshooting/) - Fix common Greenhouse failures by symptom.
-- [Security and isolation](/operate/security/) - Review how Orchard isolates tenants on the cluster.
+- [Security and isolation](/operate/security/) - Review how Espalier isolates tenants on the cluster.
 - [Machines](/greenhouse/machines/) - Learn how machines start, stop, fork, and store data from the user's side.

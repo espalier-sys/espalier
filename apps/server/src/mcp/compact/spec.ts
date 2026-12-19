@@ -21,7 +21,7 @@ export async function loadAgentSpec(apiBaseUrl: string): Promise<AgentSpec> {
     return remote.spec;
   }
   const res = await fetch(`${apiBaseUrl}/apiv1/agent-spec.json`);
-  if (!res.ok) throw new Error(`Could not load the Orchard agent spec (HTTP ${res.status})`);
+  if (!res.ok) throw new Error(`Could not load the Espalier agent spec (HTTP ${res.status})`);
   const spec = (await res.json()) as AgentSpec;
   remote = { spec, at: Date.now(), base: apiBaseUrl };
   return spec;

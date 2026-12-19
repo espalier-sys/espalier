@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/coder/websocket"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
 )
 
 func readFile(t *testing.T, path string) string {
@@ -36,25 +36,25 @@ func assertPerm(t *testing.T, path string, want os.FileMode) {
 	}
 }
 
-func TestEnsureOrchardSSHIncludeCreatesFiles(t *testing.T) {
-	p := orchardSSHPaths{Home: t.TempDir()}
-	added, err := ensureOrchardSSHInclude(p)
+func TestEnsureEspalierSSHIncludeCreatesFiles(t *testing.T) {
+	p := espalierSSHPaths{Home: t.TempDir()}
+	added, err := ensureEspalierSSHInclude(p)
 	if err != nil || !added {
 		t.Fatalf("first insert: added=%v err=%v", added, err)
 	}
-	if got := readFile(t, p.UserSSHConfig()); got != orchardSSHInclude+"\n" {
+	if got := readFile(t, p.UserSSHConfig()); got != espalierSSHInclude+"\n" {
 		t.Errorf("config = %q", got)
 	}
 	assertPerm(t, filepath.Dir(p.UserSSHConfig()), 0o700)
 	assertPerm(t, p.UserSSHConfig(), 0o600)
-	added, err = ensureOrchardSSHInclude(p)
+	added, err = ensureEspalierSSHInclude(p)
 	if err != nil || added {
 		t.Fatalf("second insert: added=%v err=%v, want a no-op", added, err)
 	}
 }
 
-func TestEnsureOrchardSSHIncludePrependsAboveHostBlocks(t *testing.T) {
-	p := orchardSSHPaths{Home: t.TempDir()}
+func TestEnsureEspalierSSHIncludePrependsAboveHostBlocks(t *testing.T) {
+	p := espalierSSHPaths{Home: t.TempDir()}
 	if err := os.MkdirAll(filepath.Dir(p.UserSSHConfig()), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -63,12 +63,12 @@ func TestEnsureOrchardSSHIncludePrependsAboveHostBlocks(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := 0; i < 3; i++ {
-		if _, err := ensureOrchardSSHInclude(p); err != nil {
+		if _, err := ensureEspalierSSHInclude(p); err != nil {
 			t.Fatalf("insert %d: %v", i, err)
 		}
 	}
 	got := readFile(t, p.UserSSHConfig())
-	if want := orchardSSHInclude + "\n\n" + existing; got != want {
+	if want := espalierSSHInclude + "\n\n" + existing; got != want {
 		t.Errorf("config = %q, want %q", got, want)
 	}
 	if strings.Count(got, "Include") != 1 {
@@ -77,73 +77,73 @@ func TestEnsureOrchardSSHIncludePrependsAboveHostBlocks(t *testing.T) {
 	assertPerm(t, p.UserSSHConfig(), 0o644)
 }
 
-func TestEnsureOrchardSSHIncludeRecognisesExistingForms(t *testing.T) {
-	p := orchardSSHPaths{Home: "/home/me"}
+func TestEnsureEspalierSSHIncludeRecognisesExistingForms(t *testing.T) {
+	p := espalierSSHPaths{Home: "/home/me"}
 	for _, content := range []string{
-		"Include ~/.orchard/ssh/config\nHost x\n",
-		"# top\ninclude=~/.orchard/ssh/config\n",
-		"  INCLUDE ~/.ssh/other \"/home/me/.orchard/ssh/config\"\n",
+		"Include ~/.espalier/ssh/config\nHost x\n",
+		"# top\ninclude=~/.espalier/ssh/config\n",
+		"  INCLUDE ~/.ssh/other \"/home/me/.espalier/ssh/config\"\n",
 	} {
-		if !hasOrchardSSHInclude(content, p) {
+		if !hasEspalierSSHInclude(content, p) {
 			t.Errorf("did not recognise include in %q", content)
 		}
 	}
 	for _, content := range []string{
 		"",
-		"Host x\n  Include ~/.orchard/ssh/config\n",
-		"Match host y\nInclude ~/.orchard/ssh/config\n",
-		"Include ~/.orchard/ssh/config.d/*\n",
+		"Host x\n  Include ~/.espalier/ssh/config\n",
+		"Match host y\nInclude ~/.espalier/ssh/config\n",
+		"Include ~/.espalier/ssh/config.d/*\n",
 	} {
-		if hasOrchardSSHInclude(content, p) {
+		if hasEspalierSSHInclude(content, p) {
 			t.Errorf("wrongly treated %q as a top-level include", content)
 		}
 	}
 }
 
-func TestWriteOrchardSSHConfig(t *testing.T) {
-	p := orchardSSHPaths{Home: t.TempDir()}
-	changed, err := writeOrchardSSHConfig(p, "/opt/orchard 100%/bin/orchard")
+func TestWriteEspalierSSHConfig(t *testing.T) {
+	p := espalierSSHPaths{Home: t.TempDir()}
+	changed, err := writeEspalierSSHConfig(p, "/opt/espalier 100%/bin/espalier")
 	if err != nil || !changed {
 		t.Fatalf("write: changed=%v err=%v", changed, err)
 	}
-	want := "Host orchard-*\n" +
+	want := "Host espalier-*\n" +
 		"  User dev\n" +
-		"  IdentityFile ~/.orchard/ssh/id_ed25519\n" +
+		"  IdentityFile ~/.espalier/ssh/id_ed25519\n" +
 		"  IdentitiesOnly yes\n" +
-		"  ProxyCommand \"/opt/orchard 100%%/bin/orchard\" sandbox proxy --host '%n'\n" +
+		"  ProxyCommand \"/opt/espalier 100%%/bin/espalier\" sandbox proxy --host '%n'\n" +
 		"  StrictHostKeyChecking accept-new\n" +
-		"  UserKnownHostsFile ~/.orchard/ssh/known_hosts\n" +
+		"  UserKnownHostsFile ~/.espalier/ssh/known_hosts\n" +
 		"  ServerAliveInterval 30\n"
 	if got := readFile(t, p.Config()); got != want {
 		t.Errorf("config =\n%s\nwant\n%s", got, want)
 	}
 	assertPerm(t, p.Dir(), 0o700)
 	assertPerm(t, p.Config(), 0o600)
-	changed, err = writeOrchardSSHConfig(p, "/opt/orchard 100%/bin/orchard")
+	changed, err = writeEspalierSSHConfig(p, "/opt/espalier 100%/bin/espalier")
 	if err != nil || changed {
 		t.Fatalf("rewrite: changed=%v err=%v, want a no-op", changed, err)
 	}
-	if _, err := writeOrchardSSHConfig(p, "/tmp/a\"b/orchard"); err == nil {
+	if _, err := writeEspalierSSHConfig(p, "/tmp/a\"b/espalier"); err == nil {
 		t.Error("a quote in the executable path must be refused")
 	}
 }
 
-func TestEnsureOrchardSSHKeyGeneratesOnce(t *testing.T) {
-	p := orchardSSHPaths{Home: t.TempDir()}
-	pub, created, err := ensureOrchardSSHKey(p, "orchard-cli@test")
+func TestEnsureEspalierSSHKeyGeneratesOnce(t *testing.T) {
+	p := espalierSSHPaths{Home: t.TempDir()}
+	pub, created, err := ensureEspalierSSHKey(p, "espalier-cli@test")
 	if err != nil || !created {
 		t.Fatalf("generate: created=%v err=%v", created, err)
 	}
 	assertPerm(t, p.Key(), 0o600)
 	assertPerm(t, p.Dir(), 0o700)
-	again, created, err := ensureOrchardSSHKey(p, "orchard-cli@test")
+	again, created, err := ensureEspalierSSHKey(p, "espalier-cli@test")
 	if err != nil || created || again != pub {
 		t.Fatalf("second call: created=%v err=%v key changed=%v", created, err, again != pub)
 	}
 	if err := os.Remove(p.PublicKey()); err != nil {
 		t.Fatal(err)
 	}
-	derived, created, err := ensureOrchardSSHKey(p, "orchard-cli@test")
+	derived, created, err := ensureEspalierSSHKey(p, "espalier-cli@test")
 	if err != nil || created || derived != pub {
 		t.Fatalf("derive from private: created=%v err=%v got %q want %q", created, err, derived, pub)
 	}
@@ -151,10 +151,10 @@ func TestEnsureOrchardSSHKeyGeneratesOnce(t *testing.T) {
 
 func TestSSHIdentityNameForHost(t *testing.T) {
 	cases := map[string]string{
-		"leafs-MacBook-Pro.local": "orchard-cli-leafs-MacBook-Pro.local",
-		"":                        "orchard-cli",
-		"bad host!!name":          "orchard-cli-bad-host-name",
-		"--weird--":               "orchard-cli-weird",
+		"leafs-MacBook-Pro.local": "espalier-cli-leafs-MacBook-Pro.local",
+		"":                        "espalier-cli",
+		"bad host!!name":          "espalier-cli-bad-host-name",
+		"--weird--":               "espalier-cli-weird",
 	}
 	for in, want := range cases {
 		if got := sshIdentityNameForHost(in); got != want {
@@ -212,7 +212,7 @@ func TestSandboxSSHConfigInstall(t *testing.T) {
 		if err := json.Unmarshal([]byte(out), &res); err != nil {
 			t.Fatalf("decode install output %q: %v", out, err)
 		}
-		if res.Example != "ssh orchard-box" {
+		if res.Example != "ssh espalier-box" {
 			t.Errorf("example = %q", res.Example)
 		}
 		if i == 0 && (!res.KeyCreated || !res.IdentityCreated || !res.IncludeAdded || !res.ConfigChanged) {
@@ -229,19 +229,19 @@ func TestSandboxSSHConfigInstall(t *testing.T) {
 	if want := takenName + "-2"; registered[0]["name"] != want {
 		t.Errorf("identity name = %v, want %q (the bare name was taken)", registered[0]["name"], want)
 	}
-	p := orchardSSHPaths{Home: home}
+	p := espalierSSHPaths{Home: home}
 	if pub := strings.TrimSpace(readFile(t, p.PublicKey())); registered[0]["publicKey"] != pub {
 		t.Errorf("registered key %v, want %q", registered[0]["publicKey"], pub)
 	}
 	assertPerm(t, p.Key(), 0o600)
-	exe, err := orchardExecutablePath()
+	exe, err := espalierExecutablePath()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if cfg := readFile(t, p.Config()); !strings.Contains(cfg, "  ProxyCommand \""+exe+"\" sandbox proxy --host '%n'\n") {
 		t.Errorf("config missing ProxyCommand for %s:\n%s", exe, cfg)
 	}
-	if got := readFile(t, p.UserSSHConfig()); !strings.HasPrefix(got, orchardSSHInclude+"\n") {
+	if got := readFile(t, p.UserSSHConfig()); !strings.HasPrefix(got, espalierSSHInclude+"\n") {
 		t.Errorf("~/.ssh/config = %q", got)
 	}
 }
@@ -258,9 +258,9 @@ func TestSandboxSSHConfigInstallRejectsName(t *testing.T) {
 
 func TestSandboxNameFromSSHHost(t *testing.T) {
 	cases := map[string]string{
-		"orchard-box":         "box",
-		"orchard-orchard-box": "orchard-box",
-		"dev@orchard-box":     "box",
+		"espalier-box":         "box",
+		"espalier-espalier-box": "espalier-box",
+		"dev@espalier-box":     "box",
 		"box":                 "box",
 	}
 	for in, want := range cases {
@@ -302,22 +302,22 @@ func TestSandboxProxyHostResolvesByName(t *testing.T) {
 	defer func() { os.Stdin = oldStdin }()
 
 	root := sandboxTestRoot(t, srv.URL)
-	p := orchardSSHPaths{Home: os.Getenv("HOME")}
+	p := espalierSSHPaths{Home: os.Getenv("HOME")}
 	if err := os.MkdirAll(p.Dir(), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	stale := "orchard-box ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISTALE\norchard-other ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTHER\n"
+	stale := "espalier-box ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISTALE\nespalier-other ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTHER\n"
 	if err := os.WriteFile(p.KnownHosts(), []byte(stale), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	root.SetArgs([]string{"sandbox", "proxy", "--host", "dev@orchard-box"})
+	root.SetArgs([]string{"sandbox", "proxy", "--host", "dev@espalier-box"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("sandbox proxy --host: %v", err)
 	}
 	if got := <-tunnelPath; got != "/apiv1/sandboxes/11111111-1111-1111-1111-111111111111/ssh" {
 		t.Errorf("tunnel path = %q", got)
 	}
-	want := "orchard-other ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTHER\norchard-box ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRESH\n"
+	want := "espalier-other ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOTHER\nespalier-box ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRESH\n"
 	if got := readFile(t, p.KnownHosts()); got != want {
 		t.Errorf("known_hosts = %q, want %q", got, want)
 	}
@@ -353,12 +353,12 @@ func TestSandboxProxyToleratesServersWithoutHostKeys(t *testing.T) {
 	defer func() { os.Stdin = oldStdin }()
 
 	root := sandboxTestRoot(t, srv.URL)
-	root.SetArgs([]string{"sandbox", "proxy", "--host", "orchard-box"})
+	root.SetArgs([]string{"sandbox", "proxy", "--host", "espalier-box"})
 	if err := root.Execute(); err != nil {
 		t.Fatalf("sandbox proxy --host: %v", err)
 	}
 	<-tunnelPath
-	p := orchardSSHPaths{Home: os.Getenv("HOME")}
+	p := espalierSSHPaths{Home: os.Getenv("HOME")}
 	if _, err := os.Stat(p.KnownHosts()); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("known_hosts should not be created without keys, stat err = %v", err)
 	}

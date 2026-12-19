@@ -36,7 +36,7 @@
       <mj-column>
         <mj-image
           src="{{frontendUrl}}/logo/email.svg"
-          alt="Orchard"
+          alt="Espalier"
           width="140px"
           padding="0"
         />
@@ -62,7 +62,7 @@
         </mj-text>
 
         <mj-text css-class="email-muted" align="center" font-size="15px" color="#71717a" padding-bottom="28px">
-          Enter this code to sign in to your Orchard account.
+          Enter this code to sign in to your Espalier account.
         </mj-text>
 
         <mj-text align="center" padding-bottom="28px">
@@ -77,7 +77,7 @@
 
         <mj-text css-class="email-muted" font-size="13px" color="#71717a" line-height="150%">
           <strong style="color: #3f3f46">Security tip:</strong> Never share this code with anyone.
-          Orchard will never ask for this code via phone, text, or another email.
+          Espalier will never ask for this code via phone, text, or another email.
         </mj-text>
       </mj-column>
     </mj-section>

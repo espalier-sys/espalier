@@ -846,7 +846,7 @@
 				title: `Scaling to ${scaleReplicas}`,
 				description:
 					scaleReplicas === 1
-						? 'Orchard is removing read replicas.'
+						? 'Espalier is removing read replicas.'
 						: "New replicas copy the primary before they're ready.",
 				color: 'success'
 			});
@@ -1808,7 +1808,7 @@
 							{#if database.mode === 'shared'}
 								<EmptyState
 									title="Resources need a dedicated database"
-									description="A shared database runs on capacity Orchard manages."
+									description="A shared database runs on capacity Espalier manages."
 								/>
 							{:else}
 								<ResourceLimits

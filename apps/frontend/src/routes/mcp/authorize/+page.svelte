@@ -277,14 +277,14 @@
 </script>
 
 <svelte:head>
-	<title>Authorize MCP access · Orchard</title>
+	<title>Authorize MCP access · Espalier</title>
 </svelte:head>
 
 <div class="consent-page">
 	<div class="consent-stack">
 		<div class="consent-brand" {@attach motionStagger({ index: 0 })}>
-			<img src="/logo/logofull.svg" alt="Orchard" class="consent-logo logo-light" />
-			<img src="/logo/logofulldm.svg" alt="Orchard" class="consent-logo logo-dark" />
+			<img src="/logo/logofull.svg" alt="Espalier" class="consent-logo logo-light" />
+			<img src="/logo/logofulldm.svg" alt="Espalier" class="consent-logo logo-dark" />
 		</div>
 
 		{#if error}
@@ -298,7 +298,7 @@
 		{:else}
 			<h1 class="consent-title" {@attach motionStagger({ index: 1 })}>Authorize MCP access</h1>
 			<p class="consent-subtitle" {@attach motionStagger({ index: 2 })}>
-				<strong>{clientName}</strong> is requesting access to your Orchard account.
+				<strong>{clientName}</strong> is requesting access to your Espalier account.
 			</p>
 			{#if destination}
 				<p class="consent-origin" {@attach motionStagger({ index: 2 })}>
@@ -337,11 +337,11 @@
 
 			{#if redirectUri}
 				<div class="consent-details" {@attach motionStagger({ index: 4 })}>
-					<p class="consent-label">After you approve, Orchard sends your authorization code to:</p>
+					<p class="consent-label">After you approve, Espalier sends your authorization code to:</p>
 					<p class="consent-uri">{redirectUri}</p>
 					<p class="consent-warning">
 						Only approve if you recognize this destination. Anyone with access to that URL can use
-						your Orchard account.
+						your Espalier account.
 					</p>
 				</div>
 			{/if}

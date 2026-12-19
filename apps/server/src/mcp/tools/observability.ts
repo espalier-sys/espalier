@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path, query } from '../client';
+import { EspalierClient, path, query } from '../client';
 import { capJson, capLines, capList, fitLogPage, json } from './reply';
 
 const time = z
@@ -20,11 +20,11 @@ const PANELS: Record<string, string> = {
   restarts: 'panel-restarts-and-out-of-memory-kills'
 };
 
-export function registerObservabilityTools(server: McpServer, client: OrchardClient) {
+export function registerObservabilityTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'diagnose_deployment',
     {
-      description: `**Call this first** for any "what is wrong with this app" or "is it healthy" question. One compact answer that composes everything Orchard knows about a deployment:
+      description: `**Call this first** for any "what is wrong with this app" or "is it healthy" question. One compact answer that composes everything Espalier knows about a deployment:
 
 - \`health\`: what is wrong right now (crash loops, out of memory, stuck rollouts, failed builds), each with a title and a hint
 - \`rollout\` and the latest deploy \`verdict\` ("v7: responses 38% slower (p95 180 → 248 ms)")
@@ -184,7 +184,7 @@ Pass the returned \`cursor\` with the same \`q\`, \`levels\` and \`pods\` to get
   server.registerTool(
     'get_resource_recommendation',
     {
-      description: `A CPU and memory suggestion from up to 14 days of real usage: memory from the daily peaks plus 15%, the CPU limit from p95 and p99, raised when the app is throttled, never lowered right after a crash. Values are Orchard's own numbers (the CPU limit and the memory limit). To apply one, call update_deployment_resources with **both** cpuRequestMilli and memoryRequestBytes; leaving one out resets it to the organization default.`,
+      description: `A CPU and memory suggestion from up to 14 days of real usage: memory from the daily peaks plus 15%, the CPU limit from p95 and p99, raised when the app is throttled, never lowered right after a crash. Values are Espalier's own numbers (the CPU limit and the memory limit). To apply one, call update_deployment_resources with **both** cpuRequestMilli and memoryRequestBytes; leaving one out resets it to the organization default.`,
       inputSchema: { deploymentId: z.guid().describe('The deployment UUID') }
     },
     async ({ deploymentId }) =>

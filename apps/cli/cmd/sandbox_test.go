@@ -40,11 +40,11 @@ func withGreenhouse(t *testing.T, srvURL string) string {
 func greenhouseTestRoot(t *testing.T, srvURL string) *cobra.Command {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srvURL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
-	t.Setenv("ORCHARD_ORG", "")
-	t.Setenv("ORCHARD_PROJECT", "")
-	t.Setenv("ORCHARD_ENV", "")
+	t.Setenv("ESPALIER_API_URL", srvURL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_ORG", "")
+	t.Setenv("ESPALIER_PROJECT", "")
+	t.Setenv("ESPALIER_ENV", "")
 	root := rootCmd()
 	for _, c := range root.Commands() {
 		if c.Name() == "sandbox" {
@@ -145,7 +145,7 @@ func TestSandboxCreateNoIdentitiesHint(t *testing.T) {
 	root := sandboxTestRoot(t, srv.URL)
 	root.SetArgs([]string{"sandbox", "create", "box"})
 	err := root.Execute()
-	if err == nil || !strings.Contains(err.Error(), "orchard ssh-identity add") || !strings.Contains(err.Error(), "import-github") {
+	if err == nil || !strings.Contains(err.Error(), "espalier ssh-identity add") || !strings.Contains(err.Error(), "import-github") {
 		t.Fatalf("want the no-identities hint, got %v", err)
 	}
 }
@@ -403,8 +403,8 @@ func TestSandboxSSHConfigOutput(t *testing.T) {
 		t.Fatalf("proxyCommandExecutable: %v", err)
 	}
 	for _, want := range []string{
-		"Host orchard-box\n",
-		"  HostName orchard-sandbox-11111111-1111-1111-1111-111111111111\n",
+		"Host espalier-box\n",
+		"  HostName espalier-sandbox-11111111-1111-1111-1111-111111111111\n",
 		"  User dev\n",
 		"  ProxyCommand \"" + exe + "\" sandbox proxy 11111111-1111-1111-1111-111111111111\n",
 		"  StrictHostKeyChecking accept-new\n",

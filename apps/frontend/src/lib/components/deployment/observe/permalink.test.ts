@@ -4,7 +4,7 @@ import { filtersFromUrl, momentLink, readMoment, releaseLink, writeFilters } fro
 
 test('a moment link round-trips its window, crosshair and panel', () => {
 	const at = Date.UTC(2026, 9, 28, 14, 2);
-	const link = momentLink('https://orchard.my/hq/deployments/abc?tab=overview&range=7d', {
+	const link = momentLink('https://espalier.my/hq/deployments/abc?tab=overview&range=7d', {
 		at,
 		panel: 'panel-error-rate',
 		now: at + 3_600_000
@@ -49,7 +49,10 @@ test('log filters round-trip through the url', () => {
 
 test('a release link opens activity on that release and drops the observe window', () => {
 	const url = new URL(
-		releaseLink('https://orchard.my/hq/deployments/abc?tab=observe&from=1&to=2&at=1&panel=p', 'ih1')
+		releaseLink(
+			'https://espalier.my/hq/deployments/abc?tab=observe&from=1&to=2&at=1&panel=p',
+			'ih1'
+		)
 	);
 	assert.equal(url.searchParams.get('tab'), 'deploys');
 	assert.equal(url.searchParams.get('release'), 'ih1');

@@ -3,9 +3,9 @@
 	import { goto } from '../../host/navigation';
 	import { ChevronLeft } from 'lucide-svelte';
 	import GitHubRepoPicker from '../deployment/GitHubRepoPicker.svelte';
-	import { Button, Field, Input, Modal, Select } from '@orchardlabs/graft-ui';
-	import SegmentedControl from '@orchardlabs/graft-ui/components/ui/SegmentedControl.svelte';
-	import { motionStagger } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	import { Button, Field, Input, Modal, Select } from '@espalierlabs/graft-ui';
+	import SegmentedControl from '@espalierlabs/graft-ui/components/ui/SegmentedControl.svelte';
+	import { motionStagger } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import { sshIdentitiesQueryOptions } from '../../lib/queries/sandboxes';
 	import { queryClient } from '../../host/query';
 	import { apiFetch, toasts } from '../../host/stores';

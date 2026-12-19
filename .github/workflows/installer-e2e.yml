@@ -7,7 +7,7 @@ on:
   pull_request:
     paths:
       - install/install.sh
-      - infra/charts/orchard/**
+      - infra/charts/espalier/**
       - apps/server/Dockerfile
       - apps/frontend/Dockerfile
       - apps/server/src/docker/**
@@ -28,7 +28,7 @@ defaults:
 
 jobs:
   install:
-    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'github-actions[bot]') }}
     name: install (${{ matrix.arch }}, ${{ matrix.runner }})
     strategy:
       fail-fast: false
@@ -45,7 +45,7 @@ jobs:
           - arch: amd64
             uname: x86_64
             node: x64
-            runner: ubuntu-26.04
+            runner: ubuntu-24.04
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     env:
@@ -72,7 +72,7 @@ jobs:
           load: true
           provenance: false
           build-args: VERSION=0.0.0-e2e
-          tags: ghcr.io/hackclub/orchard/server:e2e
+          tags: ghcr.io/espalier-sys/espalier/server:e2e
           cache-from: type=gha,scope=e2e-server-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=e2e-server-${{ matrix.arch }}
 
@@ -84,19 +84,19 @@ jobs:
           load: true
           provenance: false
           build-args: VERSION=0.0.0-e2e
-          tags: ghcr.io/hackclub/orchard/frontend:e2e
+          tags: ghcr.io/espalier-sys/espalier/frontend:e2e
           cache-from: type=gha,scope=e2e-frontend-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=e2e-frontend-${{ matrix.arch }}
 
       - name: Preload the images into k3s
         run: |
           for svc in server frontend; do
-            docker image inspect "ghcr.io/hackclub/orchard/$svc:e2e" --format "$svc {{.Os}}/{{.Architecture}}"
-            test "$(docker image inspect "ghcr.io/hackclub/orchard/$svc:e2e" --format '{{.Architecture}}')" = "${{ matrix.arch }}"
+            docker image inspect "ghcr.io/espalier-sys/espalier/$svc:e2e" --format "$svc {{.Os}}/{{.Architecture}}"
+            test "$(docker image inspect "ghcr.io/espalier-sys/espalier/$svc:e2e" --format '{{.Architecture}}')" = "${{ matrix.arch }}"
           done
           sudo mkdir -p /var/lib/rancher/k3s/agent/images
-          docker save ghcr.io/hackclub/orchard/server:e2e ghcr.io/hackclub/orchard/frontend:e2e \
-            | sudo tee /var/lib/rancher/k3s/agent/images/orchard-e2e.tar >/dev/null
+          docker save ghcr.io/espalier-sys/espalier/server:e2e ghcr.io/espalier-sys/espalier/frontend:e2e \
+            | sudo tee /var/lib/rancher/k3s/agent/images/espalier-e2e.tar >/dev/null
           docker buildx prune --all --force
           docker system prune -af >/dev/null
           df -h /var/lib
@@ -107,30 +107,30 @@ jobs:
         run: |
           sudo apt-get install -y -qq apache2-utils jq >/dev/null
           sudo rm -f "$(command -v helm)"
-          sudo ORCHARD_ASSUME_YES=true ORCHARD_NO_PACING=1 NO_COLOR=1 bash install/install.sh \
+          sudo ESPALIER_ASSUME_YES=true ESPALIER_NO_PACING=1 NO_COLOR=1 bash install/install.sh \
             --mode lan \
             --mcp false \
             --metrics false \
-            --chart ./infra/charts/orchard \
+            --chart ./infra/charts/espalier \
             --image-tag e2e \
             --image-pull-policy IfNotPresent
-          sudo rm -f /var/lib/rancher/k3s/agent/images/orchard-e2e.tar
+          sudo rm -f /var/lib/rancher/k3s/agent/images/espalier-e2e.tar
           df -h /var/lib/rancher
           helm version --short | grep -q '^v4\.'
 
       - name: The answers reached the admin page's settings
         run: |
-          settings=$($KUBECTL -n orchard exec deploy/server -- node dist/scripts/install-settings.js show)
+          settings=$($KUBECTL -n espalier exec deploy/server -- node dist/scripts/install-settings.js show)
           echo "$settings"
           grep -q '^publicIp=.' <<<"$settings"
           grep -q '^cname=.' <<<"$settings"
-          test -z "$(sudo yq -r '.server.env[] | select(.name == "INGRESS_CNAME") | .value' /etc/orchard/values.yaml)"
-          test "$(sudo yq -r '.tenant.publicIp // ""' /etc/orchard/values.yaml)" = ""
+          test -z "$(sudo yq -r '.server.env[] | select(.name == "INGRESS_CNAME") | .value' /etc/espalier/values.yaml)"
+          test "$(sudo yq -r '.tenant.publicIp // ""' /etc/espalier/values.yaml)" = ""
 
       - name: The install targets this machine's architecture
         run: |
-          sudo grep -x "  platform: linux/${{ matrix.arch }}" /etc/orchard/values.yaml
-          $KUBECTL -n orchard get deploy server -o json \
+          sudo grep -x "  platform: linux/${{ matrix.arch }}" /etc/espalier/values.yaml
+          $KUBECTL -n espalier get deploy server -o json \
             | jq -e --arg want "linux/${{ matrix.arch }}" \
               '[.spec.template.spec.containers[0].env[] | select(.name == "BUILD_PLATFORM") | .value] == [$want]'
           $KUBECTL get nodes -L kubernetes.io/arch
@@ -139,7 +139,7 @@ jobs:
         run: |
           IP=$(ip -4 -o addr show scope global | awk '{print $4}' | cut -d/ -f1 | head -1)
           echo "BASE=http://$IP/apiv1" >> "$GITHUB_ENV"
-          CLAIM=$($KUBECTL -n orchard exec deploy/server -- node dist/scripts/mint-claim-link.js \
+          CLAIM=$($KUBECTL -n espalier exec deploy/server -- node dist/scripts/mint-claim-link.js \
             | grep -o 'token=[A-Za-z0-9_-]*' | cut -d= -f2)
           test -n "$CLAIM"
           curl -fsS -c "$RUNNER_TEMP/jar" -H 'content-type: application/json' \
@@ -175,8 +175,8 @@ jobs:
           : > "$seen"
           pending=("$DOCKERFILE_ID" "$RAILPACK_ID")
           while [ "${#pending[@]}" -gt 0 ]; do
-            $KUBECTL -n orchard-builders get jobs -o json \
-              | jq -c '.items[] | {deployment: .spec.template.metadata.labels["orchard.my/deployment-id"], arch: .spec.template.spec.nodeSelector["kubernetes.io/arch"]}' \
+            $KUBECTL -n espalier-builders get jobs -o json \
+              | jq -c '.items[] | {deployment: .spec.template.metadata.labels["espalier.my/deployment-id"], arch: .spec.template.spec.nodeSelector["kubernetes.io/arch"]}' \
               >> "$seen" || true
             still=()
             for id in "${pending[@]}"; do
@@ -226,34 +226,34 @@ jobs:
       - name: Re-running the installer keeps secrets, volumes, custom env, chart values and k3s running
         run: |
           fingerprint() {
-            sudo yq -r '.server.env[] | select(.name == "JWT_SECRET" or .name == "SECRETS_ENCRYPTION_KEY" or .name == "SSO_ENCRYPTION_KEY" or .name == "MCP_SERVICE_TOKEN") | .name + "=" + .value' /etc/orchard/values.yaml | sha256sum
+            sudo yq -r '.server.env[] | select(.name == "JWT_SECRET" or .name == "SECRETS_ENCRYPTION_KEY" or .name == "SSO_ENCRYPTION_KEY" or .name == "MCP_SERVICE_TOKEN") | .name + "=" + .value' /etc/espalier/values.yaml | sha256sum
           }
           k3s_started() {
             systemctl show k3s -p ActiveEnterTimestamp --value
           }
           before=$(fingerprint)
-          test "$(sudo yq -r '[.server.env[] | select(.name == "SSO_ENCRYPTION_KEY")] | length' /etc/orchard/values.yaml)" = 1
-          sudo orchardctl env set E2E_KEEP_ME kept
-          sudo orchardctl config set signupMode open
+          test "$(sudo yq -r '[.server.env[] | select(.name == "SSO_ENCRYPTION_KEY")] | length' /etc/espalier/values.yaml)" = 1
+          sudo espalierctl env set E2E_KEEP_ME kept
+          sudo espalierctl config set signupMode open
           started=$(k3s_started)
-          settings_before=$($KUBECTL -n orchard exec deploy/server -- node dist/scripts/install-settings.js show)
-          sudo ORCHARD_ASSUME_YES=true ORCHARD_NO_PACING=1 NO_COLOR=1 bash install/install.sh \
-            --chart ./infra/charts/orchard \
+          settings_before=$($KUBECTL -n espalier exec deploy/server -- node dist/scripts/install-settings.js show)
+          sudo ESPALIER_ASSUME_YES=true ESPALIER_NO_PACING=1 NO_COLOR=1 bash install/install.sh \
+            --chart ./infra/charts/espalier \
             --image-tag e2e \
             --image-pull-policy IfNotPresent
           test "$before" = "$(fingerprint)"
           test "$started" = "$(k3s_started)"
-          sudo grep -qx 'ORCHARD_K3S_UPDATES=on' /etc/orchard/env
-          sudo orchardctl k3s
-          test "$(sudo orchardctl env get E2E_KEEP_ME)" = kept
-          test "$(sudo yq -r '.signupMode' /etc/orchard/values.yaml)" = open
-          test "$(sudo yq -r '.mcp.enabled' /etc/orchard/values.yaml)" = false
-          test "$($KUBECTL -n orchard exec deploy/server -- node dist/scripts/install-settings.js show)" = "$settings_before"
-          test "$(sudo yq -r '.metrics.enabled' /etc/orchard/values.yaml)" = false
-          $KUBECTL -n orchard rollout status deploy/server --timeout=5m
-          $KUBECTL -n orchard get deploy server -o json \
+          sudo grep -qx 'ESPALIER_K3S_UPDATES=on' /etc/espalier/env
+          sudo espalierctl k3s
+          test "$(sudo espalierctl env get E2E_KEEP_ME)" = kept
+          test "$(sudo yq -r '.signupMode' /etc/espalier/values.yaml)" = open
+          test "$(sudo yq -r '.mcp.enabled' /etc/espalier/values.yaml)" = false
+          test "$($KUBECTL -n espalier exec deploy/server -- node dist/scripts/install-settings.js show)" = "$settings_before"
+          test "$(sudo yq -r '.metrics.enabled' /etc/espalier/values.yaml)" = false
+          $KUBECTL -n espalier rollout status deploy/server --timeout=5m
+          $KUBECTL -n espalier get deploy server -o json \
             | jq -e '[.spec.template.spec.containers[0].env[] | select(.name == "E2E_KEEP_ME") | .value] == ["kept"]'
-          $KUBECTL -n orchard get deploy server -o json \
+          $KUBECTL -n espalier get deploy server -o json \
             | jq -e '[.spec.template.spec.containers[0].env[] | select(.name == "SIGNUP_MODE") | .value] == ["open"]'
 
       - name: Diagnostics
@@ -262,10 +262,10 @@ jobs:
           $KUBECTL get nodes -o wide || true
           $KUBECTL get pods -A -o wide || true
           $KUBECTL get events -A --sort-by=.lastTimestamp | tail -80 || true
-          $KUBECTL -n orchard logs deploy/server --tail=300 || true
-          $KUBECTL -n orchard-builders get jobs,pods -o wide || true
-          for pod in $($KUBECTL -n orchard-builders get pods -o name 2>/dev/null); do
-            $KUBECTL -n orchard-builders logs "$pod" --all-containers --tail=150 || true
+          $KUBECTL -n espalier logs deploy/server --tail=300 || true
+          $KUBECTL -n espalier-builders get jobs,pods -o wide || true
+          for pod in $($KUBECTL -n espalier-builders get pods -o name 2>/dev/null); do
+            $KUBECTL -n espalier-builders logs "$pod" --all-containers --tail=150 || true
           done
           for id in "${DOCKERFILE_ID:-}" "${RAILPACK_ID:-}"; do
             [ -n "$id" ] && curl -fsS -H "authorization: Bearer $TOKEN" "$BASE/deployments/$id/logs" | jq -r '.buildError, .logs' | tail -c 20000 || true

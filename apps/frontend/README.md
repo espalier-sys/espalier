@@ -1,6 +1,6 @@
-# Orchard frontend
+# Espalier frontend
 
-SvelteKit + Svelte 5 web app for Orchard.
+SvelteKit + Svelte 5 web app for Espalier.
 
 ## Develop
 

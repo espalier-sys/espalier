@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -159,7 +159,7 @@ func templateDeployCmd() *cobra.Command {
 		Use:   "deploy <templateId>",
 		Short: "Deploy a template into the current project",
 		Long: "Create every resource the template defines (databases, deployments,\n" + "domains) in the current project and connect them.\n\n" +
-			"Run `orchard template get <id>` to see the expected parameters. Secret\n" +
+			"Run `espalier template get <id>` to see the expected parameters. Secret\n" +
 			"parameters are generated server-side when omitted. The request returns\n" +
 			"once every resource exists, so there is nothing to poll for.",
 		Args: cobra.ExactArgs(1),

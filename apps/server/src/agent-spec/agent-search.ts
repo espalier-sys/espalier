@@ -14,8 +14,8 @@ export interface AgentOperation {
   params?: { path?: AgentParam[]; query?: AgentParam[] };
   requestBody?: unknown;
   response?: unknown;
-  'x-orchard-sensitive'?: boolean;
-  'x-orchard-destructive'?: boolean;
+  'x-espalier-sensitive'?: boolean;
+  'x-espalier-destructive'?: boolean;
 }
 
 export interface AgentSpec {
@@ -214,8 +214,8 @@ export function searchOperations(
       summary: operation.summary,
       score
     };
-    if (operation['x-orchard-sensitive']) hit.sensitive = true;
-    if (operation['x-orchard-destructive']) hit.destructive = true;
+    if (operation['x-espalier-sensitive']) hit.sensitive = true;
+    if (operation['x-espalier-destructive']) hit.destructive = true;
     hits.push(hit);
   }
   hits.sort((a, b) =>

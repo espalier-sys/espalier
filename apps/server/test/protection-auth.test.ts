@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SignJWT } from 'jose';
 
 process.env.JWT_SECRET = 'protection-auth-test-secret';
-process.env.FRONTEND_URL = 'https://orchard.test';
+process.env.FRONTEND_URL = 'https://espalier.test';
 
 // oxlint-disable-next-line import/first
 import {
@@ -38,7 +38,7 @@ function offlineThrottle() {
 function buildService(row: Record<string, unknown> | null) {
   const svc = Object.create(ProtectionService.prototype) as any;
   svc.jwtSecret = SECRET;
-  svc.frontendUrl = 'https://orchard.test';
+  svc.frontendUrl = 'https://espalier.test';
   svc.ingressCache = new Map();
   svc.negativeCache = new Map();
   svc.basicAuthFailures = new Map();
@@ -57,7 +57,7 @@ function protectedRow(over: Record<string, unknown> = {}) {
     id: ING,
     projectId: 'p1',
     namespace: 'ns',
-    protectionMode: 'orchard',
+    protectionMode: 'espalier',
     protectionPasswordHash: null,
     protectionBypassSecret: null,
     host: HOST,
@@ -74,7 +74,7 @@ async function sign(
 ) {
   const gen = buildService(null).protectionGeneration({
     id: ingressId,
-    protectionMode: 'orchard',
+    protectionMode: 'espalier',
     protectionPasswordHash: null,
     ...opts.state
   } as any);
@@ -86,14 +86,14 @@ async function sign(
     .sign(opts.secret ?? SECRET);
 }
 
-const cookie = (jwt: string) => `_orchard_protection=${jwt}`;
+const cookie = (jwt: string) => `_espalier_protection=${jwt}`;
 
 test('no credentials never reaches the app', async () => {
   const svc = buildService(protectedRow());
   const d = await svc.checkProtection(HOST, '/secret', undefined, undefined);
   assert.equal(d.allow, false);
   assert.equal(d.status, 302);
-  assert.match(d.headers!.location, /^https:\/\/orchard\.test\/auth\/protect\?/);
+  assert.match(d.headers!.location, /^https:\/\/espalier\.test\/auth\/protect\?/);
 });
 
 test('a valid cookie for this ingress is allowed', async () => {
@@ -198,13 +198,13 @@ test('a valid exchange token sets a cookie and redirects, it does not allow the 
   const token = await sign('protection_exchange', ING);
   const d = await svc.checkProtection(
     HOST,
-    `/secret?__orchard_token=${encodeURIComponent(token)}`,
+    `/secret?__espalier_token=${encodeURIComponent(token)}`,
     undefined,
     undefined
   );
   assert.equal(d.allow, false);
   assert.equal(d.status, 302);
-  assert.match(d.headers!['set-cookie'], /^_orchard_protection=/);
+  assert.match(d.headers!['set-cookie'], /^_espalier_protection=/);
   assert.match(d.headers!['set-cookie'], /HttpOnly/);
   assert.match(d.headers!['set-cookie'], /Secure/);
   assert.match(d.headers!['set-cookie'], /SameSite=Lax/);
@@ -216,7 +216,7 @@ test('an exchange token for another ingress issues no cookie', async () => {
   const token = await sign('protection_exchange', OTHER);
   const d = await svc.checkProtection(
     HOST,
-    `/x?__orchard_token=${encodeURIComponent(token)}`,
+    `/x?__espalier_token=${encodeURIComponent(token)}`,
     undefined,
     undefined
   );
@@ -260,7 +260,7 @@ test('verifyPassword refuses when the ingress is not password mode or has no has
   assert.equal(await ok.verifyPassword(ING, 'hunter2'), true);
   assert.equal(await ok.verifyPassword(ING, 'wrong'), false);
 
-  const wrongMode = buildService({ protectionMode: 'orchard', protectionPasswordHash: hash });
+  const wrongMode = buildService({ protectionMode: 'espalier', protectionPasswordHash: hash });
   assert.equal(await wrongMode.verifyPassword(ING, 'hunter2'), false);
 
   const noHash = buildService({ protectionMode: 'password', protectionPasswordHash: null });
@@ -525,7 +525,7 @@ test('a basic-auth row that lost its credentials fails closed', async () => {
 });
 
 test('a protection cookie does not open a basic-auth host', async () => {
-  // The cookie is issued by the Orchard login flow. Basic auth never mints one,
+  // The cookie is issued by the Espalier login flow. Basic auth never mints one,
   // so accepting it here would let a cookie from another mode leak across.
   const svc = buildService(basicRow());
   const cookie = await new SignJWT({ type: 'protection', ingressId: ING })
@@ -537,7 +537,7 @@ test('a protection cookie does not open a basic-auth host', async () => {
   const decision = await svc.checkProtection(
     HOST,
     '/secret',
-    `_orchard_protection=${cookie}`,
+    `_espalier_protection=${cookie}`,
     undefined,
     undefined
   );
@@ -756,7 +756,7 @@ test('the protection cookie is only marked Secure on an https domain', async () 
   const cookieFor = async (row: Record<string, unknown>) => {
     const svc = buildService(protectedRow(row));
     const token = await sign('protection_exchange', 'i1');
-    const d = await svc.checkProtection(HOST, `/a?__orchard_token=${token}`, undefined, undefined);
+    const d = await svc.checkProtection(HOST, `/a?__espalier_token=${token}`, undefined, undefined);
     return d.headers!['set-cookie'];
   };
   assert.match(await cookieFor({ id: 'i1', tlsSecretName: 'tls' }), /; Secure;/);
@@ -802,19 +802,19 @@ test('signing in to one path does not sign anyone out of another', async () => {
   const root = protectedRow({ id: 'cccc-dddd', path: '/', protectionMode: 'password' });
   const svc = buildService(null);
   (svc as any).prisma.ingress.findMany = async () => [root, admin];
-  assert.equal(protectionCookieName(root as any), '_orchard_protection');
-  assert.equal(protectionCookieName(admin as any), '_orchard_protection_aaaabbbb');
+  assert.equal(protectionCookieName(root as any), '_espalier_protection');
+  assert.equal(protectionCookieName(admin as any), '_espalier_protection_aaaabbbb');
 
   const rootCookie = await svc.generateProtectionCookie(root as any, 'password');
   const adminCookie = await svc.generateProtectionCookie(admin as any, 'password');
-  const both = `_orchard_protection=${rootCookie}; _orchard_protection_aaaabbbb=${adminCookie}`;
+  const both = `_espalier_protection=${rootCookie}; _espalier_protection_aaaabbbb=${adminCookie}`;
 
   assert.equal((await svc.checkProtection(HOST, '/admin/x', both, undefined)).allow, true);
   assert.equal((await svc.checkProtection(HOST, '/', both, undefined)).allow, true);
   const rootOnly = await svc.checkProtection(
     HOST,
     '/admin/x',
-    `_orchard_protection=${rootCookie}`,
+    `_espalier_protection=${rootCookie}`,
     undefined
   );
   assert.equal(rootOnly.allow, false);
@@ -826,7 +826,7 @@ test('a cookie for one path does not open another under a different name', async
   const svc = buildService(null);
   (svc as any).prisma.ingress.findMany = async () => [root, admin];
   const rootCookie = await svc.generateProtectionCookie(root as any, 'password');
-  const forged = `_orchard_protection_aaaabbbb=${rootCookie}`;
+  const forged = `_espalier_protection_aaaabbbb=${rootCookie}`;
   assert.equal((await svc.checkProtection(HOST, '/admin', forged, undefined)).allow, false);
 });
 
@@ -852,7 +852,7 @@ test('the proxy forwards to the app behind the path that was asked for', async (
   const cookie = await svc.generateProtectionCookie(api as any, 'u1');
   const request = {
     hostname: HOST,
-    headers: { cookie: `_orchard_protection_apirow=${cookie}` },
+    headers: { cookie: `_espalier_protection_apirow=${cookie}` },
     originalUrl: '/api/things'
   } as any;
   assert.equal(await svc.handleProxyRequest(request, res), true);

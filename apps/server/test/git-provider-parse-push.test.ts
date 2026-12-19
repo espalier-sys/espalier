@@ -12,8 +12,8 @@ const github = {
   after: SHA,
   repository: {
     id: 42,
-    full_name: 'hackclub/orchard',
-    html_url: 'https://github.com/hackclub/orchard'
+    full_name: 'espalier-sys/espalier',
+    html_url: 'https://github.com/espalier-sys/espalier'
   },
   pusher: { name: 'leafd' },
   head_commit: {
@@ -110,7 +110,7 @@ test('four forges adapt to one push shape', () => {
   }
   assert.deepEqual(
     shapes.map((p) => p!.repoFullName),
-    ['hackclub/orchard', 'team/app', 'group/sub/app', 'ws/app']
+    ['espalier-sys/espalier', 'team/app', 'group/sub/app', 'ws/app']
   );
   assert.deepEqual(
     shapes.map((p) => p!.externalRepoId),
@@ -119,7 +119,7 @@ test('four forges adapt to one push shape', () => {
   assert.deepEqual(
     shapes.map((p) => p!.repoUrl),
     [
-      'https://github.com/hackclub/orchard',
+      'https://github.com/espalier-sys/espalier',
       'https://codeberg.org/team/app',
       'https://gitlab.com/group/sub/app',
       'https://bitbucket.org/ws/app'

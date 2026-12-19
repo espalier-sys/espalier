@@ -34,7 +34,7 @@ const bad = { ok: false as const, error: '403: forbidden' };
 const GOOD_ENV = {
   JWT_SECRET: 'q8Zr2LmN5vXcB7tYhP3wKd9fGaJ4sUeV1oIxC6nMbQ0',
   SECRETS_ENCRYPTION_KEY: 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f607182',
-  REDIS_URL: 'redis://:s3cret@redis.orchard.svc:6379',
+  REDIS_URL: 'redis://:s3cret@redis.espalier.svc:6379',
   TENANT_RUNTIME_CLASS: 'gvisor',
   BUILDER_RUNTIME_CLASS: 'kata',
   TENANT_NODEPORT_EXPOSURE: 'false',
@@ -57,14 +57,14 @@ function inputs(overrides: Partial<DoctorInputs> = {}): DoctorInputs {
       }
     ]),
     denyPolicies: ok(['acme-web-a1b2c3']),
-    quotas: ok({ 'acme-web-a1b2c3': ['orchard-org-quota', 'orchard-abuse-quota'] }),
+    quotas: ok({ 'acme-web-a1b2c3': ['espalier-org-quota', 'espalier-abuse-quota'] }),
     tenantRuntimeClass: ok(true),
     builderRuntimeClass: ok(true),
     admission: ok({
-      policies: [...EXPECTED_POLICIES, 'orchard-tenant-images'],
+      policies: [...EXPECTED_POLICIES, 'espalier-tenant-images'],
       bindings: [
         ...EXPECTED_POLICIES.map((name) => ({ name, policyName: name, actions: ['Deny'] })),
-        { name: 'orchard-tenant-images', policyName: 'orchard-tenant-images', actions: ['Deny'] }
+        { name: 'espalier-tenant-images', policyName: 'espalier-tenant-images', actions: ['Deny'] }
       ]
     }),
     priorityClass: ok(true),
@@ -181,7 +181,7 @@ test('cni: enforcing CNI passes, unready agents warn, flannel warns, k3s and not
 });
 
 test('cni: the chart enforcer next to flannel passes, next to another enforcer warns', () => {
-  const enforcer = { name: 'kube-router', namespace: 'orchard-netpol', desired: 3, ready: 3 };
+  const enforcer = { name: 'kube-router', namespace: 'espalier-netpol', desired: 3, ready: 3 };
   const flannel = { name: 'kube-flannel', namespace: 'kube-system', desired: 3, ready: 3 };
   const talos = cniCheck(
     inputs({
@@ -199,7 +199,7 @@ test('cni: the chart enforcer next to flannel passes, next to another enforcer w
     })
   );
   assert.equal(starting.status, 'warn');
-  assert.match(starting.evidence, /orchard-netpol\/kube-router 2\/3/);
+  assert.match(starting.evidence, /espalier-netpol\/kube-router 2\/3/);
   const doubled = cniCheck(inputs({ daemonSets: ok([enforcer]) }));
   assert.equal(doubled.status, 'warn');
   assert.match(doubled.evidence, /next to Cilium/);
@@ -286,7 +286,7 @@ test('cni: unready agents and two enforcers still warn after a passing self-test
   assert.match(unready.evidence, /one node only/);
   const doubled = cniCheck(
     inputs({
-      daemonSets: ok([{ name: 'kube-router', namespace: 'orchard-netpol', desired: 3, ready: 3 }]),
+      daemonSets: ok([{ name: 'kube-router', namespace: 'espalier-netpol', desired: 3, ready: 3 }]),
       selftest: PASSING_SELFTEST
     })
   );
@@ -315,7 +315,7 @@ test('cni: with nothing found by name the result points at the self-test and cal
   const none = cniCheck(inputs(unnamed));
   assert.equal(none.status, 'unknown');
   assert.match(none.evidence, /only a hint/);
-  assert.match(none.fix, /orchard doctor --selftest/);
+  assert.match(none.fix, /espalier doctor --selftest/);
 });
 
 test('default-deny: counts namespaces without the policy', () => {
@@ -521,11 +521,11 @@ test('registry policy: off fails, no registry or no policy or warn-only warns, d
     registryPolicyCheck(
       inputs({
         admission: ok({
-          policies: ['orchard-tenant-images'],
+          policies: ['espalier-tenant-images'],
           bindings: [
             {
-              name: 'orchard-tenant-images',
-              policyName: 'orchard-tenant-images',
+              name: 'espalier-tenant-images',
+              policyName: 'espalier-tenant-images',
               actions: ['Warn', 'Audit']
             }
           ]
@@ -552,7 +552,7 @@ test('quotas: none fails, partial warns with counts, full passes', () => {
     { name: 'c', labels: {} }
   ]);
   const none = quotaCheck(
-    inputs({ namespaces, quotas: ok({ a: ['orchard-org-quota', 'orchard-abuse-quota'] }) })
+    inputs({ namespaces, quotas: ok({ a: ['espalier-org-quota', 'espalier-abuse-quota'] }) })
   );
   assert.equal(none.status, 'fail');
   assert.match(none.evidence, /2 of 3/);
@@ -560,9 +560,9 @@ test('quotas: none fails, partial warns with counts, full passes', () => {
     inputs({
       namespaces,
       quotas: ok({
-        a: ['orchard-org-quota', 'orchard-abuse-quota'],
-        b: ['orchard-abuse-quota'],
-        c: ['orchard-org-quota']
+        a: ['espalier-org-quota', 'espalier-abuse-quota'],
+        b: ['espalier-abuse-quota'],
+        c: ['espalier-org-quota']
       })
     })
   );

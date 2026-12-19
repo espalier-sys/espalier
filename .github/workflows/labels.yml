@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   sync:
-    if: github.repository == 'hackclub/orchard'
+    if: github.repository == 'espalier-sys/espalier'
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -1222,7 +1222,7 @@
 		{:else if initialLoading}
 			Loading…
 		{:else}
-			Live from <code>victoriametrics.orchard-metrics</code> · {source === 'http'
+			Live from <code>victoriametrics.espalier-metrics</code> · {source === 'http'
 				? 'HAProxy'
 				: 'cAdvisor'}
 		{/if}

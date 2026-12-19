@@ -108,12 +108,12 @@ test('sandbox runner settings refuse values the runners could not use', () => {
   assert.doesNotThrow(() => check({}));
 });
 
-test('a preview domain on the same site as Orchard is refused by the runner settings', () => {
+test('a preview domain on the same site as Espalier is refused by the runner settings', () => {
   const prev = process.env.FRONTEND_URL;
-  process.env.FRONTEND_URL = 'https://app.orchard.test';
+  process.env.FRONTEND_URL = 'https://app.espalier.test';
   try {
     assert.throws(() =>
-      validateSandboxRunners({ ...EMPTY_RUNNERS, previewDomain: 'orchard.test' })
+      validateSandboxRunners({ ...EMPTY_RUNNERS, previewDomain: 'espalier.test' })
     );
   } finally {
     if (prev === undefined) delete process.env.FRONTEND_URL;

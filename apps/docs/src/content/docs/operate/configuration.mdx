@@ -1,22 +1,22 @@
 ---
 title: Configuration
-description: Find where Orchard instance settings are stored, which value takes precedence, and how to change them on an installer host or a Helm install.
+description: Find where Espalier instance settings are stored, which value takes precedence, and how to change them on an installer host or a Helm install.
 sidebar:
   order: 2
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Orchard reads instance settings from three places: environment variables on the server, chart values, and the database. Most settings that superadmins change day to day live in the database, so you can edit them in the dashboard without a restart. Environment variables and chart values suit settings that you manage as code or that the cluster depends on. When an environment variable and the database both set a value, the environment variable takes precedence.
+Espalier reads instance settings from three places: environment variables on the server, chart values, and the database. Most settings that superadmins change day to day live in the database, so you can edit them in the dashboard without a restart. Environment variables and chart values suit settings that you manage as code or that the cluster depends on. When an environment variable and the database both set a value, the environment variable takes precedence.
 
 ## Environment variables
 
 The server reads environment variables at boot. These cover the database URL, registry, app domain, cluster access, object storage, and email. For the full list, refer to the [configuration reference](/reference/configuration/).
 
-To change a variable on an installer host, use [`orchardctl env`](/operate/host-commands/#env):
+To change a variable on an installer host, use [`espalierctl env`](/operate/host-commands/#env):
 
 ```bash
-sudo orchardctl env set SMTP_HOST smtp.example.com --apply
+sudo espalierctl env set SMTP_HOST smtp.example.com --apply
 ```
 
 On a Helm install, set the variable in `server.env` in your values file.
@@ -25,10 +25,10 @@ On a Helm install, set the variable in `server.env` in your values file.
 
 Chart values control what the chart deploys, such as metrics, logs, and the MCP server.
 
-On an installer host, the values file is `/etc/orchard/values.yaml`. To change a value, use [`orchardctl config`](/operate/host-commands/#config):
+On an installer host, the values file is `/etc/espalier/values.yaml`. To change a value, use [`espalierctl config`](/operate/host-commands/#config):
 
 ```bash
-sudo orchardctl config set logs.retention 30d --apply
+sudo espalierctl config set logs.retention 30d --apply
 ```
 
 On a Helm install, change your values file and run `helm upgrade`.
@@ -63,15 +63,15 @@ When an environment variable sets a field, the field is read-only and shows `Set
 
 ## Change settings that Instance admin cannot edit
 
-Some settings are on the server or in your Helm values, so **Instance admin** cannot save them. **Instance admin** > **Networking** > **Addresses** and the last page of instance setup show what to change, in the form that matches how you installed Orchard. An instance that the installer manages has the `INSTALL_INGRESS_MODE` variable. Orchard treats any other instance as a Helm install.
+Some settings are on the server or in your Helm values, so **Instance admin** cannot save them. **Instance admin** > **Networking** > **Addresses** and the last page of instance setup show what to change, in the form that matches how you installed Espalier. An instance that the installer manages has the `INSTALL_INGRESS_MODE` variable. Espalier treats any other instance as a Helm install.
 
-On an installer host, `--apply` runs `sudo orchardctl update`, which also upgrades Orchard to the latest release. To make several changes and deploy once, leave out `--apply`, and run `sudo orchardctl update` after the last change.
+On an installer host, `--apply` runs `sudo espalierctl update`, which also upgrades Espalier to the latest release. To make several changes and deploy once, leave out `--apply`, and run `sudo espalierctl update` after the last change.
 
 On a Helm install, apply your values with your usual `helm upgrade` or GitOps process.
 
 ### Dashboard domain
 
-The dashboard domain is where people sign in, and the address in the links that Orchard generates.
+The dashboard domain is where people sign in, and the address in the links that Espalier generates.
 
 Before you change it, point the new name at this instance. In `public` mode, create an `A` record. In `tunnel` mode, add a public hostname to your tunnel. In `lan` mode, make sure the name resolves on your network.
 
@@ -79,7 +79,7 @@ Before you change it, point the new name at this instance. In `public` mode, cre
 <TabItem label="Script install">
 
 ```bash
-sudo orchardctl hostname set orchard.example.com --apply
+sudo espalierctl hostname set espalier.example.com --apply
 ```
 
 The command changes `ingress.host` and `FRONTEND_URL` together, and keeps the scheme and port that the instance serves on.
@@ -91,11 +91,11 @@ Set both values. Keep the other entries in `server.env`. If a Secret sets `FRONT
 
 ```yaml
 ingress:
-  host: orchard.example.com
+  host: espalier.example.com
 server:
   env:
     - name: FRONTEND_URL
-      value: https://orchard.example.com
+      value: https://espalier.example.com
 ```
 
 </TabItem>
@@ -106,12 +106,12 @@ The change has these effects:
 - Everyone signs in again.
 - [Passkeys](/account/security/#add-a-passkey) stop working, because they belong to the old name. Use a password or a one-time sign-in link.
 - The GitHub App and any SSO provider keep the old URL until you update them.
-- The old name stops answering. On an installer host, to keep it, run `sudo orchardctl hostname add <old-name> --apply`.
+- The old name stops answering. On an installer host, to keep it, run `sudo espalierctl hostname add <old-name> --apply`.
 - The custom domains target does not change.
 
 ### Apps domain
 
-Orchard gives a new app an address under the apps domain.
+Espalier gives a new app an address under the apps domain.
 
 Before you change it, create a wildcard record, such as `*.apps.example.com`, that points at this instance. In `tunnel` mode, add the wildcard to your tunnel.
 
@@ -119,7 +119,7 @@ Before you change it, create a wildcard record, such as `*.apps.example.com`, th
 <TabItem label="Script install">
 
 ```bash
-sudo orchardctl apps-domain set apps.example.com --apply
+sudo espalierctl apps-domain set apps.example.com --apply
 ```
 
 The command changes `gateway.http.appDomain` and `APP_DOMAIN` together. Do not set `APP_DOMAIN` alone. The chart uses `gateway.http.appDomain` to set the suffix for new apps, and that suffix takes precedence over `APP_DOMAIN`.
@@ -150,7 +150,7 @@ A name directly under the apps domain needs no DNS record of its own. For any ot
 <TabItem label="Script install">
 
 ```bash
-sudo orchardctl mcp enable mcp.example.com --apply
+sudo espalierctl mcp enable mcp.example.com --apply
 ```
 
 </TabItem>
@@ -178,10 +178,10 @@ This is the address where Let's Encrypt sends notices about your account. Certif
 <TabItem label="Script install">
 
 ```bash
-sudo orchardctl letsencrypt-email set you@example.com
+sudo espalierctl letsencrypt-email set you@example.com
 ```
 
-The command changes the `letsencrypt` ClusterIssuer directly, so you do not need `--apply`. To read the address, run `sudo orchardctl letsencrypt-email`. Only `public` mode uses Let's Encrypt.
+The command changes the `letsencrypt` ClusterIssuer directly, so you do not need `--apply`. To read the address, run `sudo espalierctl letsencrypt-email`. Only `public` mode uses Let's Encrypt.
 
 </TabItem>
 <TabItem label="Helm">
@@ -208,12 +208,12 @@ spec:
 <Tabs syncKey="installMethod">
 <TabItem label="Script install">
 
-| Setting               | Change the pinned value                                       | Edit it in Instance admin again                              |
-| --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------ |
-| Public IP             | `sudo orchardctl public-ip set <ip> --apply`                  | `sudo orchardctl public-ip unset --apply`                    |
-| Custom domains target | `sudo orchardctl env set INGRESS_CNAME <host> --apply`        | `sudo orchardctl env unset INGRESS_CNAME --apply`            |
-| Resource limits       | `sudo orchardctl env set INSTANCE_RESOURCE_LIMITS on --apply` | `sudo orchardctl env unset INSTANCE_RESOURCE_LIMITS --apply` |
-| Any other field       | `sudo orchardctl env set <NAME> <value> --apply`              | `sudo orchardctl env unset <NAME> --apply`                   |
+| Setting               | Change the pinned value                                        | Edit it in Instance admin again                               |
+| --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
+| Public IP             | `sudo espalierctl public-ip set <ip> --apply`                  | `sudo espalierctl public-ip unset --apply`                    |
+| Custom domains target | `sudo espalierctl env set INGRESS_CNAME <host> --apply`        | `sudo espalierctl env unset INGRESS_CNAME --apply`            |
+| Resource limits       | `sudo espalierctl env set INSTANCE_RESOURCE_LIMITS on --apply` | `sudo espalierctl env unset INSTANCE_RESOURCE_LIMITS --apply` |
+| Any other field       | `sudo espalierctl env set <NAME> <value> --apply`              | `sudo espalierctl env unset <NAME> --apply`                   |
 
 </TabItem>
 <TabItem label="Helm">
@@ -237,12 +237,12 @@ A change to the public IP does not move ports and databases that are already pub
 <Tabs syncKey="installMethod">
 <TabItem label="Script install">
 
-| Setting                             | Command                                                                                        |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Signup mode                         | `sudo orchardctl config set signupMode open --apply`                                           |
-| MCP endpoint, if it is not deployed | `sudo orchardctl mcp enable --apply`                                                           |
-| Updates                             | `curl -fsSL https://assets.orchard.my/install.sh \| sudo bash -s -- --yes --updates automatic` |
-| Ingress mode                        | `curl -fsSL https://assets.orchard.my/install.sh \| sudo bash -s -- --yes --mode public`       |
+| Setting                             | Command                                                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Signup mode                         | `sudo espalierctl config set signupMode open --apply`                                                |
+| MCP endpoint, if it is not deployed | `sudo espalierctl mcp enable --apply`                                                                |
+| Updates                             | `curl -fsSL https://assets.espalier.systems/install.sh \| sudo bash -s -- --yes --updates automatic` |
+| Ingress mode                        | `curl -fsSL https://assets.espalier.systems/install.sh \| sudo bash -s -- --yes --mode public`       |
 
 Updates and ingress mode have no separate command, so these commands [run the installer again](/start/install/#run-the-installer-again).
 
@@ -259,13 +259,13 @@ Updates and ingress mode have no separate command, so these commands [run the in
 
 ## Secrets
 
-Store secrets in Kubernetes Secrets. Do not commit them to a values file in a repository. The installer generates the secrets it needs and writes them to `/etc/orchard/values.yaml`, which only root can read.
+Store secrets in Kubernetes Secrets. Do not commit them to a values file in a repository. The installer generates the secrets it needs and writes them to `/etc/espalier/values.yaml`, which only root can read.
 
 ## Base domain
 
 `BASE_DOMAIN` is the parent domain for [organization vanity addresses](/teams/sso/#set-a-vanity-address) and [status pages](/run/status-pages/#add-a-host), such as `acme.example.com`. It is independent of the dashboard host and the app domain. Each needs its own DNS records.
 
-When `BASE_DOMAIN` is set, Orchard creates an Ingress and a certificate for each vanity address and status page. The following settings apply to these hosts:
+When `BASE_DOMAIN` is set, Espalier creates an Ingress and a certificate for each vanity address and status page. The following settings apply to these hosts:
 
 | Setting                 | Purpose                                                                                                             |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -286,26 +286,26 @@ Changing `BASE_DOMAIN` does not move existing hosts. Each host keeps its Ingress
 
 ### Reserved hosts
 
-Vanity addresses, status page hosts and custom domains cannot take hostnames that the platform uses. Orchard reserves the hosts in `FRONTEND_URL`, `MCP_BASE_URL`, `BACKEND_URL`, `ORCHARD_API_URL`, `ORCHARD_DOCS_URL`, `SCIM_BASE_URL`, `EMAIL_ASSET_BASE_URL`, `TEMPLATE_REGISTRY_URL`, `ORCHARD_GRAFT_MARKETPLACE_URL` and `REGISTRY_HTTP_HOSTS`, plus common names such as `www`, `api`, `admin` and `status`.
+Vanity addresses, status page hosts and custom domains cannot take hostnames that the platform uses. Espalier reserves the hosts in `FRONTEND_URL`, `MCP_BASE_URL`, `BACKEND_URL`, `ESPALIER_API_URL`, `ESPALIER_DOCS_URL`, `SCIM_BASE_URL`, `EMAIL_ASSET_BASE_URL`, `TEMPLATE_REGISTRY_URL`, `ESPALIER_GRAFT_MARKETPLACE_URL` and `REGISTRY_HTTP_HOSTS`, plus common names such as `www`, `api`, `admin` and `status`.
 
 | Setting                  | Purpose                                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `RESERVED_HOSTS`         | A comma-separated list of extra hostnames that nobody can claim.                                                                                                                                  |
 | `RESERVED_HOST_SUFFIXES` | A comma-separated list of domains. Custom domains cannot use the domain or anything under it. A vanity address or status page inside `BASE_DOMAIN` is still allowed when it is under that domain. |
 
-When `BASE_DOMAIN` is the same domain as `APP_DOMAIN`, a platform wildcard domain, `PUBLIC_DB_DOMAIN` or `SANDBOX_PREVIEW_DOMAIN`, Orchard also refuses vanity and status labels that could collide with generated hosts. In the app domain, this means labels that end in a dash and six hex characters, such as `shop-web-a1b2c3` or an opaque `3f9a1c07d2-a1b2c3`. In the database and preview domains, every label is refused. Use a separate `BASE_DOMAIN` to avoid these limits.
+When `BASE_DOMAIN` is the same domain as `APP_DOMAIN`, a platform wildcard domain, `PUBLIC_DB_DOMAIN` or `SANDBOX_PREVIEW_DOMAIN`, Espalier also refuses vanity and status labels that could collide with generated hosts. In the app domain, this means labels that end in a dash and six hex characters, such as `shop-web-a1b2c3` or an opaque `3f9a1c07d2-a1b2c3`. In the database and preview domains, every label is refused. Use a separate `BASE_DOMAIN` to avoid these limits.
 
 With the chart, set `RESERVED_HOSTS` and `RESERVED_HOST_SUFFIXES` in `server.env`.
 
 ### Generated hostname style
 
-Every certificate that a public CA issues is published in Certificate Transparency logs, and anyone can read those logs. If hosts are named after the app and project, the logs list every app on your instance, including apps that are protected. Orchard therefore generates opaque hostnames by default, such as `3f9a1c07d2-a1b2c3.apps.example.com`. The label is derived from a server secret and the deployment ID, stays the same for that app, and cannot be turned back into an organization, project or namespace. The same applies to the hostname of a public database in `perDatabase` TLS mode.
+Every certificate that a public CA issues is published in Certificate Transparency logs, and anyone can read those logs. If hosts are named after the app and project, the logs list every app on your instance, including apps that are protected. Espalier therefore generates opaque hostnames by default, such as `3f9a1c07d2-a1b2c3.apps.example.com`. The label is derived from a server secret and the deployment ID, stays the same for that app, and cannot be turned back into an organization, project or namespace. The same applies to the hostname of a public database in `perDatabase` TLS mode.
 
 The trade-off is that the URLs are harder to read and to recognize in logs and DNS tooling. On an instance that one company runs and where names are not sensitive, set `HOSTNAME_STYLE=readable` to get hostnames in the form `<app>-<project>-<hash>`. With the chart, set it in `server.env`. The setting applies to new hosts only. Existing hosts, custom domains and vanity addresses are never renamed. A [wildcard certificate](/operate/wildcard-certificates/) keeps individual hostnames out of the logs altogether.
 
 ## Resource limits
 
-`INSTANCE_RESOURCE_LIMITS` turns [resource limits](/operate/resource-limits/) `on` or `off` for the whole instance, and locks the setting in **Instance admin**. Unset, the choice in **Instance admin** applies. If nobody has chosen, limits are on. If you unset the variable, Orchard keeps the value that it locked.
+`INSTANCE_RESOURCE_LIMITS` turns [resource limits](/operate/resource-limits/) `on` or `off` for the whole instance, and locks the setting in **Instance admin**. Unset, the choice in **Instance admin** applies. If nobody has chosen, limits are on. If you unset the variable, Espalier keeps the value that it locked.
 
 ## Database memory
 
@@ -319,7 +319,7 @@ The trade-off is that the URLs are harder to read and to recognize in logs and D
 
 `TENANT_QUOTA_FLOOR_PODS`, `TENANT_QUOTA_FLOOR_SERVICES`, `TENANT_QUOTA_FLOOR_PVCS`, and `TENANT_QUOTA_FLOOR_STORAGE_BYTES` set the most that a project without a cap can create when limits are on. The installer sets high values on a new install, so that the floor does not stop a small instance.
 
-Every tenant namespace also gets an `orchard-abuse-quota` that applies whatever the limits mode. `TENANT_QUOTA_FLOOR_LOADBALANCERS` (default 20) and `TENANT_QUOTA_FLOOR_NODEPORTS` (default 10) cap the Services that publish ports and databases. `TENANT_EPHEMERAL_STORAGE_LIMIT_GIB` (default 20) is the ephemeral-storage limit each container gets when it sets none, so a pod cannot fill a node's disk. Set it to 0 to turn the ephemeral-storage part off.
+Every tenant namespace also gets an `espalier-abuse-quota` that applies whatever the limits mode. `TENANT_QUOTA_FLOOR_LOADBALANCERS` (default 20) and `TENANT_QUOTA_FLOOR_NODEPORTS` (default 10) cap the Services that publish ports and databases. `TENANT_EPHEMERAL_STORAGE_LIMIT_GIB` (default 20) is the ephemeral-storage limit each container gets when it sets none, so a pod cannot fill a node's disk. Set it to 0 to turn the ephemeral-storage part off.
 
 ## Organization limits
 
@@ -335,11 +335,11 @@ When `SIGNUP_MODE` is `open`, adding a custom domain needs a TXT record that pro
 
 ## Platform priority
 
-The chart creates a `PriorityClass` named `orchard-platform` (value 100000) and sets it on the platform pods: the server, worker, frontend, MCP, Redis, the platform Postgres and its pooler, the logs and metrics stores, Vector, and the other monitoring pods. Tenant workloads keep the default priority, so on a busy cluster the scheduler places the platform first and the kubelet evicts it last. Tenants cannot choose a class. Orchard sets none on tenant pods, and the tenant admission policy refuses names that start with `system-` or `orchard-`. Set `priorityClasses.enabled: false` to turn this off. Turning it on or off changes the platform pod templates, so the platform pods restart once.
+The chart creates a `PriorityClass` named `espalier-platform` (value 100000) and sets it on the platform pods: the server, worker, frontend, MCP, Redis, the platform Postgres and its pooler, the logs and metrics stores, Vector, and the other monitoring pods. Tenant workloads keep the default priority, so on a busy cluster the scheduler places the platform first and the kubelet evicts it last. Tenants cannot choose a class. Espalier sets none on tenant pods, and the tenant admission policy refuses names that start with `system-` or `espalier-`. Set `priorityClasses.enabled: false` to turn this off. Turning it on or off changes the platform pod templates, so the platform pods restart once.
 
 ## Egress bandwidth
 
-`TENANT_EGRESS_BANDWIDTH` (`tenant.egressBandwidth` in the chart), for example `50M`, makes Orchard set the standard `kubernetes.io/egress-bandwidth` annotation on app and job pods. It is off by default. The annotation limits the pod's outbound traffic only where the CNI enforces it: Cilium with `bandwidthManager.enabled=true`, or a CNI chain that includes the `bandwidth` plugin, which k3s and installer hosts include. On other clusters it has no effect, so the cluster side is yours to set up. Running pods pick the annotation up on their next rollout.
+`TENANT_EGRESS_BANDWIDTH` (`tenant.egressBandwidth` in the chart), for example `50M`, makes Espalier set the standard `kubernetes.io/egress-bandwidth` annotation on app and job pods. It is off by default. The annotation limits the pod's outbound traffic only where the CNI enforces it: Cilium with `bandwidthManager.enabled=true`, or a CNI chain that includes the `bandwidth` plugin, which k3s and installer hosts include. On other clusters it has no effect, so the cluster side is yours to set up. Running pods pick the annotation up on their next rollout.
 
 ## Log rate limit
 
@@ -349,17 +349,17 @@ Vector ships every tenant's logs to one VictoriaLogs store, which drops the olde
 
 The dashboard shows each person the latest release notes once. The server reads the notes from a folder that holds `latest.json` and one Markdown file for each release.
 
-| Setting                | Default                                |
-| ---------------------- | -------------------------------------- |
-| `UPDATES_URL`          | `https://assets.orchard.my/updates/ui` |
-| `updates.url` in chart | Empty, which keeps the server default. |
+| Setting                | Default                                      |
+| ---------------------- | -------------------------------------------- |
+| `UPDATES_URL`          | `https://assets.espalier.systems/updates/ui` |
+| `updates.url` in chart | Empty, which keeps the server default.       |
 
 A value in `server.env` takes precedence over `updates.url`.
 
 To hide the sheet, run the following command:
 
 ```bash
-sudo orchardctl config set updates.url off --apply
+sudo espalierctl config set updates.url off --apply
 ```
 
 To publish your own notes, point the setting at your own folder. `latest.json` needs a `version`, such as `2.70.0`. It can also have `file`, `url`, and `publishedAt`. The default `file` is `<version>.md`. A note shows only when its version is at or below the running version of the dashboard.

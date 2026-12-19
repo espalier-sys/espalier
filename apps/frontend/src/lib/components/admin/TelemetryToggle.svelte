@@ -41,7 +41,7 @@
 {#if $telemetry}
 	<SectionCard
 		title="Anonymous usage reports"
-		description="A short daily report to the Orchard team about which features are in use and which crashes to fix first."
+		description="A short daily report to the Espalier team about which features are in use and which crashes to fix first."
 	>
 		<div class="report">
 			<SettingsList>
@@ -49,7 +49,7 @@
 					<SettingRow label="Share anonymous reports">
 						{#snippet hint()}
 							Pinned to <code>{$telemetry?.envOverride ? 'on' : 'off'}</code> by the
-							<code>ORCHARD_TELEMETRY</code> environment variable. Unset it to control this here.
+							<code>ESPALIER_TELEMETRY</code> environment variable. Unset it to control this here.
 						{/snippet}
 						<Badge>env override</Badge>
 					</SettingRow>

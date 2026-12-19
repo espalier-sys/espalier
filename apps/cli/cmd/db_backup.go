@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -118,8 +118,8 @@ func dbBackupRestoreCmd() *cobra.Command {
 		Long: `Restore a database. Give a backupId, --checkpoint or --at to pick the restore point.
 With none of them the server restores to the latest recoverable point.
 
-In place (the default) replaces the current data. Orchard takes a checkpoint first and
-keeps the previous copy stopped for 24 hours, so ` + "`orchard db ops undo <operationId>`" + ` can
+In place (the default) replaces the current data. Espalier takes a checkpoint first and
+keeps the previous copy stopped for 24 hours, so ` + "`espalier db ops undo <operationId>`" + ` can
 swap it back.
 
 --fork restores into a new database instead and leaves the original untouched. --name

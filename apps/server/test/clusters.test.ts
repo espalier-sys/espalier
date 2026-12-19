@@ -44,7 +44,7 @@ function clusterRow(over: Record<string, any> = {}) {
     status: 'ready',
     statusMessage: null,
     lastSeenAt: null,
-    settings: over.id === 'home' ? {} : { registryProject: `orchard-${over.id ?? 'fra'}` },
+    settings: over.id === 'home' ? {} : { registryProject: `espalier-${over.id ?? 'fra'}` },
     createdAt: new Date(0),
     updatedAt: new Date(1),
     ...over
@@ -284,7 +284,7 @@ test('connecting a cluster stores the kubeconfig encrypted and never returns it'
       id: 'fra',
       name: 'Frankfurt',
       kubeconfig: KUBECONFIG,
-      settings: { registryProject: 'orchard-fra' }
+      settings: { registryProject: 'espalier-fra' }
     },
     'root'
   );
@@ -342,13 +342,13 @@ test('connecting refuses home, duplicates, missing access and plaintext storage'
 });
 
 test('a cluster missing isolation prerequisites connects but is not placeable', async () => {
-  const w = world({ gaps: ['the orchard-tenant-secrets ClusterRole'] });
+  const w = world({ gaps: ['the espalier-tenant-secrets ClusterRole'] });
   const view = await w.service.create(
     { id: 'fra', name: 'Frankfurt', kubeconfig: KUBECONFIG },
     null
   );
   assert.equal(view.status, 'connecting');
-  assert.match(view.statusMessage!, /orchard-tenant-secrets ClusterRole/);
+  assert.match(view.statusMessage!, /espalier-tenant-secrets ClusterRole/);
   await assert.rejects(() => w.service.makeDefault('fra', null), ConflictException);
   assert.equal(w.state.clusters.find((c) => c.id === 'home')!.isDefault, true);
 });
@@ -378,10 +378,10 @@ test('a member without its own registry project is never placeable or the defaul
 
   const fixed = await w.service.update(
     'fra',
-    { settings: { registryProject: 'Orchard-FRA' } },
+    { settings: { registryProject: 'Espalier-FRA' } },
     null
   );
-  assert.equal(fixed.settings.registryProject, 'orchard-fra');
+  assert.equal(fixed.settings.registryProject, 'espalier-fra');
   assert.equal(fixed.status, 'ready');
   assert.equal(
     isPlaceableRow(
@@ -419,7 +419,7 @@ test("a member registry project can't be home's, another cluster's, or change un
             id: 'ams',
             name: 'Amsterdam',
             kubeconfig: KUBECONFIG,
-            settings: { registryProject: 'orchard' }
+            settings: { registryProject: 'espalier' }
           },
           null
         ),
@@ -432,11 +432,11 @@ test("a member registry project can't be home's, another cluster's, or change un
             id: 'ams',
             name: 'Amsterdam',
             kubeconfig: KUBECONFIG,
-            settings: { registryProject: 'orchard-fra' }
+            settings: { registryProject: 'espalier-fra' }
           },
           null
         ),
-      /Frankfurt already uses the registry project orchard-fra/
+      /Frankfurt already uses the registry project espalier-fra/
     );
     assert.ok(!w.state.clusters.some((c) => c.id === 'ams'));
     await w.service.create(
@@ -444,27 +444,27 @@ test("a member registry project can't be home's, another cluster's, or change un
         id: 'ams',
         name: 'Amsterdam',
         kubeconfig: KUBECONFIG,
-        settings: { registryProject: 'orchard-ams' }
+        settings: { registryProject: 'espalier-ams' }
       },
       null
     );
     await assert.rejects(
-      () => w.service.update('fra', { settings: { registryProject: 'orchard-fra-2' } }, null),
-      /runs 1 environment whose images live in the registry project orchard-fra/
+      () => w.service.update('fra', { settings: { registryProject: 'espalier-fra-2' } }, null),
+      /runs 1 environment whose images live in the registry project espalier-fra/
     );
     await assert.rejects(() => w.service.update('fra', { settings: {} }, null), ConflictException);
     await assert.rejects(
-      () => w.service.update('ams', { settings: { registryProject: 'orchard-fra' } }, null),
+      () => w.service.update('ams', { settings: { registryProject: 'espalier-fra' } }, null),
       /Frankfurt already uses/
     );
     assert.equal(
       w.state.clusters.find((c) => c.id === 'fra')!.settings.registryProject,
-      'orchard-fra'
+      'espalier-fra'
     );
-    await w.service.update('ams', { settings: { registryProject: 'orchard-ams-2' } }, null);
+    await w.service.update('ams', { settings: { registryProject: 'espalier-ams-2' } }, null);
     assert.equal(
       w.state.clusters.find((c) => c.id === 'ams')!.settings.registryProject,
-      'orchard-ams-2'
+      'espalier-ams-2'
     );
     for (const bad of ['-fra', 'a/b', 'fra project', 'a'.repeat(256)]) {
       assert.throws(
@@ -632,7 +632,8 @@ function registryFor(orgClusters: Record<string, string>, ready: Record<string, 
     kc: (id: string) => (ready[id] ? {} : null),
     status: (id: string) => (ready[id] ? 'ready' : 'unreachable'),
     name: (id: string) => id.toUpperCase(),
-    setting: (id: string, key: string) => (key === 'registryProject' ? `orchard-${id}` : undefined),
+    setting: (id: string, key: string) =>
+      key === 'registryProject' ? `espalier-${id}` : undefined,
     remember: (ns: string, id: string) => remembered.push([ns, id]),
     forget: () => {}
   } as any;
@@ -789,7 +790,7 @@ function adminWorld(over: { orgCluster?: string; envs?: any[]; clusters?: any[] 
       status: 'ready',
       statusMessage: null,
       isDefault: true,
-      settings: { registryProject: 'orchard-fra' }
+      settings: { registryProject: 'espalier-fra' }
     },
     {
       id: 'ams',

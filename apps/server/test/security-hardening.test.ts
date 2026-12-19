@@ -57,7 +57,7 @@ import { stripOperationSecrets } from '../src/projects/strip-operation-secrets.i
 
 test('pod names cannot carry a path', () => {
   assert.equal(isValidPodName('web-7d4b9c-x2x'), true);
-  for (const name of ['../../orchard/pods/db-1', 'a/b', '..', '', 'A', '%2e%2e', undefined]) {
+  for (const name of ['../../espalier/pods/db-1', 'a/b', '..', '', 'A', '%2e%2e', undefined]) {
     assert.equal(isValidPodName(name), false, String(name));
   }
 });
@@ -86,7 +86,7 @@ test('an org SSO session may mint what carries its org, and nothing else', () =>
   for (const path of [
     '/apiv1/auth/tokens',
     '/apiv1/auth/mcp-token',
-    '/apiv1/auth/protect/exchange/orchard'
+    '/apiv1/auth/protect/exchange/espalier'
   ]) {
     assert.equal(deniedToOrgSsoSession('POST', path), false, path);
     assert.equal(deniedToOrgScopedSession('POST', path), true, path);
@@ -202,11 +202,11 @@ function ownership(others: string[] = [], builtElsewhere: string[] = []) {
 test('platform images belong to the project whose namespace built them', async () => {
   process.env.DOCKER_REGISTRY_PULL = 'registry.example';
   const mine = { id: 'p1', namespace: 'acme-a' };
-  await assertImageOwnedByProject(ownership(), 'registry.example/orchard/acme-a-web:v1', mine);
+  await assertImageOwnedByProject(ownership(), 'registry.example/espalier/acme-a-web:v1', mine);
   await assertImageOwnedByProject(ownership(), 'docker.io/library/redis:7', mine);
   for (const image of [
-    'registry.example/orchard/other-web:v1',
-    'registry.example:443/orchard/other-web:v1'
+    'registry.example/espalier/other-web:v1',
+    'registry.example:443/espalier/other-web:v1'
   ]) {
     await assert.rejects(
       () => assertImageOwnedByProject(ownership(), image, mine),
@@ -217,7 +217,7 @@ test('platform images belong to the project whose namespace built them', async (
     () =>
       assertImageOwnedByProject(
         ownership(['acme-a-b']),
-        'registry.example/orchard/acme-a-b-web:v1',
+        'registry.example/espalier/acme-a-b-web:v1',
         mine
       ),
     ForbiddenException
@@ -227,7 +227,7 @@ test('platform images belong to the project whose namespace built them', async (
 test('a repo another project built stays theirs, whichever namespace is longer', async () => {
   process.env.DOCKER_REGISTRY_PULL = 'registry.example';
   const longer = { id: 'p2', namespace: 'acme-web-api' };
-  const image = 'registry.example/orchard/acme-web-api-server:v1';
+  const image = 'registry.example/espalier/acme-web-api-server:v1';
   await assert.rejects(
     () => assertImageOwnedByProject(ownership([], ['acme-web-api-server']), image, longer),
     ForbiddenException
@@ -239,11 +239,11 @@ test('other registry paths to the platform login are refused', async () => {
   process.env.DOCKER_REGISTRY_PULL = 'registry.example';
   const mine = { id: 'p1', namespace: 'acme-a' };
   for (const image of [
-    '127.0.0.1:5000/orchard/acme-a-web:v1',
-    'localhost:5000/orchard/other-web:v1',
-    '[::1]:5000/orchard/other-web:v1',
+    '127.0.0.1:5000/espalier/acme-a-web:v1',
+    'localhost:5000/espalier/other-web:v1',
+    '[::1]:5000/espalier/other-web:v1',
     'registry.example/secret-project/app:v1',
-    'registry.example/orchard/acme-a-web/nested:v1'
+    'registry.example/espalier/acme-a-web/nested:v1'
   ]) {
     await assert.rejects(
       () => assertImageOwnedByProject(ownership(), image, mine),
@@ -332,15 +332,15 @@ function hostAccess(found: { ingress?: boolean; org?: boolean; page?: boolean })
 }
 
 test('hostnames other parts of the platform serve cannot be claimed', async () => {
-  process.env.BASE_DOMAIN = 'orchard.example';
+  process.env.BASE_DOMAIN = 'espalier.example';
   try {
     for (const taken of [{ org: true }, { page: true }, { ingress: true }]) {
       await assert.rejects(
-        () => hostAccess(taken).service.assertHostnameAvailable('acme.orchard.example', 'p'),
+        () => hostAccess(taken).service.assertHostnameAvailable('acme.espalier.example', 'p'),
         ConflictException
       );
     }
-    await hostAccess({}).service.assertHostnameAvailable('acme.orchard.example', 'p');
+    await hostAccess({}).service.assertHostnameAvailable('acme.espalier.example', 'p');
   } finally {
     delete process.env.BASE_DOMAIN;
   }
@@ -393,8 +393,8 @@ test('with the setting on, a domain needs the TXT record for this project', asyn
     const body = err.getResponse();
     assert.equal(body.error, 'domain_proof_required');
     assert.equal(body.records[0].type, 'TXT');
-    assert.equal(body.records[0].name, '_orchard-challenge.app');
-    assert.match(body.message, /_orchard-challenge\.app\.example\.com/);
+    assert.equal(body.records[0].name, '_espalier-challenge.app');
+    assert.match(body.message, /_espalier-challenge\.app\.example\.com/);
     const value = domainProofToken('p', 'app.example.com');
     assert.equal(body.records[0].value, value);
     await proofAccess({ txt: ['unrelated', value] }).service.assertHostnameAvailable(
@@ -421,7 +421,7 @@ test('proof is skipped for hosts already held, verified org domains and generate
     'example.com'
   ]);
   const previous = process.env.PUBLIC_DEPLOYMENT_BASE_DOMAIN;
-  process.env.PUBLIC_DEPLOYMENT_BASE_DOMAIN = 'apps.orchard.example';
+  process.env.PUBLIC_DEPLOYMENT_BASE_DOMAIN = 'apps.espalier.example';
   try {
     const hit = platformWildcardDomains()[0]?.suffix;
     if (hit) {
@@ -434,8 +434,8 @@ test('proof is skipped for hosts already held, verified org domains and generate
 });
 
 test('the TXT record name is relative to the zone', () => {
-  assert.equal(domainProofRecordName('example.com'), '_orchard-challenge');
-  assert.equal(domainProofRecordName('a.b.example.com'), '_orchard-challenge.a.b');
+  assert.equal(domainProofRecordName('example.com'), '_espalier-challenge');
+  assert.equal(domainProofRecordName('a.b.example.com'), '_espalier-challenge.a.b');
 });
 
 function trashHarness(live: boolean) {
@@ -491,7 +491,7 @@ test('app and port names are checked against other projects, in both shapes', as
   const split = where.OR.find((c: any) => c.namespace === 'acme-labs');
   assert.deepEqual(split.OR, [{ name: 'web' }, { services: { some: { name: 'web' } } }]);
   await assert.rejects(
-    () => assertIngressNameFree(prisma, 'acme-web-orchard', 'protection-proxy', 'p1'),
+    () => assertIngressNameFree(prisma, 'acme-web-espalier', 'protection-proxy', 'p1'),
     ConflictException
   );
 });
@@ -504,16 +504,16 @@ test('deleting an app keeps a repo another app still uses', async () => {
     }
   } as any;
   const result = await splitRegistryCleanup(prisma, 'staging', [
-    'r/orchard/acme-shop-web:v1',
-    'r/orchard/acme-shop-api:v1'
+    'r/espalier/acme-shop-web:v1',
+    'r/espalier/acme-shop-api:v1'
   ]);
-  assert.deepEqual(result.tags, ['r/orchard/acme-shop-web:v1']);
-  assert.deepEqual(result.repositories, ['r/orchard/acme-shop-api:v1']);
+  assert.deepEqual(result.tags, ['r/espalier/acme-shop-web:v1']);
+  assert.deepEqual(result.repositories, ['r/espalier/acme-shop-api:v1']);
 });
 
-test('only images Orchard built can be deleted from the registry', async () => {
+test('only images Espalier built can be deleted from the registry', async () => {
   const builder = Object.create(ImageBuilderService.prototype) as any;
-  const projects: Record<string, string | undefined> = { home: 'orchard', fra: 'orchard-fra' };
+  const projects: Record<string, string | undefined> = { home: 'espalier', fra: 'espalier-fra' };
   Object.assign(builder, {
     harborRegistryPush: 'push.example',
     harborRegistryPull: 'pull.example',
@@ -524,16 +524,16 @@ test('only images Orchard built can be deleted from the registry', async () => {
     }
   });
   assert.equal(builder.parseImageRef('acme-web-api:latest'), null);
-  assert.equal(builder.parseImageRef('orchard/acme-web-api:latest'), null);
-  assert.equal(builder.parseImageRef('docker.io/orchard/acme-web-api:latest'), null);
+  assert.equal(builder.parseImageRef('espalier/acme-web-api:latest'), null);
+  assert.equal(builder.parseImageRef('docker.io/espalier/acme-web-api:latest'), null);
   assert.equal(builder.parseImageRef('pull.example/other/acme-web-api:v1'), null);
-  assert.deepEqual(builder.parseImageRef('pull.example/orchard/acme-web-api:v1'), {
-    project: 'orchard',
+  assert.deepEqual(builder.parseImageRef('pull.example/espalier/acme-web-api:v1'), {
+    project: 'espalier',
     repoName: 'acme-web-api',
     tag: 'v1'
   });
-  assert.deepEqual(builder.parseImageRef('pull.example/orchard-fra/acme-eu-web:v1'), {
-    project: 'orchard-fra',
+  assert.deepEqual(builder.parseImageRef('pull.example/espalier-fra/acme-eu-web:v1'), {
+    project: 'espalier-fra',
     repoName: 'acme-eu-web',
     tag: 'v1'
   });
@@ -691,13 +691,13 @@ function egressPeers(policy: any): string[] {
 }
 
 test('tenants may be reached from the platform namespace but cannot reach it', () => {
-  const policy: any = tenantDenyPolicy('acme', { ingressNamespaces: ['traefik', 'orchard'] });
+  const policy: any = tenantDenyPolicy('acme', { ingressNamespaces: ['traefik', 'espalier'] });
   const from = policy.spec.ingress[0].from.map(
     (peer: any) => peer.namespaceSelector.matchLabels['kubernetes.io/metadata.name']
   );
-  assert.deepEqual(from, ['acme', 'traefik', 'orchard']);
+  assert.deepEqual(from, ['acme', 'traefik', 'espalier']);
   const egress = egressPeers(policy);
-  assert.equal(egress.includes('orchard'), false);
+  assert.equal(egress.includes('espalier'), false);
   assert.equal(egress.includes('traefik'), true);
   assert.equal(egress.includes('acme'), true);
 });

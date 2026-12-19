@@ -13,7 +13,7 @@ Sharing lets other people in your organization work on a machine with you, or lo
 - **Create a read-only link** to one session or to every session. The person sees the transcript and the diff, and has no other access to the machine.
 
 :::caution
-A guest with a terminal can read every credential on the machine. These include your agent tokens and the agent's Orchard token. Before you invite anyone, refer to [What sharing gives your guests](#what-sharing-gives-your-guests).
+A guest with a terminal can read every credential on the machine. These include your agent tokens and the agent's Espalier token. Before you invite anyone, refer to [What sharing gives your guests](#what-sharing-gives-your-guests).
 :::
 
 ## Roles
@@ -77,14 +77,14 @@ To change a role or remove someone, select **Share**, then open the menu next to
 - **The agent is the host's.** A guest's prompts run on the host's Claude subscription, inside the host's machine. A guest can ask the agent to do anything the agent can do.
 - **The files are the host's.** A guest with a terminal can read anything on the machine. This includes agent tokens, [attached project](/greenhouse/projects/) env files, and the GitHub credential the agent uses.
 - **Terminals can be watched.** The host and guests can watch each other's terminals.
-- **The agent's Orchard access is the host's.** The agent holds an Orchard MCP token for the host, limited to the machine's organization. A guest can read this token and act as the host in that organization until the token changes.
+- **The agent's Espalier access is the host's.** The agent holds an Espalier MCP token for the host, limited to the machine's organization. A guest can read this token and act as the host in that organization until the token changes.
 - **A guest's GitHub token is used on the host's machine.** A push from the workspace receives the token for that one command. In a guest's own terminal, the token stays in the shell's environment while the terminal is open. The host, other guests, and the agent can read it there.
 - **Organization admins cannot read a machine's contents.** An organization admin can see that the machine exists, and can start, stop, or delete it. An organization admin cannot see its sessions, transcripts, files, diffs, terminals, previews, or members without an invitation. Superadmins have host access.
 
-When you remove a guest or make them read-only, Orchard does the following:
+When you remove a guest or make them read-only, Espalier does the following:
 
 1. It ends their terminals.
-2. It revokes the agent's Orchard token and issues a new one. The agent's Orchard tools pick up the new token when the machine next starts.
+2. It revokes the agent's Espalier token and issues a new one. The agent's Espalier tools pick up the new token when the machine next starts.
 3. It changes the agent server password and the SSH bridge token. The agent server restarts, which stops any agent run in progress.
 
 Removal does not undo anything the guest already changed or copied. If you no longer trust someone who had access, delete the machine and create a new one.
@@ -93,7 +93,7 @@ Removal does not undo anything the guest already changed or copied. If you no lo
 
 Git operations through Greenhouse use the identity of the person who runs them.
 
-- **Commits** from the **Changes** tab use your name and your GitHub `noreply` address, or your Orchard name and email if you have not linked GitHub.
+- **Commits** from the **Changes** tab use your name and your GitHub `noreply` address, or your Espalier name and email if you have not linked GitHub.
 - **Pushes, pulls, pull requests, and merges** use your own GitHub token. Greenhouse passes it to that one command through an inline credential helper, and does not store it on the machine.
 - **Your terminals** have your git identity and a credential helper for your GitHub token, so `git commit` and `git push` in them are yours.
 - **The agent** runs as the host. Its commits and pushes are the host's, with a `Co-authored-by` trailer for each person who prompted it in that turn.
@@ -115,7 +115,7 @@ Each prompt shows who sent it, including prompts from the CLI, MCP, Slack, and i
 
 A read-only link shows the latest messages of a session's agent chat, its changed files, and its diff. It does not give access to files, terminals, previews, or machine controls.
 
-You must be the host. The person who opens the link must be signed in to Orchard and be a member of the machine's organization. Organization guests cannot open it.
+You must be the host. The person who opens the link must be signed in to Espalier and be a member of the machine's organization. Organization guests cannot open it.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -132,7 +132,7 @@ To revoke a link, select the **X** next to it in the same sheet.
 <TabItem label="CLI">
 
 ```bash
-orchard sandbox share create my-machine --session fix-login --expires-in 48
+espalier sandbox share create my-machine --session fix-login --expires-in 48
 ```
 
 `--expires-in` is a number of hours from 1 to 720. The default is 168. Omit `--session` to share every active session.
@@ -140,16 +140,16 @@ orchard sandbox share create my-machine --session fix-login --expires-in 48
 To list and revoke links, run the following commands:
 
 ```bash
-orchard sandbox share list my-machine
-orchard sandbox share revoke my-machine <link-id>
+espalier sandbox share list my-machine
+espalier sandbox share revoke my-machine <link-id>
 ```
 
 </TabItem>
 </Tabs>
 
-Orchard stores only a hash of the link's token. The CLI prints the token once.
+Espalier stores only a hash of the link's token. The CLI prints the token once.
 
-The link has the form `https://<your orchard>/share/sandbox#<token>`. The token follows the `#`, so browsers do not send it to the server in the request URL.
+The link has the form `https://<your espalier>/share/sandbox#<token>`. The token follows the `#`, so browsers do not send it to the server in the request URL.
 
 A machine can have up to 50 active links. A revoked link stops working on the next request. Deleting the machine stops all of its links. The [audit log](/teams/audit-logs/) records the use of each link.
 

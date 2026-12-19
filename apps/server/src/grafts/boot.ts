@@ -31,7 +31,10 @@ export async function createWithGrafts<T>(
       logger.error(
         `booting with grafts failed (${message}); retrying without ${failing.map((r) => r.id).join(', ')}`
       );
-      if (process.env.ORCHARD_GRAFTS_STRICT === '1' || process.env.ORCHARD_GRAFTS_STRICT === 'true')
+      if (
+        process.env.ESPALIER_GRAFTS_STRICT === '1' ||
+        process.env.ESPALIER_GRAFTS_STRICT === 'true'
+      )
         throw err;
     }
   }

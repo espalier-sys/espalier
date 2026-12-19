@@ -9,11 +9,11 @@ export const CRD_PLURAL = 'sandboxes';
 export const CRD_KIND = 'Sandbox';
 export const CRD_API_VERSION = `${CRD_GROUP}/${CRD_VERSION}`;
 
-export const MANAGED_BY = 'orchard-sandbox';
-export const INSTANCE_LABEL = 'orchard.my/instance';
-export const SANDBOX_ID_LABEL = 'orchard.my/sandbox-id';
+export const MANAGED_BY = 'espalier-sandbox';
+export const INSTANCE_LABEL = 'espalier.my/instance';
+export const SANDBOX_ID_LABEL = 'espalier.my/sandbox-id';
 export const INSTANCE_SETTING_KEY = 'sandbox_instance_id';
-export const SPEC_HASH_ANNOTATION = 'orchard.my/spec-hash';
+export const SPEC_HASH_ANNOTATION = 'espalier.my/spec-hash';
 
 export const SANDBOX_SHARD = 'sandboxes';
 

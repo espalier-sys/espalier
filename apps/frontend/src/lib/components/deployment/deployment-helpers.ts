@@ -189,7 +189,7 @@ export function isMutableTag(image: string | null | undefined): boolean {
 export interface ReplicaDrift {
 	/** What Kubernetes is actually asked to run. */
 	observed: number;
-	/** What Orchard intends, and what a restart would come back to. */
+	/** What Espalier intends, and what a restart would come back to. */
 	desired: number;
 	stopped: boolean;
 }

@@ -12,7 +12,7 @@
 	import { GitBranch } from 'lucide-svelte';
 	import { untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
-	import { motionStagger } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	import { motionStagger } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import { fmtElapsed } from '../sandbox/chat/steps';
 	import Pip from './mascot/Pip.svelte';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowUp, Folder, FolderGit2, LoaderCircle } from 'lucide-svelte';
-	import { Button, Input } from '@orchardlabs/graft-ui';
+	import { Button, Input } from '@espalierlabs/graft-ui';
 	import * as api from './api';
 
 	let {

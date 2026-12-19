@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildCloudflareRules,
-  isOrchardRef,
+  isEspalierRef,
   planRules,
   ruleRef,
   type ExistingRule
@@ -24,7 +24,7 @@ test('cloudflare: defaults produce no rules', () => {
   assert.deepEqual(built, { custom: [], ratelimit: [] });
 });
 
-test('cloudflare: every rule is scoped to the app hosts and owned by orchard', () => {
+test('cloudflare: every rule is scoped to the app hosts and owned by espalier', () => {
   const built = buildCloudflareRules(
     [
       {
@@ -47,7 +47,7 @@ test('cloudflare: every rule is scoped to the app hosts and owned by orchard', (
       rule.expression.startsWith('(http.host in {"a.example.com" "b.example.com"})'),
       rule.expression
     );
-    assert.ok(isOrchardRef(rule.ref));
+    assert.ok(isEspalierRef(rule.ref));
     assert.ok(rule.ref.includes(DEP.replace(/-/g, '')));
     assert.equal(rule.enabled, true);
   }
@@ -122,7 +122,7 @@ test('cloudflare: an app with no live hosts gets no rules', () => {
   );
 });
 
-test('plan: only orchard rules are ever added, changed or removed', () => {
+test('plan: only espalier rules are ever added, changed or removed', () => {
   const hq: ExistingRule[] = [
     { id: 'hq1', ref: 'hq_block_scanners', expression: 'true', action: 'block', enabled: true },
     { id: 'hq2', expression: 'ip.src in $hq_servers', action: 'skip', enabled: true }

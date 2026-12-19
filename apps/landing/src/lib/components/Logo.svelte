@@ -5,20 +5,12 @@
 	let { class: className = '', compact = false }: { class?: string; compact?: boolean } = $props();
 </script>
 
-<span class="flex items-center gap-2 {className}">
+<span class="flex items-center {className}">
 	<img
-		src={logoTile}
-		alt={compact ? 'Hack Club Orchard' : ''}
-		width="32"
-		height="32"
-		class="size-9"
+		src={compact ? logoTile : wordmark}
+		alt="Espalier"
+		width={compact ? 36 : 251}
+		height={compact ? 36 : 80}
+		class={compact ? 'h-9 w-9' : 'h-10 w-auto'}
 	/>
-	{#if !compact}
-		<span class="flex flex-col items-start gap-1.5">
-			<span class="-ml-px text-[12px] leading-[9px] font-bold tracking-[0.01em] text-white">
-				Hack Club
-			</span>
-			<img src={wordmark} alt="Orchard" width="102" height="21" class="h-[21px] w-auto" />
-		</span>
-	{/if}
 </span>

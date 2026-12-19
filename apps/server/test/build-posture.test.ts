@@ -38,7 +38,7 @@ const baseEnv = {
   BUILDKIT_ROOTLESS_IMAGE: undefined,
   DOCKER_REGISTRY_PUSH: 'registry.example.invalid',
   DOCKER_REGISTRY_PULL: 'registry.example.invalid',
-  REGISTRY_PROJECT: 'orchard',
+  REGISTRY_PROJECT: 'espalier',
   REGISTRY_PULL_SECRET_NAME: 'registry-creds',
   REGISTRY_HTTP_HOSTS: 'registry.example.invalid'
 };
@@ -130,7 +130,7 @@ test('default build job is rootless, unprivileged and has no registry credential
   const script = buildkit.args![0];
   assert.match(script, /\$BUILDKITD_ENV rootlesskit buildkitd/);
   assert.ok(script.indexOf('BUILDKITD_ENV=$(mktemp') < script.indexOf('rootlesskit buildkitd'));
-  assert.match(script, /ORCHARD_ROOTLESS_UNSUPPORTED/);
+  assert.match(script, /ESPALIER_ROOTLESS_UNSUPPORTED/);
   assert.doesNotMatch(script, /\/usr\/bin\/buildctl-daemonless\.sh/);
   assert.equal(spawnSync('/bin/sh', ['-n', '-c', script]).status, 0);
   if (process.env.DUMP_SCRIPT) writeFileSync(process.env.DUMP_SCRIPT, script);
@@ -194,7 +194,7 @@ test('default persistent daemon is rootless and unprivileged', (t) => {
     pod.metadata!.annotations!['container.apparmor.security.beta.kubernetes.io/buildkitd'],
     'unconfined'
   );
-  assert.equal(pod.metadata!.annotations!['orchard.my/build-posture'], 'rootless');
+  assert.equal(pod.metadata!.annotations!['espalier.my/build-posture'], 'rootless');
   assert.equal(c.volumeMounts![0].mountPath, '/home/user/.local/share/buildkit');
   assert.equal(pod.spec!.initContainers![0].securityContext?.runAsUser, 0);
   assert.ok(!JSON.stringify(c.volumeMounts).includes('docker-config'));
@@ -205,17 +205,17 @@ test('persistent daemon stays privileged under a runtime class', (t) => {
   const vm = daemonPod(t, { BUILDER_RUNTIME_CLASS: 'kata' });
   assert.equal(vm.spec!.containers[0].securityContext?.privileged, true);
   assert.equal(vm.spec!.runtimeClassName, 'kata');
-  assert.equal(vm.metadata!.annotations!['orchard.my/build-posture'], 'vm-sandbox');
+  assert.equal(vm.metadata!.annotations!['espalier.my/build-posture'], 'vm-sandbox');
 });
 
 test('persistent daemon on the host needs the explicit opt-in', (t) => {
   const pod = daemonPod(t, { BUILDER_ALLOW_PRIVILEGED_ON_HOST: 'true' });
   assert.equal(pod.spec!.containers[0].securityContext?.privileged, true);
-  assert.equal(pod.metadata!.annotations!['orchard.my/build-posture'], 'privileged-host');
+  assert.equal(pod.metadata!.annotations!['espalier.my/build-posture'], 'privileged-host');
 });
 
 test('failure summary explains unsupported nodes and refused entitlements', () => {
-  const nodes = summarizeBuildFailure('ORCHARD_ROOTLESS_UNSUPPORTED: this node does not allow');
+  const nodes = summarizeBuildFailure('ESPALIER_ROOTLESS_UNSUPPORTED: this node does not allow');
   assert.match(nodes, /allowPrivilegedOnHost/);
   const insecure = summarizeBuildFailure(
     'error: failed to solve: entitlement security.insecure is not allowed'

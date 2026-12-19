@@ -36,7 +36,7 @@
 
 <style>
 	.chip {
-		box-shadow: 0 10px 24px -14px rgb(120 0 20 / 0.45);
+		box-shadow: 0 10px 24px -14px rgb(27 29 34 / 0.45);
 		transition:
 			background-color 0.2s ease,
 			transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);

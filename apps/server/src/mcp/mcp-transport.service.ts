@@ -8,7 +8,7 @@ import {
 } from '@modelcontextprotocol/server';
 import { toNodeHandler, type NodeMcpRequestHandler } from '@modelcontextprotocol/node';
 import { MCP_MAX_BODY_BYTES } from './body-limit';
-import { createOrchardMcpServer, type McpMode } from './server';
+import { createEspalierMcpServer, type McpMode } from './server';
 import { McpOAuthService } from './mcp-oauth.service';
 import type { McpScope } from './client';
 import { DEFAULT_MCP_SCOPE, capScope, mcpScopeClaim } from './mcp-scopes';
@@ -88,7 +88,7 @@ export class McpTransportService implements OnModuleDestroy {
     const toolsets = searchParam(ctx.requestInfo, 'toolsets');
     const hiddenGrafts = mode === 'compact' ? undefined : await this.hiddenGrafts(extra.sub);
     if (extra.apiToken) {
-      return createOrchardMcpServer({
+      return createEspalierMcpServer({
         token: ctx.authInfo?.token,
         scope,
         toolsets,
@@ -96,7 +96,7 @@ export class McpTransportService implements OnModuleDestroy {
         hiddenGrafts
       });
     }
-    return createOrchardMcpServer({
+    return createEspalierMcpServer({
       token: ctx.authInfo?.token,
       actingUser: {
         sub: extra.sub as string,

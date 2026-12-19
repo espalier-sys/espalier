@@ -17,7 +17,7 @@ test('favicon and banner keys do not expose the hostname', () => {
 
 test('the vector daemonset admits no ingress, so its API is unreachable from tenants', () => {
   const logs = readFileSync(
-    resolve(__dirname, '../../../infra/charts/orchard/templates/logs.yaml'),
+    resolve(__dirname, '../../../infra/charts/espalier/templates/logs.yaml'),
     'utf8'
   );
   assert.match(

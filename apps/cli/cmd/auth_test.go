@@ -15,8 +15,8 @@ import (
 func runLoginWithoutTerminal(t *testing.T, args ...string) error {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", "")
-	t.Setenv("ORCHARD_API_TOKEN", "")
+	t.Setenv("ESPALIER_API_URL", "")
+	t.Setenv("ESPALIER_API_TOKEN", "")
 	devNull, err := os.Open(os.DevNull)
 	if err != nil {
 		t.Fatal(err)
@@ -40,7 +40,7 @@ func TestNoBrowserWithoutTerminalAsksForAnInstanceNotAToken(t *testing.T) {
 }
 
 func TestLoginWithoutTerminalNamesTheWaysIn(t *testing.T) {
-	err := runLoginWithoutTerminal(t, "--api-url", startOrchard(t).URL)
+	err := runLoginWithoutTerminal(t, "--api-url", startEspalier(t).URL)
 	if err == nil {
 		t.Fatal("expected an error with nothing on stdin")
 	}
@@ -68,8 +68,8 @@ func authStartAPI(t *testing.T, routes map[string]string) *recorder {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 	return rec
 }
 
@@ -351,8 +351,8 @@ func TestUserAvatarSetUploadsFile(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("ORCHARD_API_URL", srv.URL)
-	t.Setenv("ORCHARD_API_TOKEN", "tok")
+	t.Setenv("ESPALIER_API_URL", srv.URL)
+	t.Setenv("ESPALIER_API_TOKEN", "tok")
 
 	avatar := writeTempImage(t, "avatar.png")
 	if err := authRunUser(t, "avatar", "set", avatar); err != nil {

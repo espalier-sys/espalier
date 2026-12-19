@@ -1,13 +1,13 @@
 ---
 title: Scale an app and set resources
-description: Change the replica count of an Orchard app, stop and start it, set its CPU and memory, and configure health checks.
+description: Change the replica count of an Espalier app, stop and start it, set its CPU and memory, and configure health checks.
 sidebar:
   order: 5
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Scale an app out with more replicas so that it handles more traffic and survives a pod restart, or scale it up with more CPU and memory. Health checks tell Orchard when a pod is ready, so a deploy only sends traffic to pods that work. You can also stop an app to free its resources and start it again later.
+Scale an app out with more replicas so that it handles more traffic and survives a pod restart, or scale it up with more CPU and memory. Health checks tell Espalier when a pod is ready, so a deploy only sends traffic to pods that work. You can also stop an app to free its resources and start it again later.
 
 ## Change replicas
 
@@ -22,7 +22,7 @@ Scale an app out with more replicas so that it handles more traffic and survives
 <TabItem label="CLI">
 
 ```sh
-orchard deploy scale <id> 3
+espalier deploy scale <id> 3
 ```
 
 </TabItem>
@@ -32,7 +32,7 @@ A deploy does not drop traffic if more than one replica is up and health checks 
 
 ## Stop and start an app
 
-Stopping an app scales it to zero and keeps its replica count for later. While the app is stopped, Orchard holds pushes to its repository and does not build them. The header shows how many pushes it holds, such as **3 pushes since**.
+Stopping an app scales it to zero and keeps its replica count for later. While the app is stopped, Espalier holds pushes to its repository and does not build them. The header shows how many pushes it holds, such as **3 pushes since**.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -42,7 +42,7 @@ To stop the app, open **More actions** in the header and select **Stop**.
 To start it again, take one of these steps in the header:
 
 - Select **Start**.
-- If pushes are held, select **Build and start**. Orchard builds the newest held commit.
+- If pushes are held, select **Build and start**. Espalier builds the newest held commit.
 - To build from the current branch head, open **More actions** and select **Deploy and start**.
 
 **Restart** stays off until the app runs.
@@ -51,9 +51,9 @@ To start it again, take one of these steps in the header:
 <TabItem label="CLI">
 
 ```sh
-orchard deploy stop <id>
-orchard deploy start <id>
-orchard deploy start <id> --build
+espalier deploy stop <id>
+espalier deploy start <id>
+espalier deploy start <id> --build
 ```
 
 `start` builds the newest held push if one exists. `--build` rebuilds from source before starting.
@@ -75,7 +75,7 @@ orchard deploy start <id> --build
 <TabItem label="CLI">
 
 ```sh
-orchard deploy resources set <id> --cpu 500 --memory 512Mi
+espalier deploy resources set <id> --cpu 500 --memory 512Mi
 ```
 
 `--cpu` is in millicores. A value of `0` clears the setting to the organization default.
@@ -107,7 +107,7 @@ An app can use a host device, such as a GPU for transcoding or inference, when y
 <TabItem label="CLI">
 
 ```sh
-orchard deploy devices set <id> --device nvidia.com/gpu=1
+espalier deploy devices set <id> --device nvidia.com/gpu=1
 ```
 
 Pass `--device` once for each device. A device you leave out is detached, and `--none` detaches all of them.
@@ -121,7 +121,7 @@ An app with a device always uses the **Recreate** [update strategy](/deploy/upda
 
 ## Set health checks
 
-Health checks decide whether a pod counts as ready. An app that runs but fails its check shows as failing. Orchard applies the checks again on each rebuild.
+Health checks decide whether a pod counts as ready. An app that runs but fails its check shows as failing. Espalier applies the checks again on each rebuild.
 
 <Tabs syncKey="dashPlusCli">
 <TabItem label="Dashboard">
@@ -138,7 +138,7 @@ Health checks decide whether a pod counts as ready. An app that runs but fails i
 <TabItem label="CLI">
 
 ```sh
-orchard deploy health-check set <id> --path /healthz --port 3000
+espalier deploy health-check set <id> --path /healthz --port 3000
 ```
 
 </TabItem>
@@ -152,5 +152,5 @@ An organization can set resource caps, and each member can have an allowance ins
 
 - [Metrics and alerts](/run/observability/) - Watch CPU, memory, and restarts after you change resources.
 - [Attach storage to an app](/deploy/storage/) - Keep files across restarts, and learn how volumes limit replicas.
-- [Choose an update strategy](/deploy/update-strategies/) - Control how Orchard replaces pods during a deploy.
-- [`orchard deploy` reference](/reference/cli/#deploy) - Every flag of the `orchard deploy` commands.
+- [Choose an update strategy](/deploy/update-strategies/) - Control how Espalier replaces pods during a deploy.
+- [`espalier deploy` reference](/reference/cli/#deploy) - Every flag of the `espalier deploy` commands.

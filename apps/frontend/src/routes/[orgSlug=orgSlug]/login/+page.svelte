@@ -37,16 +37,16 @@
 
 	function describeError(code: string) {
 		if (code === 'sso_link_required' || code === 'sso_sign_in_first')
-			return 'This sign-in belongs to an Orchard account. Sign in to that account first, then continue with single sign-on here.';
+			return 'This sign-in belongs to an Espalier account. Sign in to that account first, then continue with single sign-on here.';
 		if (code === 'sso_access_disabled')
-			return "Your access to this organization was turned off by its admins. Your Orchard account and other organizations aren't affected.";
+			return "Your access to this organization was turned off by its admins. Your Espalier account and other organizations aren't affected.";
 		if (code === 'sso_member_limit')
 			return 'This organization has reached its member limit. Ask an admin to make room.';
 		if (code === 'sso_not_mapped')
 			return 'Your identity provider signed you in, but none of your groups give access to this organization. Ask an admin to map one of your groups.';
 		if (code === 'sso_failed') return "Your identity provider didn't finish signing you in.";
-		if (code === 'private_beta') return 'This Orchard instance is invite-only.';
-		if (code === 'signups_disabled') return "This Orchard instance isn't taking new accounts.";
+		if (code === 'private_beta') return 'This Espalier instance is invite-only.';
+		if (code === 'signups_disabled') return "This Espalier instance isn't taking new accounts.";
 		return decodeURIComponent(code);
 	}
 
@@ -103,7 +103,7 @@
 		aside={context.enforced ? enforcedNote : undefined}
 	/>
 	{#snippet footer()}
-		Not part of {context.name}? <a href="/">Sign in to Orchard</a>
+		Not part of {context.name}? <a href="/">Sign in to Espalier</a>
 	{/snippet}
 </AuthShell>
 

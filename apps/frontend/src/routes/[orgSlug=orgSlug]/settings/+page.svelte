@@ -1187,7 +1187,7 @@
 <ConfirmModal
 	bind:open={confirmClearBackups}
 	title="Clear backup storage?"
-	description="Existing backups stay in the bucket, but Orchard takes no new ones until you set up storage again."
+	description="Existing backups stay in the bucket, but Espalier takes no new ones until you set up storage again."
 	confirmLabel="Clear"
 	onconfirm={performClearBackupSettings}
 	oncancel={() => {}}

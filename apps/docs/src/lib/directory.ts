@@ -8,7 +8,7 @@ export interface DirectoryItem {
   group: string;
 }
 
-export const DIRECTORY_TEXT = 'Everything Orchard does, with a link to its documentation.';
+export const DIRECTORY_TEXT = 'Everything Espalier does, with a link to its documentation.';
 
 export const directoryGroups = [
   'Deploy',
@@ -46,7 +46,7 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'Terminal deploys',
-    text: 'Deploy a local directory with orchard up.',
+    text: 'Deploy a local directory with espalier up.',
     href: '/deploy/deploy-from-terminal/',
     icon: 'terminal',
     group: 'Deploy'
@@ -88,7 +88,7 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'Update strategies',
-    text: 'Select how Orchard replaces pods during a deploy.',
+    text: 'Select how Espalier replaces pods during a deploy.',
     href: '/deploy/update-strategies/',
     icon: 'refresh',
     group: 'Deploy'
@@ -258,7 +258,7 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'Webhooks',
-    text: 'Trigger a deploy from outside Orchard.',
+    text: 'Trigger a deploy from outside Espalier.',
     href: '/run/webhooks/',
     icon: 'webhook',
     group: 'Configure'
@@ -272,7 +272,7 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'Terminal dashboard',
-    text: 'Manage projects, apps and databases with orchard ui.',
+    text: 'Manage projects, apps and databases with espalier ui.',
     href: '/run/terminal-dashboard/',
     icon: 'terminal',
     group: 'Configure'
@@ -344,7 +344,7 @@ export const directory: DirectoryItem[] = [
 
   {
     title: 'Agent setup',
-    text: 'Connect a coding agent to Orchard over MCP.',
+    text: 'Connect a coding agent to Espalier over MCP.',
     href: '/agent-setup/',
     icon: 'bot',
     group: 'CLI and agents'
@@ -379,14 +379,14 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'CLI',
-    text: 'Install the orchard CLI and work from a terminal.',
+    text: 'Install the espalier CLI and work from a terminal.',
     href: '/cli/',
     icon: 'terminal',
     group: 'CLI and agents'
   },
   {
     title: 'CLI reference',
-    text: 'Look up every orchard command and flag.',
+    text: 'Look up every espalier command and flag.',
     href: '/reference/cli/',
     icon: 'book',
     group: 'CLI and agents'
@@ -465,14 +465,14 @@ export const directory: DirectoryItem[] = [
 
   {
     title: 'Grafts',
-    text: 'Add features to Orchard with extensions.',
+    text: 'Add features to Espalier with extensions.',
     href: '/grafts/overview/',
     icon: 'plug',
     group: 'Grafts'
   },
   {
     title: 'Install grafts',
-    text: 'Add and remove grafts with orchardctl or Helm values.',
+    text: 'Add and remove grafts with espalierctl or Helm values.',
     href: '/grafts/install/',
     icon: 'box',
     group: 'Grafts'
@@ -486,7 +486,7 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'Build a graft',
-    text: 'Scaffold a graft and run it against a local Orchard.',
+    text: 'Scaffold a graft and run it against a local Espalier.',
     href: '/grafts/build/quickstart/',
     icon: 'code',
     group: 'Grafts'
@@ -593,7 +593,7 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'Host commands',
-    text: 'Use orchardctl on an Orchard host.',
+    text: 'Use espalierctl on an Espalier host.',
     href: '/operate/host-commands/',
     icon: 'terminal',
     group: 'Self-hosting'
@@ -607,7 +607,7 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'Upgrades',
-    text: 'Move to a new version of Orchard.',
+    text: 'Move to a new version of Espalier.',
     href: '/operate/upgrades/',
     icon: 'refresh',
     group: 'Self-hosting'
@@ -649,7 +649,7 @@ export const directory: DirectoryItem[] = [
   },
   {
     title: 'Security and isolation',
-    text: 'See what Orchard isolates by default and what it does not.',
+    text: 'See what Espalier isolates by default and what it does not.',
     href: '/operate/security/',
     icon: 'shield',
     group: 'Self-hosting'

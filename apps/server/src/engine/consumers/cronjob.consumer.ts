@@ -253,7 +253,7 @@ export class CronJobConsumer {
 
     if (this.orchestrator.isSyncingCronJob(owner.id)) {
       throw new AdoptionDeferred(
-        `adoption deferred for job ${owner.id}: orchard is writing its cronjob`
+        `adoption deferred for job ${owner.id}: espalier is writing its cronjob`
       );
     }
 
@@ -262,7 +262,7 @@ export class CronJobConsumer {
     const refusedKey = refused.join(', ');
     if (refused.length > 0 && this.refused.get(owner.id) !== refusedKey) {
       this.logger.warn(
-        `cronjob ${where} carries ${refusedKey}, which orchard cannot represent; it is left as is in the cluster and not adopted`
+        `cronjob ${where} carries ${refusedKey}, which espalier cannot represent; it is left as is in the cluster and not adopted`
       );
     }
     if (refused.length > 0) this.refused.set(owner.id, refusedKey);

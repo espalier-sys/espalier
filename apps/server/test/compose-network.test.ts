@@ -198,7 +198,7 @@ function k8sHarness(live: Record<string, any>) {
     listNamespacedService: async () => ({
       body: {
         items: Object.entries(live)
-          .filter(([, v]) => v.metadata?.labels?.['orchard.my/compose-alias-stack'] === 's1')
+          .filter(([, v]) => v.metadata?.labels?.['espalier.my/compose-alias-stack'] === 's1')
           .map(([name]) => ({ metadata: { name } }))
       }
     }),
@@ -220,7 +220,7 @@ function k8sHarness(live: Record<string, any>) {
 const alias = { name: 'db', target: 'wp-db', ports: [{ port: 3306, protocol: 'TCP' }] };
 
 test('alias sync creates, updates its own and removes what left the file', async () => {
-  const own = { metadata: { labels: { 'orchard.my/compose-alias-stack': 's1' } } };
+  const own = { metadata: { labels: { 'espalier.my/compose-alias-stack': 's1' } } };
   const { service, calls } = k8sHarness({ db: own, old: own });
   assert.deepEqual(await service.syncComposeAliases('ns', 's1', [alias]), { conflicts: [] });
   assert.deepEqual(calls, ['patch db', 'delete old']);
@@ -232,8 +232,8 @@ test('alias sync creates, updates its own and removes what left the file', async
 
 test('alias sync never touches a service it does not own', async () => {
   for (const labels of [
-    { 'orchard.my/compose-alias-stack': 's2' },
-    { 'app.kubernetes.io/managed-by': 'orchard' }
+    { 'espalier.my/compose-alias-stack': 's2' },
+    { 'app.kubernetes.io/managed-by': 'espalier' }
   ]) {
     const { service, calls } = k8sHarness({ db: { metadata: { labels } } });
     assert.deepEqual(await service.syncComposeAliases('ns', 's1', [alias]), { conflicts: ['db'] });

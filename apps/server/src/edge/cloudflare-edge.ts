@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { CloudflareApiError, EdgeCloudflareClient } from './cloudflare.client';
 import { normalizeHost, type ZoneRecord } from './detect';
-import { isOrchardRef, type ExistingRule, type RulePlan, type RuleSpec } from './cloudflare-rules';
+import { isEspalierRef, type ExistingRule, type RulePlan, type RuleSpec } from './cloudflare-rules';
 
-export const ORCHARD_LIST_NAME = 'orchard_edge';
-export const ORCHARD_RULE_REF = 'orchard_edge_origin_port';
-export const ORCHARD_RULE_DESCRIPTION =
-  'Orchard edge: send listed Orchard hosts to the mTLS origin port';
+export const ESPALIER_LIST_NAME = 'espalier_edge';
+export const ESPALIER_RULE_REF = 'espalier_edge_origin_port';
+export const ESPALIER_RULE_DESCRIPTION =
+  'Espalier edge: send listed Espalier hosts to the mTLS origin port';
 const ORIGIN_PHASE = 'http_request_origin';
 const BULK_POLL_MS = 1_000;
 const BULK_POLL_TRIES = 30;
@@ -74,7 +74,7 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function originRuleExpression(listName = ORCHARD_LIST_NAME): string {
+export function originRuleExpression(listName = ESPALIER_LIST_NAME): string {
   return `(http.host in $${listName} and ssl)`;
 }
 
@@ -125,17 +125,17 @@ export class CloudflareEdge {
   async ensureList(): Promise<string> {
     const account = this.client.accountPath();
     const lists = await this.client.must<any[]>('GET', `${account}/rules/lists`);
-    const existing = (lists ?? []).find((l) => l?.name === ORCHARD_LIST_NAME);
+    const existing = (lists ?? []).find((l) => l?.name === ESPALIER_LIST_NAME);
     if (existing) {
       if (existing.kind !== 'hostname') {
-        throw new Error(`list ${ORCHARD_LIST_NAME} exists but is not a hostname list`);
+        throw new Error(`list ${ESPALIER_LIST_NAME} exists but is not a hostname list`);
       }
       return String(existing.id);
     }
     const created = await this.client.must<any>('POST', `${account}/rules/lists`, {
-      name: ORCHARD_LIST_NAME,
+      name: ESPALIER_LIST_NAME,
       kind: 'hostname',
-      description: 'Managed by Orchard edge. Hosts sent to the Orchard mTLS origin port.'
+      description: 'Managed by Espalier edge. Hosts sent to the Espalier mTLS origin port.'
     });
     return String(created.id);
   }
@@ -199,8 +199,8 @@ export class CloudflareEdge {
   async ensureOriginRule(port: number): Promise<string> {
     const zone = this.client.zonePath();
     const desired = {
-      ref: ORCHARD_RULE_REF,
-      description: ORCHARD_RULE_DESCRIPTION,
+      ref: ESPALIER_RULE_REF,
+      description: ESPALIER_RULE_DESCRIPTION,
       expression: originRuleExpression(),
       action: 'route',
       action_parameters: { origin: { port } },
@@ -216,7 +216,7 @@ export class CloudflareEdge {
         `${zone}/rulesets/phases/${ORIGIN_PHASE}/entrypoint`,
         { rules: [desired] }
       );
-      const rule = (created?.rules ?? []).find((r: OriginRule) => r.ref === ORCHARD_RULE_REF);
+      const rule = (created?.rules ?? []).find((r: OriginRule) => r.ref === ESPALIER_RULE_REF);
       return String(rule?.id ?? '');
     }
     if (!entry.ok || !entry.result) {
@@ -224,14 +224,14 @@ export class CloudflareEdge {
     }
     const rulesetId = String(entry.result.id);
     const rules: OriginRule[] = entry.result.rules ?? [];
-    const mine = rules.find((r) => r.ref === ORCHARD_RULE_REF);
+    const mine = rules.find((r) => r.ref === ESPALIER_RULE_REF);
     if (!mine) {
       const updated = await this.client.must<any>(
         'POST',
         `${zone}/rulesets/${rulesetId}/rules`,
         desired
       );
-      const rule = (updated?.rules ?? []).find((r: OriginRule) => r.ref === ORCHARD_RULE_REF);
+      const rule = (updated?.rules ?? []).find((r: OriginRule) => r.ref === ESPALIER_RULE_REF);
       return String(rule?.id ?? '');
     }
     const same =
@@ -257,7 +257,7 @@ export class CloudflareEdge {
       `${zone}/rulesets/phases/${ORIGIN_PHASE}/entrypoint`
     );
     if (entry.status === 404 || !entry.result) return;
-    const mine = (entry.result.rules ?? []).find((r: OriginRule) => r.ref === ORCHARD_RULE_REF);
+    const mine = (entry.result.rules ?? []).find((r: OriginRule) => r.ref === ESPALIER_RULE_REF);
     if (!mine) return;
     await this.client.must('DELETE', `${zone}/rulesets/${entry.result.id}/rules/${mine.id}`);
   }
@@ -396,7 +396,7 @@ export class CloudflareEdge {
     for (const removeId of plan.remove) {
       const current = await this.phaseRules(phase);
       const rule = current.rules.find((r) => r.id === removeId);
-      if (!rule || !isOrchardRef(rule.ref)) continue;
+      if (!rule || !isEspalierRef(rule.ref)) continue;
       await this.client.must('DELETE', `${zone}/rulesets/${id}/rules/${removeId}`);
     }
     for (const { id: ruleId, spec } of plan.update) {

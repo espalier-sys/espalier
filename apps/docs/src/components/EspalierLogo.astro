@@ -1,0 +1,28 @@
+<span class="espalier-logo">
+  <img src="/logo/logocolor.svg" alt="Espalier" class="logo logo-light" />
+  <img src="/logo/logocolordm.svg" alt="Espalier" class="logo logo-dark" />
+</span>
+
+<style>
+  .espalier-logo {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .logo {
+    width: 8.25rem;
+    height: auto;
+  }
+
+  .logo-dark {
+    display: none;
+  }
+
+  :global(.dark) .logo-light {
+    display: none;
+  }
+
+  :global(.dark) .logo-dark {
+    display: block;
+  }
+</style>

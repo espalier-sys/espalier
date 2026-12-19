@@ -1,13 +1,13 @@
 ---
 title: Create a status page
-description: Create a public Orchard status page that shows the current state and 30-day uptime of your apps and databases.
+description: Create a public Espalier status page that shows the current state and 30-day uptime of your apps and databases.
 sidebar:
   order: 8
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-A status page tells your users whether your apps and databases are up, without giving them an Orchard account. Orchard sets each component's status from the state of the cluster, so the page stays current without anyone updating it. Because of this, you cannot set a status or post an incident message by hand.
+A status page tells your users whether your apps and databases are up, without giving them an Espalier account. Espalier sets each component's status from the state of the cluster, so the page stays current without anyone updating it. Because of this, you cannot set a status or post an incident message by hand.
 
 ## Prerequisites
 
@@ -39,13 +39,13 @@ The page appears in the **Status pages** list with its URL.
 To list the apps and databases that a page can show, run the following command:
 
 ```sh
-orchard status-page options
+espalier status-page options
 ```
 
 To create the page, run the following command:
 
 ```sh
-orchard status-page create --title "Acme status" --slug acme --component deployment:<id> --component database:<id>
+espalier status-page create --title "Acme status" --slug acme --component deployment:<id> --component database:<id>
 ```
 
 Components appear in the order you list them.
@@ -68,13 +68,13 @@ Slugs and hosts are unique across the instance. The slugs `new`, `edit`, `resolv
 
 ## Component status
 
-| Status          | App                                                                   | Database                                                             |
-| --------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Operational** | All replicas are ready and no alert is firing.                        | The database is ready.                                               |
-| **Degraded**    | Some replicas are not ready or are crashing, or an alert is firing.   | The database is restoring, creating, starting, scaling, or updating. |
-| **Outage**      | No replicas are ready.                                                | The database is restarting repeatedly, or it has failed.             |
-| **Maintenance** | The app is stopped or is being removed.                               | The database is stopped.                                             |
-| **No data**     | Orchard has no cluster data for the app, or the app no longer exists. | The state is not known, or the database no longer exists.            |
+| Status          | App                                                                    | Database                                                             |
+| --------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Operational** | All replicas are ready and no alert is firing.                         | The database is ready.                                               |
+| **Degraded**    | Some replicas are not ready or are crashing, or an alert is firing.    | The database is restoring, creating, starting, scaling, or updating. |
+| **Outage**      | No replicas are ready.                                                 | The database is restarting repeatedly, or it has failed.             |
+| **Maintenance** | The app is stopped or is being removed.                                | The database is stopped.                                             |
+| **No data**     | Espalier has no cluster data for the app, or the app no longer exists. | The state is not known, or the database no longer exists.            |
 
 The banner at the top of the page shows the worst status of all components:
 
@@ -88,7 +88,7 @@ The banner at the top of the page shows the worst status of all components:
 
 Each component shows bars for the last 30 days and an uptime percentage.
 
-For apps, a crashing or failed pod opens an incident. The next ready pod closes the incident. Orchard merges incidents that are less than five minutes apart.
+For apps, a crashing or failed pod opens an incident. The next ready pod closes the incident. Espalier merges incidents that are less than five minutes apart.
 
 For databases, the page shows only the current incident. Past database incidents do not appear in the history.
 
@@ -96,14 +96,14 @@ The page lists up to 20 incidents. Replica shortages and firing alerts change a 
 
 ## Add a host
 
-A host serves the page at `<host>.<your instance domain>`. When you save a host, Orchard creates an Ingress and requests a certificate through cert-manager.
+A host serves the page at `<host>.<your instance domain>`. When you save a host, Espalier creates an Ingress and requests a certificate through cert-manager.
 
 DNS for the host must point to your cluster. If you use a wildcard DNS record for your instance domain, no other DNS change is needed. The issuer and Service that these hosts use are set in [Base domain](/operate/configuration/#base-domain).
 
 To remove a host from the CLI, run the following command:
 
 ```sh
-orchard status-page update <pageId> --no-subdomain
+espalier status-page update <pageId> --no-subdomain
 ```
 
 In the dashboard, clear the **Host** field and select **Save**.
@@ -115,7 +115,7 @@ To hide a page, turn off **Public**. Visitors to a hidden page see `There is no 
 From the CLI, run the following command:
 
 ```sh
-orchard status-page update <pageId> --private
+espalier status-page update <pageId> --private
 ```
 
 To show the page again, turn on **Public** or use `--public`.
@@ -135,7 +135,7 @@ Deleting a page removes its host and its component list. The page stops loading 
 <TabItem label="CLI">
 
 ```sh
-orchard status-page delete <pageId>
+espalier status-page delete <pageId>
 ```
 
 </TabItem>
@@ -144,4 +144,4 @@ orchard status-page delete <pageId>
 ## Related resources
 
 - [Create alert rules](/run/alerts/) - Fire alerts that mark a component **Degraded** on the status page.
-- [`orchard status-page` reference](/reference/cli/#status-page) - Every `orchard status-page` command and flag.
+- [`espalier status-page` reference](/reference/cli/#status-page) - Every `espalier status-page` command and flag.

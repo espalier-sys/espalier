@@ -13,7 +13,7 @@ import { GuardConsumer } from '../src/engine/consumers/guard.consumer';
 import { PrismaGuardDesired } from '../src/engine/guard/desired';
 import type { GuardKey } from '../src/engine/guard/cluster';
 
-const ingressNamespaces = ['network', 'orchard'];
+const ingressNamespaces = ['network', 'espalier'];
 
 const peerNamespace = (peer: any) =>
   peer.namespaceSelector?.matchLabels?.['kubernetes.io/metadata.name'];
@@ -179,7 +179,7 @@ test('ipv6 stays default-deny: the only ip block is v4', () => {
 test('the cilium deny keeps tenants off host, remote nodes and the apiserver but exempts databases', () => {
   const policy = ciliumDenyPolicy('acme');
   assert.equal(policy.metadata.name, CILIUM_DENY_POLICY);
-  assert.equal(policy.metadata.labels['orchard.my/managed'], 'true');
+  assert.equal(policy.metadata.labels['espalier.my/managed'], 'true');
   assert.deepEqual(policy.spec.egressDeny[0].toEntities, ['host', 'remote-node', 'kube-apiserver']);
   assert.deepEqual(policy.spec.endpointSelector.matchExpressions, [
     { key: 'cnpg.io/cluster', operator: 'DoesNotExist' }

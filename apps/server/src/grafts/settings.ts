@@ -33,7 +33,7 @@ export function registerGraftSettings(record: GraftRecord): void {
   for (const section of manifest.settings) {
     if (section.fields.some((f) => f.scope !== 'instance')) {
       record.warnings.push(
-        `settings section ${section.id}: only instance-scoped fields are supported in this Orchard`
+        `settings section ${section.id}: only instance-scoped fields are supported in this Espalier`
       );
     }
     const id = graftSectionId(record.id, section.id, claimed);

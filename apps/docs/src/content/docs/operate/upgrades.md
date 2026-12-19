@@ -1,11 +1,11 @@
 ---
-title: Upgrade Orchard
-description: Upgrade an Orchard instance installed with the one-command installer or the Helm chart, pin a version, find release notes, and understand what an upgrade changes.
+title: Upgrade Espalier
+description: Upgrade an Espalier instance installed with the one-command installer or the Helm chart, pin a version, find release notes, and understand what an upgrade changes.
 sidebar:
   order: 4
 ---
 
-To upgrade Orchard, use the command that matches how you installed it. An upgrade rolls out new control-plane pods and runs database migrations. It does not restart your apps.
+To upgrade Espalier, use the command that matches how you installed it. An upgrade rolls out new control-plane pods and runs database migrations. It does not restart your apps.
 
 Before a major upgrade, take a [backup of the control-plane database](/operate/production/#5-back-up-the-control-plane-database). This database holds every organization, project, and app definition on the instance. Its continuous backups are off by default, so check that you turned them on.
 
@@ -14,21 +14,21 @@ Before a major upgrade, take a [backup of the control-plane database](/operate/p
 Run the following command on the host:
 
 ```bash
-sudo orchardctl update
+sudo espalierctl update
 ```
 
-`orchard-update` is the same command. It upgrades the chart to the newest release with `/etc/orchard/values.yaml`, restarts deployments that use a moving image tag, and refreshes the host commands. For the full sequence, refer to [`orchardctl update`](/operate/host-commands/#update).
+`espalier-update` is the same command. It upgrades the chart to the newest release with `/etc/espalier/values.yaml`, restarts deployments that use a moving image tag, and refreshes the host commands. For the full sequence, refer to [`espalierctl update`](/operate/host-commands/#update).
 
-If you chose automatic updates during installation (`--updates automatic`), a nightly systemd timer runs the same command. To stop it, run `sudo systemctl disable --now orchard-update.timer`.
+If you chose automatic updates during installation (`--updates automatic`), a nightly systemd timer runs the same command. To stop it, run `sudo systemctl disable --now espalier-update.timer`.
 
 ## Pin a version on an installer host
 
-An installer host runs the server, frontend, and MCP images of the chart it installed. A pod restart does not change their version. `orchardctl update` installs the newest chart, which moves them together. To stay on one release until you choose to move:
+An installer host runs the server, frontend, and MCP images of the chart it installed. A pod restart does not change their version. `espalierctl update` installs the newest chart, which moves them together. To stay on one release until you choose to move:
 
 1. Turn off nightly updates, because the timer always installs the newest chart:
 
    ```bash
-   sudo systemctl disable --now orchard-update.timer
+   sudo systemctl disable --now espalier-update.timer
    ```
 
 2. Run the installer with `--chart-version`. On an existing host, the re-run keeps your answers and settings. If the values file sets `latest` image tags, the re-run removes them, so the server and frontend run the images of that chart version.
@@ -37,87 +37,87 @@ An installer host runs the server, frontend, and MCP images of the chart it inst
    sudo ./install.sh --chart-version <VERSION>
    ```
 
-3. To move to another release later, pass the version to `orchardctl update`. Any extra arguments go to `helm upgrade`.
+3. To move to another release later, pass the version to `espalierctl update`. Any extra arguments go to `helm upgrade`.
 
    ```bash
-   sudo orchardctl update --version <VERSION>
+   sudo espalierctl update --version <VERSION>
    ```
 
-   Without `--version`, `orchardctl update` installs the newest chart.
+   Without `--version`, `espalierctl update` installs the newest chart.
 
-`orchardctl update` also applies k3s patches and newer third-party images, independent of the Orchard version. To hold those too, add these lines to `/etc/orchard/env`:
+`espalierctl update` also applies k3s patches and newer third-party images, independent of the Espalier version. To hold those too, add these lines to `/etc/espalier/env`:
 
 ```bash
-ORCHARD_K3S_UPDATES=off
-ORCHARD_ADDON_UPDATES=off
+ESPALIER_K3S_UPDATES=off
+ESPALIER_ADDON_UPDATES=off
 ```
 
 If you turn them off, apply their security fixes yourself. For what each one covers, refer to [Security updates](#security-updates).
 
 ## Find release notes
 
-Release notes are on [GitHub Releases](https://github.com/hackclub/orchard/releases). Each service has its own release, tagged `<service>/v<version>`, such as `server/v2.95.4` or `frontend/v1.87.0`. Each release lists its changes, with a link to each commit.
+Release notes are on [GitHub Releases](https://github.com/espalier-sys/espalier/releases). Each service has its own release, tagged `<service>/v<version>`, such as `server/v2.95.4` or `frontend/v1.87.0`. Each release lists its changes, with a link to each commit.
 
 The chart has no release page of its own. Its version is the highest version among the services it ships, so the release with that number is the newest change in that chart. To see the chart version you run, use the following command:
 
 ```bash
-helm list -n orchard
+helm list -n espalier
 ```
 
-After a dashboard release, the dashboard shows its release notes to each person once. The notes come from `assets.orchard.my`. To turn them off, set `UPDATES_URL=off`.
+After a dashboard release, the dashboard shows its release notes to each person once. The notes come from `assets.espalier.systems`. To turn them off, set `UPDATES_URL=off`.
 
 ## Upgrade k3s
 
-`orchardctl update` also applies the latest k3s patch, from the k3s release channels. To see your version, or to move to a newer minor version, use the following commands:
+`espalierctl update` also applies the latest k3s patch, from the k3s release channels. To see your version, or to move to a newer minor version, use the following commands:
 
 ```bash
-sudo orchardctl k3s
-sudo orchardctl k3s upgrade
+sudo espalierctl k3s
+sudo espalierctl k3s upgrade
 ```
 
-For what each step does, refer to [`orchardctl k3s`](/operate/host-commands/#k3s).
+For what each step does, refer to [`espalierctl k3s`](/operate/host-commands/#k3s).
 
 ## Security updates
 
-Most parts of an instance get security fixes without an Orchard release:
+Most parts of an instance get security fixes without an Espalier release:
 
-| Part                                                       | How it gets security fixes                                                                                                                                                     |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| k3s, Kubernetes, and containerd                            | `orchardctl update` applies patches from the k3s release channels. `orchardctl k3s upgrade` moves to a new minor version.                                                      |
-| Postgres minor versions                                    | Orchard applies them from the [CloudNativePG image catalog](/data/upgrades/).                                                                                                  |
-| The host operating system                                  | Your distribution's updates. Orchard does not change them.                                                                                                                     |
-| Traefik, CloudNativePG, and cert-manager                   | `orchardctl update` upgrades them from their own charts. Refer to [Third-party update policy](#third-party-update-policy).                                                     |
-| Redis, pgbouncer, BuildKit, and the metrics and log stores | `orchardctl update` installs newer versions from their own registries. Refer to [Third-party update policy](#third-party-update-policy). To see them, run `orchardctl images`. |
-| Railpack                                                   | A new Orchard chart, because a version mismatch breaks builds. `orchardctl images` tells you when one is out.                                                                  |
-| Orchard                                                    | A new Orchard chart. `orchardctl update` installs it.                                                                                                                          |
+| Part                                                       | How it gets security fixes                                                                                                                                                       |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| k3s, Kubernetes, and containerd                            | `espalierctl update` applies patches from the k3s release channels. `espalierctl k3s upgrade` moves to a new minor version.                                                      |
+| Postgres minor versions                                    | Espalier applies them from the [CloudNativePG image catalog](/data/upgrades/).                                                                                                   |
+| The host operating system                                  | Your distribution's updates. Espalier does not change them.                                                                                                                      |
+| Traefik, CloudNativePG, and cert-manager                   | `espalierctl update` upgrades them from their own charts. Refer to [Third-party update policy](#third-party-update-policy).                                                      |
+| Redis, pgbouncer, BuildKit, and the metrics and log stores | `espalierctl update` installs newer versions from their own registries. Refer to [Third-party update policy](#third-party-update-policy). To see them, run `espalierctl images`. |
+| Railpack                                                   | A new Espalier chart, because a version mismatch breaks builds. `espalierctl images` tells you when one is out.                                                                  |
+| Espalier                                                   | A new Espalier chart. `espalierctl update` installs it.                                                                                                                          |
 
-Security fixes in third-party components do not wait for an Orchard release. A new major version of a third-party component needs a person, because it can change behavior. `orchardctl update` tells you when one is out. To turn off these updates, add `ORCHARD_ADDON_UPDATES=off` to `/etc/orchard/env`.
+Security fixes in third-party components do not wait for an Espalier release. A new major version of a third-party component needs a person, because it can change behavior. `espalierctl update` tells you when one is out. To turn off these updates, add `ESPALIER_ADDON_UPDATES=off` to `/etc/espalier/env`.
 
 Upgrading CloudNativePG does not restart your databases, because the installer turns on in-place updates of the instance manager.
 
-An upgrade turns on, once, features that newer releases run by default. Orchard prints each change. If you turn a feature off afterward, it stays off. For the list, refer to [New defaults on an existing host](/operate/host-commands/#new-defaults-on-an-existing-host).
+An upgrade turns on, once, features that newer releases run by default. Espalier prints each change. If you turn a feature off afterward, it stays off. For the list, refer to [New defaults on an existing host](/operate/host-commands/#new-defaults-on-an-existing-host).
 
-`orchardctl update` also sets `kernel.apparmor_restrict_unprivileged_userns` to `0` where it is `1`, such as on Ubuntu 24.04, because rootless builds need user namespaces. It skips this when `builderSandbox.enabled` or `builders.allowPrivilegedOnHost` is `true`.
+`espalierctl update` also sets `kernel.apparmor_restrict_unprivileged_userns` to `0` where it is `1`, such as on Ubuntu 24.04, because rootless builds need user namespaces. It skips this when `builderSandbox.enabled` or `builders.allowPrivilegedOnHost` is `true`.
 
 ## Third-party update policy
 
-`orchardctl update` installs new versions of Traefik, CloudNativePG, cert-manager, and the third-party images from their own sources. It does not wait for an Orchard release. Each new version goes through the following rules:
+`espalierctl update` installs new versions of Traefik, CloudNativePG, cert-manager, and the third-party images from their own sources. It does not wait for an Espalier release. Each new version goes through the following rules:
 
-1. **Version class**: A new major version never installs on its own. `orchardctl update` prints a note, so that you can read its upgrade notes first. Below version 1.0, a new minor version counts as a new major version. For example, `0.61.0` to `0.61.3` installs, and `0.61.0` to `0.62.0` needs a person. Redis, pgbouncer, and BuildKit take patch versions only. cloudflared uses calendar versions and takes any newer version.
+1. **Version class**: A new major version never installs on its own. `espalierctl update` prints a note, so that you can read its upgrade notes first. Below version 1.0, a new minor version counts as a new major version. For example, `0.61.0` to `0.61.3` installs, and `0.61.0` to `0.62.0` needs a person. Redis, pgbouncer, and BuildKit take patch versions only. cloudflared uses calendar versions and takes any newer version.
 2. **Soak period**: A version installs only after it has been public for 7 days. If a release turns out to be broken or compromised during that time, and its publisher replaces it, your instance never installs it. A version without a publication date waits.
 3. **Security fast track**: If [OSV.dev](https://osv.dev) lists a vulnerability in the running version, the update installs a fixed version at once, without the soak period. It picks the version that fixes the most of those advisories and adds no new advisory. If more than one version qualifies, it prefers the newest one that has soaked, then the oldest one that has not. The command prints `security update: <advisory> affects <running version>, moving to <new version>`.
 
-The fast track follows the version class rules, with one exception: a standalone tool below version 1.0 can move to a new minor version to fix a vulnerability. Refer to [Security fixes in a new minor version](#security-fixes-in-a-new-minor-version). If no version that the rules allow fixes a vulnerability, `orchardctl update` names the version that fixes it and leaves the upgrade to you.
+The fast track follows the version class rules, with one exception: a standalone tool below version 1.0 can move to a new minor version to fix a vulnerability. Refer to [Security fixes in a new minor version](#security-fixes-in-a-new-minor-version). If no version that the rules allow fixes a vulnerability, `espalierctl update` names the version that fixes it and leaves the upgrade to you.
 
 If OSV.dev does not answer, every version waits for the soak period. Missing advisory data never blocks an update, and never skips the soak period. When OSV.dev answers, the update also skips a version that has an advisory that the running version does not have.
 
-`orchardctl update` respects versions in `/etc/orchard/images-held`, including on the fast track. It sends OSV.dev package names and version numbers only, and nothing about your instance.
+`espalierctl update` respects versions in `/etc/espalier/images-held`, including on the fast track. It sends OSV.dev package names and version numbers only, and nothing about your instance.
 
 ### Security fixes in a new minor version
 
-Below version 1.0, a project often fixes a vulnerability only in a new minor version. A standalone tool keeps no data that it cannot rebuild, and no other component depends on its stored format. If no release in its running minor version fixes a vulnerability, `orchardctl update` moves a standalone tool to the nearest minor version that does. The new version fixes the advisories, adds no advisory, and follows the fast track preference for a version that has soaked. The move never crosses a major version, and it never happens without an advisory. A new minor version without a security fix still needs a person.
+Below version 1.0, a project often fixes a vulnerability only in a new minor version. A standalone tool keeps no data that it cannot rebuild, and no other component depends on its stored format. If no release in its running minor version fixes a vulnerability, `espalierctl update` moves a standalone tool to the nearest minor version that does. The new version fixes the advisories, adds no advisory, and follows the fast track preference for a version that has soaked. The move never crosses a major version, and it never happens without an advisory. A new minor version without a security fix still needs a person.
 
-Operators and components that hold data stay in their minor version, because a new minor version can change their CRDs, their APIs, or the data that they store. For those components, `orchardctl update` prints the version that fixes the vulnerability, and you upgrade.
+Operators and components that hold data stay in their minor version, because a new minor version can change their CRDs, their APIs, or the data that they store. For those components, `espalierctl update` prints the version that fixes the vulnerability, and you upgrade.
 
 | Component                                     | Crosses a minor version for a security fix | Reason                                                                                                                                                            |
 | --------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -128,18 +128,18 @@ Operators and components that hold data stay in their minor version, because a n
 | cloudflared                                   | Yes                                        | Forwards traffic and keeps nothing. It takes any newer version in any case.                                                                                       |
 | Traefik, CloudNativePG, cert-manager          | No                                         | Operators. A new minor version can change their CRDs. Traefik routes every request, CloudNativePG runs every database, and cert-manager issues every certificate. |
 | Redis, pgbouncer, BuildKit                    | No                                         | Take patch versions only. Redis holds data, pgbouncer sits in front of every database connection, and a new BuildKit minor version can change the build cache.    |
-| VictoriaMetrics, VictoriaLogs, versitygw, zot | No                                         | Hold data: metrics, logs, objects, and the images that Orchard builds.                                                                                            |
+| VictoriaMetrics, VictoriaLogs, versitygw, zot | No                                         | Hold data: metrics, logs, objects, and the images that Espalier builds.                                                                                           |
 
 Trivy and Vector are the standalone tools below version 1.0, so the exception applies to them. The CloudNativePG chart is below version 1.0, so a CloudNativePG fix that is only in a new chart minor version needs a person.
 
 ### Settings
 
-Set these in `/etc/orchard/env`:
+Set these in `/etc/espalier/env`:
 
-| Variable                   | Default | Effect                                                                                       |
-| -------------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `ORCHARD_UPDATE_SOAK_DAYS` | `7`     | The number of days that a version must be public before it installs. `0` turns off the wait. |
-| `ORCHARD_ADDON_UPDATES`    | `on`    | `off` turns off add-on and image updates, including security fixes.                          |
+| Variable                    | Default | Effect                                                                                       |
+| --------------------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `ESPALIER_UPDATE_SOAK_DAYS` | `7`     | The number of days that a version must be public before it installs. `0` turns off the wait. |
+| `ESPALIER_ADDON_UPDATES`    | `on`    | `off` turns off add-on and image updates, including security fixes.                          |
 
 ### Publication dates
 
@@ -154,7 +154,7 @@ A new push to an existing Docker Hub tag starts its soak period again. The publi
 
 ### Advisory sources
 
-`orchardctl update` checks each component against a package that OSV.dev indexes. For a chart, it checks the version of the application that the chart installs.
+`espalierctl update` checks each component against a package that OSV.dev indexes. For a chart, it checks the version of the application that the chart installs.
 
 | Component                   | OSV.dev package                                                          |
 | --------------------------- | ------------------------------------------------------------------------ |
@@ -194,8 +194,8 @@ Without `--chart-version`, a re-run installs the newest chart. For more informat
 Run the following command:
 
 ```bash
-helm upgrade orchard oci://ghcr.io/hackclub/orchard/charts/orchard \
-  --version <VERSION> --namespace orchard -f my-values.yaml --server-side=false
+helm upgrade espalier oci://ghcr.io/espalier-sys/espalier/charts/espalier \
+  --version <VERSION> --namespace espalier -f my-values.yaml --server-side=false
 ```
 
 On Helm 3, leave out `--server-side=false`, because Helm 3 does not have this flag. For the reason Helm 4 needs it, refer to [Upgrade the chart](/start/install/#upgrade-the-chart).
@@ -241,7 +241,7 @@ An installer host set up with this version of the installer already uses the plu
 3. Turn on the plugin for new databases. On an installer host, run the following command. On a Helm install, add `CNPG_BARMAN_PLUGIN=on` to `server.env` and upgrade the chart.
 
    ```bash
-   sudo orchardctl env set CNPG_BARMAN_PLUGIN on --apply
+   sudo espalierctl env set CNPG_BARMAN_PLUGIN on --apply
    ```
 
 4. In the dashboard, go to **Instance admin** > **Configuration** > **Databases**, and turn on **Move backups to the Barman Cloud plugin**.
@@ -254,7 +254,7 @@ If **Move backups to the Barman Cloud plugin** is already on, the migration star
 
 ### Turn off the Postgres superuser on older databases
 
-Orchard creates dedicated databases with the CloudNativePG `postgres` superuser login turned off (`enableSuperuserAccess: false`). Orchard never uses that login. Databases created by earlier versions keep it until you run the script in `apps/server/scripts/cnpg-disable-superuser.sh` from a checkout of the repository, with `kubectl` access to the cluster.
+Espalier creates dedicated databases with the CloudNativePG `postgres` superuser login turned off (`enableSuperuserAccess: false`). Espalier never uses that login. Databases created by earlier versions keep it until you run the script in `apps/server/scripts/cnpg-disable-superuser.sh` from a checkout of the repository, with `kubectl` access to the cluster.
 
 The script patches one cluster at a time, and stops if any instance pod restarts:
 
@@ -271,5 +271,5 @@ Persistent BuildKit daemons do not hold the registry login, and the chart's `bui
 ## Related resources
 
 - [Back up and restore an instance](/operate/backup-and-restore/) - Learn what to back up before an upgrade and how to bring back the control plane.
-- [Host commands](/operate/host-commands/) - Review every `orchardctl` command, including `update` and `k3s`.
-- [Upgrade and roll back grafts](/grafts/upgrades/) - Upgrade extensions separately from Orchard.
+- [Host commands](/operate/host-commands/) - Review every `espalierctl` command, including `update` and `k3s`.
+- [Upgrade and roll back grafts](/grafts/upgrades/) - Upgrade extensions separately from Espalier.

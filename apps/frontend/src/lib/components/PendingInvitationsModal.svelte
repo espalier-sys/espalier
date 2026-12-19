@@ -135,8 +135,8 @@
 				No organization access
 			</h2>
 			<p class="mt-2" style="color: var(--surface-muted);">
-				You need an organization to use Orchard. You declined all invitations, so Orchard will sign
-				you out.
+				You need an organization to use Espalier. You declined all invitations, so Espalier will
+				sign you out.
 			</p>
 			<Button variant="primary" class="mt-6 w-full" onclick={handleLogout}>
 				<LogOut class="h-4 w-4" />

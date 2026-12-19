@@ -58,7 +58,7 @@ export class OtpService {
   ): Promise<{ success: boolean; message: string }> {
     if (!this.canDeliverCodes()) {
       throw new ServiceUnavailableException(
-        "This instance can't send email. Sign in with your password or a passkey, or run orchardctl login on the server."
+        "This instance can't send email. Sign in with your password or a passkey, or run espalierctl login on the server."
       );
     }
 
@@ -238,7 +238,7 @@ export class OtpService {
       throw new ForbiddenException({
         message: DOMAIN_CHANGED_HANDS,
         detail:
-          "This email's domain changed owners after the account was set up. Sign in with a passkey, or ask your Orchard admin to recover the account."
+          "This email's domain changed owners after the account was set up. Sign in with a passkey, or ask your Espalier admin to recover the account."
       });
     }
   }

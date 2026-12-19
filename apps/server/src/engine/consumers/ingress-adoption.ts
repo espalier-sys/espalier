@@ -2,11 +2,11 @@ import type * as k8s from '@kubernetes/client-node';
 import { Prisma } from '@prisma/client';
 import { ALLOWED_INGRESS_ANNOTATION_KEYS } from '../../kubernetes/kubernetes.service';
 
-export const PROTECTION_PROXY_SERVICE = 'orchard-protection-proxy';
+export const PROTECTION_PROXY_SERVICE = 'espalier-protection-proxy';
 
 const ISSUER_ANNOTATION = 'cert-manager.io/cluster-issuer';
 
-const BASIC_AUTH_MARKER = 'orchard.my/basic-auth';
+const BASIC_AUTH_MARKER = 'espalier.my/basic-auth';
 
 const MAX_COLUMN_LENGTH = 255;
 

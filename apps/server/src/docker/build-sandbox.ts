@@ -29,7 +29,7 @@ export function sandboxPodDetail(reason: string, pod?: SandboxPodLike | null): s
   const parts = [`pod annotation ${refused}`, runtimeClass ? `runtime class ${runtimeClass}` : '']
     .filter(Boolean)
     .join(', ');
-  return ` (${parts}; Orchard does not set it, so something else in the cluster injects it)`;
+  return ` (${parts}; Espalier does not set it, so something else in the cluster injects it)`;
 }
 
 export function sandboxStartFailure(

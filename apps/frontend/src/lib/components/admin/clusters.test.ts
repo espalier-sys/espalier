@@ -22,7 +22,7 @@ const group = (id: string) => SETTING_GROUPS.find((g) => g.id === id)!;
 test('settings round trip through the draft', () => {
 	const settings = {
 		ingressClass: 'traefik',
-		publicDeploymentDomain: 'fra.orchard.app',
+		publicDeploymentDomain: 'fra.espalier.app',
 		publicHttpsPort: 8443,
 		tenantRuntimeClass: 'gvisor',
 		ciliumEnabled: false,
@@ -102,8 +102,8 @@ test('member placeholders show the member default, never an inherited env var', 
 		publicHttpsPort: '443',
 		cnpgOperatorNamespace: 'postgresql',
 		ciliumEnabled: 'Auto-detect',
-		appDomain: 'fra.orchard.my',
-		publicDeploymentDomain: 'fra.orchard.app'
+		appDomain: 'fra.espalier.my',
+		publicDeploymentDomain: 'fra.espalier.app'
 	};
 	for (const [key, placeholder] of Object.entries(expected)) {
 		assert.equal(settingPlaceholder(field(key), false), placeholder, key);
@@ -140,12 +140,12 @@ test('server messages become lines', () => {
 
 test('a member sets its own registry project instead of inheriting home', () => {
 	assert.equal(settingPlaceholder(field('registryProject'), true), 'Inherits REGISTRY_PROJECT');
-	assert.equal(settingPlaceholder(field('registryProject'), false), 'orchard-fra');
-	assert.equal(fieldError(field('registryProject'), 'orchard-fra'), null);
+	assert.equal(settingPlaceholder(field('registryProject'), false), 'espalier-fra');
+	assert.equal(fieldError(field('registryProject'), 'espalier-fra'), null);
 	assert.equal(fieldError(field('registryProject'), ''), null);
 	assert.ok(fieldError(field('registryProject'), '-fra'));
-	assert.ok(fieldError(field('registryProject'), 'orchard/fra'));
-	const saved = draftFromSettings({ registryProject: 'orchard-fra' });
-	assert.deepEqual(settingsFromDraft(saved), { registryProject: 'orchard-fra' });
+	assert.ok(fieldError(field('registryProject'), 'espalier/fra'));
+	const saved = draftFromSettings({ registryProject: 'espalier-fra' });
+	assert.deepEqual(settingsFromDraft(saved), { registryProject: 'espalier-fra' });
 	assert.equal(groupDirty(group('registry'), { ...saved, registryProject: 'x' }, saved), true);
 });

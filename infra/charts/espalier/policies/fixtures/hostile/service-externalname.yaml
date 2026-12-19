@@ -1,0 +1,10 @@
+# user: system:serviceaccount:espalier:espalier-server
+# denied-by: ExternalName
+"apiVersion": "v1"
+"kind": "Service"
+"metadata":
+  "name": "evil"
+  "namespace": "espalier-policy-test"
+"spec":
+  "type": "ExternalName"
+  "externalName": "kubernetes.default.svc"

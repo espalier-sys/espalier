@@ -8,23 +8,23 @@
 		{
 			id: 'brew',
 			label: 'Homebrew',
-			command: 'brew install --cask leafdtk/tap/orchard-cli',
-			note: 'Homebrew core already uses the name orchard, so the cask is orchard-cli. The command it installs is orchard.'
+			command: 'brew install --cask leafdtk/tap/espalier-cli',
+			note: 'Homebrew core already uses the name espalier, so the cask is espalier-cli. The command it installs is espalier.'
 		},
 		{
 			id: 'curl',
 			label: 'Script',
 			command:
-				'curl -fsSL https://raw.githubusercontent.com/LeafdTK/orchard-releases/main/install.sh | sh',
+				'curl -fsSL https://raw.githubusercontent.com/LeafdTK/espalier-releases/main/install.sh | sh',
 			note: 'Linux, or macOS without Homebrew.'
 		}
 	];
 
 	const USAGE = [
-		{ command: 'orchard auth login', note: 'Signs you in through a browser' },
-		{ command: 'orchard up', note: 'Deploys the current directory' },
-		{ command: 'orchard deploy list', note: 'Lists your apps with status and replicas' },
-		{ command: 'orchard logs <app>', note: 'Streams live logs' }
+		{ command: 'espalier auth login', note: 'Signs you in through a browser' },
+		{ command: 'espalier up', note: 'Deploys the current directory' },
+		{ command: 'espalier deploy list', note: 'Lists your apps with status and replicas' },
+		{ command: 'espalier logs <app>', note: 'Streams live logs' }
 	];
 
 	let copied = $state<string | null>(null);
@@ -42,7 +42,7 @@
 	}
 </script>
 
-<Modal bind:open title="Orchard on the command line" size="md">
+<Modal bind:open title="Espalier on the command line" size="md">
 	<p class="cli-intro">Deploy, read logs and scale from your terminal.</p>
 
 	<div class="cli-section">
@@ -87,7 +87,7 @@
 	{#snippet footer()}
 		<Button
 			variant="secondary"
-			href="https://docs.orchard.hackclub.com/reference/cli/"
+			href="https://docs.espalier.systems/reference/cli/"
 			target="_blank"
 			rel="noopener"
 		>

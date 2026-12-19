@@ -1,5 +1,5 @@
 import { mount, unmount } from 'svelte';
-import { defineGraft } from '@orchardlabs/graft-sdk/client';
+import { defineGraft } from '@espalierlabs/graft-sdk/client';
 import Board from './Board.svelte';
 import Thread from './Thread.svelte';
 

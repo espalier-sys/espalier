@@ -89,7 +89,7 @@ test('labels make the pod exec-able but not a cnpg, pooler or platform pod', () 
 
 test('exec shell goes straight to psql only when the marker env is set', () => {
   const script = shellCommand('s1')[2];
-  assert.match(script, /\$\{ORCHARD_PSQL_SESSION:-\}/);
+  assert.match(script, /\$\{ESPALIER_PSQL_SESSION:-\}/);
   assert.ok(script.indexOf('exec psql') < script.indexOf('tmux'));
 });
 

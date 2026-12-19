@@ -137,7 +137,7 @@
 			loading={leaving.active}
 			onclick={() => leaving.run(() => onDone())}
 		>
-			Go to Orchard
+			Go to Espalier
 		</Button>
 	</div>
 </section>

@@ -20,7 +20,7 @@
 </script>
 
 <svelte:head>
-	{#if match}<title>{match.screen.title ?? match.graft.name} · Orchard</title>{/if}
+	{#if match}<title>{match.screen.title ?? match.graft.name} · Espalier</title>{/if}
 </svelte:head>
 
 {#if !match}

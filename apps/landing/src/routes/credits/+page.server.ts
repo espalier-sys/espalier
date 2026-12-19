@@ -5,7 +5,7 @@ import type { PageServerLoad } from './$types';
 type Person = { login: string; name: string; avatar: string; commits: number };
 type GitHubContributor = { login: string; type: string; avatar_url: string; contributions: number };
 
-const REPO = 'hackclub/orchard';
+const REPO = 'espalier-sys/espalier';
 const FRESH_MS = 60 * 60 * 1000;
 const RETRY_MS = 5 * 60 * 1000;
 
@@ -21,7 +21,7 @@ let cache: { until: number; people: Person[] } | null = null;
 async function github<T>(fetch: typeof globalThis.fetch, path: string): Promise<T> {
 	const headers: Record<string, string> = {
 		accept: 'application/vnd.github+json',
-		'user-agent': 'orchard-credits'
+		'user-agent': 'espalier-credits'
 	};
 	if (env.GITHUB_TOKEN) headers.authorization = `Bearer ${env.GITHUB_TOKEN}`;
 	const response = await fetch(`https://api.github.com${path}`, {

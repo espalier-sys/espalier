@@ -159,10 +159,10 @@ export class DatabaseDrillsService {
     for (const op of latest) {
       const src = op.source as Record<string, any>;
       const tags = [`kube_namespace:${src.namespace}`, `cnpg_cluster:${src.clusterName}`];
-      gauge('orchard.cnpg.restore_test_failing', op.status === 'failed' ? 1 : 0, tags);
+      gauge('espalier.cnpg.restore_test_failing', op.status === 'failed' ? 1 : 0, tags);
       if (op.finishedAt) {
         gauge(
-          'orchard.cnpg.days_since_restore_test',
+          'espalier.cnpg.days_since_restore_test',
           (Date.now() - op.finishedAt.getTime()) / 86_400_000,
           tags
         );

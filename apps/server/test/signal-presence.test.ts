@@ -13,7 +13,7 @@ const presence: SignalPresence = {
   http: {
     haproxy: [
       'ysws-3kh0-s-project_svc_alchemize_port-1',
-      'ysws-3kh0-s-project_svc_orchard-protection-proxy_3001',
+      'ysws-3kh0-s-project_svc_espalier-protection-proxy_3001',
       'ysws-calsync_svc_calsync_http'
     ],
     traefik: ['ysws-hackcast-web-3000@kubernetes']
@@ -47,7 +47,7 @@ test('http presence matches the same backends the adapter selector would', () =>
   assert.deepEqual(
     httpFlavors(presence, {
       namespace: 'ysws-3kh0-s-project',
-      services: ['web', 'orchard-protection-proxy']
+      services: ['web', 'espalier-protection-proxy']
     }),
     ['haproxy']
   );

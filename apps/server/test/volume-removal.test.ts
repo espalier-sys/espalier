@@ -84,7 +84,7 @@ function patchObject(doc: any, body: any, contentType: string) {
   return next;
 }
 
-function cluster(initial = deployment(), claimOwner: string | null = 'orchard') {
+function cluster(initial = deployment(), claimOwner: string | null = 'espalier') {
   const state = { deployment: initial, patches: [] as any[], claims: [] as string[] };
   const appsApi = {
     readNamespacedDeployment: async () => ({ body: structuredClone(state.deployment) }),
@@ -181,7 +181,7 @@ test('partial updates remove old mounts, move paths and replace volume types wit
   assert.equal(await service.getDeploymentVolumeSignature('demo', 'project'), '');
 });
 
-test('legacy primary mounts use verified Orchard claim ownership and preserve ambiguous storage', async () => {
+test('legacy primary mounts use verified Espalier claim ownership and preserve ambiguous storage', async () => {
   const { state, service } = cluster(deployment(null));
   await update(service);
   assert.deepEqual(state.claims, ['demo-data']);
@@ -236,7 +236,7 @@ test('a requested volume cannot overwrite an unrelated source or occupy its moun
   const { state, service } = cluster();
   await assert.rejects(
     update(service, [{ name: 'credentials', type: 'emptyDir', mountPath: '/new' }]),
-    /not managed by Orchard/
+    /not managed by Espalier/
   );
   await assert.rejects(
     update(service, [{ name: 'new', type: 'emptyDir', mountPath: '/credentials' }]),
@@ -293,7 +293,7 @@ test('an unrecorded mount with subPath or propagation cannot be adopted and stri
   const { state, service } = cluster(initial);
   await assert.rejects(
     update(service, [{ name: 'cache', type: 'emptyDir', mountPath: '/cache' }]),
-    /not managed by Orchard/
+    /not managed by Espalier/
   );
   assert.equal(state.patches.length, 0);
   assert.deepEqual(state.deployment, initial);
@@ -308,7 +308,7 @@ test('the drift check reads the mirror and never the apiserver', async () => {
         findMany: async () => [
           {
             name: 'demo-data',
-            manifest: { metadata: { labels: { 'app.kubernetes.io/managed-by': 'orchard' } } }
+            manifest: { metadata: { labels: { 'app.kubernetes.io/managed-by': 'espalier' } } }
           }
         ]
       }

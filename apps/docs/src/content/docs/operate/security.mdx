@@ -1,15 +1,15 @@
 ---
 title: Security and isolation
-description: Review what Orchard isolates between organizations and projects, what you must configure for each guarantee to hold, what to turn on before you run untrusted code, and what Orchard does not guarantee.
+description: Review what Espalier isolates between organizations and projects, what you must configure for each guarantee to hold, what to turn on before you run untrusted code, and what Espalier does not guarantee.
 sidebar:
   order: 6
 ---
 
 import Diagram from '../../../components/Diagram.astro';
 
-Orchard treats every organization and every project as a separate tenant, and treats tenants as mutually untrusted. By default, it separates tenants at the network layer: each tenant namespace starts closed, and Orchard opens only the paths an app needs. It does not separate tenants at the kernel layer unless you install a sandbox runtime and turn it on. You could think of a default instance as a set of locked rooms in one building. The doors are locked, but the walls are the shared host kernel.
+Espalier treats every organization and every project as a separate tenant, and treats tenants as mutually untrusted. By default, it separates tenants at the network layer: each tenant namespace starts closed, and Espalier opens only the paths an app needs. It does not separate tenants at the kernel layer unless you install a sandbox runtime and turn it on. You could think of a default instance as a set of locked rooms in one building. The doors are locked, but the walls are the shared host kernel.
 
-Some of this isolation is automatic, some holds only when you configure the cluster for it, and some Orchard does not provide at all. [What is isolated](#what-is-isolated) lists every boundary, [What you must do](#what-you-must-do) lists the configuration that each one depends on, and [What Orchard does not guarantee](#what-orchard-does-not-guarantee) lists what stays open.
+Some of this isolation is automatic, some holds only when you configure the cluster for it, and some Espalier does not provide at all. [What is isolated](#what-is-isolated) lists every boundary, [What you must do](#what-you-must-do) lists the configuration that each one depends on, and [What Espalier does not guarantee](#what-espalier-does-not-guarantee) lists what stays open.
 
 If only you and people you trust deploy to your instance, the defaults suit you. If anyone can deploy code that you did not write, turn on the settings in [Requirements for untrusted code](#requirements-for-untrusted-code).
 
@@ -18,10 +18,10 @@ If only you and people you trust deploy to your instance, the defaults suit you.
 | Boundary                                                | Enforced by                                                                                                                                                                                                                  | What you must configure                                                                                                      |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Organization from organization in the dashboard and API | Membership checks on every route. A user outside an organization gets a not-found response, not a permission error.                                                                                                          | Nothing. Limit who is a superadmin, because superadmins can read every organization.                                         |
-| Project from project inside an organization             | Project roles (admin, member, viewer), project-scoped API tokens, and scoped MCP grants. Tokens that Orchard mints are revoked with their parent. Org owners and admins see every project.                                   | Give people project roles, not org admin.                                                                                    |
-| Network between tenants                                 | A `default-deny-all` NetworkPolicy in every tenant namespace. Refer to [Network isolation](#network-isolation).                                                                                                              | A CNI that enforces NetworkPolicy. Run `orchard doctor --selftest` to check that yours does.                                 |
+| Project from project inside an organization             | Project roles (admin, member, viewer), project-scoped API tokens, and scoped MCP grants. Tokens that Espalier mints are revoked with their parent. Org owners and admins see every project.                                  | Give people project roles, not org admin.                                                                                    |
+| Network between tenants                                 | A `default-deny-all` NetworkPolicy in every tenant namespace. Refer to [Network isolation](#network-isolation).                                                                                                              | A CNI that enforces NetworkPolicy. Run `espalier doctor --selftest` to check that yours does.                                |
 | Network from tenants to the platform and the nodes      | Tenant egress excludes the cluster's node and API server addresses. The server, Postgres, Redis, metrics and logs accept connections only from namespaces that are not tenants.                                              | Block the node ports at your firewall. Add public load balancer addresses with `tenant.extraDenyCidrs`.                      |
-| Images                                                  | A cluster rule that lets a pod use only its own project's images from Orchard's registry. Refer to [Images from other projects](#images-from-other-projects).                                                                | Keep `REGISTRY_IMAGE_POLICY` at its default (`auto`) or `enforce`.                                                           |
+| Images                                                  | A cluster rule that lets a pod use only its own project's images from Espalier's registry. Refer to [Images from other projects](#images-from-other-projects).                                                               | Keep `REGISTRY_IMAGE_POLICY` at its default (`auto`) or `enforce`.                                                           |
 | Kernel between tenants                                  | **Shared by default.** Tenant pods, builds and Postgres pods run on the node's kernel, like ordinary containers. A sandbox RuntimeClass separates them when you turn one on. Refer to [Kernel isolation](#kernel-isolation). | Optional: `tenantSandbox` with gVisor, `builderSandbox` with Kata, and `databases.runtimeClassName`. All are off by default. |
 | Nodes                                                   | **Shared by default.** Any organization can run on any node.                                                                                                                                                                 | Optional: [node pools and assignments](/operate/nodes/).                                                                     |
 | Builds                                                  | One BuildKit daemon per project, a separate pusher container that holds the registry login, and rootless BuildKit by default. Refer to [Builds](#builds).                                                                    | Nodes that allow user namespaces. Optional: `builderSandbox` with Kata.                                                      |
@@ -29,20 +29,20 @@ If only you and people you trust deploy to your instance, the defaults suit you.
 | Secrets                                                 | Encrypted at rest, write-only in the API, and mounted only in the project's namespace.                                                                                                                                       | `SECRETS_ENCRYPTION_KEY`.                                                                                                    |
 | Shell access                                            | People with edit access to a project can open a shell in its app pods. Database, pooler, Tailscale proxy, job and build pods refuse it. Refer to [Shell access and databases](#shell-access-and-databases).                  | Nothing.                                                                                                                     |
 | Database backups                                        | The backup proxy gives each database a key that works only for its own bucket prefix.                                                                                                                                        | `r2Proxy.allowedBuckets` listing only the buckets you intend.                                                                |
-| Objects in tenant namespaces                            | The [admission guard](#admission-guard-for-tenant-namespaces) refuses object shapes that Orchard never creates.                                                                                                              | Kubernetes 1.30 or later. Optional: switch the hardening rules from warn to refuse.                                          |
+| Objects in tenant namespaces                            | The [admission guard](#admission-guard-for-tenant-namespaces) refuses object shapes that Espalier never creates.                                                                                                             | Kubernetes 1.30 or later. Optional: switch the hardening rules from warn to refuse.                                          |
 | Single sign-on, group rules and SCIM                    | Sessions from one organization's identity provider see only that organization. Group rules can give `admin`, `member` or `guest`, never `owner`.                                                                             | Verify the organization's domains before you enforce SSO.                                                                    |
 | Quotas                                                  | A ResourceQuota and LimitRange in each namespace, plus caps on load balancers, node ports and ephemeral storage.                                                                                                             | Set organization CPU and memory caps. Without them the namespace has no CPU or memory quota.                                 |
 
 ## What you must do
 
-Orchard cannot do these for you. If one is missing, the matching guarantee does not hold. Run `orchard doctor` to check them, and `orchard doctor --selftest` to prove that the network controls work. Refer to [Check isolation with orchard doctor](/operate/doctor/).
+Espalier cannot do these for you. If one is missing, the matching guarantee does not hold. Run `espalier doctor` to check them, and `espalier doctor --selftest` to prove that the network controls work. Refer to [Check isolation with espalier doctor](/operate/doctor/).
 
 | Requirement                          | Setting                                                                                                                                                                                                                                                                 | Why                                                                                                                                               |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A CNI that enforces NetworkPolicy    | Cilium, Calico, Antrea or kube-router. Plain Flannel does not enforce it. For every supported CNI, refer to [Supported CNIs](/operate/compatibility/#supported-cnis). On Flannel, refer to [Enforce network policies on Flannel](#enforce-network-policies-on-flannel). | Every network control is a NetworkPolicy. A CNI that does not enforce it leaves every tenant able to reach every other tenant, without any error. |
-| A firewall for node ports            | Block `10250`, `6443`, `2379`, `2380`, `22`, `9100` and `8472/udp` from the internet and from tenant networks. Refer to [Host firewalls](#host-firewalls).                                                                                                              | Orchard keeps tenants away from these addresses. The firewall closes them for everyone else.                                                      |
-| Public load balancer addresses       | `tenant.extraDenyCidrs` (`PLATFORM_EXTRA_DENY_CIDRS`), a comma-separated list. Include the service CIDR if nodes do not report it.                                                                                                                                      | Orchard finds node, pod and API server addresses itself. It cannot find a load balancer that is not one.                                          |
-| Ingress controller namespace         | `tenant.ingressNamespaces` (`TENANT_INGRESS_NAMESPACES`), if the controller is not in `network` or `orchard`.                                                                                                                                                           | Tenant ingress is default-deny. A wrong value stops sites and certificate issuing.                                                                |
+| A firewall for node ports            | Block `10250`, `6443`, `2379`, `2380`, `22`, `9100` and `8472/udp` from the internet and from tenant networks. Refer to [Host firewalls](#host-firewalls).                                                                                                              | Espalier keeps tenants away from these addresses. The firewall closes them for everyone else.                                                     |
+| Public load balancer addresses       | `tenant.extraDenyCidrs` (`PLATFORM_EXTRA_DENY_CIDRS`), a comma-separated list. Include the service CIDR if nodes do not report it.                                                                                                                                      | Espalier finds node, pod and API server addresses itself. It cannot find a load balancer that is not one.                                         |
+| Ingress controller namespace         | `tenant.ingressNamespaces` (`TENANT_INGRESS_NAMESPACES`), if the controller is not in `network` or `espalier`.                                                                                                                                                          | Tenant ingress is default-deny. A wrong value stops sites and certificate issuing.                                                                |
 | Origin lock and proxy settings       | Allow only your CDN or tunnel to reach the origin. Set `clientIp.trustProxy` (`TRUST_PROXY`) to the number of proxies in front of the server, and `clientIp.trustedProxyRanges` for a CDN. Refer to [Rate limits and client addresses](/operate/client-addresses/).     | Per-IP limits and audit logs use this address. Traffic straight to the origin skips your CDN and WAF.                                             |
 | Reverse DNS block                    | Block reverse (`PTR`) lookups in CoreDNS. The installer does this on its own k3s cluster. Refer to [Reverse DNS lookups](#reverse-dns-lookups).                                                                                                                         | Stops a pod from listing every Service name in the cluster by reverse lookup.                                                                     |
 | User namespaces for builds           | On Ubuntu 24.04 build nodes, set `kernel.apparmor_restrict_unprivileged_userns=0`. The installer does this on its own host.                                                                                                                                             | Default builds are rootless and need unprivileged user namespaces. Otherwise the build fails.                                                     |
@@ -57,7 +57,7 @@ Orchard cannot do these for you. If one is missing, the matching guarantee does 
 | Backup proxy                         | `r2Proxy.allowedBuckets` lists only the buckets you intend. Leave `r2Proxy.networkPolicy.enabled` on. Use a separate bucket or key for uploads.                                                                                                                         | The proxy holds the real object storage credentials.                                                                                              |
 | Scoped build cache keys              | Enable the backup proxy and let it serve the cache bucket. For a bucket other than the platform bucket, set `BUILDKIT_S3_VIA_PROXY=true` and add it to `r2Proxy.allowedBuckets`.                                                                                        | Without the proxy, the S3 cache is off unless `BUILDKIT_S3_SHARED_KEY=true`, which hands every build the instance-wide key. Single tenant only.   |
 | Instance SSO                         | Verify an organization's domains before you enforce SSO. Keep instance-level SSO bypass off.                                                                                                                                                                            | An identity provider is trusted for the users and groups of the organization that configured it.                                                  |
-| Kubernetes Secret encryption         | Turn on encryption at rest for Secrets in your cluster.                                                                                                                                                                                                                 | Orchard stores values as Kubernetes Secrets.                                                                                                      |
+| Kubernetes Secret encryption         | Turn on encryption at rest for Secrets in your cluster.                                                                                                                                                                                                                 | Espalier stores values as Kubernetes Secrets.                                                                                                     |
 
 ### Enforce network policies on Flannel
 
@@ -71,14 +71,14 @@ networkPolicy:
     enabled: true
 ```
 
-The chart runs kube-router on every node in policy-only mode, the same controller that k3s embeds. kube-router writes the policy rules into the node firewall. It does not route pod traffic, proxy Services or write a CNI configuration, so Flannel keeps the pod network. The `kube-router` DaemonSet runs in the `orchard-netpol` namespace, which allows privileged pods.
+The chart runs kube-router on every node in policy-only mode, the same controller that k3s embeds. kube-router writes the policy rules into the node firewall. It does not route pod traffic, proxy Services or write a CNI configuration, so Flannel keeps the pod network. The `kube-router` DaemonSet runs in the `espalier-netpol` namespace, which allows privileged pods.
 
-Do not turn on the enforcer on a cluster that already enforces NetworkPolicy, such as one with Cilium, Calico, Antrea or Canal, or a k3s cluster with its built-in controller. Two controllers would write rules for the same policies. The `cni-enforcement` check in `orchard doctor` warns when it finds kube-router next to another enforcer.
+Do not turn on the enforcer on a cluster that already enforces NetworkPolicy, such as one with Cilium, Calico, Antrea or Canal, or a k3s cluster with its built-in controller. Two controllers would write rules for the same policies. The `cni-enforcement` check in `espalier doctor` warns when it finds kube-router next to another enforcer.
 
 When the `kube-router` pods are ready on every node, run the isolation self-test to confirm that the policies hold:
 
 ```sh
-orchard doctor --selftest
+espalier doctor --selftest
 ```
 
 For what the self-test sends and how to read the result, refer to [The isolation self-test](/operate/doctor/#the-isolation-self-test).
@@ -115,15 +115,15 @@ A pod that reaches another tenant namespace can only reach what that tenant has 
 
 The policy blocks the following:
 
-- The Kubernetes API server and the addresses of every node, including public ones. Orchard reads them from the cluster and keeps the policy current when nodes change. Add anything else, such as a public load balancer, with `PLATFORM_EXTRA_DENY_CIDRS`.
+- The Kubernetes API server and the addresses of every node, including public ones. Espalier reads them from the cluster and keeps the policy current when nodes change. Add anything else, such as a public load balancer, with `PLATFORM_EXTRA_DENY_CIDRS`.
 - The ingress controller's stats and debug ports. Tenants reach it on its serving ports only.
 - Cloud metadata services at `169.254.0.0/16`.
 - The ranges `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, and `100.64.0.0/10`, where control-plane services run.
 - Unpublished services of other tenants.
 
-Orchard restores this policy if someone changes it with `kubectl`. If Orchard cannot apply the default-deny policy to a new namespace, it deletes the namespace. A deleted default-deny policy is recreated at once, and a sweep every five minutes catches one that a watch event missed.
+Espalier restores this policy if someone changes it with `kubectl`. If Espalier cannot apply the default-deny policy to a new namespace, it deletes the namespace. A deleted default-deny policy is recreated at once, and a sweep every five minutes catches one that a watch event missed.
 
-With Cilium, Orchard also adds a `deny-platform-egress` policy to each tenant namespace that denies the `host`, `remote-node` and `kube-apiserver` entities (`TENANT_DENY_ENTITIES`), which holds even when an allow rule would match. The chart adds the same denies to the builders, sandbox, fc-builder and image-scan namespaces. Do not set `TENANT_DENY_ENTITIES=none` unless your ingress controller uses host networking and your apps call their own hostnames, and do not set `networkPolicy.egressDeny.enabled: false`. Without Cilium, Orchard approximates these denies with address exceptions. Refer to [What differs without Cilium](/operate/compatibility/#what-differs-without-cilium).
+With Cilium, Espalier also adds a `deny-platform-egress` policy to each tenant namespace that denies the `host`, `remote-node` and `kube-apiserver` entities (`TENANT_DENY_ENTITIES`), which holds even when an allow rule would match. The chart adds the same denies to the builders, sandbox, fc-builder and image-scan namespaces. Do not set `TENANT_DENY_ENTITIES=none` unless your ingress controller uses host networking and your apps call their own hostnames, and do not set `networkPolicy.egressDeny.enabled: false`. Without Cilium, Espalier approximates these denies with address exceptions. Refer to [What differs without Cilium](/operate/compatibility/#what-differs-without-cilium).
 
 ### Control-plane namespaces
 
@@ -135,30 +135,30 @@ There are a few exact exceptions:
 - Redis accepts only the server, and requires a password that the chart generates.
 - The backup proxy (`r2-proxy`) accepts only tenant namespaces, the server, and the CloudNativePG operator.
 
-To allow a cluster-operator service (such as a private BI proxy, backup worker, or VPN gateway) to connect to managed tenant CNPG databases without publishing them, list its namespace in `databases.clientNamespaces` (`DATABASE_CLIENT_NAMESPACES`). Orchard adds a TCP 5432 ingress rule to `allow-database-platform` matching only pods in those namespaces that carry the label `orchard.my/database-client: "true"`. A namespace Orchard manages never matches, even if its name is listed, so a tenant namespace can't become a database client. Orchard also automatically adds the listed namespaces to `networkPolicy.platform`'s untrusted list so they cannot reach Orchard's control plane.
+To allow a cluster-operator service (such as a private BI proxy, backup worker, or VPN gateway) to connect to managed tenant CNPG databases without publishing them, list its namespace in `databases.clientNamespaces` (`DATABASE_CLIENT_NAMESPACES`). Espalier adds a TCP 5432 ingress rule to `allow-database-platform` matching only pods in those namespaces that carry the label `espalier.my/database-client: "true"`. A namespace Espalier manages never matches, even if its name is listed, so a tenant namespace can't become a database client. Espalier also automatically adds the listed namespaces to `networkPolicy.platform`'s untrusted list so they cannot reach Espalier's control plane.
 
-Do not apply `infra/k8s/orchard-metrics/30-network-policies.yaml` on a shared cluster. It lets every namespace query the metrics store, and the chart's control-plane policies replace it.
+Do not apply `infra/k8s/espalier-metrics/30-network-policies.yaml` on a shared cluster. It lets every namespace query the metrics store, and the chart's control-plane policies replace it.
 
 ### Images from other projects
 
-Every node can pull from Orchard's registry, so a pod could otherwise run any image it can name. A cluster rule stops this: a pod in a project's namespace can only use that project's images from Orchard's registry. Images from other registries are not affected.
+Every node can pull from Espalier's registry, so a pod could otherwise run any image it can name. A cluster rule stops this: a pod in a project's namespace can only use that project's images from Espalier's registry. Images from other registries are not affected.
 
 The `REGISTRY_IMAGE_POLICY` variable sets what the rule does:
 
-| Value           | Effect                                                                                                                                                                                               |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enforce`       | Kubernetes refuses the pod. The installer sets this value.                                                                                                                                           |
-| unset or `auto` | The default. Orchard enforces the rule unless a current app image or a pinned `POSTGRES_IMAGE_<major>` on Orchard's registry would be refused. In that case it warns and logs which images block it. |
-| `warn`          | The pod runs, and Kubernetes reports a warning.                                                                                                                                                      |
-| `off`           | Orchard removes the rule.                                                                                                                                                                            |
+| Value           | Effect                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `enforce`       | Kubernetes refuses the pod. The installer sets this value.                                                                                                                                             |
+| unset or `auto` | The default. Espalier enforces the rule unless a current app image or a pinned `POSTGRES_IMAGE_<major>` on Espalier's registry would be refused. In that case it warns and logs which images block it. |
+| `warn`          | The pod runs, and Kubernetes reports a warning.                                                                                                                                                        |
+| `off`           | Espalier removes the rule.                                                                                                                                                                             |
 
-Any other value enforces the rule, so a typo cannot weaken it. Orchard labels namespaces and restores the rule every five minutes.
+Any other value enforces the rule, so a typo cannot weaken it. Espalier labels namespaces and restores the rule every five minutes.
 
 ### Public TCP and UDP ports
 
-A tenant can publish a raw TCP or UDP port in two ways. The two have different exposure, so Orchard treats them differently.
+A tenant can publish a raw TCP or UDP port in two ways. The two have different exposure, so Espalier treats them differently.
 
-**Public ports on the organization IP.** A person with edit access turns on a public port for an app or database. Orchard picks the port from 30000 to 32767, so a tenant never chooses it, and it creates a `LoadBalancer` Service on the organization's public IP (or `tenant.publicIp`). On a cluster that uses Cilium LB-IPAM, all organizations share that IP, and Orchard checks the database and the live Services so two tenants do not get the same port. Tenants cannot create Services themselves, so they cannot take a platform port such as 80 or 443. Each port gets its own `-allow-public` NetworkPolicy that opens only that port on that app's pods. The Service uses `externalTrafficPolicy: Cluster`, so the app sees a node address as the client address, not the real one. Treat these ports as untrusted internet-facing endpoints, and rate-limit or authenticate inside the app.
+**Public ports on the organization IP.** A person with edit access turns on a public port for an app or database. Espalier picks the port from 30000 to 32767, so a tenant never chooses it, and it creates a `LoadBalancer` Service on the organization's public IP (or `tenant.publicIp`). On a cluster that uses Cilium LB-IPAM, all organizations share that IP, and Espalier checks the database and the live Services so two tenants do not get the same port. Tenants cannot create Services themselves, so they cannot take a platform port such as 80 or 443. Each port gets its own `-allow-public` NetworkPolicy that opens only that port on that app's pods. The Service uses `externalTrafficPolicy: Cluster`, so the app sees a node address as the client address, not the real one. Treat these ports as untrusted internet-facing endpoints, and rate-limit or authenticate inside the app.
 
 **NodePort (`exposePublic`).** A NodePort is reachable on every node address, including control-plane and builder nodes, on a port from the cluster's node-port range. This suits a single-node install, where the node is the public address. The installer narrows the range to `30000-30100` and opens only that range in `ufw`. On a shared multi-node cluster that already publishes ports on a load-balancer IP, NodePorts open a second path that skips the shared edge and any cloud firewall rules you rely on, so turn them off:
 
@@ -167,7 +167,7 @@ tenant:
   nodePortExposure: false
 ```
 
-A tenant cannot ask for a specific node port. The cluster assigns one, and an update keeps the one the Service already has. The address Orchard shows for a NodePort is `PUBLIC_EXPOSURE_IP` (`tenant.publicIp`) when you set it, and the first node's address otherwise.
+A tenant cannot ask for a specific node port. The cluster assigns one, and an update keeps the one the Service already has. The address Espalier shows for a NodePort is `PUBLIC_EXPOSURE_IP` (`tenant.publicIp`) when you set it, and the first node's address otherwise.
 
 One organization can hold at most 20 public ports in total, counting NodePorts, app public ports and public databases. While **Keep port numbers** is on, a private port that holds its number counts too. Change the limit with `tenant.maxPublicPortsPerOrg` (`MAX_PUBLIC_PORTS_PER_ORG`; `0` is unlimited). On a self-hosted install, a firewall rule for the node-port range is your responsibility on anything other than `ufw`.
 
@@ -182,13 +182,13 @@ Two host ports serve only the cluster:
 | `9100/tcp` | node-exporter | vmagent, which scrapes each node from the pod network. The port requires a password.           |
 | `8472/udp` | Flannel VXLAN | Other nodes in the cluster. A single-node installer host has none, so nothing needs this port. |
 
-When `ufw` or `firewalld` is active, the installer and `orchardctl harden` add a deny rule for both ports, after the rules that allow the pod and service networks (`10.42.0.0/16` and `10.43.0.0/16`). Traffic from the machine itself uses the loopback interface, which both firewalls accept. Without a host firewall, the installer prints a note, and you must close both ports in your provider's firewall.
+When `ufw` or `firewalld` is active, the installer and `espalierctl harden` add a deny rule for both ports, after the rules that allow the pod and service networks (`10.42.0.0/16` and `10.43.0.0/16`). Traffic from the machine itself uses the loopback interface, which both firewalls accept. Without a host firewall, the installer prints a note, and you must close both ports in your provider's firewall.
 
 On a cluster installed with the Helm chart, node-exporter runs on the host network and listens on the node's IP address on port `9100` while `metrics.enabled` is on. Block port `9100` at the node or cloud firewall for every source outside the cluster, and allow the pod network so that vmagent can scrape it. Node-exporter cannot listen on a private address only, because vmagent reaches it through the address that the node reports.
 
 ### Reverse DNS lookups
 
-Every pod can reach cluster DNS. With the default CoreDNS configuration, a pod can sweep the service address range with reverse (`PTR`) lookups and read the name of every Service, which includes the namespace names of other tenants. Orchard cannot close this from inside a tenant namespace, so the block belongs in CoreDNS.
+Every pod can reach cluster DNS. With the default CoreDNS configuration, a pod can sweep the service address range with reverse (`PTR`) lookups and read the name of every Service, which includes the namespace names of other tenants. Espalier cannot close this from inside a tenant namespace, so the block belongs in CoreDNS.
 
 The installer does this on its own k3s cluster. It writes a `coredns-custom` ConfigMap in `kube-system` and restarts CoreDNS. On any other cluster, add the same rule to the CoreDNS `Corefile`, inside the main server block:
 
@@ -219,7 +219,7 @@ Greenhouse machines run as Kata virtual machines on the Kubernetes runner when t
 
 ### Turn on kernel isolation
 
-The runtimes are node-level and vary by distribution, so Orchard does not install them.
+The runtimes are node-level and vary by distribution, so Espalier does not install them.
 
 1. Install the runtime on every node. On Talos, use the `siderolabs/gvisor` and `siderolabs/kata-containers` system extensions. On other distributions, follow the runtime's instructions.
 2. Confirm that the RuntimeClass exists:
@@ -240,7 +240,7 @@ The runtimes are node-level and vary by distribution, so Orchard does not instal
      runtimeClassName: kata
    ```
 
-5. Apply the change. On an installer host, edit `/etc/orchard/values.yaml` and run `sudo orchardctl update`. On a Helm install, run `helm upgrade`.
+5. Apply the change. On an installer host, edit `/etc/espalier/values.yaml` and run `sudo espalierctl update`. On a Helm install, run `helm upgrade`.
 
 Complete step 1 before step 4. If the runtime does not exist, new tenant pods fail with the following error:
 
@@ -257,28 +257,28 @@ databases:
   runtimeClassName: gvisor
 ```
 
-The chart then installs a `MutatingAdmissionPolicy` that sets the runtime class on pods that carry a `cnpg.io/cluster`, `cnpg.io/poolerName` or `orchard.my/tailscale` label in namespaces labelled `orchard.my/managed`. It needs a Kubernetes version that serves `MutatingAdmissionPolicy`, and the RuntimeClass must exist on every node that can run databases.
+The chart then installs a `MutatingAdmissionPolicy` that sets the runtime class on pods that carry a `cnpg.io/cluster`, `cnpg.io/poolerName` or `espalier.my/tailscale` label in namespaces labelled `espalier.my/managed`. It needs a Kubernetes version that serves `MutatingAdmissionPolicy`, and the RuntimeClass must exist on every node that can run databases.
 
 This setting is optional. The default is empty, which changes nothing. Sandboxed Postgres has higher IO and latency overhead. The policy applies only to pods created after you install it. To move an existing cluster, do a switchover and then delete the old pods one at a time, so you control when each database restarts. Set `databases.runtimeClassFailurePolicy: Fail` to guarantee that no unsandboxed database pod is admitted. The default `Ignore` keeps a policy fault from blocking pod creation.
 
-The Tailscale proxy pod is created by Orchard. It uses the tenant runtime class (`TENANT_RUNTIME_CLASS`), drops all capabilities, and runs in userspace mode, so it needs neither `NET_ADMIN` nor `NET_RAW`. Its image defaults to a `ghcr.io/tailscale/tailscale` release pinned by digest. Set `TAILSCALE_IMAGE` to use another. A running proxy pod keeps its settings until you turn Tailscale off and on again for the app.
+The Tailscale proxy pod is created by Espalier. It uses the tenant runtime class (`TENANT_RUNTIME_CLASS`), drops all capabilities, and runs in userspace mode, so it needs neither `NET_ADMIN` nor `NET_RAW`. Its image defaults to a `ghcr.io/tailscale/tailscale` release pinned by digest. Set `TAILSCALE_IMAGE` to use another. A running proxy pod keeps its settings until you turn Tailscale off and on again for the app.
 
 ## Builds
 
-A build runs a Dockerfile from a repository, which makes it the most exposed thing Orchard runs. Orchard limits what a build can reach and what it can hold.
+A build runs a Dockerfile from a repository, which makes it the most exposed thing Espalier runs. Espalier limits what a build can reach and what it can hold.
 
 ### Builds without a sandbox runtime
 
-Without `builderSandbox`, Orchard runs builds in rootless BuildKit (`moby/buildkit:<version>-rootless`). The container is not privileged, runs as uid 1000, and gets its root inside a user namespace. It uses `--oci-worker-no-process-sandbox`, with the seccomp and AppArmor profiles set to `Unconfined`, which is what rootless BuildKit needs on Kubernetes. A Dockerfile `RUN` step is not root on the node, but it still shares the node kernel and has a larger kernel attack surface than the default profile. Use `builderSandbox` when you can.
+Without `builderSandbox`, Espalier runs builds in rootless BuildKit (`moby/buildkit:<version>-rootless`). The container is not privileged, runs as uid 1000, and gets its root inside a user namespace. It uses `--oci-worker-no-process-sandbox`, with the seccomp and AppArmor profiles set to `Unconfined`, which is what rootless BuildKit needs on Kubernetes. A Dockerfile `RUN` step is not root on the node, but it still shares the node kernel and has a larger kernel attack surface than the default profile. Use `builderSandbox` when you can.
 
-Without the process sandbox, `RUN` steps share the build container's process namespace and run as the same user as `buildkitd` and `buildctl`. A `RUN` step can therefore read the command line and environment of every process in the build container, and the files those processes can see. Orchard keeps credentials out of command lines, but treats anything in a rootless build container as readable by the Dockerfile, so it never puts a credential there that reaches beyond the build's own project.
+Without the process sandbox, `RUN` steps share the build container's process namespace and run as the same user as `buildkitd` and `buildctl`. A `RUN` step can therefore read the command line and environment of every process in the build container, and the files those processes can see. Espalier keeps credentials out of command lines, but treats anything in a rootless build container as readable by the Dockerfile, so it never puts a credential there that reaches beyond the build's own project.
 
-The process sandbox stays off because rootless BuildKit cannot mount a fresh `/proc` under the masked `/proc` a Kubernetes container gets. `procMount: Unmasked` would lift the mask, but Kubernetes accepts it only with `hostUsers: false`, which needs user namespace and `ProcMountType` support in the cluster (Kubernetes 1.33 or later, containerd 2 or CRI-O, Linux 6.3 or later and idmap-capable volume filesystems). A pod user namespace also maps only 65536 IDs, which leaves no room for the subordinate ID range `rootlesskit` maps inside it. Orchard does not offer that mode yet.
+The process sandbox stays off because rootless BuildKit cannot mount a fresh `/proc` under the masked `/proc` a Kubernetes container gets. `procMount: Unmasked` would lift the mask, but Kubernetes accepts it only with `hostUsers: false`, which needs user namespace and `ProcMountType` support in the cluster (Kubernetes 1.33 or later, containerd 2 or CRI-O, Linux 6.3 or later and idmap-capable volume filesystems). A pod user namespace also maps only 65536 IDs, which leaves no room for the subordinate ID range `rootlesskit` maps inside it. Espalier does not offer that mode yet.
 
 Rootless builds need nodes that allow unprivileged user namespaces. On Ubuntu 24.04, that means `kernel.apparmor_restrict_unprivileged_userns=0`. When a node does not allow them, the build fails with a message that says so. Rootless builds always push from the separate `pusher` container, whatever `BUILDER_SIDECAR_PUSH` says, and the persistent daemon keeps no registry login. `RUN --security=insecure` and `RUN --network=host` are refused with a clear error in every mode.
 
 :::caution
-`builders.allowPrivilegedOnHost=true` runs a privileged BuildKit container on the node's runtime, where a Dockerfile `RUN` step is root on the node. Orchard logs a warning at startup. Do not set it on an instance that builds code from users you do not trust. It has no effect when `builderSandbox` is enabled.
+`builders.allowPrivilegedOnHost=true` runs a privileged BuildKit container on the node's runtime, where a Dockerfile `RUN` step is root on the node. Espalier logs a warning at startup. Do not set it on an instance that builds code from users you do not trust. It has no effect when `builderSandbox` is enabled.
 :::
 
 At startup, the server logs `build posture: vm-sandbox`, `rootless` or `privileged-host`.
@@ -287,8 +287,8 @@ At startup, the server logs `build posture: vm-sandbox`, `rootless` or `privileg
 
 With the default `BUILDER_SIDECAR_PUSH` (anything but `false`), no container that runs or serves a tenant's Dockerfile holds the registry login:
 
-- **Super Builds (Depot):** The build session gets only the app's own base-image pull credentials. The image comes back as an OCI tarball, and a separate `pusher` container, which never runs tenant code, pushes it. With `BUILDER_SIDECAR_PUSH=false` on a Kata or privileged build, the shared registry login is placed in the Depot session, so a Dockerfile can pull any image in that registry. Harbor robot accounts cannot narrow this, because their permissions apply to a whole Harbor project, not a single repository, and Orchard keeps every tenant's images in one project.
-- **Persistent BuildKit daemons:** Each daemon pod is reachable only from build pods that carry the same `orchard.my/tenant-key` label, and the chart's `buildkit-daemon-network-policy` limits daemon egress to the same allowlist as build pods. Daemons do not mount the registry login. The build pod pushes. Keep `builders.registryEgress` correct, because daemons pull and build pods push through it.
+- **Super Builds (Depot):** The build session gets only the app's own base-image pull credentials. The image comes back as an OCI tarball, and a separate `pusher` container, which never runs tenant code, pushes it. With `BUILDER_SIDECAR_PUSH=false` on a Kata or privileged build, the shared registry login is placed in the Depot session, so a Dockerfile can pull any image in that registry. Harbor robot accounts cannot narrow this, because their permissions apply to a whole Harbor project, not a single repository, and Espalier keeps every tenant's images in one project.
+- **Persistent BuildKit daemons:** Each daemon pod is reachable only from build pods that carry the same `espalier.my/tenant-key` label, and the chart's `buildkit-daemon-network-policy` limits daemon egress to the same allowlist as build pods. Daemons do not mount the registry login. The build pod pushes. Keep `builders.registryEgress` correct, because daemons pull and build pods push through it.
 - **S3 build cache:** When the backup proxy is enabled and serves the cache bucket, each build gets its own key, valid for two hours, that can only read and write `_build-cache/<project>/` in that bucket. The proxy holds the real credentials. The key reaches `buildkitd` only as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in its own environment. It is never in a `buildctl` command line or in the cache attributes, which BuildKit forwards to the build's frontend, including a Dockerfile `# syntax=` image. Any `AWS_*` variables of the app are removed from `buildkitd`'s environment and still reach the build as usual.
 
 The cache bucket is the instance backup bucket unless `BUILDKIT_S3_BUCKET` names another one. For another bucket, add it to `r2Proxy.allowedBuckets` and set `BUILDKIT_S3_VIA_PROXY=true`. When the proxy does not carry the cache, the S3 cache is off and the server logs an error at startup, because the only key left is the instance-wide one. A rootless `RUN` step can read that key from `buildkitd`'s environment, and on any posture a `# syntax=` frontend can use it to import cache from any prefix. On a single-tenant instance, `BUILDKIT_S3_SHARED_KEY=true` turns the cache back on with the instance-wide key, and the server logs a warning at startup. Scoped keys cannot copy objects, so BuildKit's `touch_refresh` is set far in the future and the cache never refreshes timestamps.
@@ -297,20 +297,20 @@ The cache bucket is the instance backup bucket unless `BUILDKIT_S3_BUCKET` names
 
 People with edit access to a project can open a shell in, or run commands in, that project's app pods. Edit access means the project **Admin** or **Member** role, or the owner or admin role in the organization. Viewers cannot.
 
-Orchard refuses a shell in database pods, connection-pooler pods, Tailscale proxy pods, job pods and build pods. The request fails with a 403 that points to the database connection string. Pod logs stay readable.
+Espalier refuses a shell in database pods, connection-pooler pods, Tailscale proxy pods, job pods and build pods. The request fails with a 403 that points to the database connection string. Pod logs stay readable.
 
-To work in a dedicated Postgres database, run `orchard db psql <id>` or open the database console in the dashboard. Either one starts a short-lived `psql` client pod in your project's namespace, which has the following limits:
+To work in a dedicated Postgres database, run `espalier db psql <id>` or open the database console in the dashboard. Either one starts a short-lived `psql` client pod in your project's namespace, which has the following limits:
 
 - It runs under the tenant RuntimeClass, with a read-only root filesystem, no capabilities, no service account token, and resource limits.
 - It connects as the database's app role, never the Postgres superuser.
 - It is deleted when the session ends, or after `PSQL_SESSION_TTL_SECONDS` (default one hour). `PSQL_SESSIONS_PER_DATABASE` (default 3) caps concurrent sessions.
 - The pod and the credentials secret live only in your namespace, and creating them needs edit access to the project.
 
-Orchard creates dedicated databases with the Postgres `postgres` superuser login turned off (`enableSuperuserAccess: false`), because Orchard never uses that login. Databases created by earlier versions of Orchard keep the login until you turn it off. For the steps, refer to [Turn off the Postgres superuser on older databases](/operate/upgrades/#turn-off-the-postgres-superuser-on-older-databases).
+Espalier creates dedicated databases with the Postgres `postgres` superuser login turned off (`enableSuperuserAccess: false`), because Espalier never uses that login. Databases created by earlier versions of Espalier keep the login until you turn it off. For the steps, refer to [Turn off the Postgres superuser on older databases](/operate/upgrades/#turn-off-the-postgres-superuser-on-older-databases).
 
 ## Admission guard for tenant namespaces
 
-The chart installs native `ValidatingAdmissionPolicy` objects for namespaces that carry the `orchard.my/managed` label. They are a second wall behind Orchard's own checks: if a bug ever makes the server build a bad object, the API server refuses it. They need Kubernetes 1.30 or later.
+The chart installs native `ValidatingAdmissionPolicy` objects for namespaces that carry the `espalier.my/managed` label. They are a second wall behind Espalier's own checks: if a bug ever makes the server build a bad object, the API server refuses it. They need Kubernetes 1.30 or later.
 
 The guard refuses the following:
 
@@ -324,7 +324,7 @@ The guard refuses the following:
 
 The policies are safe to install. Every policy fails open (`failurePolicy: Ignore`), every parameter is optional, and cert-manager, CloudNativePG and the Kubernetes controllers are recognised by the labels on what they create, not by a username that differs on every install.
 
-The guard refuses by default. The hardening rules (drop ALL capabilities, and use the tenant RuntimeClass) only warn, because pods that earlier versions of Orchard created, and Tailscale proxy pods, can fail them, and a refusal would stop those pods from restarting. Watch `kubectl get events` and the API server audit log, then switch those rules to refuse too:
+The guard refuses by default. The hardening rules (drop ALL capabilities, and use the tenant RuntimeClass) only warn, because pods that earlier versions of Espalier created, and Tailscale proxy pods, can fail them, and a refusal would stop those pods from restarting. Watch `kubectl get events` and the API server audit log, then switch those rules to refuse too:
 
 ```yaml
 admissionPolicies:
@@ -332,13 +332,13 @@ admissionPolicies:
   extraIssuers: [letsencrypt-dns01-wildcard]
 ```
 
-Set `extraIssuers` to every other `ClusterIssuer` you use for tenant hosts, or the issuer rule refuses them. Set `validationActions: [Warn, Audit]` to report without refusing. Set `admissionPolicies.enabled: false` to remove the guard. The parameter reference, the CEL tests and the fixtures for a live dry run are in [`infra/charts/orchard/policies/README.md`](https://github.com/hackclub/orchard/blob/main/infra/charts/orchard/policies/README.md).
+Set `extraIssuers` to every other `ClusterIssuer` you use for tenant hosts, or the issuer rule refuses them. Set `validationActions: [Warn, Audit]` to report without refusing. Set `admissionPolicies.enabled: false` to remove the guard. The parameter reference, the CEL tests and the fixtures for a live dry run are in [`infra/charts/espalier/policies/README.md`](https://github.com/espalier-sys/espalier/blob/main/infra/charts/espalier/policies/README.md).
 
 ## Control-plane permissions
 
-The chart creates the `orchard-server` ServiceAccount, a `<release>-server` ClusterRole, and a namespaced Role for leader-election Leases.
+The chart creates the `espalier-server` ServiceAccount, a `<release>-server` ClusterRole, and a namespaced Role for leader-election Leases.
 
-Orchard creates tenant namespaces at runtime, so its write permissions are cluster-scoped. They cover namespaces, pods (with exec, attach, and port-forward), Deployments, Services, Ingresses, PersistentVolumeClaims, NetworkPolicies, Jobs, CronJobs, EndpointSlices, and CloudNativePG resources, plus read and patch on nodes.
+Espalier creates tenant namespaces at runtime, so its write permissions are cluster-scoped. They cover namespaces, pods (with exec, attach, and port-forward), Deployments, Services, Ingresses, PersistentVolumeClaims, NetworkPolicies, Jobs, CronJobs, EndpointSlices, and CloudNativePG resources, plus read and patch on nodes.
 
 Secrets and ConfigMaps are not in that ClusterRole. A second ClusterRole, `<release>-tenant-secrets`, covers only those two. The server's role can `bind` that one ClusterRole by name and no other. When the server creates a tenant namespace, it adds a RoleBinding there, so it gets access to Secrets only in the namespaces it creates. The chart passes the name in `TENANT_SECRETS_CLUSTER_ROLE`. Without that variable, the server creates a Role in each namespace instead.
 
@@ -359,7 +359,7 @@ These settings cost something, so they are your decision. Each one, with what to
 | `tenant.nodePortExposure: false`                                                            | Stops tenants opening NodePorts on every node. Refer to [Public TCP and UDP ports](#public-tcp-and-udp-ports).                                                 | On a shared multi-node cluster, only load balancer ports remain.                                     |
 | `admissionPolicies.hardeningActions: [Deny]`                                                | The API server refuses pods that keep capabilities or run outside the tenant RuntimeClass. Refer to [Admission guard](#admission-guard-for-tenant-namespaces). | Read the warnings first. Older pods and Tailscale proxy pods can fail the hardening rules.           |
 | `admissionPolicies.extraIssuers`, `storageClasses`, `pgImagePrefixes`, `pgPreloadLibraries` | Fill in the parameters of the admission rules.                                                                                                                 | Empty lists skip those rules. Wrong values refuse real objects once on `Deny`.                       |
-| Pod Security labels                                                                         | Orchard sets `baseline` enforce and `restricted` warn and audit on tenant namespaces.                                                                          | Enforcing `restricted` breaks images that run as root. Do not remove the labels.                     |
+| Pod Security labels                                                                         | Espalier sets `baseline` enforce and `restricted` warn and audit on tenant namespaces.                                                                         | Enforcing `restricted` breaks images that run as root. Do not remove the labels.                     |
 | `HOSTNAME_STYLE=readable`                                                                   | Generated hostnames contain the app and project names.                                                                                                         | The names show in DNS and certificate logs. The default is opaque.                                   |
 
 ## Requirements for untrusted code
@@ -372,13 +372,13 @@ Code is untrusted if someone can run a process that you did not write. This incl
 - **Node pools:** Refer to [Manage nodes and pools](/operate/nodes/).
 - **`invite_only` or `closed` signups:** Refer to [Close signups](/operate/production/#2-close-signups).
 
-Without these settings, a single-machine Orchard that runs other people's code has about the same exposure as giving them Docker on that machine.
+Without these settings, a single-machine Espalier that runs other people's code has about the same exposure as giving them Docker on that machine.
 
-## What Orchard does not guarantee
+## What Espalier does not guarantee
 
 - **Kernel isolation by default.** Without gVisor or Kata, there is no per-tenant kernel. Tenant pods, builds and Postgres pods share the host kernel, so a container escape reaches the node and every tenant on it. Refer to [Kernel isolation](#kernel-isolation).
 - **Hardware isolation.** gVisor and Kata reduce the attack surface of the kernel. Neither is a separate machine.
-- **Isolation without a NetworkPolicy-enforcing CNI.** Orchard creates the policies and cannot tell whether they are enforced.
+- **Isolation without a NetworkPolicy-enforcing CNI.** Espalier creates the policies and cannot tell whether they are enforced.
 - **Protection from the control plane itself.** The server's service account can create pods in any namespace, grant itself read access to Secrets in any namespace, and remove the isolation policies. A compromise of the server is a compromise of the cluster. Keep the server patched and limit who can reach it. Refer to [Control-plane permissions](#control-plane-permissions).
 - **Separate registry credentials.** All tenants' builds use one registry login, kept in a container that does not run tenant code.
 - **Separate encryption keys.** One key encrypts secrets for every organization.
@@ -405,12 +405,12 @@ With the requirements above in place, tenant pods cannot reach the Kubernetes AP
 - Services another tenant has published, which answer on the pod network as they do on the internet.
 - On the login endpoints, the name, slug and sign-in providers of an organization that has SSO turned on, if someone guesses its slug. An organization without SSO is indistinguishable from a missing one.
 
-The full inventory, with the code and tests behind each guarantee, is in the [tenancy model](https://github.com/hackclub/orchard/blob/main/DEVELOPERS.md#tenancy-model) in the repository.
+The full inventory, with the code and tests behind each guarantee, is in the [tenancy model](https://github.com/espalier-sys/espalier/blob/main/DEVELOPERS.md#tenancy-model) in the repository.
 
 ## Related resources
 
 - [Go to production](/operate/production/) - Work through the settings to check before other people depend on your instance.
 - [Cluster settings to review](/operate/cluster-settings/) - Review each optional setting, what to check before, and how to undo it.
-- [Set up image scanning](/operate/image-scanning/) - Scan the images that Orchard builds for known vulnerabilities.
+- [Set up image scanning](/operate/image-scanning/) - Scan the images that Espalier builds for known vulnerabilities.
 - [Protect an app](/deploy/protection/) - Put a password or sign-in in front of an app.
 - [Architecture](/operate/architecture/) - Review the components of an instance and how they fit together.

@@ -39,27 +39,27 @@ async function main() {
   const passwordHash = await bcrypt.hash('password123', 10);
 
   const user = await prisma.user.upsert({
-    where: accountEmail('admin@orchard.dev'),
+    where: accountEmail('admin@espalier.dev'),
     update: { setupCompleted: true },
     create: {
-      email: 'admin@orchard.dev',
-      username: 'orchard-admin',
+      email: 'admin@espalier.dev',
+      username: 'espalier-admin',
       passwordHash,
-      firstName: 'Orchard',
+      firstName: 'Espalier',
       lastName: 'Admin',
       setupCompleted: true
     }
   });
 
-  console.log('✅ Created user: admin@orchard.dev');
+  console.log('✅ Created user: admin@espalier.dev');
 
   const organization = await prisma.organization.upsert({
-    where: { slug: 'orchard-demo' },
+    where: { slug: 'espalier-demo' },
     update: {},
     create: {
-      name: 'Orchard Demo',
-      slug: 'orchard-demo',
-      description: 'Orchard Demo organization',
+      name: 'Espalier Demo',
+      slug: 'espalier-demo',
+      description: 'Espalier Demo organization',
       createdBy: user.id,
       clusterId:
         (await prisma.cluster.findFirst({ where: { isDefault: true }, select: { id: true } }))
@@ -67,7 +67,7 @@ async function main() {
     }
   });
 
-  console.log('✅ Created organization: Orchard Demo');
+  console.log('✅ Created organization: Espalier Demo');
 
   await prisma.organizationMember.upsert({
     where: {
@@ -99,14 +99,14 @@ async function main() {
       organizationId: organization.id,
       name: 'Midnight',
       slug: 'midnight',
-      namespace: 'orchard-demo-midnight',
+      namespace: 'espalier-demo-midnight',
       description: 'Demo project for local development',
       createdBy: user.id,
       ownerId: user.id
     }
   });
 
-  console.log('✅ Created project: Midnight (namespace: orchard-demo-midnight)');
+  console.log('✅ Created project: Midnight (namespace: espalier-demo-midnight)');
 
   await prisma.projectMember.upsert({
     where: {

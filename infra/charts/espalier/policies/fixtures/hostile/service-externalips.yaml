@@ -1,0 +1,14 @@
+# user: system:serviceaccount:espalier:espalier-server
+# denied-by: externalIPs
+"apiVersion": "v1"
+"kind": "Service"
+"metadata":
+  "name": "evil"
+  "namespace": "espalier-policy-test"
+"spec":
+  "selector":
+    "a": "b"
+  "externalIPs":
+    - "1.2.3.4"
+  "ports":
+    - "port": 80

@@ -10,7 +10,7 @@ import {
   type RepoKeep
 } from '../src/docker/registry-prune.service';
 
-const REPO = 'orchard/ysws-app-web';
+const REPO = 'espalier/ysws-app-web';
 const BASIC = `Basic ${Buffer.from('robot:secret').toString('base64')}`;
 
 interface FakeOptions {
@@ -121,7 +121,7 @@ function builds(count: number, day = '20261101'): Record<string, string> {
   return out;
 }
 
-test('recognises the tags Orchard builds and nothing else', () => {
+test('recognises the tags Espalier builds and nothing else', () => {
   assert.ok(isBuildTag('v20261116T05191-f55bc104b8e0'));
   assert.ok(isBuildTag('v20261104T03493'));
   assert.ok(!isBuildTag('latest'));
@@ -169,7 +169,7 @@ test('never deletes a manifest a kept tag shares', async () => {
   assert.ok(!calls.includes(`DELETE /v2/${REPO}/manifests/${all[sorted[11]]}`));
 });
 
-test('leaves tags Orchard did not build alone', async () => {
+test('leaves tags Espalier did not build alone', async () => {
   const all = { ...builds(11), latest: 'sha256:' + 'f'.repeat(64) };
   const { api, tags } = fakeRegistry(all);
   await pruneRepository(api, REPO, keepNothing());
@@ -190,7 +190,7 @@ test('follows tag list pagination', async () => {
 
 test('a missing repository has no tags', async () => {
   const { api } = fakeRegistry({});
-  assert.deepEqual(await api.listTags('orchard/nope'), []);
+  assert.deepEqual(await api.listTags('espalier/nope'), []);
 });
 
 test('works with bearer token registries such as harbor', async () => {
@@ -263,10 +263,10 @@ test('talks to the push host over plain http when it is listed', () => {
   });
   assert.equal((harbor as any).endpoint.baseUrl, 'http://harbor-core.harbor.svc.cluster.local');
   const zot = platformRegistryApi({
-    DOCKER_REGISTRY_PUSH: 'zot.orchard.svc.cluster.local:5000',
-    REGISTRY_HTTP_HOSTS: 'zot.orchard.svc.cluster.local:5000'
+    DOCKER_REGISTRY_PUSH: 'zot.espalier.svc.cluster.local:5000',
+    REGISTRY_HTTP_HOSTS: 'zot.espalier.svc.cluster.local:5000'
   });
-  assert.equal((zot as any).endpoint.baseUrl, 'http://zot.orchard.svc.cluster.local:5000');
+  assert.equal((zot as any).endpoint.baseUrl, 'http://zot.espalier.svc.cluster.local:5000');
   const remote = platformRegistryApi({ DOCKER_REGISTRY_PULL: 'registry.example.com' });
   assert.equal((remote as any).endpoint.baseUrl, 'https://registry.example.com');
   assert.equal(platformRegistryApi({}), null);
@@ -276,15 +276,15 @@ test('only images on the platform registry and project are prunable', () => {
   const env = {
     DOCKER_REGISTRY_PULL: 'registry.example.com',
     DOCKER_REGISTRY_PUSH: 'harbor-core.harbor.svc.cluster.local',
-    REGISTRY_PROJECT: 'orchard'
+    REGISTRY_PROJECT: 'espalier'
   };
-  assert.deepEqual(platformImage('registry.example.com/orchard/app-web:v20261101T00000', env), {
-    repository: 'orchard/app-web',
+  assert.deepEqual(platformImage('registry.example.com/espalier/app-web:v20261101T00000', env), {
+    repository: 'espalier/app-web',
     tag: 'v20261101T00000',
     digest: null
   });
   assert.equal(platformImage('docker.io/library/nginx:latest', env), null);
   assert.equal(platformImage('registry.example.com/other/app-web:v1', env), null);
-  assert.equal(platformImage('registry.example.com/orchard/a/b:v1', env), null);
+  assert.equal(platformImage('registry.example.com/espalier/a/b:v1', env), null);
   assert.equal(platformImage(null, env), null);
 });

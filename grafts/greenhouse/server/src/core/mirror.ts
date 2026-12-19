@@ -1,4 +1,4 @@
-import type { MirrorListPage } from '@orchardlabs/graft-sdk/server';
+import type { MirrorListPage } from '@espalierlabs/graft-sdk/server';
 
 export type MirrorEventType = 'add' | 'update' | 'delete';
 

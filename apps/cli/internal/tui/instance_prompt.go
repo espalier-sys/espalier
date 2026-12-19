@@ -7,7 +7,7 @@ import (
 
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
 type InstanceCheck func(ctx context.Context, raw string) (string, error)
@@ -30,7 +30,7 @@ type instancePromptModel struct {
 }
 
 func newInstancePrompt(ctx context.Context, check InstanceCheck) instancePromptModel {
-	ti := formTI("https://orchard.example.com")
+	ti := formTI("https://espalier.example.com")
 	ti.Prompt = "› "
 	ti.CharLimit = 2048
 	ti.Focus()
@@ -87,8 +87,8 @@ func (m instancePromptModel) view() string {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString(stAccent.Render("Connect to your Orchard instance") + "\n\n")
-	b.WriteString(stMuted.Render("Enter the URL you use to open Orchard.") + "\n\n")
+	b.WriteString(stAccent.Render("Connect to your Espalier instance") + "\n\n")
+	b.WriteString(stMuted.Render("Enter the URL you use to open Espalier.") + "\n\n")
 	b.WriteString(m.input.View() + "\n\n")
 	switch {
 	case m.checking:

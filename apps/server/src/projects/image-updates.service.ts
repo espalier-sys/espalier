@@ -51,7 +51,7 @@ const CANDIDATE_WHERE = {
 const BLOCKER_MESSAGES = {
   no_image: 'This app has no image to update.',
   source: 'This app builds from source. Redeploy it to pick up changes.',
-  platform: 'This image was built by Orchard. Redeploy the app to rebuild it.',
+  platform: 'This image was built by Espalier. Redeploy the app to rebuild it.',
   digest: 'This image is pinned to a digest. Change the image to move to another version.',
   pull_policy:
     'This tag is pinned to a version. Change the image to update it, or set the pull policy to Always to follow the tag.'

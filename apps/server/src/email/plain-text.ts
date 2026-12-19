@@ -22,8 +22,8 @@ export function notificationText(data: {
     data.title,
     data.body,
     data.contextLine,
-    `View in Orchard: ${data.ctaUrl}`,
-    "You're receiving this because of a notification you or your organization turned on in Orchard."
+    `View in Espalier: ${data.ctaUrl}`,
+    "You're receiving this because of a notification you or your organization turned on in Espalier."
   );
 }
 
@@ -34,8 +34,8 @@ export function organizationAddedText(data: {
 }): string {
   return paragraphs(
     'You were added to an organization',
-    `${data.organizationName} added this email address to its organization on Orchard. Your account and your other organizations don't change.`,
-    `Open Orchard: ${data.frontendUrl}`,
+    `${data.organizationName} added this email address to its organization on Espalier. Your account and your other organizations don't change.`,
+    `Open Espalier: ${data.frontendUrl}`,
     "If you don't expect this, sign in and select Leave organization.",
     `Sent to ${data.recipientEmail}.`
   );
@@ -50,7 +50,7 @@ export function organizationInviteText(data: {
 }): string {
   return paragraphs(
     "You've been invited",
-    `${data.inviterName} invited you to join ${data.organizationName} on Orchard.`,
+    `${data.inviterName} invited you to join ${data.organizationName} on Espalier.`,
     `Sign in: ${data.loginUrl}`,
     table([
       ['Organization', data.organizationName],
@@ -71,7 +71,7 @@ export function projectInviteText(data: {
 }): string {
   return paragraphs(
     "You've been invited",
-    `${data.inviterName} invited you to collaborate on ${data.projectName} in ${data.organizationName} on Orchard.`,
+    `${data.inviterName} invited you to collaborate on ${data.projectName} in ${data.organizationName} on Espalier.`,
     `Sign in: ${data.loginUrl}`,
     table([
       ['Project', data.projectName],
@@ -111,9 +111,9 @@ export function otpText(data: {
   expiryMinutes: number;
 }): string {
   return paragraphs(
-    `Your Orchard sign-in code is ${data.otpCode}`,
-    `Enter it to sign in to your Orchard account. It expires in ${data.expiryMinutes} minutes.`,
-    'Security tip: never share this code with anyone. Orchard will never ask for this code via phone, text, or another email.',
+    `Your Espalier sign-in code is ${data.otpCode}`,
+    `Enter it to sign in to your Espalier account. It expires in ${data.expiryMinutes} minutes.`,
+    'Security tip: never share this code with anyone. Espalier will never ask for this code via phone, text, or another email.',
     `Sent to ${data.recipientEmail}. If you didn't request this code, you can safely ignore this email.`
   );
 }

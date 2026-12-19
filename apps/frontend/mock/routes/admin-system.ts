@@ -70,13 +70,13 @@ const GRAFTS = [
 		warnings: [],
 		name: 'Greenhouse',
 		version: '1.4.2',
-		publisher: 'Orchard',
+		publisher: 'Espalier',
 		description: 'Cloud coding sandboxes with runners, worktrees and a browser editor.',
 		capabilities: ['db', 'http', 'settings', 'kubernetes'],
 		permissions: {},
 		coreReads: { users: ['id', 'email', 'username'], organizations: ['id', 'slug'] },
 		adopts: ['sandboxes'],
-		signature: { tier: 'official', keyId: 'orchard-2026', signedBy: 'official' },
+		signature: { tier: 'official', keyId: 'espalier-2026', signedBy: 'official' },
 		claims: [
 			{ kind: 'route', value: '/greenhouse', state: 'own' },
 			{ kind: 'page', value: '/sandboxes', state: 'alias' }
@@ -111,7 +111,7 @@ const GRAFTS = [
 			tier: 'community',
 			keyId: 'c4f1a9',
 			publisher: 'campfire-labs',
-			repo: 'campfire-labs/orchard-forum',
+			repo: 'campfire-labs/espalier-forum',
 			signedBy: 'publisher'
 		},
 		claims: [
@@ -334,7 +334,7 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 		}
 	];
 	r.get('/admin/scim/tokens', () => ({
-		baseUrl: 'https://orchard.example/apiv1/scim/instance/v2',
+		baseUrl: 'https://espalier.example/apiv1/scim/instance/v2',
 		tokens: scimTokens
 	}));
 	r.post('/admin/scim/tokens', ({ body }) => {
@@ -371,7 +371,7 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 			rolloutPeak: 72,
 			level: 'ok',
 			summary:
-				"At peak, Orchard and its grafts could open 68 of the database's 97 connections, and 72 while an update runs old and new pods side by side."
+				"At peak, Espalier and its grafts could open 68 of the database's 97 connections, and 72 while an update runs old and new pods side by side."
 		},
 		grafts: GRAFTS
 	}));
@@ -388,11 +388,11 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 			{
 				host: 'smtp.postmarkapp.com',
 				port: '587',
-				user: 'orchard',
+				user: 'espalier',
 				pass: '',
 				secure: '',
-				from: 'orchard@example.com',
-				fromName: 'Orchard'
+				from: 'espalier@example.com',
+				fromName: 'Espalier'
 			},
 			{ secretFields: ['pass'] }
 		);
@@ -658,7 +658,7 @@ export function adminSystemRoutes(r: Router, { store }: MockContext) {
 		event: 'instance_report',
 		distinctId: 'a3f0c1d2-7b1e-4b6a-9f55-2c8d90e4b7aa',
 		properties: {
-			orchardVersion: '1.42.0',
+			espalierVersion: '1.42.0',
 			nodeVersion: '22.22.3',
 			arch: 'arm64',
 			users: store.state.users.length,

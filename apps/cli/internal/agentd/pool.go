@@ -99,7 +99,7 @@ func (p *Pool) repoPath(repo string) string {
 }
 
 func (p *Pool) load() {
-	if os.Getenv("ORCHARD_POOL_DISABLED") == "1" {
+	if os.Getenv("ESPALIER_POOL_DISABLED") == "1" {
 		p.off = true
 	}
 	raw, err := os.ReadFile(filepath.Join(p.dir(), "state.json"))

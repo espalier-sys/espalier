@@ -1,13 +1,13 @@
 ---
 title: Update an app with a webhook
-description: Create an Orchard webhook token, then send a POST request from CI to restart an app or roll it onto a new image.
+description: Create an Espalier webhook token, then send a POST request from CI to restart an app or roll it onto a new image.
 sidebar:
   order: 8
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-A webhook token lets a CI pipeline or another external system update an app without an Orchard account. After your pipeline pushes a new image, one `POST` request with the token rolls the app onto that image. A request without an image restarts the app.
+A webhook token lets a CI pipeline or another external system update an app without an Espalier account. After your pipeline pushes a new image, one `POST` request with the token rolls the app onto that image. A request without an image restarts the app.
 
 Each token belongs to one app. GitHub webhooks for auto-deploy are separate. The [GitHub App](/deploy/github/#auto-deploy) handles them.
 
@@ -20,7 +20,7 @@ Each token belongs to one app. GitHub webhooks for auto-deploy are separate. The
 2. Go to **Activity**.
 3. In **Webhooks**, enter a label, such as `github-actions`.
 4. Select **Create token**.
-5. Copy the webhook URL and the token. Orchard shows them only once.
+5. Copy the webhook URL and the token. Espalier shows them only once.
 
 The dashboard shows **Webhooks** for apps that do not build from a GitHub repository. For a GitHub app, use the CLI.
 
@@ -28,7 +28,7 @@ The dashboard shows **Webhooks** for apps that do not build from a GitHub reposi
 <TabItem label="CLI">
 
 ```sh
-orchard deploy webhook-token create <id> --label github-actions
+espalier deploy webhook-token create <id> --label github-actions
 ```
 
 </TabItem>
@@ -43,14 +43,14 @@ Send the token in the `Authorization` header. The header form keeps the token ou
 To restart the app:
 
 ```sh
-curl -X POST https://orchard.example.com/apiv1/webhooks/deploy \
+curl -X POST https://espalier.example.com/apiv1/webhooks/deploy \
   -H "Authorization: Bearer $WEBHOOK_TOKEN"
 ```
 
 To roll an image app onto a new tag:
 
 ```sh
-curl -X POST https://orchard.example.com/apiv1/webhooks/deploy \
+curl -X POST https://espalier.example.com/apiv1/webhooks/deploy \
   -H "Authorization: Bearer $WEBHOOK_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"tag": "v1.2.3"}'
@@ -62,11 +62,11 @@ The token also works in the URL, as `/apiv1/webhooks/deploy/<token>`. The URL th
 
 ## Behavior
 
-| Request               | App type | Result                                                                                                   |
-| --------------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| No `image` or `tag`   | Any      | Restarts the app on its current image.                                                                   |
-| With `image` or `tag` | Image    | Rolls the app onto the new image. The previous image stays available for rollback.                       |
-| With `image` or `tag` | GitHub   | Returns a `400` error. To rebuild a GitHub app, push to the branch or run `orchard deploy rebuild <id>`. |
+| Request               | App type | Result                                                                                                    |
+| --------------------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| No `image` or `tag`   | Any      | Restarts the app on its current image.                                                                    |
+| With `image` or `tag` | Image    | Rolls the app onto the new image. The previous image stays available for rollback.                        |
+| With `image` or `tag` | GitHub   | Returns a `400` error. To rebuild a GitHub app, push to the branch or run `espalier deploy rebuild <id>`. |
 
 A request returns a `409` error while the app is building. Each token allows 30 requests per minute.
 
@@ -86,7 +86,7 @@ Anything still using a deleted token stops working immediately.
 <TabItem label="CLI">
 
 ```sh
-orchard deploy webhook-token delete <id> <token-id>
+espalier deploy webhook-token delete <id> <token-id>
 ```
 
 </TabItem>
@@ -94,10 +94,10 @@ orchard deploy webhook-token delete <id> <token-id>
 
 To rotate a token, create a new one, update the caller, then delete the old one.
 
-A token also stops working if the person who created it loses edit access to the project, or if the API token that created it is revoked or expires. Orchard deletes such a token the next time a request uses it.
+A token also stops working if the person who created it loses edit access to the project, or if the API token that created it is revoked or expires. Espalier deletes such a token the next time a request uses it.
 
 ## Related resources
 
 - [Deploy from an image](/deploy/image/) - Create an app that runs a container image from a registry.
 - [Roll back an app](/deploy/rollbacks/) - Return an app to an earlier release, including the image a webhook replaced.
-- [`orchard webhook` reference](/reference/cli/#webhook) - Send a webhook request from the CLI with `orchard webhook deploy`.
+- [`espalier webhook` reference](/reference/cli/#webhook) - Send a webhook request from the CLI with `espalier webhook deploy`.

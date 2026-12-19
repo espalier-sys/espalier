@@ -9,13 +9,13 @@ import (
 
 func TestNormalizeAPIURL(t *testing.T) {
 	tests := []struct{ in, want string }{
-		{"orchard.example.com", "https://orchard.example.com"},
-		{"  https://Orchard.Example.com/  ", "https://orchard.example.com"},
-		{"https://orchard.example.com/apiv1", "https://orchard.example.com"},
-		{"https://orchard.example.com/apiv1/", "https://orchard.example.com"},
-		{"https://orchard.example.com:443", "https://orchard.example.com"},
-		{"http://orchard.example.com:80", "http://orchard.example.com"},
-		{"https://orchard.example.com:8443", "https://orchard.example.com:8443"},
+		{"espalier.example.com", "https://espalier.example.com"},
+		{"  https://Espalier.Example.com/  ", "https://espalier.example.com"},
+		{"https://espalier.example.com/apiv1", "https://espalier.example.com"},
+		{"https://espalier.example.com/apiv1/", "https://espalier.example.com"},
+		{"https://espalier.example.com:443", "https://espalier.example.com"},
+		{"http://espalier.example.com:80", "http://espalier.example.com"},
+		{"https://espalier.example.com:8443", "https://espalier.example.com:8443"},
 		{"localhost:4000", "http://localhost:4000"},
 		{"127.0.0.1:4000", "http://127.0.0.1:4000"},
 		{"[::1]:4000", "http://[::1]:4000"},
@@ -33,14 +33,14 @@ func TestNormalizeAPIURLRejects(t *testing.T) {
 	tests := []struct{ in, want string }{
 		{"", "enter the URL"},
 		{"   ", "enter the URL"},
-		{"ftp://orchard.example.com", "http:// or https://"},
+		{"ftp://espalier.example.com", "http:// or https://"},
 		{"https://", "no hostname"},
-		{"https://user:pw@orchard.example.com", "username and password"},
-		{"https://orchard.example.com:99999", "out of range"},
-		{"https://orchard.example.com/projects/x", "base URL, like https://orchard.example.com"},
-		{"https://orchard.example.com/?a=1", "base URL"},
-		{"https://orchard.example.com/#x", "base URL"},
-		{"https://exa mple.com", "invalid Orchard URL"},
+		{"https://user:pw@espalier.example.com", "username and password"},
+		{"https://espalier.example.com:99999", "out of range"},
+		{"https://espalier.example.com/projects/x", "base URL, like https://espalier.example.com"},
+		{"https://espalier.example.com/?a=1", "base URL"},
+		{"https://espalier.example.com/#x", "base URL"},
+		{"https://exa mple.com", "invalid Espalier URL"},
 	}
 	for _, tt := range tests {
 		if _, err := NormalizeAPIURL(tt.in); err == nil || !strings.Contains(err.Error(), tt.want) {
@@ -62,12 +62,12 @@ func TestNothingConfiguredHasNoInstance(t *testing.T) {
 
 func TestSavedHackClubContextKeepsWorkingUntouched(t *testing.T) {
 	home := withHome(t)
-	dir := filepath.Join(home, ".orchard")
+	dir := filepath.Join(home, ".espalier")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
 	p := filepath.Join(dir, "config.json")
-	legacy := `{"apiUrl":"https://orchard.infra.hackclub.com","token":"orch_old"}`
+	legacy := `{"apiUrl":"https://espalier.infra.hackclub.com","token":"orch_old"}`
 	if err := os.WriteFile(p, []byte(legacy), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func TestSavedHackClubContextKeepsWorkingUntouched(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.APIURL != "https://orchard.infra.hackclub.com" || cfg.Token != "orch_old" {
+	if cfg.APIURL != "https://espalier.infra.hackclub.com" || cfg.Token != "orch_old" {
 		t.Fatalf("saved instance lost: %+v", cfg)
 	}
 	data, _ := os.ReadFile(p)
@@ -86,7 +86,7 @@ func TestSavedHackClubContextKeepsWorkingUntouched(t *testing.T) {
 
 func TestDamagedConfigIsAnError(t *testing.T) {
 	home := withHome(t)
-	dir := filepath.Join(home, ".orchard")
+	dir := filepath.Join(home, ".espalier")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -103,11 +103,11 @@ func TestDamagedConfigIsAnError(t *testing.T) {
 
 func TestFindByURLIgnoresHostCase(t *testing.T) {
 	withHome(t)
-	if err := (&Config{APIURL: "https://Orchard.Acme.dev/", Token: "t"}).Save(); err != nil {
+	if err := (&Config{APIURL: "https://Espalier.Acme.dev/", Token: "t"}).Save(); err != nil {
 		t.Fatal(err)
 	}
 	f, _ := LoadFile()
-	if _, ok := f.FindByURL("https://orchard.acme.dev"); !ok {
+	if _, ok := f.FindByURL("https://espalier.acme.dev"); !ok {
 		t.Fatal("expected a case-insensitive match")
 	}
 }
@@ -117,7 +117,7 @@ func TestForInstanceIgnoresAnEnvOverrideOfTheCurrentContext(t *testing.T) {
 	if err := (&Config{APIURL: "https://a.example", Token: "orch_a"}).Save(); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("ORCHARD_API_URL", "https://b.example")
+	t.Setenv("ESPALIER_API_URL", "https://b.example")
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)

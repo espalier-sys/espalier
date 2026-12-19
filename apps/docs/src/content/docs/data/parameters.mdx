@@ -1,13 +1,13 @@
 ---
 title: Change Postgres parameters
-description: Change connection, memory, timeout, logging, and durability parameters on an Orchard managed Postgres database.
+description: Change connection, memory, timeout, logging, and durability parameters on an Espalier managed Postgres database.
 sidebar:
   order: 10
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Orchard sets Postgres defaults for you and sizes `shared_buffers` from the memory limit of the database. When a workload needs something different, such as a longer statement timeout or more connections, you can change a set of parameters yourself. Some parameters restart the database when you save them.
+Espalier sets Postgres defaults for you and sizes `shared_buffers` from the memory limit of the database. When a workload needs something different, such as a longer statement timeout or more connections, you can change a set of parameters yourself. Some parameters restart the database when you save them.
 
 ## Prerequisites
 
@@ -30,19 +30,19 @@ Orchard sets Postgres defaults for you and sizes `shared_buffers` from the memor
 To read the current values, run the following command:
 
 ```sh
-orchard db settings get <id>
+espalier db settings get <id>
 ```
 
 To set a value, run the following command:
 
 ```sh
-orchard db settings set <id> statement_timeout=30000
+espalier db settings set <id> statement_timeout=30000
 ```
 
 To remove a value, leave it empty:
 
 ```sh
-orchard db settings set <id> statement_timeout=
+espalier db settings set <id> statement_timeout=
 ```
 
 </TabItem>
@@ -64,16 +64,16 @@ orchard db settings set <id> statement_timeout=
 
 ## Shared buffers
 
-By default, Orchard sizes `shared_buffers` from the database's [memory limit](/data/databases/#set-cpu-and-memory). When you change the memory limit, Orchard recalculates the value.
+By default, Espalier sizes `shared_buffers` from the database's [memory limit](/data/databases/#set-cpu-and-memory). When you change the memory limit, Espalier recalculates the value.
 
-If you enter a value, Orchard uses that value exactly. If the value is large for the current memory limit, the page shows a warning. To return to automatic sizing, clear the field.
+If you enter a value, Espalier uses that value exactly. If the value is large for the current memory limit, the page shows a warning. To return to automatic sizing, clear the field.
 
-## Values changed outside Orchard
+## Values changed outside Espalier
 
-If a running value differs from the saved value, the parameter row shows the running value and the text `changed outside Orchard`.
+If a running value differs from the saved value, the parameter row shows the running value and the text `changed outside Espalier`.
 
 ## Related resources
 
 - [Use a connection pooler](/data/connection-pooler/) - Serve more clients without raising `max_connections`.
 - [Monitor a database](/data/monitoring/) - Find slow queries before you change timeouts or memory settings.
-- [`orchard db settings` reference](/reference/cli/#db) - Review the settings commands.
+- [`espalier db settings` reference](/reference/cli/#db) - Review the settings commands.

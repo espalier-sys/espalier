@@ -7,11 +7,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ForbiddenException } from '@nestjs/common';
 import {
-  ORCHARD_ENV_INIT_FILE,
-  ORCHARD_ENV_PROFILE,
-  ORCHARD_ENV_SYNC_SCRIPT,
-  orchardEnvBundle,
-  parseOrchardEnvBundle,
+  ESPALIER_ENV_INIT_FILE,
+  ESPALIER_ENV_PROFILE,
+  ESPALIER_ENV_SYNC_SCRIPT,
+  espalierEnvBundle,
+  parseEspalierEnvBundle,
   renderEnvFile,
   shellEnvValue
 } from '../server/src/sandboxes/links/sandbox-env-files';
@@ -90,7 +90,7 @@ test('env files are shell-quoted so sourcing them yields the exact values', () =
     vars: Object.entries(tricky).map(([key, value]) => ({ key, value }))
   });
   assert.ok(!file.split('\n')[0].includes('\nApp'));
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-env-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-env-'));
   const path = join(dir, 'web.env');
   writeFileSync(path, file);
   for (const sh of ['sh', 'bash']) {
@@ -165,22 +165,22 @@ test('DATABASE_URL comes from the database only when shared vars do not set one'
 });
 
 test('the env bundle round-trips and drops names that are not safe file names', () => {
-  const bundle = orchardEnvBundle({
+  const bundle = espalierEnvBundle({
     web: 'A=1\n',
     'api-2': "B='x y'\n",
     '../evil': 'C=1\n',
     Upper: 'D=1\n'
   });
-  assert.deepEqual(parseOrchardEnvBundle(bundle), { 'api-2': "B='x y'\n", web: 'A=1\n' });
+  assert.deepEqual(parseEspalierEnvBundle(bundle), { 'api-2': "B='x y'\n", web: 'A=1\n' });
   assert.ok(bundle.endsWith('\n'));
-  assert.equal(orchardEnvBundle(undefined), '');
+  assert.equal(espalierEnvBundle(undefined), '');
 });
 
 test('the in-box sync script, the profile hook and the bootstrap parse as shell', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'orchard-env-sh-'));
+  const dir = mkdtempSync(join(tmpdir(), 'espalier-env-sh-'));
   for (const [name, body] of Object.entries({
-    'sync.sh': ORCHARD_ENV_SYNC_SCRIPT,
-    'profile.sh': ORCHARD_ENV_PROFILE,
+    'sync.sh': ESPALIER_ENV_SYNC_SCRIPT,
+    'profile.sh': ESPALIER_ENV_PROFILE,
     'bootstrap.sh': SANDBOX_BOOTSTRAP_SCRIPT
   })) {
     const path = join(dir, name);
@@ -188,24 +188,24 @@ test('the in-box sync script, the profile hook and the bootstrap parse as shell'
     execFileSync('bash', ['-n', path]);
     if (name !== 'bootstrap.sh') execFileSync('sh', ['-n', path]);
   }
-  assert.ok(SANDBOX_BOOTSTRAP_SCRIPT.includes('orchard_env_sync < /orchard-init/orchard-env'));
-  assert.ok(SANDBOX_BOOTSTRAP_SCRIPT.includes('/etc/profile.d/orchard-env.sh'));
-  assert.ok(SECRET_INIT_FILES.includes(ORCHARD_ENV_INIT_FILE));
+  assert.ok(SANDBOX_BOOTSTRAP_SCRIPT.includes('espalier_env_sync < /espalier-init/espalier-env'));
+  assert.ok(SANDBOX_BOOTSTRAP_SCRIPT.includes('/etc/profile.d/espalier-env.sh'));
+  assert.ok(SECRET_INIT_FILES.includes(ESPALIER_ENV_INIT_FILE));
 });
 
 test('the in-box sync writes 0600 files from the bundle and prunes detached ones', () => {
-  const root = mkdtempSync(join(tmpdir(), 'orchard-persist-'));
+  const root = mkdtempSync(join(tmpdir(), 'espalier-persist-'));
   const user = execFileSync('id', ['-un']).toString().trim();
   const group = execFileSync('id', ['-gn']).toString().trim();
-  const script = ORCHARD_ENV_SYNC_SCRIPT.replaceAll('/persist/home', `${root}/home`)
+  const script = ESPALIER_ENV_SYNC_SCRIPT.replaceAll('/persist/home', `${root}/home`)
     .replace('id dev', `id ${user}`)
     .replace('dev:dev', `${user}:${group}`)
     .replace('-o dev -g dev', `-o ${user} -g ${group}`);
-  const dir = join(root, 'home/.config/orchard/env');
+  const dir = join(root, 'home/.config/espalier/env');
   execFileSync('mkdir', ['-p', dir]);
   writeFileSync(join(dir, 'old.env'), 'OLD=1\n');
   writeFileSync(join(dir, 'notes.txt'), 'kept');
-  const bundle = orchardEnvBundle({ web: "A='1'\n", api: "B='two words'\n" }) + '../x Zm9v\n';
+  const bundle = espalierEnvBundle({ web: "A='1'\n", api: "B='two words'\n" }) + '../x Zm9v\n';
   execFileSync('sh', ['-c', script], { input: bundle });
   const listing = execFileSync('ls', [dir]).toString().trim().split('\n').sort();
   assert.deepEqual(listing, ['api.env', 'notes.txt', 'web.env']);
@@ -224,8 +224,8 @@ test('the in-box sync writes 0600 files from the bundle and prunes detached ones
 });
 
 test('the profile hook exports every env file into the shell', () => {
-  const home = mkdtempSync(join(tmpdir(), 'orchard-home-'));
-  const dir = join(home, '.config/orchard/env');
+  const home = mkdtempSync(join(tmpdir(), 'espalier-home-'));
+  const dir = join(home, '.config/espalier/env');
   execFileSync('mkdir', ['-p', dir]);
   writeFileSync(
     join(dir, 'web.env'),
@@ -236,7 +236,7 @@ test('the profile hook exports every env file into the shell', () => {
     })
   );
   writeFileSync(join(dir, 'api.env'), "API_URL='https://api'\n");
-  writeFileSync(join(home, 'profile.sh'), ORCHARD_ENV_PROFILE);
+  writeFileSync(join(home, 'profile.sh'), ESPALIER_ENV_PROFILE);
   const out = execFileSync(
     'sh',
     ['-c', '. "$HOME/profile.sh"; sh -c \'printf "%s|%s" "$WEB_URL" "$API_URL"\''],
@@ -467,7 +467,7 @@ test('attaching a project needs env-read permission, the same org and an env of 
     { id: 'host', email: 'h@x' },
     { projectId: PROJECT }
   );
-  assert.equal(dto.envFile, '~/.config/orchard/env/web.env');
+  assert.equal(dto.envFile, '~/.config/espalier/env/web.env');
   assert.equal(ok.upserts[0].create.environmentId, ENV);
   assert.equal(ok.audits[0].action, 'sandbox.project.attached');
   assert.equal(ok.syncs.length, 1);
@@ -513,7 +513,7 @@ function k8sRunner(status: string) {
     userId: 'host',
     runner: 'kubernetes',
     podName: 'sbx-1',
-    namespace: 'orchard-sandboxes',
+    namespace: 'espalier-sandboxes',
     externalId: null,
     runnerState: null,
     status,
@@ -576,9 +576,9 @@ test('env files are built inside the secret sync op, never carried in the queue'
   assert.equal(enqueued[0].opType, SANDBOX_OP_SECRET);
   assert.ok(!JSON.stringify(enqueued).includes('pk_live'));
   await handlers.get(SANDBOX_OP_SECRET)!({ manifest: { sandboxId: SANDBOX } });
-  const bundle = secrets[0].stringData[ORCHARD_ENV_INIT_FILE];
-  assert.deepEqual(parseOrchardEnvBundle(bundle), { web: "STRIPE_PUBLIC='pk_live_abc'\n" });
-  const envSync = execs.filter((e) => e.command.join(' ').includes('orchard_env_sync'));
+  const bundle = secrets[0].stringData[ESPALIER_ENV_INIT_FILE];
+  assert.deepEqual(parseEspalierEnvBundle(bundle), { web: "STRIPE_PUBLIC='pk_live_abc'\n" });
+  const envSync = execs.filter((e) => e.command.join(' ').includes('espalier_env_sync'));
   assert.equal(envSync.length, 1);
   assert.equal(envSync[0].stdin, bundle);
   assert.ok(!envSync[0].command.join(' ').includes('pk_live'));
@@ -602,8 +602,12 @@ test('env files are built inside the secret sync op, never carried in the queue'
     'inst-1'
   );
   const init = cr.spec.podTemplate.spec.volumes.find((v: any) => v.name === 'init');
-  const item = init.secret.items.find((i: any) => i.key === ORCHARD_ENV_INIT_FILE);
-  assert.deepEqual(item, { key: ORCHARD_ENV_INIT_FILE, path: ORCHARD_ENV_INIT_FILE, mode: 0o600 });
+  const item = init.secret.items.find((i: any) => i.key === ESPALIER_ENV_INIT_FILE);
+  assert.deepEqual(item, {
+    key: ESPALIER_ENV_INIT_FILE,
+    path: ESPALIER_ENV_INIT_FILE,
+    mode: 0o600
+  });
   assert.ok(!JSON.stringify(cr).includes('pk_live'));
 
   const stopped = k8sRunner('stopped');
@@ -624,8 +628,8 @@ test('vercel stages the env bundle as a 0600 init file', () => {
     bridgeToken: null,
     attachedEnv: { api: 'A=1\n' }
   });
-  assert.deepEqual(parseOrchardEnvBundle(files[ORCHARD_ENV_INIT_FILE]), { api: 'A=1\n' });
-  assert.ok(SECRET_INIT_FILES.includes(ORCHARD_ENV_INIT_FILE));
+  assert.deepEqual(parseEspalierEnvBundle(files[ESPALIER_ENV_INIT_FILE]), { api: 'A=1\n' });
+  assert.ok(SECRET_INIT_FILES.includes(ESPALIER_ENV_INIT_FILE));
 });
 
 test('preview environments are named gh-<session slug> within environment slug rules', () => {
@@ -664,15 +668,15 @@ test('preview status follows the build and rollout state', () => {
   assert.equal(previewStatusOf({ ...base, buildStatus: 'succeeded' }), 'deploying');
   delete process.env.PUBLIC_HTTPS_PORT;
   assert.equal(
-    previewUrlOf([{ host: 'app-x.orchard.test', path: '/', tlsSecretName: 'w', entrypoints: [] }]),
-    'https://app-x.orchard.test/'
+    previewUrlOf([{ host: 'app-x.espalier.test', path: '/', tlsSecretName: 'w', entrypoints: [] }]),
+    'https://app-x.espalier.test/'
   );
 });
 
 test('push output and source env are parsed and copied safely', () => {
-  assert.deepEqual(parsePushedHead(`${SHA}\norchard/fix-a1b2c3\ngit@github.com:Acme/App.git\n`), {
+  assert.deepEqual(parsePushedHead(`${SHA}\nespalier/fix-a1b2c3\ngit@github.com:Acme/App.git\n`), {
     commit: SHA,
-    branch: 'orchard/fix-a1b2c3',
+    branch: 'espalier/fix-a1b2c3',
     repo: 'acme/app'
   });
   assert.equal(parsePushedHead(`${SHA}\nHEAD\nhttps://github.com/a/b\n`).branch, null);
@@ -701,7 +705,7 @@ function previewHarness(opts: { canEdit?: boolean; existingEnv?: any } = {}) {
     id: SID,
     sandboxId: SANDBOX,
     slug: 'fix-login-a1b2c3',
-    branch: 'orchard/fix-login-a1b2c3',
+    branch: 'espalier/fix-login-a1b2c3',
     repo: 'app',
     worktreePath: '/persist/home/.worktrees/app/fix-login-a1b2c3',
     archivedAt: null,
@@ -783,7 +787,7 @@ function previewHarness(opts: { canEdit?: boolean; existingEnv?: any } = {}) {
     },
     ingress: {
       findMany: async () => [
-        { host: 'web-web-abc123.orchard.test', path: '/', tlsSecretName: 'w', entrypoints: [] }
+        { host: 'web-web-abc123.espalier.test', path: '/', tlsSecretName: 'w', entrypoints: [] }
       ]
     }
   };
@@ -855,7 +859,7 @@ function previewHarness(opts: { canEdit?: boolean; existingEnv?: any } = {}) {
     runIn: async () => ({
       ok: true,
       exitCode: 0,
-      stdout: `${SHA}\norchard/fix-login-a1b2c3\nhttps://github.com/acme/app.git\n`
+      stdout: `${SHA}\nespalier/fix-login-a1b2c3\nhttps://github.com/acme/app.git\n`
     })
   };
   const sessions = {
@@ -918,13 +922,13 @@ test('preview deploy clones the source into gh-<slug>, then redeploys on the sec
     'ingress:dep-preview'
   ]);
   assert.equal(first.redeployed, false);
-  assert.equal(first.url, 'https://web-web-abc123.orchard.test/');
+  assert.equal(first.url, 'https://web-web-abc123.espalier.test/');
   assert.equal(first.commit, SHA);
   assert.equal(h.session.previewDeploymentId, 'dep-preview');
   assert.equal(h.session.previewEnvironmentId, 'env-preview');
-  assert.equal(h.session.previewUrl, 'https://web-web-abc123.orchard.test/');
+  assert.equal(h.session.previewUrl, 'https://web-web-abc123.espalier.test/');
   const body = h.created();
-  assert.equal(body.branch, 'orchard/fix-login-a1b2c3');
+  assert.equal(body.branch, 'espalier/fix-login-a1b2c3');
   assert.equal(body.environmentId, 'env-preview');
   assert.equal(body.name, 'web');
   assert.deepEqual(body.env, [{ key: 'MODE', value: 'prod', secret: false }]);
@@ -1037,7 +1041,7 @@ test('sessions report preview status and hand archive and delete to the preview 
     title: 'Fix login',
     slug: 'fix-login-a1b2c3',
     repo: 'app',
-    branch: 'orchard/fix-login-a1b2c3',
+    branch: 'espalier/fix-login-a1b2c3',
     baseBranch: 'main',
     baseCommit: null,
     worktreePath: '/persist/home/.worktrees/app/fix-login-a1b2c3',
@@ -1071,7 +1075,7 @@ test('sessions report preview status and hand archive and delete to the preview 
           stopped: false,
           applyStatus: 'synced',
           ingresses: [
-            { host: 'web-x.orchard.test', path: '/', tlsSecretName: 'w', entrypoints: [] }
+            { host: 'web-x.espalier.test', path: '/', tlsSecretName: 'w', entrypoints: [] }
           ]
         }
       ]
@@ -1086,7 +1090,7 @@ test('sessions report preview status and hand archive and delete to the preview 
   const stopped = { ...PREVIEW_SANDBOX, status: 'stopped' };
   const { sessions } = await svc.list(stopped);
   assert.equal(sessions[0].previewStatus, 'ready');
-  assert.equal(sessions[0].previewUrl, 'https://web-x.orchard.test/');
+  assert.equal(sessions[0].previewUrl, 'https://web-x.espalier.test/');
   await svc.update(stopped, SID, { archived: true });
   await svc.remove(stopped, SID);
   await new Promise((r) => setTimeout(r, 10));

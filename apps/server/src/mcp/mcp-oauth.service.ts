@@ -39,7 +39,7 @@ interface AuthCodeEntry {
   redirectUri: string;
   codeChallenge?: string;
   codeChallengeMethod?: string;
-  orchardToken: string;
+  espalierToken: string;
   expiresAt: number;
 }
 
@@ -105,7 +105,7 @@ export class McpOAuthService {
       redirectUri: row.redirectUri,
       codeChallenge: row.codeChallenge ?? undefined,
       codeChallengeMethod: row.codeChallengeMethod ?? undefined,
-      orchardToken: this.unseal(row.orchardToken),
+      espalierToken: this.unseal(row.espalierToken),
       expiresAt: row.expiresAt.getTime()
     };
   }
@@ -116,7 +116,7 @@ export class McpOAuthService {
       redirectUri: entry.redirectUri,
       codeChallenge: entry.codeChallenge ?? null,
       codeChallengeMethod: entry.codeChallengeMethod ?? null,
-      orchardToken: this.seal(entry.orchardToken),
+      espalierToken: this.seal(entry.espalierToken),
       expiresAt: new Date(entry.expiresAt)
     };
     const key = oauthCodeKey(id);
@@ -385,24 +385,24 @@ export class McpOAuthService {
       redirectUri: query.redirect_uri,
       codeChallenge: query.code_challenge,
       codeChallengeMethod: query.code_challenge_method,
-      orchardToken: '',
+      espalierToken: '',
       expiresAt: Date.now() + 10 * 60 * 1000
     });
     await this.putCode(`client_state_${mcpState}`, {
       clientId: query.state || '',
       redirectUri: '',
-      orchardToken: '',
+      espalierToken: '',
       expiresAt: Date.now() + 10 * 60 * 1000
     });
     const scope = parseRequestedScope(query.scope);
     await this.putCode(`scope_${mcpState}`, {
       clientId: scope,
       redirectUri: '',
-      orchardToken: '',
+      espalierToken: '',
       expiresAt: Date.now() + 10 * 60 * 1000
     });
 
-    // Redirect to Orchard frontend login page with MCP state. client_name and
+    // Redirect to Espalier frontend login page with MCP state. client_name and
     // redirect_uri are passed for the consent screen to display. The page echoes
     // them back on approval and completeAuthorization refuses a mismatch, so a
     // tampered link cannot show one destination and grant another.
@@ -443,7 +443,7 @@ export class McpOAuthService {
       return { error: 'Invalid scope' };
     }
 
-    // Validate the Orchard session token (same JWT_SECRET)
+    // Validate the Espalier session token (same JWT_SECRET)
     let payload: any;
     try {
       const result = await jwtVerify(session_token, this.getJwtSecret());
@@ -485,7 +485,7 @@ export class McpOAuthService {
       ttlMs: MCP_SESSION_TTL_MS
     });
 
-    const orchardToken = await this.mintAccessToken({
+    const espalierToken = await this.mintAccessToken({
       sub: payload.sub,
       email: payload.email,
       name: payload.name,
@@ -502,7 +502,7 @@ export class McpOAuthService {
       redirectUri: pending.redirectUri,
       codeChallenge: pending.codeChallenge,
       codeChallengeMethod: pending.codeChallengeMethod,
-      orchardToken,
+      espalierToken,
       expiresAt: Date.now() + 5 * 60 * 1000
     });
 
@@ -520,7 +520,7 @@ export class McpOAuthService {
   }
 
   // M-2: stamp `type: 'mcp'` so SuperAdminGuard can reject MCP-issued tokens
-  // when they're replayed at the main Orchard API. Both JWTs use the same
+  // when they're replayed at the main Espalier API. Both JWTs use the same
   // HS256 secret, so without a type discriminator a leaked MCP access token
   // is indistinguishable from a first-party browser session JWT.
   private mintAccessToken(claims: McpTokenClaims): Promise<string> {
@@ -747,14 +747,14 @@ export class McpOAuthService {
       return { error: 'invalid_grant', error_description: 'code_verifier mismatch' };
     }
 
-    const orchardToken = authCode.orchardToken;
+    const espalierToken = authCode.espalierToken;
     await this.deleteCode(body.code);
 
     // Recover the identity claims from the access token minted at
     // authorization time so the refresh token carries the same identity.
     let payload: any;
     try {
-      payload = (await jwtVerify(orchardToken, this.getJwtSecret())).payload;
+      payload = (await jwtVerify(espalierToken, this.getJwtSecret())).payload;
     } catch {
       // The access token minted minutes ago should always verify; if it
       // doesn't (e.g. JWT_SECRET rotated mid-flow), the code is unusable.
@@ -771,7 +771,7 @@ export class McpOAuthService {
         this.claimsFromPayload(payload),
         body.client_id,
         gen,
-        orchardToken
+        espalierToken
       )
     };
   }
@@ -806,8 +806,8 @@ export class McpOAuthService {
    * claim so callers can bind a long-lived stateful resource (MCP transport
    * sessions) to the user who created it. Without this binding, a leaked
    * `mcp-session-id` lets any other authenticated MCP user dispatch tool
-   * calls against the original creator's `OrchardClient` (i.e. their
-   * orchard token), running as that user against the first-party API.
+   * calls against the original creator's `EspalierClient` (i.e. their
+   * espalier token), running as that user against the first-party API.
    */
   async validateBearerTokenWithSub(authHeader?: string): Promise<{
     token: string;

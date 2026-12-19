@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
-	"github.com/hackclub/orchard/cli/internal/termsession"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/termsession"
 	"github.com/spf13/cobra"
 )
 
@@ -206,7 +206,7 @@ func dbCreateCmd() *cobra.Command {
 		Use:   "create",
 		Short: "Create a Postgres database in the current project",
 		Long: `Create a Postgres database in the scoped project. With an environment scope
-(--env, ORCHARD_ENV or ` + "`orchard use env`" + `) the database lives in that environment's namespace.`,
+(--env, ESPALIER_ENV or ` + "`espalier use env`" + `) the database lives in that environment's namespace.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, cfg, err := client()
@@ -276,7 +276,7 @@ func dbCreateCmd() *cobra.Command {
 	c.Flags().StringVar(&restoreFrom, "restore-from", "", "postgres:// URL to seed data from on first boot")
 	c.Flags().IntVar(&cpu, "cpu", 0, "CPU request in millicores (e.g. 500)")
 	c.Flags().StringVar(&memory, "memory", "", `memory request in bytes or with unit (e.g. "512Mi")`)
-	c.Flags().IntVar(&pgMajor, "pg-major", 0, "Postgres major version; choices come from orchard db versions (server default when omitted)")
+	c.Flags().IntVar(&pgMajor, "pg-major", 0, "Postgres major version; choices come from espalier db versions (server default when omitted)")
 	c.Flags().IntVar(&replicas, "replicas", 0, "number of Postgres instances, primary included (server default when omitted)")
 	_ = c.MarkFlagRequired("name")
 	wait, timeout = addWaitFlags(c)
@@ -289,8 +289,8 @@ func dbDeleteCmd() *cobra.Command {
 		Aliases: []string{"rm"},
 		Short:   "Delete a database (kept in the trash for 30 days when it has a backup)",
 		Long: `Delete a database. A database with a completed backup goes to the trash for 30 days
-and can be brought back with ` + "`orchard db trash restore`" + `. Without a backup its data is gone.
-The server refuses while deletion protection is on (` + "`orchard db protect <id> --deletion off`" + `).`,
+and can be brought back with ` + "`espalier db trash restore`" + `. Without a backup its data is gone.
+The server refuses while deletion protection is on (` + "`espalier db protect <id> --deletion off`" + `).`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := output.Confirm(fmt.Sprintf("delete database %s (it stays in the trash for 30 days only if it has a completed backup)", args[0]), yesFlag); err != nil {
@@ -732,7 +732,7 @@ func dbPublicEnableCmd() *cobra.Command {
 				{"port", pick(raw, "port", "publicPort")},
 				{"url", pick(raw, "connectionString", "publicConnectionString")},
 			}))
-			output.Warnf("the password is masked; run `orchard db connection %s` to reveal it", args[0])
+			output.Warnf("the password is masked; run `espalier db connection %s` to reveal it", args[0])
 			return nil
 		},
 	}
@@ -915,7 +915,7 @@ func dbKilledCmd() *cobra.Command {
 		Use:   "killed",
 		Short: "Inspect logs captured from killed database containers",
 		Long: `Kubernetes replaces a crashed Postgres container quickly, and its logs go with
-it. Orchard saves the last lines and keeps them for 24 hours.`,
+it. Espalier saves the last lines and keeps them for 24 hours.`,
 	}
 	c.AddCommand(dbKilledListCmd(), dbKilledLogsCmd())
 	return c

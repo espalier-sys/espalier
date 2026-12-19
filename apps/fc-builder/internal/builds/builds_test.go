@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hackclub/orchard/fc-builder/internal/eventlog"
-	"github.com/hackclub/orchard/fc-builder/internal/netsetup"
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
-	"github.com/hackclub/orchard/fc-builder/internal/vm"
+	"github.com/espalier-sys/espalier/fc-builder/internal/eventlog"
+	"github.com/espalier-sys/espalier/fc-builder/internal/netsetup"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/vm"
 )
 
 type guestScript func(req proto.BuildRequest, enc *json.Encoder, conn net.Conn)
@@ -77,7 +77,7 @@ func (g *fakeGrants) Grant(slot int, repo string) (func(), error) {
 
 func request(id string) proto.BuildRequest {
 	return proto.BuildRequest{
-		ID: id, DeploymentID: "dep-1", Tenant: "proj-a", Repository: "orchard/app",
+		ID: id, DeploymentID: "dep-1", Tenant: "proj-a", Repository: "espalier/app",
 		Source: proto.Source{Kind: proto.SourceGit, CloneURL: "https://github.com/x/y", Branch: "main"},
 		Steps:  []proto.Step{{Name: "build", Script: "true"}},
 	}
@@ -133,7 +133,7 @@ func TestSuccessfulBuildLifecycle(t *testing.T) {
 	released := v.released
 	v.mu.Unlock()
 	g.mu.Lock()
-	grants := g.granted["orchard/app"]
+	grants := g.granted["espalier/app"]
 	g.mu.Unlock()
 	if released != 1 || grants != 0 {
 		t.Fatalf("leaked vm=%d grants=%v", v.released, g.granted)
@@ -198,7 +198,7 @@ func TestRestartMarksUnfinishedLost(t *testing.T) {
 	l, _ := eventlog.Create(filepath.Join(dir, "gone.ndjson"))
 	l.Append(proto.Log("build", "half"))
 	l.Close()
-	os.WriteFile(filepath.Join(dir, "gone.ndjson.meta"), []byte(`{"id":"gone","deploymentId":"dep-9","tenant":"t","repository":"orchard/x"}`), 0o600)
+	os.WriteFile(filepath.Join(dir, "gone.ndjson.meta"), []byte(`{"id":"gone","deploymentId":"dep-9","tenant":"t","repository":"espalier/x"}`), 0o600)
 	l2, _ := eventlog.Create(filepath.Join(dir, "ok.ndjson"))
 	l2.Append(proto.Result(nil, nil))
 	l2.Close()
@@ -223,7 +223,7 @@ func TestValidate(t *testing.T) {
 	bad := []func(*proto.BuildRequest){
 		func(r *proto.BuildRequest) { r.ID = "../etc" },
 		func(r *proto.BuildRequest) { r.Tenant = "" },
-		func(r *proto.BuildRequest) { r.Repository = "Orchard/App" },
+		func(r *proto.BuildRequest) { r.Repository = "Espalier/App" },
 		func(r *proto.BuildRequest) { r.Steps = nil },
 		func(r *proto.BuildRequest) { r.Source = proto.Source{Kind: "ftp"} },
 		func(r *proto.BuildRequest) { r.Source = proto.Source{Kind: proto.SourceGit} },

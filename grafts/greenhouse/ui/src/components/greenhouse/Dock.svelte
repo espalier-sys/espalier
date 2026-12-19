@@ -28,11 +28,11 @@
 		X,
 		Zap
 	} from 'lucide-svelte';
-	import Menu from '@orchardlabs/graft-ui/components/ui/Menu.svelte';
-	import MenuItem from '@orchardlabs/graft-ui/components/ui/MenuItem.svelte';
-	import StatusDot from '@orchardlabs/graft-ui/components/ui/StatusDot.svelte';
+	import Menu from '@espalierlabs/graft-ui/components/ui/Menu.svelte';
+	import MenuItem from '@espalierlabs/graft-ui/components/ui/MenuItem.svelte';
+	import StatusDot from '@espalierlabs/graft-ui/components/ui/StatusDot.svelte';
 	import { statusMeta } from '../../lib/status';
-	import { springRotate } from '@orchardlabs/graft-ui/utils/motion.svelte';
+	import { springRotate } from '@espalierlabs/graft-ui/utils/motion.svelte';
 	import { whenIdle } from '../../lib/utils/idle';
 	import { Lazy } from '../../lib/utils/lazy.svelte';
 	import { getGreenhouseApp } from './app.svelte';
@@ -124,7 +124,7 @@
 	let writing = $state(false);
 	const persisted = new Map<string, DockTerminals>();
 
-	const CONFIG_PATH = '.orchard/greenhouse.json';
+	const CONFIG_PATH = '.espalier/greenhouse.json';
 	const CONFIG_TEMPLATE = '{\n  "setup": "",\n  "run": "",\n  "ports": []\n}\n';
 
 	const key = $derived(session?.id ?? '_machine');
@@ -620,7 +620,7 @@
 					title={!ws.canEdit
 						? VIEWER_ONLY
 						: scripts && !commands[0]
-							? 'Add a "run" command to .orchard/greenhouse.json'
+							? 'Add a "run" command to .espalier/greenhouse.json'
 							: `Start ${commands[0]?.label ?? 'the run script'}${scripts?.run ? `: ${scripts.run}` : ''}`}
 					onclick={() => run('start', commands[0])}
 				>

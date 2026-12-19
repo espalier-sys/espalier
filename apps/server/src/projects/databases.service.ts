@@ -620,7 +620,7 @@ export class DatabasesService {
       const sourceMajor = Math.floor(versionNum / 10000);
       if (sourceMajor > this.MAX_PG_MAJOR) {
         throw new BadRequestException(
-          `Source Postgres ${sourceMajor} is newer than the newest version Orchard supports (${this.MAX_PG_MAJOR}), so you can't import it yet.`
+          `Source Postgres ${sourceMajor} is newer than the newest version Espalier supports (${this.MAX_PG_MAJOR}), so you can't import it yet.`
         );
       }
 
@@ -1968,7 +1968,7 @@ export class DatabasesService {
       await this.k8sCnpg.upsertPooler(
         namespace,
         poolerBody(namespace, clusterName, DEFAULT_POOLER, {
-          'app.kubernetes.io/managed-by': 'orchard',
+          'app.kubernetes.io/managed-by': 'espalier',
           'cnpg.io/cluster': clusterName
         })
       );

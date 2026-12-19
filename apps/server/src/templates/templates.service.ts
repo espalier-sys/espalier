@@ -98,7 +98,7 @@ export function sealTemplateEnv<T>(env: T, secretValues: readonly string[]): T {
   }) as T;
 }
 
-export const DEFAULT_REGISTRY_URL = 'https://assets.orchard.my/registry';
+export const DEFAULT_REGISTRY_URL = 'https://assets.espalier.systems/registry';
 
 export function registryUrl(): string | null {
   const raw = process.env.TEMPLATE_REGISTRY_URL;
@@ -175,7 +175,7 @@ export class TemplatesService implements OnModuleInit, OnModuleDestroy {
     const response = await fetch(url, {
       headers: {
         accept: 'application/json, application/yaml, text/plain',
-        'user-agent': 'orchard-server'
+        'user-agent': 'espalier-server'
       },
       signal: AbortSignal.timeout(REGISTRY_FETCH_TIMEOUT_MS)
     });
@@ -212,7 +212,7 @@ export class TemplatesService implements OnModuleInit, OnModuleDestroy {
           const url = `${base}/templates/index.json${suffix}`;
           if (suffix) {
             const probe = await fetch(url, {
-              headers: { 'user-agent': 'orchard-server' },
+              headers: { 'user-agent': 'espalier-server' },
               signal: AbortSignal.timeout(REGISTRY_FETCH_TIMEOUT_MS)
             });
             if (probe.status === 404) throw new MissingRegistryObject(url);

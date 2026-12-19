@@ -120,7 +120,7 @@ export class SlackLinkService {
     });
     if (taken) {
       throw new ConflictException(
-        'That Slack account is linked to another Orchard user. Run /greenhouse unlink in Slack first.'
+        'That Slack account is linked to another Espalier user. Run /greenhouse unlink in Slack first.'
       );
     }
     const claimed = await this.prisma.slackLinkToken.updateMany({
@@ -136,7 +136,7 @@ export class SlackLinkService {
       });
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-        throw new ConflictException('That Slack account is linked to another Orchard user.');
+        throw new ConflictException('That Slack account is linked to another Espalier user.');
       }
       throw e;
     }

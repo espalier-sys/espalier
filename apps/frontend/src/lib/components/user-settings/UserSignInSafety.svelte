@@ -58,7 +58,7 @@
 			label="Sign in with a passkey only"
 			hint={passkeyCount === 0
 				? 'Add a passkey first.'
-				: 'If you lose every passkey, your Orchard admin has to recover the account.'}
+				: 'If you lose every passkey, your Espalier admin has to recover the account.'}
 			disabled={saving || (passkeyCount === 0 && !passkeyOnly)}
 			onchange={() => toggle(passkeyOnly)}
 		/>

@@ -134,7 +134,7 @@
 				id="{uid}-from"
 				size="lg"
 				type="email"
-				placeholder="orchard@example.com"
+				placeholder="espalier@example.com"
 				autocomplete="off"
 				spellcheck="false"
 				bind:value={from}

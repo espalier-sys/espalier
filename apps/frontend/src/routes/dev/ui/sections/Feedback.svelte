@@ -29,7 +29,7 @@
 			loading: 'Deploying web',
 			success: 'web is live',
 			error: 'Deploy failed',
-			description: 'hackclub-site.orchard.my now serves 4f2a9c1.',
+			description: 'hackclub-site.espalier.my now serves 4f2a9c1.',
 			position: toastPos
 		});
 	}

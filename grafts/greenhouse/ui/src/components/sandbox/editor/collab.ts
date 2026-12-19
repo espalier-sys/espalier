@@ -54,13 +54,13 @@ class RemoteCaret implements Monaco.editor.IContentWidget {
   ) {
     this.node = document.createElement('div');
     this.label = document.createElement('span');
-    this.label.className = 'orchard-rc-label';
+    this.label.className = 'espalier-rc-label';
     this.node.appendChild(this.label);
     this.node.setAttribute('aria-hidden', 'true');
   }
 
   getId() {
-    return `orchard.remote-caret.${this.userId}`;
+    return `espalier.remote-caret.${this.userId}`;
   }
 
   getDomNode() {
@@ -77,7 +77,7 @@ class RemoteCaret implements Monaco.editor.IContentWidget {
   update(cursor: RemoteCursor) {
     const lineHeight = this.editor.getOption(this.monaco.editor.EditorOption.lineHeight);
     this.position = { lineNumber: cursor.line, column: cursor.col };
-    this.node.className = `orchard-rc-caret ${colorClass(cursor.colorVar)}${cursor.line <= 1 ? ' orchard-rc-caret--below' : ''}`;
+    this.node.className = `espalier-rc-caret ${colorClass(cursor.colorVar)}${cursor.line <= 1 ? ' espalier-rc-caret--below' : ''}`;
     this.node.style.height = `${lineHeight}px`;
     this.label.textContent = cursor.name;
   }
@@ -124,7 +124,7 @@ export class RemoteCursorLayer {
         decorations.push({
           range: new this.monaco.Range(sel.startLine, sel.startCol, sel.endLine, sel.endCol),
           options: {
-            className: `orchard-rc-sel ${colorClass(cursor.colorVar)}`,
+            className: `espalier-rc-sel ${colorClass(cursor.colorVar)}`,
             stickiness: this.monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
             hoverMessage: { value: cursor.name }
           }

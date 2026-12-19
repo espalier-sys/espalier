@@ -12,11 +12,11 @@ import { reencodeImage } from '../organizations/image-reencode';
 import { assertPublicUrl, guardedFetch } from '../notifications/webhook-guard';
 import { createHmac } from 'node:crypto';
 
-const FETCH_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; OrchardBot/1.0)' };
+const FETCH_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; EspalierBot/1.0)' };
 const HOP_TIMEOUT_MS = 5000;
 
 export function assetKey(kind: 'favicons' | 'banners', domain: string): string {
-  const digest = createHmac('sha256', process.env.JWT_SECRET || 'orchard-asset-key')
+  const digest = createHmac('sha256', process.env.JWT_SECRET || 'espalier-asset-key')
     .update(`${kind}\0${domain.toLowerCase()}`)
     .digest('hex')
     .slice(0, 32);

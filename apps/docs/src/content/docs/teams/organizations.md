@@ -1,11 +1,11 @@
 ---
 title: Manage organizations and roles
-description: Invite members to an Orchard organization, assign organization and project roles, and share registry credentials across projects.
+description: Invite members to an Espalier organization, assign organization and project roles, and share registry credentials across projects.
 sidebar:
   order: 1
 ---
 
-An organization is where a team shares Orchard. It owns projects and holds members, quotas, SSO settings, and audit logs. To control who can reach those resources, add people to the organization and give each of them a role. A person can belong to more than one organization, and each organization assigns its own role.
+An organization is where a team shares Espalier. It owns projects and holds members, quotas, SSO settings, and audit logs. To control who can reach those resources, add people to the organization and give each of them a role. A person can belong to more than one organization, and each organization assigns its own role.
 
 ## Organization roles
 
@@ -42,17 +42,17 @@ The invitation appears under **Pending invitations**. The person joins the organ
 
 ### Invite someone when the instance has no email
 
-If the instance has no email configured, Orchard shows a link instead of sending a message. Copy it and send it to the person yourself. `orchard member invite` prints the same link.
+If the instance has no email configured, Espalier shows a link instead of sending a message. Copy it and send it to the person yourself. `espalier member invite` prints the same link.
 
-- Only organization owners and admins see the link, and only once. Orchard stores a hash of it.
+- Only organization owners and admins see the link, and only once. Espalier stores a hash of it.
 - The link works once and expires after 7 days.
-- To get a new link, select the link control on the invitation's row, or run `orchard member invites resend <id>`. The old link stops working.
+- To get a new link, select the link control on the invitation's row, or run `espalier member invites resend <id>`. The old link stops working.
 
 The link opens a page where the person sets a password or creates a passkey and joins the organization. Their account uses the invited email address. Nothing checks that they own that address, so send the link only to the person you mean to invite. If the address already has an account, they sign in and accept. If single sign-on is enforced, they sign in with that instead.
 
-If they forget the password, someone with root on the server can set a new one with [`orchardctl password set --email <address>`](/operate/host-commands/#password). After you add email to the instance, passwords stop working for everyone except the superadmin, and people sign in with an email code. If the address is not a real mailbox, add a [passkey](/account/security/#add-a-passkey) first.
+If they forget the password, someone with root on the server can set a new one with [`espalierctl password set --email <address>`](/operate/host-commands/#password). After you add email to the instance, passwords stop working for everyone except the superadmin, and people sign in with an email code. If the address is not a real mailbox, add a [passkey](/account/security/#add-a-passkey) first.
 
-With email configured, Orchard never shows a link. The person signs in with a code sent to the invited address and accepts the invitation there.
+With email configured, Espalier never shows a link. The person signs in with a code sent to the invited address and accepts the invitation there.
 
 ## Change a member's role
 
@@ -79,7 +79,7 @@ Use organization registry credentials to let every project in the organization p
 4. Enter the **Username** and token. For a custom registry, also enter the **Host**.
 5. Select **Add credential**.
 
-Orchard encrypts registry tokens at rest. The API never returns them.
+Espalier encrypts registry tokens at rest. The API never returns them.
 
 The following rules decide which credential applies to a registry:
 

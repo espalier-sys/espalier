@@ -132,7 +132,7 @@
 	<div class="stage">
 		<p class="text-caption font-medium text-faint">Danger highlighted, long label</p>
 		<div class="ui-menu specimen" role="menu" data-open>
-			<MenuItem icon={ExternalLink}>Open hackclub-site.orchard.my in a new tab</MenuItem>
+			<MenuItem icon={ExternalLink}>Open hackclub-site.espalier.my in a new tab</MenuItem>
 			<MenuItem icon={ScrollText} shortcut="⌘L">View logs</MenuItem>
 			<MenuSeparator />
 			<MenuItem icon={Trash2} danger data-highlighted>Delete environment</MenuItem>

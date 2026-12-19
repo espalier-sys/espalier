@@ -30,7 +30,7 @@ export function ssoProviderRow(p: MockSsoProvider) {
 		samlCertificate: p.samlCertificate ? SECRET_MASK : null,
 		usable,
 		callbackUrl: `http://localhost:3000/apiv1/sso/callback/${p.id}`,
-		entityId: `orchard-sso-${p.organizationId ?? 'instance'}-${p.id}`,
+		entityId: `espalier-sso-${p.organizationId ?? 'instance'}-${p.id}`,
 		metadataUrl:
 			p.protocol === 'saml' ? `http://localhost:3000/apiv1/sso/providers/${p.id}/metadata` : null
 	};

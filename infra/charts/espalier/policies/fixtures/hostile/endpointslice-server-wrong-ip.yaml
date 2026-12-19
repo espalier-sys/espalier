@@ -1,0 +1,14 @@
+# user: system:serviceaccount:espalier:espalier-server
+# set: protectionProxyIPs=10.43.1.2
+# denied-by: protection-proxy EndpointSlices
+"apiVersion": "discovery.k8s.io/v1"
+"kind": "EndpointSlice"
+"metadata":
+  "name": "espalier-protection-proxy-1"
+  "namespace": "espalier-policy-test"
+"addressType": "IPv4"
+"endpoints":
+  - "addresses":
+      - "169.254.169.254"
+"ports":
+  - "port": 80

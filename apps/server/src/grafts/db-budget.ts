@@ -31,7 +31,7 @@ function positiveInt(value: unknown): number | null {
 }
 
 export function poolOverrides(env: NodeJS.ProcessEnv = process.env): Record<string, number> {
-  const raw = env.ORCHARD_GRAFT_POOLS?.trim();
+  const raw = env.ESPALIER_GRAFT_POOLS?.trim();
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
@@ -54,7 +54,7 @@ export function graftPoolSize(
   if (override) return { size: override, source: 'values' };
   const declared = positiveInt(record.manifest?.database.pool);
   if (declared) return { size: Math.min(declared, MAX_GRAFT_POOL), source: 'graft' };
-  const fallback = positiveInt(env.ORCHARD_GRAFT_DB_POOL);
+  const fallback = positiveInt(env.ESPALIER_GRAFT_DB_POOL);
   return { size: fallback ?? DEFAULT_GRAFT_POOL, source: 'default' };
 }
 
@@ -68,10 +68,10 @@ export function planDbBudget(
   env: NodeJS.ProcessEnv = process.env
 ): DbBudget {
   const pods = {
-    server: positiveInt(env.ORCHARD_DB_SERVER_PODS) ?? 1,
-    workers: positiveInt(env.ORCHARD_DB_WORKER_PODS) ?? 0
+    server: positiveInt(env.ESPALIER_DB_SERVER_PODS) ?? 1,
+    workers: positiveInt(env.ESPALIER_DB_WORKER_PODS) ?? 0
   };
-  const pooled = positiveInt(env.ORCHARD_DB_POOLER_CONNECTIONS);
+  const pooled = positiveInt(env.ESPALIER_DB_POOLER_CONNECTIONS);
   const corePerPod = pooled ? 0 : (positiveInt(env.DATABASE_CONNECTION_LIMIT) ?? 10);
   const grafts = records.filter(usesDatabase).map((r) => {
     const { size, source } = graftPoolSize(r, env);
@@ -84,7 +84,7 @@ export function planDbBudget(
   const level: DbBudgetLevel =
     rolloutPeak > usable ? 'over' : rolloutPeak > usable * TIGHT_SHARE ? 'tight' : 'ok';
   const summary =
-    `At peak, Orchard${grafts.length ? ' and its grafts' : ''} could open ${steadyPeak} of the ` +
+    `At peak, Espalier${grafts.length ? ' and its grafts' : ''} could open ${steadyPeak} of the ` +
     `database's ${usable} connections, and ${rolloutPeak} while an update runs old and new pods side by side.`;
   return {
     maxConnections: server.maxConnections,

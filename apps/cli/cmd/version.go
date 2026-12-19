@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -17,7 +17,7 @@ func versionCmd() *cobra.Command {
 			if fmtFlag() == output.FormatJSON {
 				return output.JSON(map[string]string{"version": Version})
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "orchard version %s\n", Version)
+			fmt.Fprintf(cmd.OutOrStdout(), "espalier version %s\n", Version)
 			return nil
 		},
 	}

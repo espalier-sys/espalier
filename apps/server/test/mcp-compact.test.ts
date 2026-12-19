@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 import type { AgentOperation } from '../src/agent-spec/agent-search';
-import { OrchardApiError } from '../src/mcp/client';
+import { EspalierApiError } from '../src/mcp/client';
 import { SENSITIVE_META_KEY } from '../src/mcp/catalog';
 import {
   OUTPUT_CAP,
@@ -47,7 +47,7 @@ const operations: AgentOperation[] = [
     summary: 'Delete a database',
     tags: ['databases'],
     scope: 'deploy',
-    'x-orchard-destructive': true
+    'x-espalier-destructive': true
   },
   {
     operationId: 'databases_connection_get',
@@ -56,7 +56,7 @@ const operations: AgentOperation[] = [
     summary: 'Database credentials',
     tags: ['databases'],
     scope: 'read',
-    'x-orchard-sensitive': true
+    'x-espalier-sensitive': true
   },
   {
     operationId: 'pods_exec',
@@ -225,7 +225,7 @@ test('query, body and scope are honoured', async () => {
 
 test('API errors come back as tool errors with the status', async () => {
   const client = fakeClient({
-    [`GET /deployments/${UUID}`]: new OrchardApiError(404, 'Deployment not found')
+    [`GET /deployments/${UUID}`]: new EspalierApiError(404, 'Deployment not found')
   });
   const result = await executeCall(
     client,

@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { OrchardClient, path } from '../client';
+import { EspalierClient, path } from '../client';
 import { json } from './reply';
 
 interface SharedVar {
@@ -9,7 +9,7 @@ interface SharedVar {
   secret?: boolean;
 }
 
-export function registerEnvironmentTools(server: McpServer, client: OrchardClient) {
+export function registerEnvironmentTools(server: McpServer, client: EspalierClient) {
   server.registerTool(
     'list_environments',
     {

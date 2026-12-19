@@ -51,7 +51,7 @@ export class UpdatesService {
 
   private async get(url: string) {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'orchard-updates' },
+      headers: { 'User-Agent': 'espalier-updates' },
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
     if (!res.ok) throw new Error(`${url} answered ${res.status}`);

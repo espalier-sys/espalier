@@ -13,8 +13,8 @@ builder.
 Turning it on takes two steps in the Helm chart:
 
 1. `fcBuilder.enabled: true` deploys the hosts: a StatefulSet in
-   `orchard-fc-builders`, at most one pod per node, on nodes labelled
-   `orchard-fc-builder: "true"`.
+   `espalier-fc-builders`, at most one pod per node, on nodes labelled
+   `espalier-fc-builder: "true"`.
 2. `fcBuilder.serverEnabled: true` lets the server send builds to them
    (`FC_BUILDER_ENABLED`, `FC_BUILDER_HOSTS`, `FC_BUILDER_TOKEN` on the server).
 
@@ -53,7 +53,7 @@ API, all under `/v1/` and authenticated:
 ## Configuration
 
 Environment for `fc-host`. The chart sets these from `fcBuilder.*` in
-[`values.yaml`](../../infra/charts/orchard/values.yaml).
+[`values.yaml`](../../infra/charts/espalier/values.yaml).
 
 - `FC_BUILDER_TOKEN`: shared secret with the server. Required.
 - `HARBOR_USERNAME`, `HARBOR_PASSWORD`: credentials for the upstream registry.
@@ -98,6 +98,6 @@ and the assets the `Dockerfile` downloads.
 
 release-please versions it as `fc-builder/vX.Y.Z` from `fix(fc-builder):` and
 `feat(fc-builder):` commits. A release builds the `Dockerfile` and publishes
-`ghcr.io/hackclub/orchard/fc-builder`. The chart pins the tag in
+`ghcr.io/espalier-sys/espalier/fc-builder`. The chart pins the tag in
 `fcBuilder.image.tag`. Firecracker, BuildKit, Railpack and the guest kernel
 are pinned by version and checksum in the `Dockerfile`.

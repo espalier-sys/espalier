@@ -38,7 +38,7 @@
 
 	<div class="catalogue" {@attach track}>
 		<header class="flex flex-col gap-1">
-			<h1 class="text-title-1 text-fg">Orchard UI</h1>
+			<h1 class="text-title-1 text-fg">Espalier UI</h1>
 			<p class="text-body text-muted">
 				Every piece of the app, in every state. If it is not here, it does not exist yet.
 			</p>

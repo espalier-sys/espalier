@@ -138,7 +138,7 @@ export function backupFleetGauges(
     const ageMs = now - (Date.parse(c.metadata?.creationTimestamp ?? '') || now);
     const settled = ageMs > SETTLE_MS;
     gauges.push({
-      metric: 'orchard.cnpg.down',
+      metric: 'espalier.cnpg.down',
       value: settled && (c.status?.readyInstances ?? 0) === 0 ? 1 : 0,
       tags
     });
@@ -147,24 +147,24 @@ export function backupFleetGauges(
       Boolean(c.spec?.backup?.barmanObjectStore) || clusterArchivesWithPlugin(c.spec);
     const recoverable = Boolean(c.status?.firstRecoverabilityPoint) || lastCompleted.has(key);
     gauges.push({
-      metric: 'orchard.cnpg.unprotected',
+      metric: 'espalier.cnpg.unprotected',
       value: settled && (!archives || !recoverable) ? 1 : 0,
       tags
     });
     if (!archives) continue;
     gauges.push({
-      metric: 'orchard.cnpg.backups_waiting',
+      metric: 'espalier.cnpg.backups_waiting',
       value: waiting.get(`${namespace}/${name}`) ?? 0,
       tags
     });
     gauges.push({
-      metric: 'orchard.cnpg.backup_failed',
+      metric: 'espalier.cnpg.backup_failed',
       value: backupFailing(c, byCluster.get(key) ?? [], scheduled.has(key), now) ? 1 : 0,
       tags
     });
     const archiving = c.status?.conditions?.find((x) => x.type === 'ContinuousArchiving');
     gauges.push({
-      metric: 'orchard.cnpg.archiving_failing',
+      metric: 'espalier.cnpg.archiving_failing',
       value: archiving?.status === 'False' ? 1 : 0,
       tags
     });
@@ -175,7 +175,7 @@ export function backupFleetGauges(
       ) || Date.parse(c.metadata?.creationTimestamp ?? '');
     if (since) {
       gauges.push({
-        metric: 'orchard.cnpg.hours_since_backup',
+        metric: 'espalier.cnpg.hours_since_backup',
         value: Math.max(0, (now - since) / 3_600_000),
         tags
       });

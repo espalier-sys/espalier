@@ -15,7 +15,7 @@ import {
 const db = databaseFields({
   dbUser: 'app',
   dbPassword: 'p@ss w0rd',
-  host: 'midnight-web-rw.orchard-demo.svc',
+  host: 'midnight-web-rw.espalier-demo.svc',
   port: 5432,
   dbName: 'midnight'
 });
@@ -35,9 +35,9 @@ test('a resource reference resolves to the live value at env-build time', () => 
   assert.equal(errors.length, 0);
   assert.equal(
     resolved[0].value,
-    'postgresql://app:p%40ss%20w0rd@midnight-web-rw.orchard-demo.svc:5432/midnight'
+    'postgresql://app:p%40ss%20w0rd@midnight-web-rw.espalier-demo.svc:5432/midnight'
   );
-  assert.equal(resolved[1].value, 'midnight-web-rw.orchard-demo.svc');
+  assert.equal(resolved[1].value, 'midnight-web-rw.espalier-demo.svc');
   assert.equal(resolved[2].value, '5432');
 });
 
@@ -81,7 +81,7 @@ test('shared and resource references compose in one value', () => {
     [{ key: 'SCHEME', value: 'postgres' }],
     resources
   );
-  assert.equal(resolved[0].value, 'postgres://midnight-web-rw.orchard-demo.svc');
+  assert.equal(resolved[0].value, 'postgres://midnight-web-rw.espalier-demo.svc');
 });
 
 test('referenced refs are collected for save-time validation', () => {
@@ -106,11 +106,11 @@ test('binding names derive from the resource name and stay identifier-safe', () 
 });
 
 test('an app resolves to its first Service on the Service port, and to nothing without one', () => {
-  const fields = deploymentFields('orchard-demo-midnight', [
+  const fields = deploymentFields('espalier-demo-midnight', [
     { name: 'api', port: 80, ports: [{ port: 8080 }] }
   ]);
-  assert.equal(fields.url, 'http://api.orchard-demo-midnight.svc.cluster.local:8080');
-  assert.equal(fields.host, 'api.orchard-demo-midnight.svc.cluster.local');
+  assert.equal(fields.url, 'http://api.espalier-demo-midnight.svc.cluster.local:8080');
+  assert.equal(fields.host, 'api.espalier-demo-midnight.svc.cluster.local');
   assert.equal(fields.port, '8080');
   assert.deepEqual(deploymentFields('ns', []), {});
   assert.throws(

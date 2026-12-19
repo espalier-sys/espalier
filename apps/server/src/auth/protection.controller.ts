@@ -71,8 +71,8 @@ export class ProtectionController {
   }
 
   @Auth()
-  @Post('exchange/orchard')
-  async exchangeOrchard(@Request() req, @Body() body: { ingressId: string; returnTo: string }) {
+  @Post('exchange/espalier')
+  async exchangeEspalier(@Request() req, @Body() body: { ingressId: string; returnTo: string }) {
     if (!body.ingressId || !body.returnTo) {
       throw new BadRequestException('ingressId and returnTo required');
     }
@@ -84,7 +84,7 @@ export class ProtectionController {
 
     const token = await this.protection.generateExchangeToken(body.ingressId, req.user.sub);
     const separator = returnTo.includes('?') ? '&' : '?';
-    return { redirectUrl: `${returnTo}${separator}__orchard_token=${token}` };
+    return { redirectUrl: `${returnTo}${separator}__espalier_token=${token}` };
   }
 
   @Public()
@@ -126,6 +126,6 @@ export class ProtectionController {
 
     const token = await this.protection.generateExchangeToken(body.ingressId, 'password');
     const separator = returnTo.includes('?') ? '&' : '?';
-    return { redirectUrl: `${returnTo}${separator}__orchard_token=${token}` };
+    return { redirectUrl: `${returnTo}${separator}__espalier_token=${token}` };
   }
 }

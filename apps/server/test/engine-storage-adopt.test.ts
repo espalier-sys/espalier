@@ -55,12 +55,12 @@ test('only a strictly larger request counts as growth', () => {
   assert.equal(grownStorageSize('10Gi', '5Gi'), null);
 });
 
-test('an unset size is the 1Gi orchard created the claim with', () => {
+test('an unset size is the 1Gi espalier created the claim with', () => {
   assert.equal(grownStorageSize(null, '1Gi'), null);
   assert.equal(grownStorageSize(null, '2Gi'), '2Gi');
 });
 
-test('quantities orchard cannot read are never adopted', () => {
+test('quantities espalier cannot read are never adopted', () => {
   assert.equal(grownStorageSize('5Gi', null), null);
   assert.equal(grownStorageSize('5Gi', 'lots'), null);
   assert.equal(grownStorageSize('5Gi', '1' + '0'.repeat(30)), null);

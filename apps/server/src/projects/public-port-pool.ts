@@ -56,7 +56,7 @@ export async function readHeldPorts(ip: string, read: () => Promise<number[]>): 
 }
 
 export function publicPortLockKey(ip: string): string {
-  return `orchard:public-port:${canonicalIp(ip) ?? ip.trim()}`;
+  return `espalier:public-port:${canonicalIp(ip) ?? ip.trim()}`;
 }
 
 interface Transactional {

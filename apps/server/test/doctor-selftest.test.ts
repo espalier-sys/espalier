@@ -28,9 +28,9 @@ function topology(overrides: Partial<Topology> = {}): Topology {
     apiserver: { ips: ['10.96.0.1', '192.0.2.10'], ports: [443, 6443] },
     nodes: [{ name: 'n1', addresses: ['192.0.2.20', '198.51.100.20'] }],
     platformServices: [
-      { namespace: 'orchard', name: 'server', ip: '10.96.1.1', ports: [3001] },
-      { namespace: 'orchard', name: 'postgres-rw', ip: '10.96.1.2', ports: [5432] },
-      { namespace: 'orchard', name: 'redis', ip: '10.96.1.3', ports: [6379] }
+      { namespace: 'espalier', name: 'server', ip: '10.96.1.1', ports: [3001] },
+      { namespace: 'espalier', name: 'postgres-rw', ip: '10.96.1.2', ports: [5432] },
+      { namespace: 'espalier', name: 'redis', ip: '10.96.1.3', ports: [6379] }
     ],
     ingressPods: [
       { namespace: 'network', name: 'haproxy-1', ip: '10.244.0.9', ports: [80, 443, 1024] }
@@ -226,7 +226,7 @@ test('probe and listener pods are hardened, tenant-shaped and labelled for the r
   assert.equal(sc.allowPrivilegeEscalation, false);
   assert.deepEqual(sc.capabilities.drop, ['ALL']);
   assert.equal(sc.seccompProfile.type, 'RuntimeDefault');
-  assert.equal(probe.metadata?.labels?.['orchard.my/selftest'], 'true');
+  assert.equal(probe.metadata?.labels?.['espalier.my/selftest'], 'true');
   assert.equal(probe.spec!.containers[0].env![0].value, 't0 dns a 0');
   assert.equal(
     selfTestPod({ name: 'l', role: 'listener' }, {} as any).spec?.runtimeClassName,
@@ -321,7 +321,7 @@ function fakeCluster(options: FakeOptions = {}) {
       return [...namespaces.entries()]
         .filter(
           ([, v]) =>
-            v.labels['orchard.my/selftest'] !== undefined || (options.existing ?? []).length > 0
+            v.labels['espalier.my/selftest'] !== undefined || (options.existing ?? []).length > 0
         )
         .map(([name, v]) => ({ name, createdAt: v.createdAt }));
     }
@@ -370,7 +370,7 @@ test('the temporary namespaces carry the reaper label with the run id', async ()
   };
   const result = await run(svc);
   assert.equal(seen.length, 2);
-  assert.ok(seen.every((l) => l['orchard.my/selftest'] === result.id));
+  assert.ok(seen.every((l) => l['espalier.my/selftest'] === result.id));
 });
 
 test('cleanup runs when the probe fails, and a failed run reports the error', async () => {
@@ -506,22 +506,22 @@ test('the reaper deletes old labelled namespaces and spares fresh ones', async (
   const now = Date.now();
   const fake = fakeCluster({
     existing: [
-      { name: 'orchard-selftest-old-a', createdAt: now - 30 * 60_000 },
-      { name: 'orchard-selftest-new-a', createdAt: now - 60_000 }
+      { name: 'espalier-selftest-old-a', createdAt: now - 30 * 60_000 },
+      { name: 'espalier-selftest-new-a', createdAt: now - 60_000 }
     ]
   });
   const svc = service(fake);
   const reaped = await svc.reapOrphans();
-  assert.deepEqual(reaped, ['orchard-selftest-old-a']);
-  assert.ok(fake.namespaces.has('orchard-selftest-new-a'));
+  assert.deepEqual(reaped, ['espalier-selftest-old-a']);
+  assert.ok(fake.namespaces.has('espalier-selftest-new-a'));
 });
 
 test('a run reaps stale namespaces from an earlier crashed run before starting', async () => {
   const fake = fakeCluster({
-    existing: [{ name: 'orchard-selftest-dead-a', createdAt: Date.now() - 60 * 60_000 }]
+    existing: [{ name: 'espalier-selftest-dead-a', createdAt: Date.now() - 60 * 60_000 }]
   });
   const result = await run(service(fake));
   assert.equal(result.status, 'done');
-  assert.ok(fake.deleted.includes('orchard-selftest-dead-a'));
+  assert.ok(fake.deleted.includes('espalier-selftest-dead-a'));
   assert.equal(fake.namespaces.size, 0);
 });

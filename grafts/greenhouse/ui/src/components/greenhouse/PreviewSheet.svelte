@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { ExternalLink, Trash2 } from 'lucide-svelte';
-	import { Button, Field, Modal, Select } from '@orchardlabs/graft-ui';
-	import StatusDot from '@orchardlabs/graft-ui/components/ui/StatusDot.svelte';
+	import { Button, Field, Modal, Select } from '@espalierlabs/graft-ui';
+	import StatusDot from '@espalierlabs/graft-ui/components/ui/StatusDot.svelte';
 	import { previewStatus } from '../../lib/status';
 	import { organizations, toasts } from '../../host/stores';
 	import * as api from './api';
 	import FormError from './FormError.svelte';
 	import { getGreenhouseApp } from './app.svelte';
 	import { hostOnly } from './workspace.svelte';
-	import type { GhOrchardProject, GhPreviewResult } from './types';
+	import type { GhEspalierProject, GhPreviewResult } from './types';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
@@ -20,7 +20,7 @@
 	const hasPreview = $derived(!!session?.previewDeploymentId || !!session?.previewUrl);
 	const meta = $derived(previewStatus(session?.previewStatus));
 
-	let projects = $state.raw<GhOrchardProject[]>([]);
+	let projects = $state.raw<GhEspalierProject[]>([]);
 	let phase = $state<'idle' | 'loading' | 'ready' | 'error'>('idle');
 	let projectId = $state('');
 	let deploymentId = $state('');
@@ -109,7 +109,7 @@
 		<div class="form">
 			<p class="lead">
 				Pushes <span class="gh-mono">{session.branch}</span> and deploys it to its own preview environment
-				in an Orchard project. Deploying again rebuilds the latest commit.
+				in an Espalier project. Deploying again rebuilds the latest commit.
 			</p>
 
 			{#if hasPreview}
@@ -152,7 +152,7 @@
 				<p class="note">Couldn't load the projects in this organization.</p>
 			{:else if projects.length === 0}
 				<p class="note">
-					There is no project in this organization you can deploy to. Create one in Orchard, or ask
+					There is no project in this organization you can deploy to. Create one in Espalier, or ask
 					its admin to make you a member.
 				</p>
 			{:else}

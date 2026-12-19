@@ -61,7 +61,7 @@ func dir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".orchard"), nil
+	return filepath.Join(home, ".espalier"), nil
 }
 
 func path() (string, error) {
@@ -179,7 +179,7 @@ func Selected(f *File) string {
 	if Override != "" {
 		return Override
 	}
-	if v := os.Getenv("ORCHARD_CONTEXT"); v != "" {
+	if v := os.Getenv("ESPALIER_CONTEXT"); v != "" {
 		return v
 	}
 	return f.Current
@@ -195,12 +195,12 @@ func Load() (*Config, error) {
 	if e, ok := f.Contexts[name]; ok {
 		c.APIURL, c.Token, c.Context = e.APIURL, e.Token, e.Context
 	} else if name != "" && name != f.Current {
-		return nil, fmt.Errorf("no context named %q: run `orchard context list`", name)
+		return nil, fmt.Errorf("no context named %q: run `espalier context list`", name)
 	}
-	if v := os.Getenv("ORCHARD_API_URL"); v != "" {
+	if v := os.Getenv("ESPALIER_API_URL"); v != "" {
 		c.APIURL = v
 	}
-	if v := os.Getenv("ORCHARD_API_TOKEN"); v != "" {
+	if v := os.Getenv("ESPALIER_API_TOKEN"); v != "" {
 		c.Token = v
 	}
 	if c.APIURL == "" {
@@ -263,7 +263,7 @@ func (c *Config) HasInstance() bool { return c.APIURL != "" }
 
 func (c *Config) RequireToken() error {
 	if c.Token == "" {
-		return errors.New("not signed in: run `orchard auth login` or set ORCHARD_API_TOKEN")
+		return errors.New("not signed in: run `espalier auth login` or set ESPALIER_API_TOKEN")
 	}
 	return nil
 }

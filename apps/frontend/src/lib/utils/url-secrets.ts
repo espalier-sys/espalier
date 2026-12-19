@@ -1,6 +1,6 @@
 export type UrlSecretKind = `share:${string}` | `link:${string}`;
 
-const PREFIX = 'orchard:url-secret:';
+const PREFIX = 'espalier:url-secret:';
 const RETURN_KEY = 'inviteRedirect';
 const SHARE_ROUTE = /^\/share\/([a-z0-9][a-z0-9-]*)(?:\/|$)/;
 const LINK_ROUTE = /^\/integrations\/([a-z0-9][a-z0-9-]*)\/link(?:\/|$)/;

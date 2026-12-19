@@ -14,7 +14,7 @@ const VIEWER = '88888888-2222-4333-8444-555555555555';
 const EDITOR = '77777777-2222-4333-8444-555555555555';
 const NS = 'victim-shop-a1b2c3';
 
-const APP_LABELS = { 'app.kubernetes.io/managed-by': 'orchard', 'app.kubernetes.io/name': 'web' };
+const APP_LABELS = { 'app.kubernetes.io/managed-by': 'espalier', 'app.kubernetes.io/name': 'web' };
 
 const PODS: Record<string, any> = {
   web: {
@@ -42,7 +42,7 @@ const PODS: Record<string, any> = {
     spec: { containers: [{ name: 'postgres' }] }
   },
   tailscale: {
-    metadata: { labels: { ...APP_LABELS, 'orchard.my/tailscale': 'true' } },
+    metadata: { labels: { ...APP_LABELS, 'espalier.my/tailscale': 'true' } },
     spec: { containers: [{ name: 'ts' }] }
   }
 };

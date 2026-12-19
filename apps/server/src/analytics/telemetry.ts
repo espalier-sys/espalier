@@ -27,8 +27,8 @@ export function startTelemetry(): void {
   sdk = new LoggerProvider({
     resource: defaultResource().merge(
       resourceFromAttributes({
-        'service.name': process.env.OTEL_SERVICE_NAME || 'orchard-server',
-        'service.namespace': 'orchard',
+        'service.name': process.env.OTEL_SERVICE_NAME || 'espalier-server',
+        'service.namespace': 'espalier',
         'deployment.environment': process.env.NODE_ENV || 'development'
       })
     ),
@@ -82,7 +82,7 @@ const SEVERITY: Record<string, SeverityNumber> = {
 export function emitLog(level: string, message: string, attributes?: Record<string, unknown>) {
   if (!sdk) return;
   try {
-    logs.getLogger('orchard-server').emit({
+    logs.getLogger('espalier-server').emit({
       severityNumber: SEVERITY[level] ?? SeverityNumber.INFO,
       severityText: level.toUpperCase(),
       body: message,

@@ -28,7 +28,7 @@
 	const MIB = 1024 ** 2;
 	const MIN_MEMORY_BYTES = 64 * MIB;
 	const MIN_CPU_MILLI = 50;
-	const DISMISSED_KEY = 'orchard:resource-limits-notice-dismissed';
+	const DISMISSED_KEY = 'espalier:resource-limits-notice-dismissed';
 
 	type Mode = 'on' | 'off';
 	type Org = {

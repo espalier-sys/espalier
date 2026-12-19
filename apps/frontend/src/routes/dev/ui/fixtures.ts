@@ -9,9 +9,10 @@ export const PROJECTS = [
 	{
 		id: 'p1',
 		name: 'hackclub-site',
-		image: 'https://assets.orchard.my/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png' as
-			| string
-			| null,
+		image:
+			'https://assets.espalier.systems/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png' as
+				| string
+				| null,
 		background: null as string | null,
 		owner: 'kai',
 		counts: ['2 deployments', '1 database'],
@@ -20,7 +21,7 @@ export const PROJECTS = [
 				kind: 'deployment' as const,
 				name: 'web',
 				status: resourceStatus('running'),
-				url: 'hackclub-site.orchard.my',
+				url: 'hackclub-site.espalier.my',
 				detail: 'main · 4f2a9c1',
 				metrics: '118m · 1.9 GiB',
 				updatedAt: ago(3)
@@ -29,7 +30,7 @@ export const PROJECTS = [
 				kind: 'deployment' as const,
 				name: 'api',
 				status: resourceStatus('running', 'building'),
-				url: 'api.hackclub-site.orchard.my',
+				url: 'api.hackclub-site.espalier.my',
 				detail: 'main · b81e0d4',
 				metrics: undefined as string | undefined,
 				updatedAt: ago(0.3)
@@ -46,11 +47,12 @@ export const PROJECTS = [
 	{
 		id: 'p2',
 		name: 'terra',
-		image: 'https://assets.orchard.my/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif' as
-			| string
-			| null,
+		image:
+			'https://assets.espalier.systems/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif' as
+				| string
+				| null,
 		background:
-			'https://assets.orchard.my/project-backgrounds/82672415-a9cd-437f-b2f8-f4571e5306fa.png' as
+			'https://assets.espalier.systems/project-backgrounds/82672415-a9cd-437f-b2f8-f4571e5306fa.png' as
 				| string
 				| null,
 		owner: 'olive',
@@ -60,7 +62,7 @@ export const PROJECTS = [
 				kind: 'deployment' as const,
 				name: 'worker',
 				status: resourceStatus('crashing'),
-				url: 'worker-arcade-leaderboard.orchard.my',
+				url: 'worker-arcade-leaderboard.espalier.my',
 				detail: 'Exited with code 137 · out of memory',
 				updatedAt: ago(12)
 			},
@@ -81,7 +83,7 @@ export const MORE_PROJECTS = [
 		name: 'flavortown',
 		owner: 'msw',
 		counts: ['3 deployments', '5 databases'],
-		image: 'https://assets.orchard.my/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png',
+		image: 'https://assets.espalier.systems/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png',
 		updatedAt: ago(1),
 		live: 8,
 		entities: [
@@ -205,7 +207,8 @@ export const BUILD_FEED: BuildItem[] = [
 		id: 'f1',
 		app: 'api',
 		project: 'hackclub-site',
-		projectIcon: 'https://assets.orchard.my/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
+		projectIcon:
+			'https://assets.espalier.systems/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
 		message: 'Bump prisma to 6.4',
 		status: buildStatusMeta('building'),
 		at: ago(0.5),
@@ -225,7 +228,8 @@ export const BUILD_FEED: BuildItem[] = [
 		id: 'f2',
 		app: 'web',
 		project: 'hackclub-site',
-		projectIcon: 'https://assets.orchard.my/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
+		projectIcon:
+			'https://assets.espalier.systems/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
 		message: 'Fix navbar overflow on mobile',
 		status: buildStatusMeta('succeeded'),
 		at: ago(3),
@@ -237,7 +241,8 @@ export const BUILD_FEED: BuildItem[] = [
 		id: 'f3',
 		app: 'worker',
 		project: 'terra',
-		projectIcon: 'https://assets.orchard.my/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif',
+		projectIcon:
+			'https://assets.espalier.systems/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif',
 		message: 'Stream results instead of buffering',
 		status: buildStatusMeta('failed'),
 		at: ago(14),
@@ -249,13 +254,15 @@ export const BUILD_FEED: BuildItem[] = [
 		id: 'f4',
 		app: 'terra-client',
 		project: 'terra',
-		projectIcon: 'https://assets.orchard.my/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif',
+		projectIcon:
+			'https://assets.espalier.systems/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif',
 		message: 'Add sponsors section',
 		status: buildStatusMeta('succeeded'),
 		at: ago(60 * 5),
 		branch: 'main',
 		duration: '58s',
-		image: 'https://assets.orchard.my/project-backgrounds/82672415-a9cd-437f-b2f8-f4571e5306fa.png',
+		image:
+			'https://assets.espalier.systems/project-backgrounds/82672415-a9cd-437f-b2f8-f4571e5306fa.png',
 		href: '#'
 	},
 	{

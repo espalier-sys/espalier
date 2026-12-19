@@ -445,7 +445,7 @@ export class K8sNetworkService implements OnModuleInit {
   ): Promise<void> {
     const kc = this.registry.kc(clusterId);
     if (!kc) return;
-    const proxyServiceName = 'orchard-protection-proxy';
+    const proxyServiceName = 'espalier-protection-proxy';
     const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     const coreApi = kc.makeApiClient(k8s.CoreV1Api);
 
@@ -524,7 +524,7 @@ export class K8sNetworkService implements OnModuleInit {
     if (clusterId === HOME_CLUSTER) return;
     throw new BadRequestException({
       error: "Protection isn't available on this cluster",
-      message: `Password and login protection run through the Orchard server, which cluster ${this.registry.name(clusterId)} can't reach. Basic auth works there when the cluster runs Cilium.`
+      message: `Password and login protection run through the Espalier server, which cluster ${this.registry.name(clusterId)} can't reach. Basic auth works there when the cluster runs Cilium.`
     });
   }
 
@@ -807,7 +807,7 @@ export class K8sNetworkService implements OnModuleInit {
    * Basic auth is enforced by an Envoy filter that only Cilium can install, so
    * on a cluster without it the request has to fail rather than fall through:
    * a caller that asked for a password-protected host must never end up with a
-   * public one. See https://docs.orchard.hackclub.com/deploy/protection/.
+   * public one. See https://docs.espalier.systems/deploy/protection/.
    */
   private async applyBasicAuth(
     namespace: string,
@@ -893,9 +893,9 @@ export class K8sNetworkService implements OnModuleInit {
     await this.assertProtectionProxyAvailable(cleanNamespace);
 
     const coreApi = kc.makeApiClient(k8s.CoreV1Api);
-    const authServerNamespace = process.env.ORCHARD_NAMESPACE || 'orchard';
-    const authServerPort = parseInt(process.env.ORCHARD_SERVER_PORT || '3001', 10);
-    const proxyServiceName = 'orchard-protection-proxy';
+    const authServerNamespace = process.env.ESPALIER_NAMESPACE || 'espalier';
+    const authServerPort = parseInt(process.env.ESPALIER_SERVER_PORT || '3001', 10);
+    const proxyServiceName = 'espalier-protection-proxy';
 
     const serverService = await coreApi.readNamespacedService('server', authServerNamespace);
     const clusterIP = serverService.body.spec?.clusterIP;
@@ -909,7 +909,7 @@ export class K8sNetworkService implements OnModuleInit {
       metadata: {
         name: proxyServiceName,
         namespace: cleanNamespace,
-        labels: { 'orchard.my/managed': 'true', 'orchard.my/type': 'protection-proxy' }
+        labels: { 'espalier.my/managed': 'true', 'espalier.my/type': 'protection-proxy' }
       },
       spec: {
         clusterIP: 'None',
@@ -937,7 +937,7 @@ export class K8sNetworkService implements OnModuleInit {
       metadata: {
         name: `${proxyServiceName}-1`,
         namespace: cleanNamespace,
-        labels: { 'kubernetes.io/service-name': proxyServiceName, 'orchard.my/managed': 'true' }
+        labels: { 'kubernetes.io/service-name': proxyServiceName, 'espalier.my/managed': 'true' }
       },
       addressType: 'IPv4',
       ports: [{ port: authServerPort, protocol: 'TCP' }],
@@ -969,7 +969,7 @@ export class K8sNetworkService implements OnModuleInit {
       }
     }
 
-    await this.ensureOrchardIngressAllowed(cleanNamespace);
+    await this.ensureEspalierIngressAllowed(cleanNamespace);
 
     const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     try {
@@ -1054,7 +1054,7 @@ export class K8sNetworkService implements OnModuleInit {
       const result = await this.syncIngressBackends(cleanNamespace, cleanName);
       if (result === 'failed') {
         this.logger.error(
-          `Backends not restored on ${cleanNamespace}/${cleanName}; Orchard retries within 10 minutes`
+          `Backends not restored on ${cleanNamespace}/${cleanName}; Espalier retries within 10 minutes`
         );
       }
     } catch (error) {
@@ -1084,7 +1084,7 @@ export class K8sNetworkService implements OnModuleInit {
     });
     if (remaining > 0) return;
 
-    const proxyServiceName = 'orchard-protection-proxy';
+    const proxyServiceName = 'espalier-protection-proxy';
     const coreApi = kc.makeApiClient(k8s.CoreV1Api);
     try {
       await coreApi.deleteNamespacedService(proxyServiceName, cleanNamespace);
@@ -1110,21 +1110,21 @@ export class K8sNetworkService implements OnModuleInit {
     }
   }
 
-  private async ensureOrchardIngressAllowed(namespace: string): Promise<void> {
+  private async ensureEspalierIngressAllowed(namespace: string): Promise<void> {
     const kc = await this.kcFor(namespace);
-    const orchardSelector = {
-      namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'orchard' } }
+    const espalierSelector = {
+      namespaceSelector: { matchLabels: { 'kubernetes.io/metadata.name': 'espalier' } }
     };
 
     const networkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
     try {
       const np = await networkingApi.readNamespacedNetworkPolicy('default-deny-all', namespace);
       const from = np.body.spec?.ingress?.[0]?.from || [];
-      const hasOrchard = from.some(
-        (f: any) => f.namespaceSelector?.matchLabels?.['kubernetes.io/metadata.name'] === 'orchard'
+      const hasEspalier = from.some(
+        (f: any) => f.namespaceSelector?.matchLabels?.['kubernetes.io/metadata.name'] === 'espalier'
       );
-      if (!hasOrchard) {
-        from.push(orchardSelector);
+      if (!hasEspalier) {
+        from.push(espalierSelector);
         await networkingApi.replaceNamespacedNetworkPolicy('default-deny-all', namespace, np.body);
       }
     } catch (e: any) {
@@ -1144,9 +1144,9 @@ export class K8sNetworkService implements OnModuleInit {
         'allow-cilium-ingress'
       );
       const ingress = cnp.body?.spec?.ingress || [];
-      const hasOrchard = ingress.some((rule: any) =>
+      const hasEspalier = ingress.some((rule: any) =>
         rule.fromEndpoints?.some(
-          (ep: any) => ep.matchLabels?.['kubernetes.io/metadata.name'] === 'orchard'
+          (ep: any) => ep.matchLabels?.['kubernetes.io/metadata.name'] === 'espalier'
         )
       );
       const hasHaproxy = ingress.some((rule: any) =>
@@ -1156,10 +1156,10 @@ export class K8sNetworkService implements OnModuleInit {
             ep.matchLabels?.['app.kubernetes.io/name'] === 'kubernetes-ingress'
         )
       );
-      if (!hasOrchard || !hasHaproxy) {
-        if (!hasOrchard) {
+      if (!hasEspalier || !hasHaproxy) {
+        if (!hasEspalier) {
           ingress.push({
-            fromEndpoints: [{ matchLabels: { 'kubernetes.io/metadata.name': 'orchard' } }]
+            fromEndpoints: [{ matchLabels: { 'kubernetes.io/metadata.name': 'espalier' } }]
           });
         }
         if (!hasHaproxy) {
@@ -1269,7 +1269,7 @@ export class K8sNetworkService implements OnModuleInit {
         String(targetService.serviceName).trim(),
         Number(targetService.servicePort)
       );
-      annotations['orchard.my/basic-auth'] = 'true';
+      annotations['espalier.my/basic-auth'] = 'true';
     }
 
     try {
@@ -1437,7 +1437,7 @@ export class K8sNetworkService implements OnModuleInit {
         String(targetService.serviceName).trim(),
         Number(targetService.servicePort)
       );
-      annotations['orchard.my/basic-auth'] = 'true';
+      annotations['espalier.my/basic-auth'] = 'true';
     } else if (options.basicAuth?.enabled === false) {
       try {
         const basicAuthSecretName = options.basicAuth.secretName || `${name}-basic-auth`;
@@ -1713,7 +1713,7 @@ export class K8sNetworkService implements OnModuleInit {
           template: {
             metadata: {
               annotations: {
-                'orchard.my/service-updated-at': new Date().toISOString()
+                'espalier.my/service-updated-at': new Date().toISOString()
               }
             },
             spec: {
@@ -2003,7 +2003,7 @@ export class K8sNetworkService implements OnModuleInit {
             template: {
               metadata: {
                 annotations: {
-                  'orchard.my/service-updated-at': new Date().toISOString()
+                  'espalier.my/service-updated-at': new Date().toISOString()
                 }
               },
               spec: {
@@ -2041,7 +2041,7 @@ export class K8sNetworkService implements OnModuleInit {
           name: serviceName,
           labels: {
             ...(deployment.body.spec?.template?.metadata?.labels || {}),
-            'orchard.my/managed': 'true'
+            'espalier.my/managed': 'true'
           }
         },
         spec: {
@@ -2176,7 +2176,7 @@ export class K8sNetworkService implements OnModuleInit {
                   template: {
                     metadata: {
                       annotations: {
-                        'orchard.my/service-updated-at': new Date().toISOString()
+                        'espalier.my/service-updated-at': new Date().toISOString()
                       }
                     },
                     spec: {
@@ -2330,7 +2330,7 @@ export class K8sNetworkService implements OnModuleInit {
         undefined,
         undefined,
         undefined,
-        'app.kubernetes.io/managed-by=orchard'
+        'app.kubernetes.io/managed-by=espalier'
       );
       services = body.items;
     } catch (e: any) {
@@ -2453,7 +2453,7 @@ export class K8sNetworkService implements OnModuleInit {
         name: svcName,
         namespace: options.namespace,
         labels: {
-          'app.kubernetes.io/managed-by': 'orchard',
+          'app.kubernetes.io/managed-by': 'espalier',
           'cnpg.io/cluster': options.clusterName
         },
         annotations: sharedIpAnnotations(options.loadBalancerIp, shareWith)
@@ -2562,9 +2562,9 @@ export class K8sNetworkService implements OnModuleInit {
         name: svcName,
         namespace: options.namespace,
         labels: {
-          'app.kubernetes.io/managed-by': 'orchard',
+          'app.kubernetes.io/managed-by': 'espalier',
           'app.kubernetes.io/name': options.deploymentName,
-          'orchard.my/public-deployment': options.deploymentName
+          'espalier.my/public-deployment': options.deploymentName
         },
         annotations: sharedIpAnnotations(options.loadBalancerIp, shareWith)
       },
@@ -2632,7 +2632,7 @@ export class K8sNetworkService implements OnModuleInit {
           undefined,
           undefined,
           undefined,
-          `orchard.my/public-deployment=${deploymentName}`
+          `espalier.my/public-deployment=${deploymentName}`
         ),
         coreApi.listNamespacedService(
           namespace,
@@ -2640,7 +2640,7 @@ export class K8sNetworkService implements OnModuleInit {
           undefined,
           undefined,
           undefined,
-          `orchard.dev/public-deployment=${deploymentName}`
+          `espalier.dev/public-deployment=${deploymentName}`
         )
       ]);
       const seen = new Set<string>();

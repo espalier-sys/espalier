@@ -2,11 +2,11 @@
 	"name": "frontend",
 	"private": true,
 	"license": "AGPL-3.0-only",
-	"version": "1.96.0",
+	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
-		"dev:mock": "ORCHARD_MOCK=1 vite dev",
+		"dev:mock": "ESPALIER_MOCK=1 vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",

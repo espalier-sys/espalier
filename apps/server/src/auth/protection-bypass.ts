@@ -1,7 +1,7 @@
 import * as crypto from 'crypto';
 import type { IncomingHttpHeaders } from 'http';
 
-export const LEGACY_BYPASS_HEADER = 'x-orchard-protection-bypass';
+export const LEGACY_BYPASS_HEADER = 'x-espalier-protection-bypass';
 export const BYPASS_HEADER = 'x-access-token';
 export const BYPASS_HEADERS = [LEGACY_BYPASS_HEADER, BYPASS_HEADER, 'x-auth-token'] as const;
 

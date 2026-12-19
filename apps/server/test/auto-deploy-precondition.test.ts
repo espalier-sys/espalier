@@ -11,21 +11,21 @@ function messageFor(slug: string | null, owner: string, repo: string): string {
 // Five pushes produced nothing and the only visible state was queuedCommitSha
 // staying null. The message has to name both the cause and the fix.
 test('the message names the repository and where to install', () => {
-  const message = messageFor('orchard', 'LeafdTK', 'pomona');
+  const message = messageFor('espalier', 'LeafdTK', 'pomona');
   assert.match(message, /LeafdTK\/pomona/);
-  assert.match(message, /https:\/\/github\.com\/apps\/orchard\/installations\/new/);
+  assert.match(message, /https:\/\/github\.com\/apps\/espalier\/installations\/new/);
 });
 
 // The case that actually bit: the App was installed on the account, but with
 // "only select repositories", and the repo was created after the install.
 test('the message calls out select-repositories installs specifically', () => {
-  const message = messageFor('orchard', 'LeafdTK', 'pomona');
+  const message = messageFor('espalier', 'LeafdTK', 'pomona');
   assert.match(message, /only select repositories/);
   assert.match(message, /isn't added to it automatically/);
 });
 
 test('it says what still works, so nobody thinks the deployment is dead', () => {
-  assert.match(messageFor('orchard', 'o', 'r'), /Manual builds and rebuilds work/);
+  assert.match(messageFor('espalier', 'o', 'r'), /Manual builds and rebuilds work/);
 });
 
 // An instance with no App configured cannot produce an install URL, and must

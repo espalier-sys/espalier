@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { compareVersions, satisfies } from './semver.mjs';
 
-export const DEFAULT_MARKETPLACE_URL = 'https://assets.orchard.my/registry';
+export const DEFAULT_MARKETPLACE_URL = 'https://assets.espalier.systems/registry';
 
 const KEY = /^(\s*)(-\s+)?([A-Za-z_][\w-]*):(.*)$/;
 const POLICY = /#\s*(\{.*"\$graftpolicy".*\})\s*$/;

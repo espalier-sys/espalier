@@ -7,7 +7,7 @@ import { SsoLoginService } from '../src/sso/sso-login.service';
 import { OidcStateStore } from '../src/sso/oidc-state.store';
 import { IS_PUBLIC_KEY } from '../src/auth/decorators';
 
-const FRONTEND = 'https://app.orchard.test';
+const FRONTEND = 'https://app.espalier.test';
 process.env.FRONTEND_URL = FRONTEND;
 
 const ORG_A = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -73,7 +73,7 @@ function world() {
     }
   };
   const sso: any = {
-    callbackUrl: (p: { id: string }) => `https://api.orchard.test/apiv1/sso/callback/${p.id}`,
+    callbackUrl: (p: { id: string }) => `https://api.espalier.test/apiv1/sso/callback/${p.id}`,
     fetchIdp: async (url: string) => {
       exchanges.push(url);
       throw new Error('idp unreachable in tests');
@@ -137,7 +137,7 @@ function callbackReq(query: Record<string, string>, cookies: Record<string, stri
     cookies,
     protocol: 'https',
     originalUrl: `/apiv1/sso/callback?${new URLSearchParams(query)}`,
-    get: () => 'api.orchard.test'
+    get: () => 'api.espalier.test'
   } as any;
 }
 
@@ -166,7 +166,7 @@ test('starting a sign-in redirects to that provider with a fresh state bound int
   assert.match(a.state, /^[0-9a-f]{64}$/);
   assert.equal(
     a.url.searchParams.get('redirect_uri'),
-    'https://api.orchard.test/apiv1/sso/callback/prov-a'
+    'https://api.espalier.test/apiv1/sso/callback/prov-a'
   );
   assert.ok(a.startCookie);
   assert.equal(a.startCookie!.opts.httpOnly, true);

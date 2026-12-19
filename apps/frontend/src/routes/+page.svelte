@@ -227,7 +227,7 @@
 					ssoEnforced = false;
 				});
 
-			// A link minted by `orchardctl login` on the host lands here with
+			// A link minted by `espalierctl login` on the host lands here with
 			// both halves in the query string; redeeming it is the panel's job.
 			const params = new URLSearchParams(window.location.search);
 			const linkEmail = params.get('email');
@@ -312,7 +312,7 @@
 </script>
 
 <svelte:head>
-	{#if !$isSignedIn}<title>Sign in to Orchard</title>{/if}
+	{#if !$isSignedIn}<title>Sign in to Espalier</title>{/if}
 </svelte:head>
 
 {#snippet orgHint()}
@@ -326,9 +326,9 @@
 {#if !$isSignedIn || landing}
 	<AuthShell {bloom} {landed} guides={dev && $page.url.searchParams.has('guides')}>
 		{#snippet wordmark()}
-			<img src="/logo/logofulldm.svg" alt="Orchard" />
+			<img src="/logo/logofulldm.svg" alt="Espalier" />
 		{/snippet}
-		{#snippet headline()}sign in to <em class="logotype">Orchard</em>.{/snippet}
+		{#snippet headline()}sign in to <em class="logotype">Espalier</em>.{/snippet}
 		<SignInFlow
 			title="Sign in"
 			subtitle={$page.url.host}

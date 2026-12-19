@@ -1,6 +1,6 @@
-# Orchard: Agent Guide
+# Espalier: Agent Guide
 
-Orchard is a PaaS that installs into a Kubernetes cluster you own. This file is for agents changing
+Espalier is a PaaS that installs into a Kubernetes cluster you own. This file is for agents changing
 this repo. To drive a running instance through the CLI, read `apps/cli/AGENTS.md` instead. For how
 the system works, read `DEVELOPERS.md`.
 
@@ -22,15 +22,15 @@ Deployed (`apps/`):
 - `apps/server`: NestJS API and Prisma (Postgres). Auth in `src/auth`, k8s orchestration in
   `src/kubernetes`, the cluster mirror in `src/engine`, builds in `src/docker`, tenant resources in
   `src/projects`.
-- `apps/server/hostctl`: `orchardctl`, the commands installed on an Orchard host. It ships with the
+- `apps/server/espalierctl`: `espalierctl`, the commands installed on an Espalier host. It ships with the
   server image.
 - `apps/gateway`: Go dev/edge reverse proxy (`:4000` to API `:3001` and Vite `:3000`). Always open
   `:4000` in dev.
-- `apps/cli`: Go CLI (`orchard`), Cobra + Bubbletea, plus the OpenTofu provider in `tofu-provider`.
-- `apps/landing`: the marketing site (orchard.hackclub.com) on `:5173`. SvelteKit with Tailwind and a
+- `apps/cli`: Go CLI (`espalier`), Cobra + Bubbletea, plus the OpenTofu provider in `tofu-provider`.
+- `apps/landing`: the marketing site (espalier.systems) on `:5173`. SvelteKit with Tailwind and a
   Node server (it reads the registry at request time), no shared UI with
   `apps/frontend`.
-- `apps/docs`: docs.orchard.hackclub.com, Astro Starlight on `:5174`. `src/content/docs/reference` is generated. Styles use the design tokens from `apps/frontend/src/lib/design`, with its own palette from `pnpm --filter docs gen:palette`.
+- `apps/docs`: docs.espalier.systems, Astro Starlight on `:5174`. `src/content/docs/reference` is generated. Styles use the design tokens from `apps/frontend/src/lib/design`, with its own palette from `pnpm --filter docs gen:palette`.
 - `apps/r2-proxy`: Go proxy that issues per-cluster scoped credentials for database backups to R2.
 - `apps/registry`: Go service that serves and publishes templates and grafts.
 - `apps/fc-builder`: Firecracker microVM image builder.
@@ -43,10 +43,10 @@ Everything else:
   snapshot.
 - `packages/graft-sdk`, `packages/graft-ui`: what grafts build against.
 - `packages/health`: shared health copy, kept in sync with the server by a test.
-- `infra/charts/orchard`: the Helm chart. Values reference in its `README.md`.
-- `infra/charts/orchard-member`: the chart for a member cluster (tenant side and Orchard's access
+- `infra/charts/espalier`: the Helm chart. Values reference in its `README.md`.
+- `infra/charts/espalier-member`: the chart for a member cluster (tenant side and Espalier's access
   identity only).
-- `install/`: the one-command installer, published to `assets.orchard.my/install.sh`.
+- `install/`: the one-command installer, published to `assets.espalier.systems/install.sh`.
 - `docs/`: architecture and design notes.
 
 ## Environment & config
@@ -61,7 +61,7 @@ Everything else:
 - App HTTP metrics come from the ingress controller through adapters in
   `apps/server/src/metrics/ingress/` (one file per controller, registered in `index.ts`). To support
   another controller: add `<name>.ts` implementing `IngressAdapter`, register it, add a scrape job in
-  `infra/charts/orchard/templates/metrics.yaml`, and extend `ingress-metrics.test.ts`. The server
+  `infra/charts/espalier/templates/metrics.yaml`, and extend `ingress-metrics.test.ts`. The server
   detects the adapter per app; `INGRESS_METRICS` forces one.
 
 ## Architecture rules
@@ -80,21 +80,21 @@ the rules that are easy to break. Paths are under `apps/server/src`.
   not add another `makeInformer` service: the `*-informer.service.ts` files are legacy and the pod,
   CNPG and job ones only run with `ENGINE_DISABLED=true`. `onEvent` must throw on failure, because a
   swallowed error marks the version derived and it is never retried. The engine only sees labelled
-  objects (`app.kubernetes.io/managed-by=orchard`, `leaf.dev/managed=true` on ingresses,
-  `orchard.my/managed=true` on Cilium policies), so a new object without its label never reaches the
+  objects (`app.kubernetes.io/managed-by=espalier`, `leaf.dev/managed=true` on ingresses,
+  `espalier.my/managed=true` on Cilium policies), so a new object without its label never reaches the
   mirror.
 - **Only a live 404 means gone.** Use `readLive` (`engine/consumers/live-object.ts`), which answers
   `present`, `absent` or `unknown`, and never treat `unknown` as `absent`. A row younger than
   `rowMayBePending` may not have its object yet, so it is not drift.
 - **Write through the `K8s*Service` layer.** Feature code calls `K8sWorkloadService`,
   `K8sNetworkService`, `K8sNamespaceService` and `K8sCnpgService` in `kubernetes/` instead of making
-  its own API client. Writes are server-side apply with field manager `orchard`. A write that must
+  its own API client. Writes are server-side apply with field manager `espalier`. A write that must
   survive a failed call goes on `ApplyQueueService.enqueue` with a `dedupeKey`; a newer write for the
   same key replaces the older one. Tenant namespaces are created only with
   `K8sNamespaceService.createNamespace`, which fails closed if the default-deny policy does not
   apply.
-- **Adopt edits, don't revert them.** When someone changes an Orchard object with `kubectl`, the
-  consumer writes the change back into Orchard's rows. Security objects are the exception: a new
+- **Adopt edits, don't revert them.** When someone changes an Espalier object with `kubectl`, the
+  consumer writes the change back into Espalier's rows. Security objects are the exception: a new
   tenant security object belongs in `engine/guard/desired.ts`, or the guard will not restore it.
 - **Live updates go through `OrgEventsService`.** Prisma writes to the watched models (deployment,
   database, project, ingress, build runs and a few more) emit events through `PrismaEventsBridge`.
@@ -111,7 +111,7 @@ the rules that are easy to break. Paths are under `apps/server/src`.
   `requireOrgAdmin`) before validating input, and answer 404, not 403, when the caller has no access,
   so ids from other tenants look like unknown ids. SSE routes check access with `@SsePreflight`.
 - **Stable graft doors never change shape.** Add `name@N+1` beside the old door instead, and keep a
-  removed door until its `removeIn` release. Grafts import `@orchardlabs/graft-sdk/server`, never
+  removed door until its `removeIn` release. Grafts import `@espalierlabs/graft-sdk/server`, never
   `apps/server/src`.
 - **Tenant work resolves its cluster.** An org lives on one cluster (`Organization.clusterId`) and an
   environment's namespace on the cluster stamped in `Environment.clusterId`. Tenant-namespace code gets its
@@ -140,12 +140,12 @@ health copy, but nothing catches stale credits. Run `pnpm credits` with the Go v
 
 | When you change                                   | Run                                                                                                                                         |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| An API route                                      | `UPDATE_SNAPSHOT=1 pnpm --filter server test:auth-coverage`, then `pnpm --filter @orchard/contracts bootstrap` and `generate`               |
+| An API route                                      | `UPDATE_SNAPSHOT=1 pnpm --filter server test:auth-coverage`, then `pnpm --filter @espalier/contracts bootstrap` and `generate`              |
 | Routes, CLI commands, MCP tools or `.env.example` | `pnpm --filter docs generate`                                                                                                               |
 | The graft door surface                            | `UPDATE_SNAPSHOT=1 pnpm --filter server test:grafts`                                                                                        |
 | A dependency                                      | `pnpm credits`, and fix anything it reports                                                                                                 |
 | An API route's access                             | `UPDATE_ISOLATION_MATRIX=1 pnpm --filter server test:isolation:matrix`, then classify the new entries by hand (`docs/isolation-testing.md`) |
-| `packages/health/src/health.ts`                   | `pnpm --filter @orchard/health sync`                                                                                                        |
+| `packages/health/src/health.ts`                   | `pnpm --filter @espalier/health sync`                                                                                                       |
 
 ## Conventions
 

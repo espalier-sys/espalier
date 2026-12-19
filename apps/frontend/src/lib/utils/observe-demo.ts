@@ -211,7 +211,7 @@ FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memor
 
 	'demo-killed-2': `[entrypoint] starting nitro server
 [config] loaded 47 environment variables
-Error: Redis connection to redis-master.orchard-cache:6379 failed - connect ECONNREFUSED
+Error: Redis connection to redis-master.espalier-cache:6379 failed - connect ECONNREFUSED
     at Socket.<anonymous> (/app/node_modules/ioredis/built/Redis.js:170:41)
     at Object.onceWrapper (node:events:634:26)
     at Socket.emit (node:events:519:28)

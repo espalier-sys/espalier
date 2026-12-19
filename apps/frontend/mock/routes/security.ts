@@ -403,7 +403,7 @@ export function securityRoutes(r: Router, { store }: MockContext) {
 		const base = {
 			image: {
 				ref: d.image || null,
-				source: !d.image ? 'none' : external ? 'external' : 'orchard',
+				source: !d.image ? 'none' : external ? 'external' : 'espalier',
 				tag,
 				digest: external || !d.image ? null : digestOf(d),
 				pushedAt: external ? null : (build?.buildCompletedAt ?? null),
@@ -570,7 +570,10 @@ export function securityRoutes(r: Router, { store }: MockContext) {
 		if (!d.image)
 			return reply(400, { message: 'This app has no image to scan yet', statusCode: 400 });
 		if (!d.githubRepo && provider === 'harbor')
-			return reply(400, { message: 'Harbor can only scan images Orchard builds', statusCode: 400 });
+			return reply(400, {
+				message: 'Harbor can only scan images Espalier builds',
+				statusCode: 400
+			});
 		const s = stateOf(d);
 		if (s.scenario === 'not_configured')
 			return reply(400, {

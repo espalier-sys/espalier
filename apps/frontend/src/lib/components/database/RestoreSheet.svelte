@@ -106,7 +106,7 @@
 			value: 'in_place',
 			label: 'Replace this database',
 			description:
-				'Orchard takes a checkpoint first and keeps the current copy for 24 hours, so you can undo.'
+				'Espalier takes a checkpoint first and keeps the current copy for 24 hours, so you can undo.'
 		},
 		{
 			value: 'fork',

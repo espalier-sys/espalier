@@ -10,7 +10,7 @@ const k8sJob = {
     uid: 'u1',
     name: 'ojr-1',
     namespace: 'acme',
-    labels: { 'orchard/job-id': '11111111-1111-4111-8111-111111111111', 'orchard/run-id': 'r1' }
+    labels: { 'espalier/job-id': '11111111-1111-4111-8111-111111111111', 'espalier/run-id': 'r1' }
   }
 } as any;
 

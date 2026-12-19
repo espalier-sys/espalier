@@ -1,4 +1,4 @@
-# Orchard frontend: agent guide
+# Espalier frontend: agent guide
 
 ## Stack
 
@@ -57,7 +57,7 @@ Things that appear should come from where they were, not fade in from nowhere. `
 
 ### State that arrives on its own
 
-Most of what Orchard shows is not typed in by the user. Build steps advance, pods crash, replicas come up. It arrives over SSE and the pod informer, and it describes something that **already happened on the cluster**. `DeploymentAlerts` even keeps grace windows because that state genuinely flaps.
+Most of what Espalier shows is not typed in by the user. Build steps advance, pods crash, replicas come up. It arrives over SSE and the pod informer, and it describes something that **already happened on the cluster**. `DeploymentAlerts` even keeps grace windows because that state genuinely flaps.
 
 So the normal rule inverts. Animating *into* a reality-driven state adds latency to information: a pod that died 200ms ago should not spend another 350ms springing a red dot into view. The state lands instantly, and only its **trail** is animated, which is also the thing that tells you what changed while you were on another tab.
 
@@ -296,9 +296,9 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
 - Security (`SecurityTab`): scan card and Configuration card at 1.618 : 1, then the vulnerability table only
   when there are findings. Reads `GET /deployments/:id/security`, rescans with `POST .../security/scan`, polls
   every 3s only while scanning. The scanner is an instance choice (`scan.provider`: `off`, `harbor`,
-  or `trivy`, the Orchard scanner), set in Admin, Instance (`admin/ImageScanning.svelte`). Until a superadmin
-  picks one it follows `defaultValue`: `trivy` when the Orchard scanner is set up, else `harbor` when the
-  registry answers Harbor's `/api/v2.0/systeminfo`, else `off`; `off` is a calm neutral state, not a warning. Harbor covers only images in Orchard's registry, Trivy covers external ones
+  or `trivy`, the Espalier scanner), set in Admin, Instance (`admin/ImageScanning.svelte`). Until a superadmin
+  picks one it follows `defaultValue`: `trivy` when the Espalier scanner is set up, else `harbor` when the
+  registry answers Harbor's `/api/v2.0/systeminfo`, else `off`; `off` is a calm neutral state, not a warning. Harbor covers only images in Espalier's registry, Trivy covers external ones
   too. The mock defaults to `trivy`. Mock states:
   `POST /apiv1/__mock/deployments/:id/security {scenario}`.
 - Settings (`AppSettings` + `SettingsRail`): every section is a `SectionCard` of `SettingsList` rows, built from
@@ -353,7 +353,7 @@ Three-level hierarchy: **Org cap** → **Member allowance** → **Deployment req
 
 ## Running without a backend
 
-`pnpm dev:mock` (from here or the repo root) starts Vite with `ORCHARD_MOCK=1`, which mounts the
+`pnpm dev:mock` (from here or the repo root) starts Vite with `ESPALIER_MOCK=1`, which mounts the
 `mockApi()` plugin from `mock/plugin.ts`. It answers every `/apiv1/*` request from an in-memory
 store, so the real app runs with no Nest server, Postgres, Redis, Kubernetes or gateway. You are
 signed in as `alfd`, with two orgs (`ysws`, `hq`), the projects from `src/routes/dev/ui/fixtures.ts`,
@@ -373,7 +373,7 @@ provisioning).
   with `{ outcome, twice? }` simulates a rolling deploy whose new version has that outcome (`twice` deploys
   again a second later), and `{ cancel: true }` ends it. `POST /apiv1/__mock/deployments/:id/build` with
   `{ failure }` (`command`, `lockfile`, `dockerfile`, `typescript`, `branch`) runs a build that fails that way, or
-  succeeds without one. `__ORCHARD_MOCK__` is true only in mock mode.
+  succeeds without one. `__ESPALIER_MOCK__` is true only in mock mode.
 - **Sign out** makes every non-auth route 401 until you click "Continue as alfd (mock)" on the login
   page (any email and 6-digit code also work).
 - **Data** is seeded in `mock/seed.ts` (entity types in `mock/types.ts`). State lives in `mock/store.ts`,
@@ -386,7 +386,7 @@ provisioning).
   The most specific pattern wins, so registration order does not matter.
 - **Gaps:** an unhandled GET answers `[]` and an unhandled mutation answers `{ ok: true }`, and both are
   logged once as `[mock] unhandled METHOD /apiv1/...` in the Vite console. That line is the to-do list.
-- `ORCHARD_MOCK_LATENCY=300` adds latency to every response. Mock mode uses its own Vite cache
+- `ESPALIER_MOCK_LATENCY=300` adds latency to every response. Mock mode uses its own Vite cache
   (`node_modules/.vite-mock`) so switching between `dev` and `dev:mock` does not re-optimize deps.
 
 `mock/` is outside `src/`, so none of it ships.

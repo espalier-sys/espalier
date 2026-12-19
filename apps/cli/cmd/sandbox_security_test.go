@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
 func TestResolveSandboxPrefersYourOwnMachineByName(t *testing.T) {
@@ -56,7 +56,7 @@ func TestTerminalTextDropsControlSequences(t *testing.T) {
 }
 
 func TestKnownHostsIgnoresHostileAliasesAndKeys(t *testing.T) {
-	if got := rewriteKnownHosts("", "orchard-box\n* ssh-ed25519 AAAA", []string{"ssh-ed25519 AAAAC3"}); got != "" {
+	if got := rewriteKnownHosts("", "espalier-box\n* ssh-ed25519 AAAA", []string{"ssh-ed25519 AAAAC3"}); got != "" {
 		t.Fatalf("a hostile alias must not be written: %q", got)
 	}
 	if !validHostKey("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA==") || !validHostKey("ecdsa-sha2-nistp256 AAAA") {
@@ -68,7 +68,7 @@ func TestKnownHostsIgnoresHostileAliasesAndKeys(t *testing.T) {
 }
 
 func TestProxyCommandQuotesTheHostName(t *testing.T) {
-	cfg, err := renderOrchardSSHConfig("/usr/local/bin/orchard")
+	cfg, err := renderEspalierSSHConfig("/usr/local/bin/espalier")
 	if err != nil {
 		t.Fatal(err)
 	}

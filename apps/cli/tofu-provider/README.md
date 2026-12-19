@@ -1,34 +1,34 @@
-# terraform-provider-orchard
+# terraform-provider-espalier
 
-One binary for Terraform and OpenTofu. It talks to an Orchard instance with the same
-API client the `orchard` CLI uses, so anything the CLI can reach, this can too.
+One binary for Terraform and OpenTofu. It talks to an Espalier instance with the same
+API client the `espalier` CLI uses, so anything the CLI can reach, this can too.
 
 ```hcl
 terraform {
   required_providers {
-    orchard = {
-      source = "hackclub/orchard"
+    espalier = {
+      source = "espalier-sys/espalier"
     }
   }
 }
 
-provider "orchard" {
-  # api_url and token fall back to ORCHARD_API_URL / ORCHARD_API_TOKEN,
-  # then to the login saved by `orchard auth login`.
+provider "espalier" {
+  # api_url and token fall back to ESPALIER_API_URL / ESPALIER_API_TOKEN,
+  # then to the login saved by `espalier auth login`.
 }
 
-resource "orchard_project" "midnight" {
+resource "espalier_project" "midnight" {
   organization_id = var.organization_id
   name            = "Midnight"
 }
 
-resource "orchard_database" "db" {
-  project_id = orchard_project.midnight.id
+resource "espalier_database" "db" {
+  project_id = espalier_project.midnight.id
   name       = "midnight"
 }
 
-resource "orchard_deployment" "web" {
-  project_id = orchard_project.midnight.id
+resource "espalier_deployment" "web" {
+  project_id = espalier_project.midnight.id
   name       = "web"
   image      = "ghcr.io/hackclub/midnight-web:1.4.0"
   port       = 3000
@@ -38,21 +38,21 @@ resource "orchard_deployment" "web" {
 # Read the database live instead of copying a password into state. The value
 # resolves when the pod starts and follows the database through a restore or
 # a password rotation. Connect the database to the app in the dashboard, or
-# let Orchard do it when the app starts from a score.yaml.
-resource "orchard_env_var" "database_url" {
-  deployment_id = orchard_deployment.web.id
+# let Espalier do it when the app starts from a score.yaml.
+resource "espalier_env_var" "database_url" {
+  deployment_id = espalier_deployment.web.id
   key           = "DATABASE_URL"
   value         = "$${{resource.midnight.connection_string}}"
 }
 
-resource "orchard_ingress" "www" {
-  project_id    = orchard_project.midnight.id
-  deployment_id = orchard_deployment.web.id
+resource "espalier_ingress" "www" {
+  project_id    = espalier_project.midnight.id
+  deployment_id = espalier_deployment.web.id
   host          = "midnight.example.com"
 }
 
-resource "orchard_job" "nightly" {
-  project_id = orchard_project.midnight.id
+resource "espalier_job" "nightly" {
+  project_id = espalier_project.midnight.id
   name       = "nightly-report"
   schedule   = "0 3 * * *"
 
@@ -68,12 +68,12 @@ resource "orchard_job" "nightly" {
 
 | Resource | Backed by |
 | --- | --- |
-| `orchard_project` | `POST /projects`, `PATCH /projects/:id` |
-| `orchard_deployment` | `POST /projects/:id/deployments`, image and scale endpoints |
-| `orchard_database` | `POST /projects/:id/databases` |
-| `orchard_ingress` | `POST /projects/:id/ingresses` |
-| `orchard_env_var` | `PUT /deployments/:id/env`, leaving other variables alone |
-| `orchard_job` | `POST /projects/:id/jobs`, `PUT /jobs/:id/steps` |
+| `espalier_project` | `POST /projects`, `PATCH /projects/:id` |
+| `espalier_deployment` | `POST /projects/:id/deployments`, image and scale endpoints |
+| `espalier_database` | `POST /projects/:id/databases` |
+| `espalier_ingress` | `POST /projects/:id/ingresses` |
+| `espalier_env_var` | `PUT /deployments/:id/env`, leaving other variables alone |
+| `espalier_job` | `POST /projects/:id/jobs`, `PUT /jobs/:id/steps` |
 
 Secrets never enter state: a database resource exposes host, port and name but not
 the password, and a secret env var is write-only.
@@ -82,7 +82,7 @@ the password, and a secret env var is write-only.
 
 ```sh
 cd apps/cli
-go build -o terraform-provider-orchard ./tofu-provider
+go build -o terraform-provider-espalier ./tofu-provider
 ```
 
 For local use, point a dev override at the binary:
@@ -91,7 +91,7 @@ For local use, point a dev override at the binary:
 # ~/.terraformrc or ~/.tofurc
 provider_installation {
   dev_overrides {
-    "hackclub/orchard" = "/absolute/path/to/apps/cli"
+    "espalier-sys/espalier" = "/absolute/path/to/apps/cli"
   }
   direct {}
 }

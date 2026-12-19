@@ -59,7 +59,7 @@
 			<Card>
 				<MetaList
 					items={[
-						{ icon: Globe, label: 'worker-arcade-leaderboard.orchard.my', href: '#' },
+						{ icon: Globe, label: 'worker-arcade-leaderboard.espalier.my', href: '#' },
 						{ icon: GitBranch, label: 'main' },
 						{ icon: GitCommitHorizontal, label: '9c41e0b', mono: true },
 						{ label: 'Deployed 12m ago' }

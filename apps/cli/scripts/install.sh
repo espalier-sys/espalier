@@ -1,20 +1,20 @@
 #!/bin/sh
-# Orchard CLI installer.
+# Espalier CLI installer.
 #
-# Binaries publish to the public LeafdTK/orchard-releases repo under vX.Y.Z
+# Binaries publish to the public espalier-sys/espalier repo under vX.Y.Z
 # tags (the source monorepo is private, so its release assets are not
 # anonymously downloadable). Canonical copy of this script lives at
 # apps/cli/scripts/install.sh in the monorepo; a mirror sits in
-# orchard-releases so it is publicly curl-able. Asset names come from
+# the espalier repository so it is publicly curl-able. Asset names come from
 # apps/cli/.goreleaser.yaml:
-#   orchard_<version>_<os>_<arch>.tar.gz (zip on windows) + checksums.txt
+#   espalier_<version>_<os>_<arch>.tar.gz (zip on windows) + checksums.txt
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/LeafdTK/orchard-releases/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/espalier-sys/espalier/main/install.sh | sh
 
 set -eu
 
-REPO="LeafdTK/orchard-releases"
+REPO="espalier-sys/espalier"
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
@@ -42,7 +42,7 @@ case "$OS" in
   Darwin) OS=darwin ;;
   Linux) OS=linux ;;
   MINGW* | MSYS* | CYGWIN* | Windows_NT)
-    die "windows is not supported by this script; grab the orchard_<version>_windows_<arch>.zip asset from https://github.com/${REPO}/releases" ;;
+    die "windows is not supported by this script; grab the espalier_<version>_windows_<arch>.zip asset from https://github.com/${REPO}/releases" ;;
   *) die "unsupported OS: ${OS} (supported: darwin, linux)" ;;
 esac
 
@@ -53,13 +53,13 @@ case "$ARCH" in
   *) die "unsupported architecture: ${ARCH} (supported: amd64, arm64)" ;;
 esac
 
-say "finding the latest orchard cli release..."
+say "finding the latest espalier cli release..."
 TAG=$(fetch "https://api.github.com/repos/${REPO}/releases?per_page=100" |
   grep -o '"tag_name": *"v[0-9][^"]*"' | head -n 1 | cut -d'"' -f4)
 [ -n "${TAG}" ] || die "no v* release found in the latest 100 releases of ${REPO}"
 VERSION=${TAG#v}
 
-ARCHIVE="orchard_${VERSION}_${OS}_${ARCH}.tar.gz"
+ARCHIVE="espalier_${VERSION}_${OS}_${ARCH}.tar.gz"
 BASE_URL="https://github.com/${REPO}/releases/download/v${VERSION}"
 
 TMP=$(mktemp -d)
@@ -83,7 +83,7 @@ else
 fi
 
 tar -xzf "${ARCHIVE}"
-[ -f orchard ] || die "orchard binary not found in ${ARCHIVE}"
+[ -f espalier ] || die "espalier binary not found in ${ARCHIVE}"
 
 if [ -d /usr/local/bin ] && [ -w /usr/local/bin ]; then
   DEST=/usr/local/bin
@@ -92,11 +92,11 @@ else
   mkdir -p "$DEST"
 fi
 
-cp orchard "${DEST}/.orchard.new"
-chmod 0755 "${DEST}/.orchard.new"
-mv -f "${DEST}/.orchard.new" "${DEST}/orchard"
+cp espalier "${DEST}/.espalier.new"
+chmod 0755 "${DEST}/.espalier.new"
+mv -f "${DEST}/.espalier.new" "${DEST}/espalier"
 
-say "installed $("${DEST}/orchard" --version) to ${DEST}/orchard"
+say "installed $("${DEST}/espalier" --version) to ${DEST}/espalier"
 case ":${PATH}:" in
   *":${DEST}:"*) ;;
   *) say "note: ${DEST} is not on your PATH; add it in your shell profile" ;;

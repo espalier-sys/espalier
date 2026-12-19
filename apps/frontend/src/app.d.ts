@@ -3,7 +3,7 @@
 declare global {
 	const __APP_VERSION__: string;
 	const __UI_VERSION__: string;
-	const __ORCHARD_MOCK__: boolean;
+	const __ESPALIER_MOCK__: boolean;
 
 	namespace App {
 		// interface Error {}

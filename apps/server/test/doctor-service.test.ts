@@ -18,7 +18,7 @@ function reader(overrides: Partial<ClusterReader> = {}): ClusterReader {
       { name: 'a-b-111111', labels: { 'pod-security.kubernetes.io/enforce': 'baseline' } }
     ],
     denyPolicyNamespaces: async () => ['a-b-111111'],
-    quotas: async () => ({ 'a-b-111111': ['orchard-org-quota', 'orchard-abuse-quota'] }),
+    quotas: async () => ({ 'a-b-111111': ['espalier-org-quota', 'espalier-abuse-quota'] }),
     runtimeClassExists: async () => true,
     admission: async () => ({
       policies: EXPECTED_POLICIES,
@@ -264,14 +264,14 @@ test('isolation prerequisites name every missing piece', async () => {
     runtimeClassExists: async () => false
   });
   const result = await checkIsolationPrereqs(bare, {
-    tenantSecretsRole: 'orchard-tenant-secrets',
+    tenantSecretsRole: 'espalier-tenant-secrets',
     runtimeClass: 'gvisor'
   });
   assert.equal(result.ok, false);
   assert.equal(result.missing.length, 4);
   assert.match(result.missing.join('|'), /admission policies/);
   assert.match(result.missing.join('|'), /NetworkPolicy enforcer/);
-  assert.match(result.missing.join('|'), /orchard-tenant-secrets ClusterRole/);
+  assert.match(result.missing.join('|'), /espalier-tenant-secrets ClusterRole/);
   assert.match(result.missing.join('|'), /gvisor RuntimeClass/);
   const ok = await checkIsolationPrereqs(reader(), { runtimeClass: null });
   assert.deepEqual(ok, { ok: true, missing: [] });

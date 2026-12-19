@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/config"
-	"github.com/hackclub/orchard/cli/internal/exitcode"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/config"
+	"github.com/espalier-sys/espalier/cli/internal/exitcode"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -128,7 +128,7 @@ func dbFinishOperation(ctx context.Context, cl *api.Client, op map[string]any, l
 		}
 		dbRenderOperation(op)
 		if id != "" {
-			output.Warnf("follow it with `orchard db ops get %s --wait`", id)
+			output.Warnf("follow it with `espalier db ops get %s --wait`", id)
 		}
 		return nil
 	}
@@ -183,7 +183,7 @@ func dbRenderOperation(op map[string]any) {
 			if b, _ := r["deleted"].(bool); b {
 				pairs = append(pairs, [2]string{"previous copy", "deleted"})
 			} else if until := pick(r, "retireAfter"); until != "" {
-				pairs = append(pairs, [2]string{"previous copy", "kept until " + until + " (undo with `orchard db ops undo " + pick(op, "id") + "`)"})
+				pairs = append(pairs, [2]string{"previous copy", "kept until " + until + " (undo with `espalier db ops undo " + pick(op, "id") + "`)"})
 			}
 		}
 	}
@@ -525,7 +525,7 @@ func dbCheckpointCmd() *cobra.Command {
 		Long: `A checkpoint marks a point in the database's history. It is restorable once its WAL
 is archived (status durable) and is kept for 30 days.
 
-Orchard also takes checkpoints on its own: before each deploy (pre_deploy), before an
+Espalier also takes checkpoints on its own: before each deploy (pre_deploy), before an
 in-place restore (pre_op), and before any DROP TABLE, DROP SCHEMA or DROP COLUMN when
 DDL checkpoints are on (ddl).`,
 	}
@@ -574,7 +574,7 @@ func dbCheckpointCreateCmd() *cobra.Command {
 		Short: "Take a checkpoint of one database, or of every database in the project or environment",
 		Long: `With a database id, checkpoints that database. Without one, checkpoints every
 database in the scoped project (--project), narrowed to one environment with --env.
-All checkpoints in one call share a group id, so ` + "`orchard db checkpoint restore-group`" + `
+All checkpoints in one call share a group id, so ` + "`espalier db checkpoint restore-group`" + `
 can roll them back together.`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -685,7 +685,7 @@ func dbCheckpointRestoreCmd() *cobra.Command {
 		Use:   "restore <checkpointId>",
 		Short: "Restore a database to a checkpoint (in place, or into a new database with --fork)",
 		Long: `In place (the default) replaces the database's current data with its state at the
-checkpoint. The previous copy is kept stopped for 24 hours, so ` + "`orchard db ops undo <operationId>`" + `
+checkpoint. The previous copy is kept stopped for 24 hours, so ` + "`espalier db ops undo <operationId>`" + `
 can swap it back.
 
 --fork restores into a new database instead. --name and --env pick its name and environment.`,

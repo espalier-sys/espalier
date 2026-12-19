@@ -13,8 +13,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/hackclub/orchard/fc-builder/internal/guest"
-	"github.com/hackclub/orchard/fc-builder/internal/proto"
+	"github.com/espalier-sys/espalier/fc-builder/internal/guest"
+	"github.com/espalier-sys/espalier/fc-builder/internal/proto"
 )
 
 var Version = "dev"
@@ -94,7 +94,7 @@ func main() {
 	srv := &guest.Server{
 		Runner: &guest.Runner{
 			CacheDir: cacheMount, BuildkitAddr: buildkitAddr,
-			Workspace: "/workspace", MetaPath: "/orchard-build", Isolate: true,
+			Workspace: "/workspace", MetaPath: "/espalier-build", Isolate: true,
 		},
 		Ready: bk.Ready,
 	}

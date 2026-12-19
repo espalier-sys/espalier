@@ -62,7 +62,7 @@
 	let scene = $state<ReturnType<typeof SetupScene> | null>(null);
 	let card = $state<ReturnType<typeof SetupCard> | null>(null);
 
-	const RESUME_KEY = 'orchard:instance-setup';
+	const RESUME_KEY = 'espalier:instance-setup';
 	const returning = $page.url.searchParams.has('created');
 	const skipped = $derived(new Set(overview?.skipped ?? []));
 	const askGithub = $derived(

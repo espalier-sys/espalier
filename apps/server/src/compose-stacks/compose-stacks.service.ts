@@ -59,7 +59,7 @@ interface ParsedComposeService {
   env: { key: string; value: string }[];
   volumes: { name: string; type: 'pvc' | 'emptyDir'; mountPath: string; storageSize?: string }[];
   replicas: number;
-  // Compose `command:`, normalised to the string Orchard stores. A list is
+  // Compose `command:`, normalised to the string Espalier stores. A list is
   // re-encoded as JSON so resolveStartArgs reads it back as an exec form
   // rather than re-splitting arguments that were already split.
   command?: string | null;
@@ -184,7 +184,7 @@ export class ComposeStacksService {
     const limits = svc?.deploy?.resources?.limits ?? {};
     const reservations = svc?.deploy?.resources?.reservations ?? {};
     return {
-      // Orchard's cpuRequestMilli/memoryRequestBytes are the pod's ceiling, so
+      // Espalier's cpuRequestMilli/memoryRequestBytes are the pod's ceiling, so
       // compose `limits` wins; `reservations` only fills in what limits omits.
       cpuRequestMilli: this.parseComposeCpu(limits.cpus) ?? this.parseComposeCpu(reservations.cpus),
       memoryRequestBytes:

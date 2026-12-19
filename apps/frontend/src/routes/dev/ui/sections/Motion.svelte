@@ -234,7 +234,7 @@ el.animate(kf, springTiming('snap'));`;
 			<Button size="sm" icon={Play} onclick={playAll}>Play all</Button>
 		</div>
 	{/snippet}
-	<Table {columns} rows={ROWS} rowKey={(r) => r.name} inset={false} label="Orchard curves">
+	<Table {columns} rows={ROWS} rowKey={(r) => r.name} inset={false} label="Espalier curves">
 		{#snippet cell(r, col)}
 			{#if col.id === 'name'}
 				<span class="font-mono text-callout text-fg">{r.name}</span>

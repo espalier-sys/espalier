@@ -1,4 +1,4 @@
-# @orchard/health
+# @espalier/health
 
 Decides how healthy an app is. `computeHealth` takes a deployment's pods, replica count and rollout
 and returns the app state, the deploy state, the serving count and a list of problems, each with a
@@ -17,7 +17,7 @@ The package is never published or deployed on its own. It ships inside the front
 Edit `src/health.ts`, then sync the server copy:
 
 ```bash
-pnpm --filter @orchard/health sync
+pnpm --filter @espalier/health sync
 ```
 
 Never edit the server copy by hand. `test/health-sync.test.ts` in the server fails when the two drift,
@@ -38,5 +38,5 @@ pnpm --filter frontend test
 To run only these:
 
 ```bash
-pnpm --filter @orchard/health test
+pnpm --filter @espalier/health test
 ```

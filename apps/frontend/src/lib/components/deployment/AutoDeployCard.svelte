@@ -142,7 +142,7 @@
 					</Alert>
 				{:else if problem === 'unlinked'}
 					<Alert tone="warning" title="Auto-deploy is on but not connected">
-						Pushes don't reach this app. Reconnect to fix this. Orchard keeps the branch and watch
+						Pushes don't reach this app. Reconnect to fix this. Espalier keeps the branch and watch
 						paths.
 						{#snippet actions()}
 							<Button

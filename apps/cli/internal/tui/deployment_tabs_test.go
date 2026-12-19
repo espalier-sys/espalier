@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hackclub/orchard/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/api"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -249,14 +249,14 @@ func TestNetworkTabServicesDomainsTailscale(t *testing.T) {
 		t.Fatalf("service exposure not toggled, body=%q", body)
 	}
 
-	// protection cycler: none → orchard
+	// protection cycler: none → espalier
 	depKey(t, d, "p")
 	runMsgs(t, d, depKey(t, d, "m"))
-	if body, ok := hitBody(cap, "PUT /apiv1/projects/p1/ingresses/i1/protection"); !ok || !strings.Contains(body, `"mode":"orchard"`) {
-		t.Fatalf("protection mode not set to orchard, body=%q", body)
+	if body, ok := hitBody(cap, "PUT /apiv1/projects/p1/ingresses/i1/protection"); !ok || !strings.Contains(body, `"mode":"espalier"`) {
+		t.Fatalf("protection mode not set to espalier, body=%q", body)
 	}
-	// orchard → password detours through a form
-	d.detail.Ingresses[0].ProtectionMode = "orchard"
+	// espalier → password detours through a form
+	d.detail.Ingresses[0].ProtectionMode = "espalier"
 	cmd := depKey(t, d, "m")
 	if cmd == nil {
 		t.Fatal("cycling into password mode should push the password form")

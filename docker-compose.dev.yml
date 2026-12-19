@@ -2,15 +2,15 @@ services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: orchard
-      POSTGRES_PASSWORD: orchard
-      POSTGRES_DB: orchard
+      POSTGRES_USER: espalier
+      POSTGRES_PASSWORD: espalier
+      POSTGRES_DB: espalier
     ports:
       - '5432:5432'
     volumes:
-      - orchard-pgdata:/var/lib/postgresql/data
+      - espalier-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U orchard']
+      test: ['CMD-SHELL', 'pg_isready -U espalier']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -21,4 +21,4 @@ services:
       - '6379:6379'
 
 volumes:
-  orchard-pgdata:
+  espalier-pgdata:

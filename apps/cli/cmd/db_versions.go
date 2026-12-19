@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -29,8 +29,8 @@ func dbVersionsCmd() *cobra.Command {
 		Use:   "versions",
 		Short: "List the Postgres major versions you can create or upgrade to",
 		Long: `List the Postgres majors on offer. They come from the CloudNativePG image catalog,
-so a new major shows up here without an Orchard release. Pass a major to
-` + "`orchard db create --pg-major`" + ` or ` + "`orchard db upgrade --to`" + `.`,
+so a new major shows up here without an Espalier release. Pass a major to
+` + "`espalier db create --pg-major`" + ` or ` + "`espalier db upgrade --to`" + `.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
@@ -130,13 +130,13 @@ func dbSecurityCmd() *cobra.Command {
 		Long: `Show the Postgres version a database runs, the CVEs published for it (from the
 postgresql.org security advisories, refreshed twice a day) and what to do.
 
-Orchard rolls minor versions on its own, so a CVE fixed in a newer minor of the same
+Espalier rolls minor versions on its own, so a CVE fixed in a newer minor of the same
 major goes away without action. A CVE with no fix on the running major needs
-` + "`orchard db upgrade`" + `.
+` + "`espalier db upgrade`" + `.
 
 The exit code is 0 whatever the findings: no exit code means "vulnerable", and exit 1
 would look like a network error. Scripts can branch on the JSON instead, for example:
-  orchard db security <id> -o json | jq -e '.action != "major_upgrade"'`,
+  espalier db security <id> -o json | jq -e '.action != "major_upgrade"'`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()
@@ -212,7 +212,7 @@ func dbRenderSecurity(raw map[string]any) {
 		} else if b, _ := auto["automatic"].(bool); b {
 			output.Printf("minor update to %s happens automatically\n", to)
 		} else {
-			output.Printf("minor update to %s is available (`orchard db update <id>`)\n", to)
+			output.Printf("minor update to %s is available (`espalier db update <id>`)\n", to)
 		}
 	}
 	ups := []string{}
@@ -224,7 +224,7 @@ func dbRenderSecurity(raw map[string]any) {
 		ups = append(ups, label)
 	}
 	if len(ups) > 0 {
-		output.Printf("major upgrades available: %s (`orchard db upgrade <id> --to <major>`)\n", strings.Join(ups, ", "))
+		output.Printf("major upgrades available: %s (`espalier db upgrade <id> --to <major>`)\n", strings.Join(ups, ", "))
 	}
 }
 
@@ -233,11 +233,11 @@ func dbMinorUpdateCmd() *cobra.Command {
 		Use:   "update <dbId>",
 		Short: "Move a database to the newest minor release of its Postgres major",
 		Long: `Move a database to the newest minor release of its Postgres major, the minor update
-` + "`orchard db security`" + ` lists. Minor releases carry security and bug fixes only. CNPG restarts
+` + "`espalier db security`" + ` lists. Minor releases carry security and bug fixes only. CNPG restarts
 the instances one at a time, replicas first, so a database with replicas stays available and a
 single instance restarts once.
 
-Orchard refuses when the update also changes the operating system image and a database uses a
+Espalier refuses when the update also changes the operating system image and a database uses a
 non-C collation, because the new OS can sort text differently and corrupt text indexes.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -272,10 +272,10 @@ func dbUpgradeCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "upgrade <dbId>",
 		Short: "Upgrade a database to a newer Postgres major version",
-		Long: `Upgrade a database to a newer Postgres major (see ` + "`orchard db versions`" + `).
+		Long: `Upgrade a database to a newer Postgres major (see ` + "`espalier db versions`" + `).
 
 First a rehearsal runs pg_upgrade on a live copy, so a problem shows up before the real
-database is touched. Then Orchard takes a checkpoint and upgrades in place: Postgres is
+database is touched. Then Espalier takes a checkpoint and upgrades in place: Postgres is
 offline during that step, usually a minute or two for small databases (the rehearsal's
 result.rehearsal.upgradeMs estimates it). If the real upgrade fails, the database is
 reverted to the old version. --no-rehearse skips the rehearsal.
@@ -303,7 +303,7 @@ The command prints the operation id. --wait follows its phases until it succeeds
 			return dbFinishOperation(cmd.Context(), cl, op, "upgrade", *wait, *timeoutFlag)
 		},
 	}
-	c.Flags().IntVar(&to, "to", 0, "target Postgres major, as listed by orchard db versions (required)")
+	c.Flags().IntVar(&to, "to", 0, "target Postgres major, as listed by espalier db versions (required)")
 	c.Flags().BoolVar(&noRehearse, "no-rehearse", false, "skip the rehearsal on a copy")
 	_ = c.MarkFlagRequired("to")
 	wait, timeoutFlag = addWaitFlags(c)

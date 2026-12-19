@@ -338,7 +338,7 @@ export class ProjectOrgTransferService {
     // Every environment has its own namespace (the production env shares the
     // project namespace; others are `{org}-{project}-{env}`). k8s names are
     // immutable, so tag them all so the whole project is still findable under
-    // the new org (`kubectl get ns -l orchard.my/current-org=<slug>`).
+    // the new org (`kubectl get ns -l espalier.my/current-org=<slug>`).
     const envs = await this.prisma.environment.findMany({
       where: { projectId: project.id },
       select: { namespace: true }

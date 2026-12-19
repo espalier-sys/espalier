@@ -196,7 +196,7 @@ export class GreenhouseIssuesService implements OnModuleInit, OnModuleDestroy {
     });
     if (taken) {
       throw new ConflictException(
-        'This Linear account is already connected to another Orchard user. Disconnect it there first.'
+        'This Linear account is already connected to another Espalier user. Disconnect it there first.'
       );
     }
     const data = {
@@ -213,7 +213,7 @@ export class GreenhouseIssuesService implements OnModuleInit, OnModuleDestroy {
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new ConflictException(
-          'This Linear account is already connected to another Orchard user.'
+          'This Linear account is already connected to another Espalier user.'
         );
       }
       throw e;

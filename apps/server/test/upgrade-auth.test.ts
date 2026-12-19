@@ -17,7 +17,7 @@ const OTHER_USER_ID = '99999999-2222-4333-8444-555555555555';
 const SESSION_ID = 'sess-1';
 const ORG_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const API_TOKEN = 'orch_' + 'a'.repeat(64);
-const ALLOWED = new Set(['https://orchard.example']);
+const ALLOWED = new Set(['https://espalier.example']);
 
 type UserRow = { id: string; email: string | null; externalAuthId?: string | null };
 type TokenRow = {
@@ -122,7 +122,7 @@ function withToken(row: TokenRow, extra: Parameters<typeof harness>[0] = {}) {
 }
 
 test('an upgrade from the platform origin is allowed for a cookie session', () => {
-  assert.equal(originAllowed('https://orchard.example', ALLOWED, 'cookie'), true);
+  assert.equal(originAllowed('https://espalier.example', ALLOWED, 'cookie'), true);
 });
 
 test('a cross-origin upgrade with a session cookie is refused', () => {
@@ -131,12 +131,12 @@ test('a cross-origin upgrade with a session cookie is refused', () => {
 
 test('look-alike hosts that only share a prefix or suffix with the platform are refused', () => {
   for (const origin of [
-    'https://evil-orchard.example',
-    'https://orchard.example.evil.com',
-    'https://sub.orchard.example',
-    'https://orchard.examplee',
-    'https://orchard.example.',
-    'https://xn--orchard-example.com'
+    'https://evil-espalier.example',
+    'https://espalier.example.evil.com',
+    'https://sub.espalier.example',
+    'https://espalier.examplee',
+    'https://espalier.example.',
+    'https://xn--espalier-example.com'
   ]) {
     for (const via of ['cookie', 'bearer', 'api-token', null] as const) {
       assert.equal(originAllowed(origin, ALLOWED, via), false, `${origin} via ${via}`);
@@ -146,10 +146,10 @@ test('look-alike hosts that only share a prefix or suffix with the platform are 
 
 test('a different scheme or port on the platform host is refused', () => {
   for (const origin of [
-    'http://orchard.example',
-    'wss://orchard.example',
-    'https://orchard.example:8443',
-    'https://orchard.example:80'
+    'http://espalier.example',
+    'wss://espalier.example',
+    'https://espalier.example:8443',
+    'https://espalier.example:80'
   ]) {
     assert.equal(originAllowed(origin, ALLOWED, 'cookie'), false, origin);
   }
@@ -157,21 +157,21 @@ test('a different scheme or port on the platform host is refused', () => {
 
 test('the platform origin matches however the browser spells it', () => {
   for (const origin of [
-    'https://orchard.example:443',
-    'https://ORCHARD.example',
-    'https://orchard.example/'
+    'https://espalier.example:443',
+    'https://ESPALIER.example',
+    'https://espalier.example/'
   ]) {
     assert.equal(originAllowed(origin, ALLOWED, 'cookie'), true, origin);
   }
 });
 
 test('userinfo in the origin cannot smuggle the platform host past the check', () => {
-  assert.equal(originAllowed('https://orchard.example@evil.com', ALLOWED, 'cookie'), false);
-  assert.equal(originAllowed('https://orchard.example:x@evil.com', ALLOWED, 'bearer'), false);
+  assert.equal(originAllowed('https://espalier.example@evil.com', ALLOWED, 'cookie'), false);
+  assert.equal(originAllowed('https://espalier.example:x@evil.com', ALLOWED, 'bearer'), false);
 });
 
 test('an opaque, malformed or wildcard origin is refused', () => {
-  for (const origin of ['null', 'orchard.example', '*', 'https://', 'not a url', 'file:///etc']) {
+  for (const origin of ['null', 'espalier.example', '*', 'https://', 'not a url', 'file:///etc']) {
     for (const via of ['cookie', 'bearer', 'api-token', null] as const) {
       assert.equal(originAllowed(origin, ALLOWED, via), false, `${origin} via ${via}`);
     }
@@ -180,10 +180,10 @@ test('an opaque, malformed or wildcard origin is refused', () => {
 
 test('more than one origin header is refused even when one of them is the platform', () => {
   assert.equal(
-    originAllowed(['https://orchard.example', 'https://evil.example'], ALLOWED, 'cookie'),
+    originAllowed(['https://espalier.example', 'https://evil.example'], ALLOWED, 'cookie'),
     false
   );
-  assert.equal(originAllowed(['https://orchard.example'], ALLOWED, 'bearer'), false);
+  assert.equal(originAllowed(['https://espalier.example'], ALLOWED, 'bearer'), false);
 });
 
 test('a cookie session without an origin is refused', () => {
@@ -207,18 +207,18 @@ test('a header-borne credential still cannot come from a foreign origin', () => 
 });
 
 test('an empty allow-list admits no origin', () => {
-  assert.equal(originAllowed('https://orchard.example', new Set(), 'cookie'), false);
+  assert.equal(originAllowed('https://espalier.example', new Set(), 'cookie'), false);
 });
 
 test('platform origins come from FRONTEND_URL and PLATFORM_ORIGINS reduced to bare origins', () => {
   const saved = { f: process.env.FRONTEND_URL, p: process.env.PLATFORM_ORIGINS };
   try {
-    process.env.FRONTEND_URL = 'https://orchard.example/app/';
+    process.env.FRONTEND_URL = 'https://espalier.example/app/';
     process.env.PLATFORM_ORIGINS =
       ' https://admin.example:8443/x , not a url,,*, http://other.test ';
     assert.deepEqual(
       [...platformOrigins()].sort(),
-      ['http://other.test', 'https://admin.example:8443', 'https://orchard.example'].sort()
+      ['http://other.test', 'https://admin.example:8443', 'https://espalier.example'].sort()
     );
   } finally {
     if (saved.f === undefined) delete process.env.FRONTEND_URL;
@@ -244,7 +244,7 @@ test('a valid session cookie authenticates the upgrade as a cookie identity', as
   const { deps, calls } = harness();
   const token = await sessionJwt({ orgScope: ORG_ID, externalAuthId: 'ext-1' });
   const identity = await authenticateUpgrade(
-    req({ cookie: `theme=dark; session_token=${token}`, origin: 'https://orchard.example' }),
+    req({ cookie: `theme=dark; session_token=${token}`, origin: 'https://espalier.example' }),
     deps
   );
   assert.deepEqual(identity, {
@@ -455,7 +455,7 @@ test('a secure host-only instance takes the session from __Host-session_token al
     const { deps } = harness();
     const jwt = await sessionJwt();
     const identity = await authenticateUpgrade(
-      req({ cookie: `__Host-session_token=${jwt}`, origin: 'https://orchard.example' }),
+      req({ cookie: `__Host-session_token=${jwt}`, origin: 'https://espalier.example' }),
       deps
     );
     assert.equal(identity?.via, 'cookie');

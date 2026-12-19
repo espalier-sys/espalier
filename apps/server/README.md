@@ -1,24 +1,24 @@
 # Server
 
-The Orchard API. NestJS with Prisma on Postgres. It serves the dashboard, the CLI and the MCP server
-under `/apiv1`, keeps a copy of cluster state in Postgres, and makes the changes Orchard asks of
+The Espalier API. NestJS with Prisma on Postgres. It serves the dashboard, the CLI and the MCP server
+under `/apiv1`, keeps a copy of cluster state in Postgres, and makes the changes Espalier asks of
 Kubernetes.
 
 In development it listens on `:3001` and the gateway in `apps/gateway` puts it behind `:4000`. In a
-cluster the Helm chart in `infra/charts/orchard` runs it.
+cluster the Helm chart in `infra/charts/espalier` runs it.
 
 ## Layout
 
 - `src/auth`: sessions, tokens and authorization.
-- `src/engine`: the cluster mirror. Informers list and watch every object Orchard manages.
+- `src/engine`: the cluster mirror. Informers list and watch every object Espalier manages.
 - `src/apply`: the apply queue that carries most writes to the cluster.
 - `src/kubernetes`: Kubernetes orchestration.
 - `src/docker`: image builds.
 - `src/projects`: tenant resources.
 - `src/mcp`: the MCP server.
 - `prisma/`: the schema, migrations and seed.
-- `hostctl/`: `orchardctl`, the commands installed on an Orchard host. It is Go, has its own
-  [README](hostctl/README.md), and ships in the server image, so a change there is a server change.
+- `espalierctl/`: `espalierctl`, the commands installed on an Espalier host. It is Go, has its own
+  [README](espalierctl/README.md), and ships in the server image, so a change there is a server change.
 - `test/`: the test suites.
 
 [DEVELOPERS.md](../../DEVELOPERS.md) explains how the engine, the apply queue, leases and tenancy
@@ -76,10 +76,10 @@ at a throwaway Postgres with `TEST_DATABASE_URL`.
 `test/isolation/` replays routes as another tenant. [docs/isolation-testing.md](../../docs/isolation-testing.md)
 explains how to classify a new route.
 
-For `orchardctl`:
+For `espalierctl`:
 
 ```bash
-cd apps/server/hostctl && go test ./...
+cd apps/server/espalierctl && go test ./...
 ```
 
 ## Generated files
@@ -103,18 +103,18 @@ Build the image from the repository root, with BuildKit:
 docker build -f apps/server/Dockerfile -t server .
 ```
 
-The image also carries the `orchardctl` builds for linux/amd64 and linux/arm64. Its entrypoint runs
+The image also carries the `espalierctl` builds for linux/amd64 and linux/arm64. Its entrypoint runs
 `prisma migrate deploy` before it starts the server, so migrations apply on boot. `Dockerfile.mcp`
 builds the standalone MCP server image.
 
 release-please versions this package as the `server` component, so use the `server` commit scope. A
-server release publishes `ghcr.io/hackclub/orchard/server` and `ghcr.io/hackclub/orchard/mcp` at the
+server release publishes `ghcr.io/espalier-sys/espalier/server` and `ghcr.io/espalier-sys/espalier/mcp` at the
 same version.
 
 ## More
 
-- [Architecture](https://docs.orchard.hackclub.com/operate/architecture/)
-- [Configuration](https://docs.orchard.hackclub.com/operate/configuration/) and the
-  [environment variable reference](https://docs.orchard.hackclub.com/reference/configuration/)
-- [Host commands](https://docs.orchard.hackclub.com/operate/host-commands/)
-- [Connect an MCP client](https://docs.orchard.hackclub.com/mcp/)
+- [Architecture](https://docs.espalier.systems/operate/architecture/)
+- [Configuration](https://docs.espalier.systems/operate/configuration/) and the
+  [environment variable reference](https://docs.espalier.systems/reference/configuration/)
+- [Host commands](https://docs.espalier.systems/operate/host-commands/)
+- [Connect an MCP client](https://docs.espalier.systems/mcp/)

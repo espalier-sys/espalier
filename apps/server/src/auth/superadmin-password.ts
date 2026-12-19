@@ -26,12 +26,12 @@ export class PasswordRefused extends Error {}
 /**
  * A password on the superadmin, and only there.
  *
- * Orchard signs people in with an email code, a passkey or an identity
+ * Espalier signs people in with an email code, a passkey or an identity
  * provider, and an instance with none of those configured has no way back in
  * once its claim link is spent. That is the whole reason this exists, so it is
  * deliberately not a general password system: it is set from the host, where
  * root already owns the instance, it is never self-service, and there is no
- * reset flow because `orchardctl password set` is the reset flow.
+ * reset flow because `espalierctl password set` is the reset flow.
  */
 export async function setSuperadminPassword(
   prisma: PasswordPrisma,

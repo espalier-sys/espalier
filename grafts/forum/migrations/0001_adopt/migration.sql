@@ -78,7 +78,7 @@ ALTER TABLE ext_forum.forum_replies ALTER COLUMN id SET DEFAULT gen_random_uuid(
 INSERT INTO ext_forum.forum_categories (slug, name, emoji, description, sort_order)
 VALUES
   ('bugs', 'Bugs', '', 'Something is broken or behaving wrong', 0),
-  ('features', 'Feature requests', '', 'Something Orchard should do', 1)
+  ('features', 'Feature requests', '', 'Something Espalier should do', 1)
 ON CONFLICT (slug) DO NOTHING;
 
 DO $compat$

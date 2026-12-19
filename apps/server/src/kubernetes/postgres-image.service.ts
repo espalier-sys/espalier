@@ -23,7 +23,7 @@ import {
 
 export const POSTGRES_IMAGE_CHANNEL_KEY = 'postgres_image_channel';
 export const POSTGRES_IMAGE_ROLLOUT_HALT_KEY = 'postgres_image_rollout_halt';
-export const PG_COLLATION_ANNOTATION = 'orchard.my/pg-collation';
+export const PG_COLLATION_ANNOTATION = 'espalier.my/pg-collation';
 
 const REFRESH_EVERY_MS = 6 * 60 * 60_000;
 const ROLLOUT_EVERY_MS = 10 * 60_000;
@@ -198,7 +198,7 @@ export class PostgresImageService implements OnApplicationBootstrap, OnModuleDes
     if (!(await this.settings.isPostgresAutoUpdateEnabled())) return null;
     if (!this.channel) await this.refresh();
     const halted = await this.settings.get(POSTGRES_IMAGE_ROLLOUT_HALT_KEY);
-    gauge('orchard.cnpg.image_rollout_halted', halted ? 1 : 0);
+    gauge('espalier.cnpg.image_rollout_halted', halted ? 1 : 0);
     const result: ImageRolloutResult = { outdated: 0, patched: [], held: [], halted };
     if (halted) return result;
 
@@ -236,7 +236,7 @@ export class PostgresImageService implements OnApplicationBootstrap, OnModuleDes
         }
         const reason = `${p.namespace}/${p.clusterName} wasn't healthy on ${p.target} ${Math.round((now.getTime() - p.at) / 60_000)}m after the image change`;
         await this.settings.set(POSTGRES_IMAGE_ROLLOUT_HALT_KEY, reason);
-        gauge('orchard.cnpg.image_rollout_halted', 1);
+        gauge('espalier.cnpg.image_rollout_halted', 1);
         this.logger.error(`postgres image rollout halted: ${reason}`);
         this.lastBatch = [];
         return { ...result, halted: reason };
@@ -272,7 +272,7 @@ export class PostgresImageService implements OnApplicationBootstrap, OnModuleDes
       });
     }
     result.outdated = candidates.filter((c) => isOutdated(c)).length;
-    gauge('orchard.cnpg.image_outdated', result.outdated);
+    gauge('espalier.cnpg.image_outdated', result.outdated);
 
     const window = parseHourWindow(
       process.env.POSTGRES_IMAGE_ROLLOUT_WINDOW,

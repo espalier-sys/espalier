@@ -1,6 +1,6 @@
 ---
 title: Instance admin
-description: Instance admin is the Orchard dashboard area where superadmins configure the instance and manage users, organizations, and nodes.
+description: Instance admin is the Espalier dashboard area where superadmins configure the instance and manage users, organizations, and nodes.
 sidebar:
   order: 1
 ---
@@ -44,7 +44,7 @@ The **Configuration** page has these sections:
 
 | Section                     | Purpose                                                                                                                                                   |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Object storage**          | Sets where Orchard writes [database backups, uploads, and cached favicons](/operate/storage/).                                                            |
+| **Object storage**          | Sets where Espalier writes [database backups, uploads, and cached favicons](/operate/storage/).                                                           |
 | **Email**                   | [Sends invitations and sign-in codes](/operate/finishing-setup/#set-up-email).                                                                            |
 | **Custom domains**          | Sets the hostname that people point [their own domains](/deploy/domains/#add-a-custom-domain) at with a CNAME record.                                     |
 | **Wildcard certificate**    | Uses [one certificate](/operate/wildcard-certificates/) for every generated app URL.                                                                      |
@@ -64,5 +64,5 @@ A field that shows `Set by the environment` has a value from a server environmen
 ## Related resources
 
 - [Configuration](/operate/configuration/) - Learn where each setting lives: environment variables, chart values, or the database.
-- [Host commands](/operate/host-commands/) - Change settings on an installer host with `orchardctl`.
+- [Host commands](/operate/host-commands/) - Change settings on an installer host with `espalierctl`.
 - [Go to production](/operate/production/) - Prepare an instance for real users.

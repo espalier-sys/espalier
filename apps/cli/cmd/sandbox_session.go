@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/hackclub/orchard/cli/internal/api"
-	"github.com/hackclub/orchard/cli/internal/output"
+	"github.com/espalier-sys/espalier/cli/internal/api"
+	"github.com/espalier-sys/espalier/cli/internal/output"
 )
 
 func sandboxSessionCmd() *cobra.Command {
@@ -116,7 +116,7 @@ func sandboxSessionCreateCmd() *cobra.Command {
 	var base, title, prompt, agent string
 	c := &cobra.Command{
 		Use:   "create <sandbox> <repo>",
-		Short: "Start a session on a fresh git worktree (branch orchard/<slug>)",
+		Short: "Start a session on a fresh git worktree (branch espalier/<slug>)",
 		Args:  cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cl, _, err := client()

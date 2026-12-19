@@ -39,7 +39,7 @@
 		{ value: 'none', label: 'None' },
 		{ value: 'password', label: 'Password' },
 		{ value: 'basic', label: 'Username and password' },
-		{ value: 'orchard', label: 'Project members' }
+		{ value: 'espalier', label: 'Project members' }
 	];
 
 	let mode = $state<ProtectionMode>('none');
@@ -92,7 +92,7 @@
 	);
 	const ready = $derived(
 		mode === 'none' ||
-			mode === 'orchard' ||
+			mode === 'espalier' ||
 			(mode === 'password' && password.length >= MIN_PASSWORD) ||
 			(mode === 'basic' &&
 				!!username.trim() &&
