@@ -1,6 +1,6 @@
 # Espalier Logo 与动态标识实现
 
-Logo 已完成，现有文件位于 \`brand/espalier/\`。后续品牌接入、应用和文档改造直接使用这些 SVG，不再重新发明形体。所有 Logo 资产只交付 SVG，不生成 PNG、WebP、HTML 演示页或位图母版。
+Logo 已完成，现有文件位于 `brand/espalier/`。后续品牌接入、应用和文档改造直接使用这些母版，不再重新发明形体。产品内 Logo 资产使用 SVG。GitHub 组织头像使用单独导出的无文字 PNG。
 
 ## 最终形
 
@@ -10,17 +10,18 @@ Espalier 继承 Orchard 的连续厚带、四向编织节奏和高对比负空�
 
 ## SVG 清单
 
-- \`brand/espalier/espalier-mark-on-dark.svg\` 用于墨色表面。
-- \`brand/espalier/espalier-mark-on-light.svg\` 用于浅色表面。
-- \`brand/espalier/espalier-icon.svg\` 用于需要圆角方块的 Web 和产品入口。
-- \`brand/espalier/espalier-app-icon.svg\` 用于由 Apple 或其他平台自动裁切圆角的 App 图标。
-- \`brand/espalier/espalier-lockup-on-dark.svg\` 和 \`brand/espalier/espalier-lockup-on-light.svg\` 用于横向品牌组合。
-- \`brand/espalier/espalier-mark-mono-white.svg\` 和 \`brand/espalier/espalier-mark-mono-black.svg\` 用于单色输出。
-- \`brand/espalier/espalier-mark-360.svg\` 用于启动和操作等待状态。
+- `brand/espalier/espalier-mark-on-dark.svg` 用于墨色表面。
+- `brand/espalier/espalier-mark-on-light.svg` 用于浅色表面。
+- `brand/espalier/espalier-icon.svg` 用于需要圆角方块的 Web 和产品入口。
+- `brand/espalier/espalier-app-icon.svg` 用于由 Apple 或其他平台自动裁切圆角的 App 图标。
+- `brand/espalier/espalier-lockup-on-dark.svg` 和 `brand/espalier/espalier-lockup-on-light.svg` 用于横向品牌组合。
+- `brand/espalier/espalier-mark-mono-white.svg` 和 `brand/espalier/espalier-mark-mono-black.svg` 用于单色输出。
+- `brand/espalier/espalier-mark-360.svg` 用于启动和操作等待状态。
+- `brand/espalier/espalier-github-avatar.png` 是 1024 × 1024 的 GitHub 组织头像。
 
 ## 使用约束
 
-保持原始宽高比，不拉伸、裁切或重新描边。App 图标使用满幅方形 SVG，由平台应用自己的平滑图标遮罩。Web 图标使用已经包含圆角的 \`espalier-icon.svg\`。横向组合不要单独移动字标，再导出时仍须保留 SVG 母版。
+保持原始宽高比，不拉伸、裁切或重新描边。App 图标使用满幅方形 SVG，由平台应用自己的平滑图标遮罩。Web 图标使用已经包含圆角的 `espalier-icon.svg`。横向组合不要单独移动字标，再导出时仍须保留 SVG 母版。
 
 ## 将来替换
 
