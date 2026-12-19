@@ -1,0 +1,61 @@
+{{- if .Values.gateway.enabled }}
+{{- $ns := .Values.gateway.namespace -}}
+{{- $gcn := .Values.gateway.gatewayClassName -}}
+
+{{- if .Values.gateway.http.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.gateway.http.name }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "orchard.labels" (dict "root" . "name" .Values.gateway.http.name) | nindent 4 }}
+spec:
+  gatewayClassName: {{ $gcn }}
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All
+    {{- if .Values.gateway.http.appDomain }}
+    - name: https-wildcard
+      protocol: HTTPS
+      port: 443
+      hostname: "*.{{ .Values.gateway.http.appDomain }}"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            group: ""
+            name: {{ include "orchard.appWildcardSecret" . }}
+      allowedRoutes:
+        namespaces:
+          from: All
+    {{- end }}
+{{- end }}
+
+{{- if .Values.gateway.db.enabled }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.gateway.db.name }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "orchard.labels" (dict "root" . "name" .Values.gateway.db.name) | nindent 4 }}
+spec:
+  gatewayClassName: {{ $gcn }}
+  listeners:
+    - name: placeholder
+      protocol: TCP
+      port: 1
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              orchard.io/never-match: "true"
+{{- end }}
+{{- end }}

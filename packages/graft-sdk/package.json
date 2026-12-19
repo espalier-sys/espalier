@@ -1,0 +1,62 @@
+{
+  "name": "@orchardlabs/graft-sdk",
+  "version": "1.5.0",
+  "license": "MIT",
+  "description": "Build, pack and sign Orchard grafts (Orchard's extensions)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hackclub/orchard.git",
+    "directory": "packages/graft-sdk"
+  },
+  "homepage": "https://docs.orchard.hackclub.com/grafts/build/quickstart/",
+  "type": "module",
+  "files": [
+    "bin",
+    "cli",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    "./server": "./src/server/index.ts",
+    "./client": "./src/client/index.ts",
+    "./vite": {
+      "types": "./src/vite.d.ts",
+      "default": "./src/vite.mjs"
+    }
+  },
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.2.3",
+    "@nestjs/core": "^11.2.3",
+    "@types/node": "^24.0.0",
+    "reflect-metadata": "^0.2.1",
+    "rxjs": "^7.8.1",
+    "svelte": "^5.57.0"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/common": {
+      "optional": true
+    },
+    "@nestjs/core": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    }
+  },
+  "bin": {
+    "graft": "bin/graft.mjs"
+  },
+  "dependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@swc/core": "^1.16.1",
+    "esbuild": "^0.25.12",
+    "vite": "^8.3.8"
+  }
+}

@@ -1,0 +1,43 @@
+---
+interface Props {
+  title: string;
+  text?: string;
+}
+
+const { title, text } = Astro.props;
+---
+
+<header class="centered">
+  <h1>{title}</h1>
+  {text && <p>{text}</p>}
+  <slot />
+</header>
+
+<style>
+  .centered {
+    max-width: 42rem;
+    margin-inline: auto;
+    padding-block: 2rem;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--text-default);
+    font-size: var(--text-display);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.03em;
+    line-height: var(--lh-display);
+  }
+
+  p {
+    max-width: 28rem;
+    margin: 0.5rem auto 0;
+    color: var(--text-muted);
+    font-size: var(--text-headline);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+
+  </style>

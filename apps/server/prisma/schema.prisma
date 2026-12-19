@@ -1,0 +1,3031 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                          String    @id @default(uuid()) @db.Uuid
+  externalAuthId              String?   @unique @map("hackclub_id") @db.VarChar(255)
+  email                       String    @db.VarChar(255)
+  emailScope                  String    @default("account") @map("email_scope") @db.VarChar(64)
+  homeOrganizationId          String?   @map("home_organization_id") @db.Uuid
+  username                    String    @unique @db.VarChar(100)
+  passwordHash                String?   @map("password_hash") @db.VarChar(255)
+  firstName                   String?   @map("first_name") @db.VarChar(100)
+  lastName                    String?   @map("last_name") @db.VarChar(100)
+  imageUrl                    String?   @map("image_url") @db.VarChar(500)
+  // Where imageUrl came from: 'upload' (the user picked it), 'gravatar' (found
+  // by email lookup and cached to R2), or 'none' (they deleted one and do not
+  // want it re-imported). Null means never resolved, so a lookup is due.
+  imageSource                 String?   @map("image_source") @db.VarChar(20)
+  avatarCheckedAt             DateTime? @map("avatar_checked_at") @db.Timestamp(6)
+  githubId                    String?   @unique @map("github_id") @db.VarChar(255)
+  githubUsername              String?   @map("github_username") @db.VarChar(255)
+  githubAccessToken           String?   @map("github_access_token") @db.Text
+  githubTokenExpiresAt        DateTime? @map("github_token_expires_at") @db.Timestamp(6)
+  githubRefreshToken          String?   @map("github_refresh_token") @db.Text
+  githubRefreshTokenExpiresAt DateTime? @map("github_refresh_token_expires_at") @db.Timestamp(6)
+  isSuperAdmin                Boolean   @default(false) @map("is_super_admin")
+  maxSandboxes                Int?      @map("max_sandboxes")
+  setupCompleted              Boolean   @default(false) @map("setup_completed")
+  emailVerified               Boolean   @default(false) @map("email_verified")
+  emailVerifiedAt             DateTime? @map("email_verified_at") @db.Timestamp(6)
+  emailVerifiedVia            String?   @map("email_verified_via") @db.VarChar(20)
+  disabledAt                  DateTime? @map("disabled_at") @db.Timestamp(6)
+  disabledReason              String?   @map("disabled_reason") @db.VarChar(255)
+  scimExternalId              String?   @map("scim_external_id") @db.VarChar(255)
+  passkeyOnly                 Boolean   @default(false) @map("passkey_only")
+  plainTextEmail              Boolean   @default(false) @map("plain_text_email")
+  seenUpdates                 String[]  @default([]) @map("seen_updates")
+  setupSkipped                String[]  @default([]) @map("setup_skipped")
+  createdAt                   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                   DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  createdProjects            Project[]                     @relation("ProjectCreator")
+  ownedProjects              Project[]                     @relation("ProjectOwner")
+  projectMembers             ProjectMember[]
+  projectInvitations         ProjectInvitation[]           @relation("ProjectInvitedBy")
+  receivedProjectInvitations ProjectInvitation[]           @relation("ProjectInvitedUser")
+  addedProjectMembers        ProjectMember[]               @relation("ProjectMemberAdder")
+  sentProjectTransfers       ProjectTransferRequest[]      @relation("ProjectTransferFrom")
+  receivedProjectTransfers   ProjectTransferRequest[]      @relation("ProjectTransferTo")
+  createdDeployments         Deployment[]                  @relation("DeploymentCreator")
+  createdOrganizations       Organization[]                @relation("OrganizationCreator")
+  organizationMembers        OrganizationMember[]
+  scimDeprovisionedMembers   ScimDeprovisionedMember[]
+  scimGroupMemberships       ScimGroupMember[]
+  orgInvitationsSent         OrganizationInvitation[]      @relation("OrgInvitationInviter")
+  passkeys                   Passkey[]
+  sessions                   Session[]
+  federatedIdentities        FederatedIdentity[]
+  githubAppInstallations     GitHubAppInstallation[]
+  gitConnections             GitConnection[]
+  createdDatabases           Database[]                    @relation("DatabaseCreator")
+  apiTokens                  ApiToken[]
+  createdTemplateInstances   TemplateInstance[]            @relation("TemplateInstanceCreator")
+  createdComposeStacks       ComposeStack[]                @relation("ComposeStackCreator")
+  triggeredBuilds            ImageHistory[]
+  assignedErrorGroups        ErrorGroup[]                  @relation("ErrorGroupAssignee")
+  resolvedErrorGroups        ErrorGroup[]                  @relation("ErrorGroupResolver")
+  triggeredBuildRuns         BuildRun[]                    @relation("BuildRunTrigger")
+  releases                   Release[]                     @relation("ReleaseCreator")
+  metricAlertRules           MetricAlertRule[]             @relation("MetricAlertRuleCreator")
+  createdWebhookTokens       DeploymentWebhookToken[]      @relation("WebhookTokenCreator")
+  tailscaleConnection        TailscaleConnection?
+  createdJobs                Job[]                         @relation("JobCreator")
+  triggeredJobRuns           JobRun[]                      @relation("JobRunTrigger")
+  notificationSettings       UserNotificationSetting[]
+  notificationDestinations   UserNotificationDestination[]
+  createdNotificationRules   NotificationRule[]            @relation("NotificationRuleCreator")
+  createdChannels            NotificationChannel[]         @relation("NotificationChannelCreator")
+  homeOrganization           Organization?                 @relation("OrgIdentities", fields: [homeOrganizationId], references: [id], onDelete: Cascade)
+  linkedIdentities           AccountLink[]                 @relation("AccountLinkAccount")
+  linkedAccount              AccountLink?                  @relation("AccountLinkIdentity")
+
+  @@unique([emailScope, email])
+  @@index([homeOrganizationId], map: "idx_users_home_organization")
+  @@map("users")
+}
+
+model TailscaleConnection {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @unique @map("user_id") @db.Uuid
+  accessToken     String   @map("access_token") @db.Text
+  refreshToken    String?  @map("refresh_token") @db.Text
+  tailnet         String   @db.VarChar(255)
+  loginServer     String?  @map("login_server") @db.VarChar(255)
+  tailscaleUserId String?  @map("tailscale_user_id") @db.VarChar(255)
+  displayName     String?  @map("display_name") @db.VarChar(255)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_tailscale_connections_user")
+  @@map("tailscale_connections")
+}
+
+model ApiToken {
+  id                   String    @id @default(uuid()) @db.Uuid
+  name                 String    @db.VarChar(255)
+  // sha256 hex digest of the plaintext token. Plaintext is never persisted:
+  // a DB compromise (read replica, backup leak) yields hashes, not working
+  // credentials. Lookup is by hash, so authentication still hits one indexed row.
+  tokenHash            String    @unique @map("token_hash") @db.VarChar(128)
+  // List of capability scopes (e.g. ["read"], ["read","exec"]). Empty array
+  // means read-only. Sensitive surfaces (terminal exec) require explicit scope.
+  scopes               Json      @default("[]") @map("scopes")
+  // Optional project allowlist. Empty array = token can touch any project the
+  // owning user has access to (legacy behaviour). Non-empty = token is rejected
+  // for any project not in this list, regardless of the user's underlying role.
+  // IDs are not FK-enforced: project deletion is rare, and a stale ID is simply
+  // unmatchable, which is the safe direction.
+  restrictedProjectIds String[]  @default([]) @map("restricted_project_ids") @db.Uuid
+  scopeOrganizationId  String?   @map("scope_organization_id") @db.Uuid
+  userId               String    @map("user_id") @db.Uuid
+  parentTokenId        String?   @map("parent_token_id") @db.Uuid
+  lastUsedAt           DateTime? @map("last_used_at") @db.Timestamp(6)
+  expiresAt            DateTime? @map("expires_at") @db.Timestamp(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  user                    User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent                  ApiToken?                @relation("ApiTokenLineage", fields: [parentTokenId], references: [id], onDelete: Cascade)
+  children                ApiToken[]               @relation("ApiTokenLineage")
+  // H-3: when this API token is deleted (revocation or user removal),
+  // cascade-delete any webhooks it minted so the trigger surface dies with
+  // the parent credential. See DeploymentWebhookToken.originatingApiTokenId.
+  originatedWebhookTokens DeploymentWebhookToken[] @relation("WebhookTokenOriginatingApiToken")
+
+  @@index([userId], map: "idx_api_tokens_user")
+  @@index([tokenHash], map: "idx_api_tokens_token_hash")
+  @@index([parentTokenId], map: "idx_api_tokens_parent")
+  @@map("api_tokens")
+}
+
+model Session {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  ipAddress         String?   @map("ip_address") @db.VarChar(45)
+  userAgent         String?   @map("user_agent") @db.Text
+  deviceName        String?   @map("device_name") @db.VarChar(255)
+  location          String?   @db.VarChar(255)
+  authMethod        String?   @map("auth_method") @db.VarChar(20)
+  lastActiveAt      DateTime  @default(now()) @map("last_active_at") @db.Timestamp(6)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamp(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamp(6)
+  refreshGeneration Int       @default(0) @map("refresh_generation")
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orgGrants SessionOrgGrant[]
+
+  @@index([userId], map: "idx_sessions_user")
+  @@index([expiresAt], map: "idx_sessions_expires")
+  @@map("sessions")
+}
+
+// GitHub App installations - tracks when users install the GitHub App on their repos
+model GitHubAppInstallation {
+  id                  String    @id @default(uuid()) @db.Uuid
+  userId              String?   @map("user_id") @db.Uuid
+  installationId      BigInt    @unique @map("installation_id")
+  accountLogin        String    @map("account_login") @db.VarChar(255)
+  accountId           BigInt    @map("account_id")
+  accountType         String    @map("account_type") @db.VarChar(50)
+  accessToken         String?   @map("access_token") @db.Text
+  tokenExpiresAt      DateTime? @map("token_expires_at") @db.Timestamp(6)
+  repositorySelection String    @default("all") @map("repository_selection") @db.VarChar(50)
+  suspendedAt         DateTime? @map("suspended_at") @db.Timestamp(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  user  User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  repos GitHubRepoMirror[]
+
+  @@index([userId], map: "idx_github_app_installations_user")
+  @@index([accountLogin], map: "idx_github_app_installations_account")
+  @@index([accountId], map: "idx_github_app_installations_account_id")
+  @@map("github_app_installations")
+}
+
+model GitHubRepoMirror {
+  id                String    @id @default(uuid()) @db.Uuid
+  appInstallationId String    @map("app_installation_id") @db.Uuid
+  githubRepoId      BigInt    @map("github_repo_id")
+  fullName          String    @map("full_name") @db.VarChar(255)
+  private           Boolean   @default(false)
+  defaultBranch     String?   @map("default_branch") @db.VarChar(255)
+  pushedAt          DateTime? @map("pushed_at") @db.Timestamp(6)
+  syncedAt          DateTime  @default(now()) @map("synced_at") @db.Timestamp(6)
+
+  installation GitHubAppInstallation @relation(fields: [appInstallationId], references: [id], onDelete: Cascade)
+
+  @@unique([appInstallationId, githubRepoId])
+  @@index([appInstallationId, pushedAt(sort: Desc)], map: "idx_github_repo_mirror_pushed")
+  @@map("github_repo_mirror")
+}
+
+// OTP codes for email-based authentication
+model OtpCode {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @db.VarChar(255)
+  code      String   @db.VarChar(64) // Hashed OTP code
+  expiresAt DateTime @map("expires_at") @db.Timestamp(6)
+  attempts  Int      @default(0) // Track verification attempts
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([email], map: "idx_otp_codes_email")
+  @@index([expiresAt], map: "idx_otp_codes_expires")
+  @@map("otp_codes")
+}
+
+// Rate limiting records for brute force protection
+model RateLimitRecord {
+  id           String    @id @default(uuid()) @db.Uuid
+  identifier   String    @db.VarChar(255) // Email or IP address
+  type         String    @db.VarChar(50) // "email" or "ip"
+  action       String    @db.VarChar(50) // "otp_request", "otp_verify", "passkey_auth"
+  count        Int       @default(1)
+  windowStart  DateTime  @default(now()) @map("window_start") @db.Timestamp(6)
+  blockedUntil DateTime? @map("blocked_until") @db.Timestamp(6)
+
+  @@unique([identifier, type, action])
+  @@index([identifier, type, action], map: "idx_rate_limit_lookup")
+  @@index([windowStart], map: "idx_rate_limit_window")
+  @@map("rate_limit_records")
+}
+
+// WebAuthn Passkeys for passwordless authentication
+model Passkey {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  credentialId String    @unique @map("credential_id") @db.Text // Base64URL encoded credential ID
+  publicKey    String    @map("public_key") @db.Text // Base64URL encoded public key
+  counter      BigInt    @default(0) // Sign count for replay protection
+  deviceType   String    @map("device_type") @db.VarChar(32) // "singleDevice" or "multiDevice"
+  backedUp     Boolean   @default(false) @map("backed_up")
+  transports   String[]  @default([]) // Array of transport hints (usb, ble, nfc, internal)
+  aaguid       String?   @db.VarChar(36) // Authenticator AAGUID
+  friendlyName String?   @map("friendly_name") @db.VarChar(255) // User-provided name for the passkey
+  lastUsedAt   DateTime? @map("last_used_at") @db.Timestamp(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_passkeys_user")
+  @@index([credentialId], map: "idx_passkeys_credential")
+  @@map("passkeys")
+}
+
+// WebAuthn challenges for registration and authentication
+model WebAuthnChallenge {
+  id        String   @id @default(uuid()) @db.Uuid
+  challenge String   @unique @db.Text // Base64URL encoded challenge
+  type      String   @db.VarChar(20) // "registration" or "authentication"
+  email     String?  @db.VarChar(255) // Email for registration/auth flow
+  userId    String?  @map("user_id") @db.Uuid // User ID if known
+  expiresAt DateTime @map("expires_at") @db.Timestamp(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([challenge], map: "idx_webauthn_challenges_challenge")
+  @@index([expiresAt], map: "idx_webauthn_challenges_expires")
+  @@map("webauthn_challenges")
+}
+
+model Organization {
+  registryCredentials OrganizationRegistryCredential[]
+  id                  String                           @id @default(uuid()) @db.Uuid
+  name                String                           @db.VarChar(255)
+  slug                String                           @unique @db.VarChar(100)
+  description         String?                          @db.Text
+  avatarUrl           String?                          @map("avatar_url") @db.VarChar(500)
+  plan                String?                          @db.VarChar(50)
+  // Vanity host only. SSO lives at /<slug> on the main domain; a subdomain
+  // that still resolves just redirects there.
+  subdomain           String?                          @unique @db.VarChar(100)
+  createdBy           String?                          @map("created_by") @db.Uuid
+  createdAt           DateTime                         @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime                         @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  backupR2Endpoint  String? @map("backup_r2_endpoint") @db.VarChar(500)
+  backupR2Bucket    String? @map("backup_r2_bucket") @db.VarChar(255)
+  backupR2Region    String? @map("backup_r2_region") @db.VarChar(100)
+  backupR2AccessKey String? @map("backup_r2_access_key") @db.VarChar(255)
+  backupR2SecretKey String? @map("backup_r2_secret_key") @db.Text
+
+  databasePublicIp String? @map("database_public_ip") @db.VarChar(45)
+
+  postgresAutoUpdate Boolean @default(false) @map("postgres_auto_update")
+
+  // Org-wide resource caps (null = unlimited). CPU in millicores, memory in bytes.
+  cpuLimitMilli    Int?    @map("cpu_limit_milli")
+  memoryLimitBytes BigInt? @map("memory_limit_bytes")
+  maxPods          Int?    @map("max_pods")
+  maxServices      Int?    @map("max_services")
+
+  // Most projects, extra environments and deployments the org may hold (null = unlimited).
+  maxProjects     Int? @map("max_projects")
+  maxEnvironments Int? @map("max_environments")
+  maxDeployments  Int? @map("max_deployments")
+
+  // Per-project defaults applied via LimitRange (null = no default).
+  defaultPodCpuMilli    Int?    @map("default_pod_cpu_milli")
+  defaultPodMemoryBytes BigInt? @map("default_pod_memory_bytes")
+
+  // Default per-member resource allowance handed to new members (null = unlimited default).
+  defaultMemberCpuMilli    Int?    @map("default_member_cpu_milli")
+  defaultMemberMemoryBytes BigInt? @map("default_member_memory_bytes")
+
+  // Connected orgs share the same caps and the same usage pool. All orgs with the
+  // same quotaGroupId mirror caps and aggregate usage when admission-checking.
+  quotaGroupId String? @map("quota_group_id") @db.Uuid
+
+  clusterId String @default("home") @map("cluster_id") @db.VarChar(24)
+
+  creator              User?                     @relation("OrganizationCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  members              OrganizationMember[]
+  invitations          OrganizationInvitation[]
+  projects             Project[]
+  ssoSettings          OrgSsoSettings?
+  identityProviders    IdentityProvider[]
+  identities           User[]                    @relation("OrgIdentities")
+  accountLinks         AccountLink[]
+  sessionGrants        SessionOrgGrant[]
+  idpProjectRules      IdpProjectRule[]
+  idpGroupRules        IdpGroupRule[]
+  idpAutoCreateRule    IdpAutoCreateRule?
+  domains              OrgDomain[]
+  nodeAssignments      OrgNodeAssignment[]
+  scimTokens           ScimToken[]
+  scimDeprovisioned    ScimDeprovisionedMember[]
+  scimGroups           ScimGroup[]
+  scimGroupMembers     ScimGroupMember[]
+  notificationChannels NotificationChannel[]
+  notificationRules    NotificationRule[]
+  notificationEvents   NotificationEvent[]
+  metricAlertRules     MetricAlertRule[]
+  statusPages          StatusPage[]
+  cluster              Cluster                   @relation(fields: [clusterId], references: [id], onDelete: Restrict)
+
+  @@index([quotaGroupId], map: "idx_organizations_quota_group")
+  @@index([clusterId], map: "idx_organizations_cluster")
+  @@map("organizations")
+}
+
+enum MemberStatus {
+  active
+  disabled
+
+  @@map("member_status")
+}
+
+enum MemberSource {
+  invite
+  sso
+  scim
+  rule
+  direct
+
+  @@map("member_source")
+}
+
+enum OrganizationRole {
+  owner
+  admin
+  member
+  guest
+
+  @@map("organization_role")
+}
+
+model OrganizationMember {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  role           OrganizationRole @default(member)
+  addedAt        DateTime         @default(now()) @map("added_at") @db.Timestamp(6)
+  addedBy        String?          @map("added_by") @db.Uuid
+
+  // Per-member resource allowance. Null + unlimited=false ⇒ inherit org default.
+  cpuAllowanceMilli        Int?    @map("cpu_allowance_milli")
+  memoryAllowanceBytes     BigInt? @map("memory_allowance_bytes")
+  cpuAllowanceUnlimited    Boolean @default(false) @map("cpu_allowance_unlimited")
+  memoryAllowanceUnlimited Boolean @default(false) @map("memory_allowance_unlimited")
+
+  // SCIM provisioning state. A membership is the unit an IdP provisions: SCIM
+  // resource id = this row's id. scimExternalId is the IdP's stable handle for
+  // the user (carried in `externalId`); scimManaged flags rows created via SCIM
+  // so deprovisioning (active:false / DELETE) only removes IdP-owned memberships.
+  scimExternalId String? @map("scim_external_id") @db.VarChar(255)
+  scimManaged    Boolean @default(false) @map("scim_managed")
+  // Raw enterprise-extension payload (department, manager, costCenter, …). We
+  // have no column for any of it, so it round-trips verbatim: an IdP that
+  // writes it reads the same thing back.
+  scimEnterprise Json?   @map("scim_enterprise")
+
+  // Per-org profile the IdP owns. The SCIM resource is this membership, but
+  // userName/firstName/lastName live on the shared User row that every other
+  // org also reads: writing there let one org's IdP rename someone everywhere,
+  // and made RFC 7644 replace-on-omit unsafe to implement. SCIM writes the User
+  // row only when it creates the account; after that it owns these instead.
+  scimUserName    String? @map("scim_user_name") @db.VarChar(255)
+  scimGivenName   String? @map("scim_given_name") @db.VarChar(255)
+  scimFamilyName  String? @map("scim_family_name") @db.VarChar(255)
+  scimDisplayName String? @map("scim_display_name") @db.VarChar(255)
+
+  // Set when an IdP group rule decided this membership's role. Rules may then
+  // lower or remove it on a later login; memberships made any other way
+  // (invite, direct add) are never removed by a rule, only re-roled when the
+  // user matches one.
+  managedByProviderId String? @map("managed_by_provider_id") @db.Uuid
+
+  status         MemberStatus  @default(active)
+  disabledAt     DateTime?     @map("disabled_at") @db.Timestamp(6)
+  disabledReason String?       @map("disabled_reason") @db.VarChar(255)
+  source         MemberSource?
+
+  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  managedByProvider IdentityProvider? @relation(fields: [managedByProviderId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, userId])
+  @@index([managedByProviderId], map: "idx_organization_members_managed_by")
+  @@index([organizationId], map: "idx_organization_members_org")
+  @@index([userId], map: "idx_organization_members_user")
+  @@index([organizationId, scimExternalId], map: "idx_organization_members_scim_external")
+  @@map("organization_members")
+}
+
+model OrganizationInvitation {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  email          String           @db.VarChar(255)
+  role           OrganizationRole @default(member)
+  // Legacy plaintext column. Nullable: the 20260515180100 migration
+  // nulled every backfilled row so a DB-read foothold can't mint working
+  // invite links. New code writes NULL here; lookups use `tokenHash`.
+  token          String?          @unique @db.VarChar(255)
+  // SHA-256 hex digest of the plaintext token. Source of truth for lookups.
+  tokenHash      String           @unique @map("token_hash") @db.VarChar(128)
+  invitedBy      String           @map("invited_by") @db.Uuid
+  expiresAt      DateTime         @map("expires_at") @db.Timestamp(6)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamp(6)
+  // Optional project target. Set when the invite was issued from a project's
+  // members page for an email with no existing account: on accept the user
+  // joins the org with `role` (guest) AND becomes a member of this project
+  // with `projectRoleId`.
+  projectId      String?          @map("project_id") @db.Uuid
+  projectRoleId  String?          @map("project_role_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inviter      User         @relation("OrgInvitationInviter", fields: [invitedBy], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectRole  Role?        @relation(fields: [projectRoleId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email, projectId])
+  @@index([organizationId], map: "idx_organization_invitations_org")
+  @@index([email], map: "idx_organization_invitations_email")
+  @@index([token], map: "idx_organization_invitations_token")
+  @@index([projectId], map: "idx_organization_invitations_project")
+  @@map("organization_invitations")
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(50)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  projectMembers     ProjectMember[]
+  projectInvitations ProjectInvitation[]
+  orgInvitations     OrganizationInvitation[]
+  idpProjectRules    IdpProjectRule[]
+
+  @@map("roles")
+}
+
+model AccountLink {
+  id             String   @id @default(uuid()) @db.Uuid
+  identityUserId String   @unique @map("identity_user_id") @db.Uuid
+  accountUserId  String   @map("account_user_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  identity     User         @relation("AccountLinkIdentity", fields: [identityUserId], references: [id], onDelete: Cascade)
+  account      User         @relation("AccountLinkAccount", fields: [accountUserId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([accountUserId, organizationId])
+  @@map("account_links")
+}
+
+model SessionOrgGrant {
+  sessionId      String   @map("session_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  providerId     String?  @map("provider_id") @db.Uuid
+  expiresAt      DateTime @map("expires_at") @db.Timestamp(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  session      Session      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, organizationId])
+  @@index([expiresAt], map: "idx_session_org_grants_expires")
+  @@map("session_org_grants")
+}
+
+model IdpProjectRule {
+  id             String   @id @default(uuid()) @db.Uuid
+  providerId     String   @map("provider_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  value          String   @db.VarChar(256)
+  roleId         String   @map("role_id") @db.Uuid
+  createdBy      String?  @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  provider     IdentityProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  role         Role             @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, projectId, value])
+  @@index([organizationId], map: "idx_idp_project_rules_org")
+  @@map("idp_project_rules")
+}
+
+model Project {
+  id               String   @id @default(uuid()) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  name             String   @db.VarChar(255)
+  slug             String   @db.VarChar(100)
+  description      String?  @db.Text
+  repositoryUrl    String?  @map("repository_url") @db.VarChar(500)
+  icon             String?  @db.VarChar(500)
+  backgroundImage  String?  @map("background_image") @db.VarChar(1000)
+  namespace        String   @db.VarChar(100)
+  // Per-project caps: override the org-level share (null = inherit from org).
+  cpuLimitMilli    Int?     @map("cpu_limit_milli")
+  memoryLimitBytes BigInt?  @map("memory_limit_bytes")
+  maxPods          Int?     @map("max_pods")
+  maxServices      Int?     @map("max_services")
+  createdBy        String?  @map("created_by") @db.Uuid
+  // Project owner: deployments under this project are accredited to this user's allowance.
+  // Backfilled from createdBy on migration; transferable later.
+  ownerId          String?  @map("owner_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization        Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator             User?                    @relation("ProjectCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  owner               User?                    @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  members             ProjectMember[]
+  idpProjectRules     IdpProjectRule[]
+  invitations         ProjectInvitation[]
+  transferRequests    ProjectTransferRequest[]
+  orgInvitations      OrganizationInvitation[]
+  deployments         Deployment[]
+  ingresses           Ingress[]
+  databases           Database[]
+  deletedDatabases    DeletedDatabase[]
+  templateInstances   TemplateInstance[]
+  composeStacks       ComposeStack[]
+  jobs                Job[]
+  environments        Environment[]
+  registryCredentials RegistryCredential[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId], map: "idx_projects_organization")
+  @@map("projects")
+}
+
+model OrganizationRegistryCredential {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  registry       String       @db.VarChar(255)
+  username       String       @db.VarChar(255)
+  password       String       @db.Text
+  createdBy      String?      @map("created_by") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamp(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, registry])
+  @@map("organization_registry_credentials")
+}
+
+model RegistryCredential {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  // Normalised registry host: "ghcr.io", "docker.io", "registry.gitlab.com".
+  registry  String   @db.VarChar(255)
+  username  String   @db.VarChar(255)
+  // Encrypted at rest with SecretCryptoService; never returned by the API.
+  password  String   @db.Text
+  createdBy String?  @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, registry])
+  @@index([projectId], map: "idx_registry_credentials_project")
+  @@map("registry_credentials")
+}
+
+model Environment {
+  id               String   @id @default(uuid()) @db.Uuid
+  projectId        String   @map("project_id") @db.Uuid
+  name             String   @db.VarChar(100)
+  slug             String   @db.VarChar(100)
+  // The k8s namespace this environment's resources live in. For the default
+  // production environment this equals the project's original namespace
+  // (zero-churn retrofit); new environments get a suffixed namespace.
+  namespace        String   @unique @db.VarChar(100)
+  clusterId        String   @default("home") @map("cluster_id") @db.VarChar(24)
+  isDefault        Boolean  @default(false) @map("is_default")
+  isProduction     Boolean  @default(false) @map("is_production")
+  // Per-env caps override the project's share (null = inherit project → org).
+  cpuLimitMilli    Int?     @map("cpu_limit_milli")
+  memoryLimitBytes BigInt?  @map("memory_limit_bytes")
+  maxPods          Int?     @map("max_pods")
+  maxServices      Int?     @map("max_services")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  project       Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  deployments   Deployment[]
+  databases     Database[]
+  ingresses     Ingress[]
+  jobs          Job[]
+  sharedVars    EnvironmentSharedVar[]
+  composeStacks ComposeStack[]
+  cluster       Cluster                @relation(fields: [clusterId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, slug])
+  @@index([projectId], map: "idx_environments_project")
+  @@index([clusterId], map: "idx_environments_cluster")
+  @@map("environments")
+}
+
+model EnvironmentSharedVar {
+  id            String   @id @default(uuid()) @db.Uuid
+  environmentId String   @map("environment_id") @db.Uuid
+  key           String   @db.VarChar(255)
+  value         String   @db.Text
+  secret        Boolean  @default(false)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  environment Environment @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+
+  @@unique([environmentId, key])
+  @@index([environmentId], map: "idx_environment_shared_vars_environment")
+  @@map("environment_shared_vars")
+}
+
+model ProjectMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  roleId    String   @map("role_id") @db.Uuid
+  addedAt   DateTime @default(now()) @map("added_at") @db.Timestamp(6)
+  addedBy   String?  @map("added_by") @db.Uuid
+
+  managedByProviderId String? @map("managed_by_provider_id") @db.Uuid
+
+  project           Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role              Role              @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  adder             User?             @relation("ProjectMemberAdder", fields: [addedBy], references: [id], onDelete: SetNull)
+  managedByProvider IdentityProvider? @relation(fields: [managedByProviderId], references: [id], onDelete: SetNull)
+
+  @@unique([projectId, userId])
+  @@index([projectId], map: "idx_project_members_project")
+  @@index([userId], map: "idx_project_members_user")
+  @@map("project_members")
+}
+
+// Ownership moves in two steps: the current owner (or an org admin) opens a
+// request, and the recipient accepts it. Ownership decides whose resource
+// allowance the project's pods are billed against, so it is never something
+// that can be pushed onto someone without their consent.
+model ProjectTransferRequest {
+  id          String                @id @default(uuid()) @db.Uuid
+  projectId   String                @map("project_id") @db.Uuid
+  fromUserId  String                @map("from_user_id") @db.Uuid
+  toUserId    String                @map("to_user_id") @db.Uuid
+  status      ProjectTransferStatus @default(pending)
+  createdAt   DateTime              @default(now()) @map("created_at") @db.Timestamp(6)
+  expiresAt   DateTime              @map("expires_at") @db.Timestamp(6)
+  respondedAt DateTime?             @map("responded_at") @db.Timestamp(6)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  from    User    @relation("ProjectTransferFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to      User    @relation("ProjectTransferTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@index([projectId], map: "idx_project_transfers_project")
+  @@index([toUserId, status], map: "idx_project_transfers_recipient")
+  @@map("project_transfer_requests")
+}
+
+enum ProjectTransferStatus {
+  pending
+  accepted
+  declined
+  canceled
+
+  @@map("project_transfer_status")
+}
+
+model ProjectInvitation {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  roleId    String   @map("role_id") @db.Uuid
+  invitedBy String   @map("invited_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation("ProjectInvitedUser", fields: [userId], references: [id], onDelete: Cascade)
+  role    Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  inviter User    @relation("ProjectInvitedBy", fields: [invitedBy], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([projectId], map: "idx_project_invitations_project")
+  @@index([userId], map: "idx_project_invitations_user")
+  @@map("project_invitations")
+}
+
+model Deployment {
+  id                   String             @id @default(uuid()) @db.Uuid
+  projectId            String             @map("project_id") @db.Uuid
+  name                 String             @db.VarChar(255)
+  // User-facing name, renamable at any time. `name` stays frozen after
+  // creation because it is baked into the k8s object names (Deployment,
+  // Service, selectors, env Secret). Render displayName ?? name.
+  displayName          String?            @map("display_name") @db.VarChar(255)
+  icon                 String?            @db.VarChar(500)
+  namespace            String             @db.VarChar(100)
+  image                String?            @db.VarChar(500)
+  replicas             Int                @default(1)
+  stopped              Boolean            @default(false)
+  createdByGraft       String?            @map("created_by_graft") @db.VarChar(255)
+  pendingPush          Json?              @map("pending_push")
+  // Per-container resource request (== limit; Guaranteed QoS).
+  // Null means fall back to org defaultPodCpuMilli/defaultPodMemoryBytes, then 100m/128Mi.
+  cpuRequestMilli      Int?               @map("cpu_request_milli")
+  memoryRequestBytes   BigInt?            @map("memory_request_bytes")
+  status               String             @default("pending") @db.VarChar(50)
+  // Scheduling: friendly node pool + superadmin-only raw placement escape hatch
+  // ({ nodeSelector?, tolerations?, affinity? } deep-merged over the resolved placement).
+  nodePoolId           String?            @map("node_pool_id") @db.Uuid
+  placementOverride    Json?              @map("placement_override") @db.JsonB
+  devices              Json               @default("{}") @db.JsonB
+  buildStatus          String             @default("none") @map("build_status") @db.VarChar(50)
+  buildStep            String?            @map("build_step") @db.VarChar(50)
+  buildType            BuildType          @default(dockerfile) @map("build_type")
+  deployStrategy       DeploymentStrategy @default(rollingUpdate) @map("deploy_strategy")
+  // How many pods must stay ready through a voluntary disruption (node drain,
+  // cluster upgrade). 0 means no PodDisruptionBudget at all. The budget is
+  // only written when `replicas` exceeds it: one that asks for every pod the
+  // app has leaves zero allowed disruptions and blocks the drain forever,
+  // which is why the chart's own PDBs are gated on replicas > 1 too.
+  pdbMinAvailable      Int                @default(1) @map("pdb_min_available")
+  // null means "derive it from the image tag": Always for a tag that can move
+  // (`latest`, `main`, a floating major), IfNotPresent otherwise. A concrete
+  // value is the user overriding that and is never recomputed.
+  //
+  // GitHub builds get a unique v<timestamp> tag per build, so they derive to
+  // IfNotPresent and re-pulling would be pure waste.
+  imagePullPolicy      ImagePullPolicy?   @map("image_pull_policy")
+  imageAutoUpdate      Boolean            @default(false) @map("image_auto_update")
+  imageCheckedRef      String?            @map("image_checked_ref") @db.VarChar(500)
+  imageRunningDigest   String?            @map("image_running_digest") @db.VarChar(100)
+  imageLatestDigest    String?            @map("image_latest_digest") @db.VarChar(100)
+  imageAttemptedDigest String?            @map("image_attempted_digest") @db.VarChar(100)
+  imageCheckedAt       DateTime?          @map("image_checked_at") @db.Timestamp(6)
+  imageCheckError      String?            @map("image_check_error") @db.VarChar(100)
+  imageUpdatedAt       DateTime?          @map("image_updated_at") @db.Timestamp(6)
+  envObservedHash      String?            @map("env_observed_hash") @db.VarChar(64)
+  envConflicts         Json?              @map("env_conflicts") @db.JsonB
+  githubRepo           String?            @map("github_repo") @db.VarChar(500)
+  // GitHub's numeric repository id, the only part of a repo that survives a
+  // rename. Auto-deploy matches on this first and on `githubRepo` second, so
+  // renaming a repo on GitHub does not silently detach its deployments.
+  githubRepoId         BigInt?            @map("github_repo_id")
+  githubBranch         String?            @map("github_branch") @db.VarChar(255)
+  dockerfilePath       String?            @map("dockerfile_path") @db.VarChar(500)
+  // The stage a multi-stage Dockerfile stops at (`docker build --target`).
+  // Null builds the final stage, which is both Docker's default and the only
+  // thing a single-stage file can do. Persisted rather than passed per build:
+  // it was create-only before, so every rebuild silently dropped the flag and
+  // built a different image than the one the deployment was created with.
+  dockerfileTarget     String?            @map("dockerfile_target") @db.VarChar(255)
+  buildFromRoot        Boolean            @default(false) @map("build_from_root")
+  buildWithDepot       Boolean            @default(false) @map("build_with_depot")
+  persistentBuildCache Boolean            @default(false) @map("persistent_build_cache")
+  builderOverride      String?            @map("builder_override") @db.VarChar(20)
+  // Zero-config build settings for `railpack` builds. Every one of these is
+  // null by default, meaning "whatever Railpack detected": a non-null value
+  // becomes a RAILPACK_* override on the build. Railpack's own merge order
+  // (options < env < railpack.json) means a repo that commits a railpack.json
+  // still wins over anything set here, which is the intended escape hatch.
+  //
+  // rootDirectory is the app's directory inside the repo. For a plain repo we
+  // point Railpack straight at it; inside a detected workspace we keep the
+  // build at the repo root (so the lockfile resolves) and scope the commands
+  // to the package instead.
+  rootDirectory        String?            @map("root_directory") @db.VarChar(500)
+  framework            String?            @map("framework") @db.VarChar(50)
+  installCommand       String?            @map("install_command") @db.VarChar(2000)
+  buildCommand         String?            @map("build_command") @db.VarChar(2000)
+  // The exception to the block above: startCommand applies to every build
+  // type, but by two different routes. Railpack bakes it into the image as
+  // RAILPACK_START_CMD; a Dockerfile build or an image-source deployment has
+  // no builder to bake anything, so it becomes the container's args instead
+  // (see kubernetes/start-command.ts) and takes effect on a rollout.
+  startCommand         String?            @map("start_command") @db.VarChar(2000)
+  // Non-null turns the app into a static site: Railpack builds it, then serves
+  // this directory with Caddy on $PORT with index.html fallback.
+  outputDirectory      String?            @map("output_directory") @db.VarChar(500)
+  // Reconciled from the build's railpack-info.json: what Railpack actually
+  // detected, as opposed to what the create-form guessed.
+  detectedConfig       Json?              @map("detected_config") @db.JsonB
+  // Local-upload builds ("orchard up"): R2 object key + sha256 of the last
+  // uploaded build context. A deployment with a key and no githubRepo builds
+  // from the uploaded tarball instead of a clone.
+  buildContextKey      String?            @map("build_context_key") @db.VarChar(500)
+  buildContextSha      String?            @map("build_context_sha") @db.VarChar(100)
+  buildLogs            String?            @map("build_logs") @db.Text
+  buildError           String?            @map("build_error") @db.Text
+  buildStepTimestamps  Json?              @map("build_step_timestamps") @db.JsonB
+  createdBy            String?            @map("created_by") @db.Uuid
+  applyStatus          String             @default("synced") @map("apply_status") @db.VarChar(20)
+  applyError           String?            @map("apply_error") @db.Text
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  // Tailscale integration
+  tailscaleExposed   Boolean @default(false) @map("tailscale_exposed")
+  tailscaleHostname  String? @map("tailscale_hostname") @db.VarChar(255)
+  tailscaleExposedBy String? @map("tailscale_exposed_by") @db.Uuid
+
+  // Auto-deploy configuration
+  autoDeployEnabled    Boolean  @default(false) @map("auto_deploy_enabled")
+  autoDeployBranch     String?  @map("auto_deploy_branch") @db.VarChar(255)
+  autoDeployPaths      String[] @default([]) @map("auto_deploy_paths")
+  // GitHub App installation that owns this deployment's repo. Webhooks must
+  // be matched against this id to prevent another installation impersonating
+  // a repo by full_name.
+  githubInstallationId BigInt?  @map("github_installation_id")
+  // A git provider other than the GitHub App: the connection that owns the
+  // repo's credentials and webhook secret. When set, `githubInstallationId`
+  // is null and auto-deploy is scoped to this connection instead.
+  gitConnectionId      String?  @map("git_connection_id") @db.Uuid
+  repoLinkedBy         String?  @map("repo_linked_by") @db.Uuid
+  // The provider's own id for the repo, a string because Bitbucket uses
+  // UUIDs. Matched first on push so a rename does not detach the app.
+  externalRepoId       String?  @map("external_repo_id") @db.VarChar(120)
+
+  // A push that arrives while a build is in flight parks its commit here
+  // instead of being dropped. Coalesces to the latest push (newer supersedes),
+  // and drains into a fresh build when the current one settles.
+  queuedCommitSha            String?   @map("queued_commit_sha") @db.VarChar(255)
+  queuedCommitMessage        String?   @map("queued_commit_message") @db.Text
+  queuedCommitAuthorName     String?   @map("queued_commit_author_name") @db.VarChar(255)
+  queuedCommitAuthorUsername String?   @map("queued_commit_author_username") @db.VarChar(255)
+  queuedAt                   DateTime? @map("queued_at") @db.Timestamp(6)
+
+  // Health check configuration
+  healthCheckEnabled      Boolean @default(false) @map("health_check_enabled")
+  healthCheckPath         String? @map("health_check_path") @db.VarChar(500)
+  healthCheckPort         Int?    @map("health_check_port")
+  healthCheckType         String  @default("http") @map("health_check_type") @db.VarChar(20)
+  healthCheckCommand      String? @map("health_check_command") @db.VarChar(500)
+  livenessEnabled         Boolean @default(true) @map("liveness_enabled")
+  readinessEnabled        Boolean @default(true) @map("readiness_enabled")
+  startupEnabled          Boolean @default(false) @map("startup_enabled")
+  healthCheckInterval     Int     @default(30) @map("health_check_interval")
+  healthCheckTimeout      Int     @default(5) @map("health_check_timeout")
+  healthCheckRetries      Int     @default(3) @map("health_check_retries")
+  startupFailureThreshold Int     @default(30) @map("startup_failure_threshold")
+  // The HEALTHCHECK the last build read out of the repo's Dockerfile, if it
+  // declared one. It wins over the columns above, because it ships with the
+  // code, unless the user says otherwise by setting the override flag.
+  dockerfileHealthCheck   Json?   @map("dockerfile_health_check")
+  healthCheckOverride     Boolean @default(false) @map("health_check_override")
+
+  templateInstanceId String? @map("template_instance_id") @db.Uuid
+  composeStackId     String? @map("compose_stack_id") @db.Uuid
+  composeServiceName String? @map("compose_service_name") @db.VarChar(255)
+  // Nullable during the expand phase so a rolling deploy of the old code (which
+  // doesn't know this column) keeps inserting cleanly. New code always sets it;
+  // a later release tightens to NOT NULL once old pods are gone.
+  environmentId      String? @map("environment_id") @db.Uuid
+
+  project           Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment       Environment?             @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  creator           User?                    @relation("DeploymentCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  templateInstance  TemplateInstance?        @relation(fields: [templateInstanceId], references: [id], onDelete: SetNull)
+  composeStack      ComposeStack?            @relation(fields: [composeStackId], references: [id], onDelete: SetNull)
+  nodePool          NodePool?                @relation(fields: [nodePoolId], references: [id], onDelete: SetNull)
+  pods              Pod[]
+  services          Service[]
+  envVars           DeploymentEnvVar[]
+  ingresses         Ingress[]
+  imageHistory      ImageHistory[]
+  errorGroups       ErrorGroup[]
+  buildRuns         BuildRun[]
+  volumes           DeploymentVolume[]
+  githubDeployments GitHubDeployment[]
+  webhookTokens     DeploymentWebhookToken[]
+  jobSteps          JobStep[]
+  crashState        DeploymentCrashState?
+  releases          Release[]
+  resourceBindings  ResourceBinding[]
+  clusterEvents     ClusterEvent[]
+  gitConnection     GitConnection?           @relation(fields: [gitConnectionId], references: [id], onDelete: SetNull)
+  edgeSettings      EdgeSettings?
+
+  @@unique([environmentId, name])
+  @@index([projectId], map: "idx_deployments_project")
+  @@index([environmentId], map: "idx_deployments_environment")
+  @@index([buildStatus, updatedAt(sort: Desc)], map: "idx_deployments_build_status_updated")
+  @@index([githubRepoId], map: "idx_deployments_github_repo_id")
+  @@index([nodePoolId], map: "idx_deployments_node_pool")
+  @@index([templateInstanceId], map: "idx_deployments_template_instance")
+  @@index([composeStackId], map: "idx_deployments_compose_stack")
+  @@index([tailscaleExposedBy], map: "idx_deployments_tailscale_exposed_by")
+  @@index([createdByGraft], map: "idx_deployments_created_by_graft")
+  @@map("deployments")
+}
+
+// Track GitHub Deployments API entries for showing status on GitHub
+model GitHubDeployment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  deploymentId       String   @map("deployment_id") @db.Uuid
+  githubDeploymentId BigInt   @map("github_deployment_id")
+  owner              String   @db.VarChar(255)
+  repo               String   @db.VarChar(255)
+  ref                String   @db.VarChar(255) // branch or commit sha
+  commitSha          String   @map("commit_sha") @db.VarChar(100)
+  environment        String   @default("production") @db.VarChar(100)
+  status             String   @default("pending") @db.VarChar(50) // pending, in_progress, success, failure, error
+  logUrl             String?  @map("log_url") @db.VarChar(500)
+  environmentUrl     String?  @map("environment_url") @db.VarChar(500)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@unique([deploymentId, githubDeploymentId])
+  @@index([deploymentId], map: "idx_github_deployments_deployment")
+  @@index([owner, repo], map: "idx_github_deployments_repo")
+  @@map("github_deployments")
+}
+
+model ImageHistory {
+  id                   String    @id @default(uuid()) @db.Uuid
+  deploymentId         String    @map("deployment_id") @db.Uuid
+  image                String    @db.VarChar(500)
+  tag                  String    @db.VarChar(100)
+  digest               String?   @db.VarChar(100)
+  commitSha            String?   @map("commit_sha") @db.VarChar(100)
+  commitMessage        String?   @map("commit_message") @db.VarChar(500)
+  commitAuthorName     String?   @map("commit_author_name") @db.VarChar(255)
+  commitAuthorUsername String?   @map("commit_author_username") @db.VarChar(255)
+  branch               String?   @db.VarChar(255)
+  buildLogs            String?   @map("build_logs") @db.Text
+  buildStartedAt       DateTime? @map("build_started_at") @db.Timestamp(6)
+  buildCompletedAt     DateTime? @map("build_completed_at") @db.Timestamp(6)
+  triggerType          String?   @map("trigger_type") @db.VarChar(20)
+  triggeredById        String?   @map("triggered_by_id") @db.Uuid
+  isActive             Boolean   @default(false) @map("is_active")
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  deployment           Deployment        @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  triggeredBy          User?             @relation(fields: [triggeredById], references: [id], onDelete: SetNull)
+  errorGroupsFirstSeen ErrorGroup[]
+  errorOccurrences     ErrorOccurrence[]
+  releases             Release[]
+
+  @@index([deploymentId], map: "idx_image_history_deployment")
+  @@index([deploymentId, createdAt], map: "idx_image_history_deployment_date")
+  @@index([deploymentId, isActive], map: "idx_image_history_deployment_active")
+  @@index([createdAt(sort: Desc)], map: "idx_image_history_created")
+  @@map("image_history")
+}
+
+// One row per build attempt (auto-deploy push, manual deploy, or rebuild).
+// The queue's source of truth: a distributed SKIP LOCKED claimer promotes
+// `scheduled` rows to `building` while respecting a global concurrency cap and
+// one-active-build-per-deployment. Newer scheduled runs coalesce older ones to
+// `skipped`. Heartbeats let a stale-worker sweep reclaim orphaned `building`
+// runs. See BuildQueueService.
+model BuildRun {
+  id           String @id @default(uuid()) @db.Uuid
+  deploymentId String @map("deployment_id") @db.Uuid
+  // scheduled | building | succeeded | failed | skipped | canceled
+  status       String @default("scheduled") @db.VarChar(20)
+  // auto | manual | initial
+  triggerType  String @map("trigger_type") @db.VarChar(20)
+
+  commitSha            String? @map("commit_sha") @db.VarChar(255)
+  commitMessage        String? @map("commit_message") @db.Text
+  commitAuthorName     String? @map("commit_author_name") @db.VarChar(255)
+  commitAuthorUsername String? @map("commit_author_username") @db.VarChar(255)
+  branch               String? @db.VarChar(255)
+
+  triggeredById String? @map("triggered_by_id") @db.Uuid
+
+  // Which server process claimed this run, plus a liveness heartbeat. If the
+  // heartbeat goes stale the reclaim sweep fails the run and frees its slot.
+  workerId    String?   @map("worker_id") @db.VarChar(120)
+  builder     String?   @db.VarChar(20)
+  heartbeatAt DateTime? @map("heartbeat_at") @db.Timestamp(6)
+
+  // GitHub artifacts opened for this run, so the reclaim sweep can close
+  // them when the owning process dies mid-build.
+  checkRunId           BigInt? @map("check_run_id")
+  githubInstallationId BigInt? @map("github_installation_id")
+  repoFullName         String? @map("repo_full_name") @db.VarChar(255)
+
+  // Failure message, or the reason a run was skipped/canceled.
+  detail String? @db.Text
+
+  logs String? @db.Text
+
+  stepTimestamps Json? @map("step_timestamps") @db.JsonB
+
+  scheduledAt DateTime  @default(now()) @map("scheduled_at") @db.Timestamp(6)
+  startedAt   DateTime? @map("started_at") @db.Timestamp(6)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamp(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment  Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  triggeredBy User?      @relation("BuildRunTrigger", fields: [triggeredById], references: [id], onDelete: SetNull)
+
+  @@index([status, scheduledAt], map: "idx_build_runs_claim")
+  @@index([deploymentId, status], map: "idx_build_runs_deployment_status")
+  @@index([deploymentId, createdAt(sort: Desc)], map: "idx_build_runs_deployment_recent")
+  @@index([status, heartbeatAt], map: "idx_build_runs_reclaim")
+  @@map("build_runs")
+}
+
+// What actually shipped, frozen at the moment traffic moved to it. ImageHistory
+// is image plus git provenance and is capped at 10 with older images deleted
+// from the registry; a Release keeps the configuration that ran alongside the
+// image (env keys, resources, probes, start command, replica count) so a
+// rollback can put back the whole thing, and a failed rollout leaves a row
+// saying why nothing moved.
+model Release {
+  id                  String             @id @default(uuid()) @db.Uuid
+  deploymentId        String             @map("deployment_id") @db.Uuid
+  imageHistoryId      String?            @map("image_history_id") @db.Uuid
+  image               String             @db.VarChar(500)
+  strategy            DeploymentStrategy @default(rollingUpdate)
+  // live | superseded | failed | rolled_back
+  status              String             @default("live") @db.VarChar(20)
+  // Why a failed release never took traffic, or what a rollback returned to.
+  reason              String?            @db.Text
+  // Secret values are never snapshotted: entries carry {key, secret: true}.
+  envSnapshot         Json               @map("env_snapshot") @db.JsonB
+  resourceSnapshot    Json               @map("resource_snapshot") @db.JsonB
+  healthCheckSnapshot Json?              @map("health_check_snapshot") @db.JsonB
+  startCommand        String?            @map("start_command") @db.VarChar(2000)
+  replicas            Int                @default(1)
+  createdById         String?            @map("created_by_id") @db.Uuid
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamp(6)
+  promotedAt          DateTime?          @map("promoted_at") @db.Timestamp(6)
+  supersededAt        DateTime?          @map("superseded_at") @db.Timestamp(6)
+  settledAt           DateTime?          @map("settled_at") @db.Timestamp(6)
+  verdict             Json?              @db.JsonB
+  verdictAt           DateTime?          @map("verdict_at") @db.Timestamp(6)
+
+  deployment   Deployment    @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  imageHistory ImageHistory? @relation(fields: [imageHistoryId], references: [id], onDelete: SetNull)
+  createdBy    User?         @relation("ReleaseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([deploymentId, createdAt(sort: Desc)], map: "idx_releases_deployment_recent")
+  @@index([deploymentId, status], map: "idx_releases_deployment_status")
+  @@map("releases")
+}
+
+model DeploymentWebhookToken {
+  id                    String    @id @default(uuid()) @db.Uuid
+  deploymentId          String    @map("deployment_id") @db.Uuid
+  // Legacy plaintext column. Kept nullable for rollback safety; new rows
+  // write NULL here, old rows are nulled by the 20260515180000 migration
+  // after their hash is backfilled. New code must look up by `tokenHash`.
+  token                 String?   @unique @db.VarChar(128)
+  // SHA-256 hex digest of the plaintext token. Webhook tokens are bearer
+  // secrets: storing them in plaintext turns a DB-read foothold (backup
+  // leak, replica access) into working triggers.
+  tokenHash             String    @unique @map("token_hash") @db.VarChar(128)
+  label                 String?   @db.VarChar(100)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  lastUsedAt            DateTime? @map("last_used_at") @db.Timestamp(6)
+  createdByUserId       String?   @map("created_by_user_id") @db.Uuid
+  // H-3: when a webhook is minted via an API token (vs a session), record
+  // which API token authored it. Revoking the parent API token must also
+  // kill any webhooks created with it, otherwise a project-scoped token's
+  // deployment-trigger capability outlives the token itself.
+  originatingApiTokenId String?   @map("originating_api_token_id") @db.Uuid
+
+  deployment          Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  createdByUser       User?      @relation("WebhookTokenCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  originatingApiToken ApiToken?  @relation("WebhookTokenOriginatingApiToken", fields: [originatingApiTokenId], references: [id], onDelete: Cascade)
+
+  @@index([deploymentId], map: "idx_webhook_tokens_deployment")
+  @@index([originatingApiTokenId], map: "idx_webhook_tokens_originating_api_token")
+  @@map("deployment_webhook_tokens")
+}
+
+// A live link from a deployment to a resource it reads credentials off.
+// Env values reference it as ${{resource.<name>.<field>}}; the value is
+// composed at inject time, so nothing here is a snapshot of a password.
+// A forge other than the GitHub App (GitLab, Gitea, Forgejo, Bitbucket, a
+// self-hosted GitHub, or any https git host), linked by one person with
+// their own token, the way the GitHub link is. Orchard only ever shows them
+// what that token can see. The webhook secret is the boundary on the push
+// path. When the person goes, apps built from it say so and someone else
+// re-points them.
+model GitConnection {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  provider       String    @db.VarChar(20)
+  name           String    @db.VarChar(80)
+  baseUrl        String    @map("base_url") @db.VarChar(500)
+  username       String?   @db.VarChar(255)
+  token          String    @db.Text
+  webhookSecret  String    @map("webhook_secret") @db.Text
+  // Set when the token came from an OAuth app the instance admin registered
+  // rather than a pasted token. Refreshed before it expires; the refresh
+  // token is encrypted like the access token.
+  oauth          Boolean   @default(false)
+  refreshToken   String?   @map("refresh_token") @db.Text
+  tokenExpiresAt DateTime? @map("token_expires_at") @db.Timestamp(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deployments Deployment[]
+
+  @@unique([userId, name])
+  @@index([userId], map: "idx_git_connections_user")
+  @@map("git_connections")
+}
+
+model ResourceBinding {
+  id           String   @id @default(uuid()) @db.Uuid
+  deploymentId String   @map("deployment_id") @db.Uuid
+  resourceType String   @map("resource_type") @db.VarChar(20)
+  resourceId   String   @map("resource_id") @db.Uuid
+  name         String   @db.VarChar(32)
+  createdById  String?  @map("created_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@unique([deploymentId, name])
+  @@unique([deploymentId, resourceType, resourceId])
+  @@index([resourceType, resourceId], map: "idx_resource_bindings_resource")
+  @@map("resource_bindings")
+}
+
+model DeploymentEnvVar {
+  id           String   @id @default(uuid()) @db.Uuid
+  deploymentId String   @map("deployment_id") @db.Uuid
+  key          String   @db.VarChar(255)
+  value        String   @db.Text
+  secret       Boolean  @default(false)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@unique([deploymentId, key])
+  @@index([deploymentId], map: "idx_deployment_env_vars_deployment")
+  @@map("deployment_env_vars")
+}
+
+model Pod {
+  id                    String    @id @default(uuid()) @db.Uuid
+  deploymentId          String    @map("deployment_id") @db.Uuid
+  name                  String    @db.VarChar(255)
+  podIp                 String?   @map("pod_ip") @db.VarChar(45)
+  nodeName              String?   @map("node_name") @db.VarChar(255)
+  status                String    @default("pending") @db.VarChar(50)
+  restartCount          Int       @default(0) @map("restart_count")
+  ready                 Boolean?  @map("ready")
+  lastTerminationReason String?   @map("last_termination_reason") @db.VarChar(100)
+  lastExitCode          Int?      @map("last_exit_code")
+  lastTerminatedAt      DateTime? @map("last_terminated_at") @db.Timestamp(6)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@unique([deploymentId, name])
+  @@index([deploymentId], map: "idx_pods_deployment")
+  @@index([status], map: "idx_pods_status")
+  @@map("pods")
+}
+
+// Debounced crash/recovery state per deployment, derived from the mirrored
+// `pods` rows rather than from in-process timers, so it survives shard
+// failover and a crash that resolves while no replica was watching still
+// resolves here. Both edges are level-triggered: a deployment is announced
+// crashing once it has held a crashing pod for CRASH_CONFIRM, and recovered
+// once it has held none for RECOVER_CONFIRM.
+model DeploymentCrashState {
+  deploymentId  String    @id @map("deployment_id") @db.Uuid
+  crashingSince DateTime? @map("crashing_since") @db.Timestamp(6)
+  healthySince  DateTime? @map("healthy_since") @db.Timestamp(6)
+  notifiedAt    DateTime? @map("notified_at") @db.Timestamp(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@map("deployment_crash_states")
+}
+
+// The database-side twin of `pods`. Kept as its own table rather than making
+// Pod.deploymentId nullable: same shape, no migration on a hot table, and no
+// rows that belong to neither thing.
+//
+// Before this existed the CNPG informer persisted nothing, so database health
+// had to be recomputed with a live Kubernetes call on every single API request,
+// and a database that OOMed while nobody had the page open left no trace.
+model DatabasePod {
+  id                    String    @id @default(uuid()) @db.Uuid
+  databaseId            String    @map("database_id") @db.Uuid
+  name                  String    @db.VarChar(255)
+  podIp                 String?   @map("pod_ip") @db.VarChar(45)
+  nodeName              String?   @map("node_name") @db.VarChar(255)
+  status                String    @default("pending") @db.VarChar(50)
+  restartCount          Int       @default(0) @map("restart_count")
+  ready                 Boolean?  @map("ready")
+  lastTerminationReason String?   @map("last_termination_reason") @db.VarChar(100)
+  lastExitCode          Int?      @map("last_exit_code")
+  lastTerminatedAt      DateTime? @map("last_terminated_at") @db.Timestamp(6)
+  currentPrimary        Boolean   @default(false) @map("current_primary")
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  database Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+
+  @@unique([databaseId, name])
+  @@index([databaseId], map: "idx_database_pods_database")
+  @@index([status], map: "idx_database_pods_status")
+  @@map("database_pods")
+}
+
+// Mirrors DeploymentCrashState for managed databases, so a crash that starts and
+// resolves while no replica was watching still settles correctly.
+model DatabaseCrashState {
+  databaseId    String    @id @map("database_id") @db.Uuid
+  crashingSince DateTime? @map("crashing_since") @db.Timestamp(6)
+  healthySince  DateTime? @map("healthy_since") @db.Timestamp(6)
+  notifiedAt    DateTime? @map("notified_at") @db.Timestamp(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  database Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+
+  @@map("database_crash_states")
+}
+
+model K8sObject {
+  uid             String   @id @db.VarChar(64)
+  clusterId       String   @default("home") @map("cluster_id") @db.VarChar(24)
+  apiVersion      String   @map("api_version") @db.VarChar(100)
+  kind            String   @db.VarChar(60)
+  namespace       String   @db.VarChar(100)
+  name            String   @db.VarChar(255)
+  resourceVersion String   @map("resource_version") @db.VarChar(30)
+  // The resourceVersion whose derived state (the `pods` row, the k8s_workloads
+  // row, a job run, whatever the consumer writes) has actually landed. A row is
+  // only skipped on a relist when this matches `resourceVersion`, so a handler
+  // that failed is retried instead of being hidden behind a manifest that is
+  // already up to date.
+  derivedVersion  String?  @map("derived_version") @db.VarChar(30)
+  shard           String   @db.VarChar(64)
+  manifest        Json     @db.JsonB
+  deploymentId    String?  @map("deployment_id") @db.Uuid
+  projectId       String?  @map("project_id") @db.Uuid
+  databaseId      String?  @map("database_id") @db.Uuid
+  jobId           String?  @map("job_id") @db.Uuid
+  syncedAt        DateTime @updatedAt @map("synced_at") @db.Timestamp(6)
+  cluster         Cluster  @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+
+  @@unique([clusterId, kind, namespace, name, apiVersion])
+  @@index([shard], map: "idx_k8s_objects_shard")
+  @@index([kind, namespace], map: "idx_k8s_objects_kind_namespace")
+  @@index([deploymentId], map: "idx_k8s_objects_deployment")
+  @@index([projectId], map: "idx_k8s_objects_project")
+  @@index([databaseId], map: "idx_k8s_objects_database")
+  @@map("k8s_objects")
+}
+
+model K8sObjectTombstone {
+  uid      String   @id @db.VarChar(64)
+  shard    String   @db.VarChar(64)
+  kind     String   @db.VarChar(60)
+  manifest Json     @db.JsonB
+  buriedAt DateTime @default(now()) @map("buried_at") @db.Timestamp(6)
+
+  @@index([shard, kind], map: "idx_k8s_object_tombstones_shard_kind")
+  @@map("k8s_object_tombstones")
+}
+
+model K8sMirrorHeartbeat {
+  shard             String    @id @db.VarChar(64)
+  holder            String?   @db.VarChar(120)
+  lastListAt        DateTime? @map("last_list_at") @db.Timestamp(6)
+  lastEventAt       DateTime? @map("last_event_at") @db.Timestamp(6)
+  lastResyncAt      DateTime? @map("last_resync_at") @db.Timestamp(6)
+  resyncRepairs     Int       @default(0) @map("resync_repairs")
+  resourceVersion   String?   @map("resource_version") @db.VarChar(30)
+  // Whether the holder's informers currently have a live watch. The heartbeat
+  // timestamp only proves the replica is alive; without this a shard whose
+  // list+watch has been failing in a loop still looks fresh.
+  healthy           Boolean   @default(true)
+  lastError         String?   @map("last_error") @db.VarChar(300)
+  policyFingerprint String?   @map("policy_fingerprint") @db.VarChar(16)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("k8s_mirror_heartbeats")
+}
+
+model PodTransition {
+  id           String   @id @default(uuid()) @db.Uuid
+  deploymentId String   @map("deployment_id") @db.Uuid
+  podName      String   @map("pod_name") @db.VarChar(255)
+  fromStatus   String?  @map("from_status") @db.VarChar(50)
+  toStatus     String   @map("to_status") @db.VarChar(50)
+  reason       String?  @db.VarChar(100)
+  exitCode     Int?     @map("exit_code")
+  at           DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([deploymentId, at(sort: Desc)], map: "idx_pod_transitions_deployment_at")
+  @@map("pod_transitions")
+}
+
+model ImageScan {
+  id          String    @id @default(uuid()) @db.Uuid
+  image       String    @db.VarChar(500)
+  scanner     String    @db.VarChar(20)
+  status      String    @db.VarChar(20)
+  jobName     String?   @map("job_name") @db.VarChar(100)
+  tokenHash   String?   @map("token_hash") @db.VarChar(64)
+  digest      String?   @db.VarChar(100)
+  report      Json?     @db.JsonB
+  error       String?   @db.VarChar(1000)
+  requestedBy String?   @map("requested_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  startedAt   DateTime? @map("started_at") @db.Timestamp(6)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamp(6)
+
+  @@index([image, createdAt(sort: Desc)], map: "idx_image_scans_image_created")
+  @@index([status], map: "idx_image_scans_status")
+  @@map("image_scans")
+}
+
+model ClusterEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  key          String   @unique @db.VarChar(255)
+  deploymentId String?  @map("deployment_id") @db.Uuid
+  namespace    String   @db.VarChar(255)
+  kind         String   @db.VarChar(30)
+  reason       String   @db.VarChar(100)
+  objectName   String   @map("object_name") @db.VarChar(255)
+  nodeName     String?  @map("node_name") @db.VarChar(255)
+  message      String?  @db.VarChar(1000)
+  count        Int      @default(1)
+  at           DateTime @default(now()) @db.Timestamp(6)
+  lastAt       DateTime @default(now()) @map("last_at") @db.Timestamp(6)
+
+  deployment Deployment? @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@index([deploymentId, at(sort: Desc)], map: "idx_cluster_events_deployment_at")
+  @@index([at], map: "idx_cluster_events_at")
+  @@map("cluster_events")
+}
+
+model K8sWorkload {
+  deploymentId      String   @id @map("deployment_id") @db.Uuid
+  specReplicas      Int?     @map("spec_replicas")
+  readyReplicas     Int      @default(0) @map("ready_replicas")
+  availableReplicas Int      @default(0) @map("available_replicas")
+  updatedReplicas   Int      @default(0) @map("updated_replicas")
+  observedImage     String?  @map("observed_image") @db.VarChar(500)
+  conditions        Json?    @db.JsonB
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("k8s_workloads")
+}
+
+model K8sApplyItem {
+  id            String    @id @default(uuid()) @db.Uuid
+  dedupeKey     String    @unique @map("dedupe_key") @db.VarChar(300)
+  clusterId     String?   @map("cluster_id") @db.VarChar(24)
+  opType        String    @map("op_type") @db.VarChar(40)
+  manifest      Json?     @db.JsonB
+  generation    Int       @default(1)
+  status        String    @default("pending") @db.VarChar(20)
+  attempts      Int       @default(0)
+  notBefore     DateTime  @default(now()) @map("not_before") @db.Timestamp(6)
+  claimedBy     String?   @map("claimed_by") @db.VarChar(120)
+  claimedAt     DateTime? @map("claimed_at") @db.Timestamp(6)
+  lastError     String?   @map("last_error") @db.Text
+  deploymentId  String?   @map("deployment_id") @db.Uuid
+  subjectId     String?   @map("sandbox_id") @db.Uuid
+  requestedById String?   @map("requested_by_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+  cluster       Cluster?  @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+
+  @@index([status, notBefore], map: "idx_k8s_apply_queue_status_not_before")
+  @@index([deploymentId], map: "idx_k8s_apply_queue_deployment")
+  @@index([subjectId], map: "idx_k8s_apply_queue_sandbox")
+  @@map("k8s_apply_queue")
+}
+
+enum ServiceType {
+  internal
+  external
+  ingress
+
+  @@map("service_type")
+}
+
+model Service {
+  id           String      @id @default(uuid()) @db.Uuid
+  deploymentId String      @map("deployment_id") @db.Uuid
+  name         String      @db.VarChar(255)
+  type         ServiceType
+  port         Int
+  targetPort   Int         @map("target_port")
+  protocol     String      @default("TCP") @db.VarChar(10)
+  externalIp   String?     @map("external_ip") @db.VarChar(45)
+  nodePort     Int?        @map("node_port")
+  domain       String?     @db.VarChar(255)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment Deployment    @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  ports      ServicePort[]
+  ingresses  Ingress[]
+
+  @@unique([deploymentId, name])
+  @@index([deploymentId], map: "idx_services_deployment")
+  @@index([type], map: "idx_services_type")
+  @@map("services")
+}
+
+model Ingress {
+  id                     String                @id @default(uuid()) @db.Uuid
+  projectId              String                @map("project_id") @db.Uuid
+  deploymentId           String?               @map("deployment_id") @db.Uuid
+  serviceId              String?               @map("service_id") @db.Uuid
+  name                   String                @db.VarChar(255)
+  namespace              String                @db.VarChar(100)
+  host                   String                @db.VarChar(255)
+  path                   String                @default("/") @db.VarChar(255)
+  pathType               String                @default("Prefix") @map("path_type") @db.VarChar(32)
+  tlsSecretName          String?               @map("tls_secret_name") @db.VarChar(255)
+  tlsHosts               String[]              @default([]) @map("tls_hosts")
+  ingressClass           String?               @map("ingress_class") @db.VarChar(100)
+  entrypoints            String[]              @default([])
+  clusterIssuer          String?               @map("cluster_issuer") @db.VarChar(255)
+  annotations            Json?                 @db.Json
+  statusAddress          String?               @map("status_address") @db.VarChar(255)
+  protectionMode         IngressProtectionMode @default(none) @map("protection_mode")
+  protectionUsername     String?               @map("protection_username") @db.VarChar(255)
+  protectionPasswordHash String?               @map("protection_password_hash") @db.VarChar(255)
+  protectionBypassSecret String?               @map("protection_bypass_secret") @db.Text
+  protectionBypassPaths  String[]              @default([]) @map("protection_bypass_paths")
+  redirectTarget         String?               @map("redirect_target") @db.VarChar(2048)
+  redirectStatus         Int?                  @map("redirect_status")
+  servicePort            Int?                  @map("service_port")
+  isAutoGenerated        Boolean               @default(false) @map("is_auto_generated")
+  createdAt              DateTime              @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt              DateTime              @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  templateInstanceId String? @map("template_instance_id") @db.Uuid
+  environmentId      String? @map("environment_id") @db.Uuid
+
+  project          Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment      Environment?      @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  deployment       Deployment?       @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  service          Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  templateInstance TemplateInstance? @relation(fields: [templateInstanceId], references: [id], onDelete: SetNull)
+  edgeHostname     EdgeHostname?
+
+  @@unique([namespace, name, path])
+  @@index([projectId], map: "idx_ingresses_project")
+  @@index([environmentId], map: "idx_ingresses_environment")
+  @@index([deploymentId], map: "idx_ingresses_deployment")
+  @@index([serviceId], map: "idx_ingresses_service")
+  @@index([templateInstanceId], map: "idx_ingresses_template_instance")
+  // C-2: non-unique index speeds up cross-project hostname-availability
+  // checks. Uniqueness is enforced at the application layer by
+  // assertHostnameAvailable (same host may appear in multiple rows for
+  // path-merged ingresses within a project).
+  @@index([host], map: "idx_ingresses_host")
+  @@map("ingresses")
+}
+
+enum EdgeKind {
+  zone
+  saas
+  unsupported
+}
+
+enum EdgePath {
+  cloudflare
+  direct
+  vercel
+  elsewhere
+  unresolved
+  unknown
+}
+
+enum EdgeProvider {
+  direct
+  cloudflare
+  vercel
+}
+
+enum EdgeOrigin {
+  orchard
+  vercel
+  other
+  unknown
+}
+
+enum EdgeLockMode {
+  off
+  observe
+  enforce
+}
+
+enum EdgeRateLimit {
+  off
+  standard
+  strict
+}
+
+model EdgeHostname {
+  id           String       @id @default(uuid()) @db.Uuid
+  ingressId    String       @unique @map("ingress_id") @db.Uuid
+  host         String       @db.VarChar(255)
+  kind         EdgeKind     @default(unsupported)
+  detectedPath EdgePath?    @map("detected_path")
+  checkedAt    DateTime?    @map("checked_at") @db.Timestamp(6)
+  lockMode     EdgeLockMode @default(off) @map("lock_mode")
+  rulesPaused  Boolean      @default(false) @map("rules_paused")
+  status       String       @default("pending") @db.VarChar(32)
+  lastError    String?      @map("last_error") @db.Text
+
+  provider         EdgeProvider  @default(direct)
+  detectedOrigin   EdgeOrigin?   @map("detected_origin")
+  seenCloudflare   Boolean       @default(false) @map("seen_cloudflare")
+  seenVercel       Boolean       @default(false) @map("seen_vercel")
+  cnameChain       String[]      @default([]) @map("cname_chain")
+  riskAcceptedAt   DateTime?     @map("risk_accepted_at") @db.Timestamp(6)
+  riskAcceptedBy   String?       @map("risk_accepted_by") @db.Uuid
+  riskOrigin       EdgeOrigin?   @map("risk_origin")
+  vercelDomainOk   Boolean?      @map("vercel_domain_ok")
+  vercelRecords    Json?         @map("vercel_records")
+  customHostnameId String?       @map("custom_hostname_id") @db.VarChar(64)
+  customHostnameOk Boolean?      @map("custom_hostname_ok")
+  appliedProvider  EdgeProvider? @map("applied_provider")
+  appliedAt        DateTime?     @map("applied_at") @db.Timestamp(6)
+  applyError       String?       @map("apply_error") @db.Text
+  probeAt          DateTime?     @map("probe_at") @db.Timestamp(6)
+  probeOk          Boolean?      @map("probe_ok")
+  probeVia         String?       @map("probe_via") @db.VarChar(32)
+  probeMs          Int?          @map("probe_ms")
+  probeError       String?       @map("probe_error") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  ingress Ingress @relation(fields: [ingressId], references: [id], onDelete: Cascade)
+
+  @@index([host], map: "idx_edge_hostnames_host")
+  @@index([provider], map: "idx_edge_hostnames_provider")
+  @@map("edge_hostnames")
+}
+
+model EdgeVercelProject {
+  id           String    @id @default(uuid()) @db.Uuid
+  deploymentId String    @unique @map("deployment_id") @db.Uuid
+  teamId       String?   @map("team_id") @db.VarChar(64)
+  projectId    String?   @map("project_id") @db.VarChar(64)
+  originHost   String?   @map("origin_host") @db.VarChar(255)
+  tokenSealed  String?   @map("token_sealed") @db.Text
+  tokenHash    String?   @map("token_hash") @db.VarChar(64)
+  deployedHash String?   @map("deployed_hash") @db.VarChar(64)
+  deployedAt   DateTime? @map("deployed_at") @db.Timestamp(6)
+  firewallHash String?   @map("firewall_hash") @db.VarChar(64)
+  status       String    @default("pending") @db.VarChar(32)
+  error        String?   @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("edge_vercel_projects")
+}
+
+model EdgeState {
+  id              String     @id @default("edge") @db.VarChar(16)
+  listId          String?    @map("list_id") @db.VarChar(64)
+  originRuleId    String?    @map("origin_rule_id") @db.VarChar(64)
+  cfCertId        String?    @map("cf_cert_id") @db.VarChar(64)
+  cfCertSerial    String?    @map("cf_cert_serial") @db.VarChar(128)
+  cfCertExpiresAt DateTime?  @map("cf_cert_expires_at") @db.Timestamp(6)
+  cfCertPrevId    String?    @map("cf_cert_prev_id") @db.VarChar(64)
+  gateData        Json?      @map("gate_data")
+  gateHash        String?    @map("gate_hash") @db.VarChar(64)
+  gateAppliedAt   DateTime?  @map("gate_applied_at") @db.Timestamp(6)
+  gateReloads     DateTime[] @default([]) @map("gate_reloads") @db.Timestamp(6)
+  syncedAt        DateTime?  @map("synced_at") @db.Timestamp(6)
+  syncError       String?    @map("sync_error") @db.Text
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("edge_state")
+}
+
+model EdgeSettings {
+  id             String        @id @default(uuid()) @db.Uuid
+  deploymentId   String        @unique @map("deployment_id") @db.Uuid
+  attackMode     Boolean       @default(false) @map("attack_mode")
+  botChallenge   Boolean       @default(false) @map("bot_challenge")
+  managedWaf     Boolean       @default(false) @map("managed_waf")
+  blockCountries String[]      @default([]) @map("block_countries")
+  rateLimit      EdgeRateLimit @default(off) @map("rate_limit")
+  ipAllow        String[]      @default([]) @map("ip_allow")
+  ipDeny         String[]      @default([]) @map("ip_deny")
+  appliedAt      DateTime?     @map("applied_at") @db.Timestamp(6)
+  applyError     String?       @map("apply_error") @db.Text
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@map("edge_settings")
+}
+
+model ServicePort {
+  id                 String  @id @default(uuid()) @db.Uuid
+  serviceId          String  @map("service_id") @db.Uuid
+  name               String? @db.VarChar(63)
+  port               Int
+  targetPort         Int     @map("target_port")
+  protocol           String  @default("TCP") @db.VarChar(10)
+  nodePort           Int?    @map("node_port")
+  publicEnabled      Boolean @default(false) @map("public_enabled")
+  publicPort         Int?    @map("public_port")
+  reservedPublicPort Int?    @map("reserved_public_port")
+  preserveClientIp   Boolean @default(false) @map("preserve_client_ip")
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId], map: "idx_service_ports_service")
+  @@map("service_ports")
+}
+
+enum IngressProtectionMode {
+  none
+  basic
+  password
+  orchard
+
+  @@map("ingress_protection_mode")
+}
+
+enum VolumeType {
+  pvc
+  hostPath
+  emptyDir
+
+  @@map("volume_type")
+}
+
+enum BuildType {
+  dockerfile
+  railpack
+
+  @@map("build_type")
+}
+
+enum DeploymentStrategy {
+  rollingUpdate
+  recreate
+  blueGreen
+
+  @@map("deployment_strategy")
+}
+
+enum ImagePullPolicy {
+  Always
+  IfNotPresent
+
+  @@map("image_pull_policy_kind")
+}
+
+model DeploymentVolume {
+  id           String     @id @default(uuid()) @db.Uuid
+  deploymentId String     @map("deployment_id") @db.Uuid
+  name         String     @db.VarChar(255)
+  type         VolumeType
+  mountPath    String     @map("mount_path") @db.VarChar(500)
+  pvcName      String?    @map("pvc_name") @db.VarChar(255)
+  storageSize  String?    @map("storage_size") @db.VarChar(20)
+  hostPath     String?    @map("host_path") @db.VarChar(500)
+  readOnly     Boolean    @default(false) @map("read_only")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  observedCapacity String?   @map("observed_capacity") @db.VarChar(20)
+  phase            String?   @db.VarChar(20)
+  resizeState      String?   @map("resize_state") @db.VarChar(20)
+  resizeMessage    String?   @map("resize_message") @db.VarChar(500)
+  observedAt       DateTime? @map("observed_at") @db.Timestamp(6)
+
+  deployment Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@unique([deploymentId, name])
+  @@index([deploymentId], map: "idx_deployment_volumes_deployment")
+  @@index([pvcName], map: "idx_deployment_volumes_pvc_name")
+  @@map("deployment_volumes")
+}
+
+model Database {
+  id                     String    @id @default(uuid()) @db.Uuid
+  projectId              String    @map("project_id") @db.Uuid
+  name                   String    @db.VarChar(255)
+  dbName                 String    @map("db_name") @db.VarChar(63)
+  dbUser                 String    @map("db_user") @db.VarChar(63)
+  dbPassword             String    @map("db_password") @db.Text
+  status                 String    @default("pending") @db.VarChar(50)
+  host                   String    @default("postgresql-cluster-rw.postgresql.svc.cluster.local") @db.VarChar(255)
+  port                   Int       @default(5432)
+  mode                   String    @default("shared") @db.VarChar(20)
+  namespace              String?   @db.VarChar(100)
+  // Scheduling: friendly node pool + superadmin-only raw placement escape hatch.
+  // Injected into the CNPG Cluster CR's spec.affinity at reconcile time.
+  nodePoolId             String?   @map("node_pool_id") @db.Uuid
+  placementOverride      Json?     @map("placement_override") @db.JsonB
+  containerName          String?   @map("container_name") @db.VarChar(100)
+  storageSize            String?   @map("storage_size") @db.VarChar(20)
+  clusterName            String?   @map("cluster_name") @db.VarChar(100)
+  clusterStatus          Json?     @map("cluster_status")
+  clusterSyncedAt        DateTime? @map("cluster_synced_at") @db.Timestamp(6)
+  sizeBytes              BigInt?   @map("size_bytes")
+  connections            Int?
+  statsAt                DateTime? @map("stats_at") @db.Timestamp(6)
+  volumeUsedBytes        BigInt?   @map("volume_used_bytes")
+  volumeCapacityBytes    BigInt?   @map("volume_capacity_bytes")
+  walPendingSegments     Int?      @map("wal_pending_segments")
+  // Total CNPG instances: 1 primary + (replicas - 1) hot standbys. Every
+  // instance gets its own pod and its own PVC, so this multiplies the
+  // cluster's CPU/memory footprint against the org cap and member allowance.
+  replicas               Int       @default(1)
+  pgMajor                Int       @default(17) @map("pg_major")
+  pgParameters           Json?     @map("pg_parameters")
+  sharedPreloadLibs      Json?     @map("shared_preload_libs")
+  installedExtensions    Json?     @map("installed_extensions")
+  backupScheduleCron     String?   @map("backup_schedule_cron") @db.VarChar(100)
+  backupScheduleDisabled Boolean   @default(false) @map("backup_schedule_disabled")
+  // Compression for the *base* backup, which barman streams through gzip inside
+  // the postgres container's own cgroup. null means derive it from the memory
+  // limit (see kubernetes/db-tuning.ts); 'gzip' or 'none' is the user overriding
+  // that call and is honoured as-is. WAL compression is always on and is not
+  // covered by this.
+  backupCompression      String?   @map("backup_compression") @db.VarChar(10)
+
+  // Resources were raised above the user's request for the initial import;
+  // the settle loop scales the cluster back down once bootstrap completes.
+  importBoosted        Boolean   @default(false) @map("import_boosted")
+  publicEnabled        Boolean   @default(false) @map("public_enabled")
+  publicIp             String?   @map("public_ip") @db.VarChar(45)
+  publicPort           Int?      @map("public_port")
+  cpuRequestMilli      Int?      @map("cpu_request_milli")
+  memoryRequestBytes   BigInt?   @map("memory_request_bytes")
+  // Per-cluster fake AK/SK presented to barman when BACKUP_PROXY_ENABLED=true.
+  // Real R2 credentials never live in the cluster's namespace.
+  r2ProxyAccessKey     String?   @map("r2_proxy_access_key") @db.VarChar(64)
+  r2ProxySecret        String?   @map("r2_proxy_secret") @db.VarChar(128)
+  r2RestoreAccessKey   String?   @map("r2_restore_access_key") @db.VarChar(64)
+  r2RestoreSecret      String?   @map("r2_restore_secret") @db.VarChar(128)
+  r2RestoreClusterName String?   @map("r2_restore_cluster_name") @db.VarChar(100)
+  backupServerName     String?   @map("backup_server_name") @db.VarChar(100)
+  backupMethod         String?   @map("backup_method") @db.VarChar(20)
+  deletionProtection   Boolean   @default(false) @map("deletion_protection")
+  ddlCheckpoints       Boolean   @default(true) @map("ddl_checkpoints")
+  ddlGuardVersion      Int?      @map("ddl_guard_version")
+  restoreTests         Boolean   @default(true) @map("restore_tests")
+  poolerEnabled        Boolean   @default(false) @map("pooler_enabled")
+  poolerConfig         Json?     @map("pooler_config") @db.JsonB
+  forkedFromId         String?   @map("forked_from_id") @db.Uuid
+  forkedAt             DateTime? @map("forked_at") @db.Timestamp(6)
+  createdBy            String?   @map("created_by") @db.Uuid
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  templateInstanceId String? @map("template_instance_id") @db.Uuid
+  environmentId      String? @map("environment_id") @db.Uuid
+
+  project          Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment      Environment?        @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  creator          User?               @relation("DatabaseCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  templateInstance TemplateInstance?   @relation(fields: [templateInstanceId], references: [id], onDelete: SetNull)
+  nodePool         NodePool?           @relation(fields: [nodePoolId], references: [id], onDelete: SetNull)
+  backups          DatabaseBackup[]
+  pods             DatabasePod[]
+  crashState       DatabaseCrashState?
+
+  @@unique([environmentId, name])
+  @@index([projectId], map: "idx_databases_project")
+  @@index([environmentId], map: "idx_databases_environment")
+  @@index([templateInstanceId], map: "idx_databases_template_instance")
+  @@index([publicIp, publicPort], map: "idx_databases_public_endpoint")
+  @@index([nodePoolId], map: "idx_databases_node_pool")
+  @@index([r2ProxyAccessKey], map: "idx_databases_r2_proxy_access_key")
+  @@index([r2RestoreAccessKey], map: "idx_databases_r2_restore_access_key")
+  @@map("databases")
+}
+
+model DatabaseBackup {
+  id              String    @id @default(uuid()) @db.Uuid
+  databaseId      String    @map("database_id") @db.Uuid
+  label           String    @db.VarChar(255)
+  backupName      String    @map("backup_name") @db.VarChar(255)
+  type            String    @default("full") @db.VarChar(20)
+  status          String    @default("pending") @db.VarChar(20)
+  sizeBytes       BigInt?   @map("size_bytes")
+  errorMessage    String?   @map("error_message") @db.Text
+  createdBy       String?   @map("created_by") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  completedAt     DateTime? @map("completed_at") @db.Timestamp(6)
+  method          String?   @db.VarChar(20)
+  barmanId        String?   @map("barman_id") @db.VarChar(64)
+  serverName      String?   @map("server_name") @db.VarChar(100)
+  destinationPath String?   @map("destination_path") @db.VarChar(500)
+  beginLsn        String?   @map("begin_lsn") @db.VarChar(32)
+  endLsn          String?   @map("end_lsn") @db.VarChar(32)
+  startedAt       DateTime? @map("started_at") @db.Timestamp(6)
+
+  database Database @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+
+  @@index([databaseId, createdAt], map: "idx_database_backups_lookup")
+  @@map("database_backups")
+}
+
+model DatabaseOperation {
+  id                String    @id @default(uuid()) @db.Uuid
+  databaseId        String?   @map("database_id") @db.Uuid
+  kind              String    @db.VarChar(20)
+  mode              String?   @db.VarChar(20)
+  status            String    @default("pending") @db.VarChar(20)
+  phase             String    @default("queued") @db.VarChar(40)
+  target            Json      @db.JsonB
+  source            Json      @db.JsonB
+  targetNamespace   String?   @map("target_namespace") @db.VarChar(63)
+  targetClusterName String?   @map("target_cluster_name") @db.VarChar(63)
+  targetDatabaseId  String?   @map("target_database_id") @db.Uuid
+  storageAccessKey  String?   @map("storage_access_key") @db.VarChar(64)
+  request           Json?     @db.JsonB
+  result            Json?     @db.JsonB
+  error             String?   @db.Text
+  attempts          Int       @default(0)
+  requestedBy       String?   @map("requested_by") @db.Uuid
+  deadlineAt        DateTime? @map("deadline_at") @db.Timestamp(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  startedAt         DateTime? @map("started_at") @db.Timestamp(6)
+  finishedAt        DateTime? @map("finished_at") @db.Timestamp(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@index([databaseId, createdAt], map: "idx_database_operations_database")
+  @@index([status, kind], map: "idx_database_operations_status")
+  @@map("database_operations")
+}
+
+model DatabaseCheckpoint {
+  id               String    @id @default(uuid()) @db.Uuid
+  databaseId       String    @map("database_id") @db.Uuid
+  groupId          String?   @map("group_id") @db.Uuid
+  label            String    @db.VarChar(255)
+  kind             String    @db.VarChar(20)
+  status           String    @default("pending") @db.VarChar(20)
+  restorePointName String    @map("restore_point_name") @db.VarChar(64)
+  lsn              String?   @db.VarChar(32)
+  walFile          String?   @map("wal_file") @db.VarChar(40)
+  serverName       String?   @map("server_name") @db.VarChar(100)
+  detail           String?   @db.Text
+  deploymentId     String?   @map("deployment_id") @db.Uuid
+  releaseId        String?   @map("release_id") @db.VarChar(100)
+  createdBy        String?   @map("created_by") @db.Uuid
+  error            String?   @db.Text
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  durableAt        DateTime? @map("durable_at") @db.Timestamp(6)
+  expiresAt        DateTime? @map("expires_at") @db.Timestamp(6)
+  hiddenAt         DateTime? @map("hidden_at") @db.Timestamp(6)
+
+  @@unique([databaseId, restorePointName])
+  @@index([databaseId, createdAt], map: "idx_database_checkpoints_database")
+  @@index([groupId], map: "idx_database_checkpoints_group")
+  @@index([status], map: "idx_database_checkpoints_status")
+  @@map("database_checkpoints")
+}
+
+model RetiredNamespace {
+  namespace String   @id @db.VarChar(100)
+  retiredAt DateTime @default(now()) @map("retired_at") @db.Timestamp(6)
+
+  @@map("retired_namespaces")
+}
+
+model DeletedDatabase {
+  id               String    @id @db.Uuid
+  projectId        String    @map("project_id") @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  environmentId    String?   @map("environment_id") @db.Uuid
+  name             String    @db.VarChar(255)
+  namespace        String    @db.VarChar(63)
+  clusterName      String    @map("cluster_name") @db.VarChar(63)
+  backupServerName String    @map("backup_server_name") @db.VarChar(100)
+  destinationPath  String    @map("destination_path") @db.VarChar(500)
+  pgMajor          Int       @map("pg_major")
+  snapshot         Json      @db.JsonB
+  reason           String    @db.VarChar(20)
+  recoverableUntil DateTime? @map("recoverable_until") @db.Timestamp(6)
+  deletedBy        String?   @map("deleted_by") @db.Uuid
+  deletedAt        DateTime  @default(now()) @map("deleted_at") @db.Timestamp(6)
+  purgeAfter       DateTime  @map("purge_after") @db.Timestamp(6)
+  purgedAt         DateTime? @map("purged_at") @db.Timestamp(6)
+  restoredAs       String?   @map("restored_as") @db.Uuid
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, deletedAt], map: "idx_deleted_databases_project")
+  @@index([organizationId, deletedAt], map: "idx_deleted_databases_org")
+  @@index([purgeAfter], map: "idx_deleted_databases_purge")
+  @@map("deleted_databases")
+}
+
+model StorageAccessKey {
+  accessKey      String   @id @map("access_key") @db.VarChar(64)
+  secret         String   @db.VarChar(128)
+  organizationId String   @map("organization_id") @db.Uuid
+  writePrefix    String   @map("write_prefix") @db.VarChar(255)
+  readPrefixes   String[] @map("read_prefixes")
+  purpose        String   @db.VarChar(40)
+  operationId    String?  @map("operation_id") @db.Uuid
+  expiresAt      DateTime @map("expires_at") @db.Timestamp(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([expiresAt], map: "idx_storage_access_keys_expiry")
+  @@map("storage_access_keys")
+}
+
+model Job {
+  id                 String    @id @default(uuid()) @db.Uuid
+  projectId          String    @map("project_id") @db.Uuid
+  name               String    @db.VarChar(255)
+  description        String?   @db.Text
+  // 5-field cron, UTC unless timeZone set. Null = manual-only.
+  scheduleCron       String?   @map("schedule_cron") @db.VarChar(100)
+  timeZone           String?   @map("time_zone") @db.VarChar(64)
+  enabled            Boolean   @default(true)
+  concurrencyPolicy  String    @default("forbid") @map("concurrency_policy") @db.VarChar(20)
+  runTimeoutSeconds  Int       @default(21600) @map("run_timeout_seconds")
+  cronJobName        String?   @map("cronjob_name") @db.VarChar(63)
+  removedInClusterAt DateTime? @map("removed_in_cluster_at") @db.Timestamp(6)
+  runCounter         Int       @default(0) @map("run_counter")
+  // Scheduling: friendly node pool + superadmin-only raw placement escape hatch.
+  // Applied to every step Job's pod spec (affinity + tolerations).
+  nodePoolId         String?   @map("node_pool_id") @db.Uuid
+  placementOverride  Json?     @map("placement_override") @db.JsonB
+  createdBy          String?   @map("created_by") @db.Uuid
+  environmentId      String?   @map("environment_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment Environment? @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  creator     User?        @relation("JobCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  nodePool    NodePool?    @relation(fields: [nodePoolId], references: [id], onDelete: SetNull)
+  steps       JobStep[]
+  runs        JobRun[]
+
+  @@unique([environmentId, name])
+  @@index([projectId], map: "idx_jobs_project")
+  @@index([environmentId], map: "idx_jobs_environment")
+  @@index([nodePoolId], map: "idx_jobs_node_pool")
+  @@map("jobs")
+}
+
+model JobStep {
+  id                 String  @id @default(uuid()) @db.Uuid
+  jobId              String  @map("job_id") @db.Uuid
+  stepOrder          Int     @map("step_order")
+  name               String  @db.VarChar(255)
+  type               String  @db.VarChar(20)
+  deploymentId       String? @map("deployment_id") @db.Uuid
+  image              String? @db.VarChar(500)
+  command            Json?   @db.JsonB
+  script             String? @db.Text
+  scriptRuntime      String? @map("script_runtime") @db.VarChar(20)
+  envVars            Json    @default("[]") @map("env_vars") @db.JsonB
+  cpuRequestMilli    Int?    @map("cpu_request_milli")
+  memoryRequestBytes BigInt? @map("memory_request_bytes")
+  timeoutSeconds     Int     @default(1800) @map("timeout_seconds")
+  retries            Int     @default(0)
+
+  job        Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  deployment Deployment? @relation(fields: [deploymentId], references: [id], onDelete: SetNull)
+
+  @@unique([jobId, stepOrder])
+  @@index([jobId], map: "idx_job_steps_job")
+  @@index([deploymentId], map: "idx_job_steps_deployment")
+  @@map("job_steps")
+}
+
+model JobRun {
+  id               String    @id @default(uuid()) @db.Uuid
+  jobId            String    @map("job_id") @db.Uuid
+  number           Int
+  trigger          String    @db.VarChar(20)
+  triggeredBy      String?   @map("triggered_by") @db.Uuid
+  status           String    @default("pending") @db.VarChar(20)
+  // Fully-resolved step specs frozen at materialization; run history renders
+  // from this, never from live JobStep rows.
+  stepsSnapshot    Json      @map("steps_snapshot") @db.JsonB
+  currentStepOrder Int?      @map("current_step_order")
+  errorMessage     String?   @map("error_message") @db.Text
+  scheduledFor     DateTime? @map("scheduled_for") @db.Timestamp(6)
+  startedAt        DateTime? @map("started_at") @db.Timestamp(6)
+  finishedAt       DateTime? @map("finished_at") @db.Timestamp(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  job       Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  triggerer User?        @relation("JobRunTrigger", fields: [triggeredBy], references: [id], onDelete: SetNull)
+  steps     JobRunStep[]
+
+  @@unique([jobId, number])
+  @@index([jobId, createdAt(sort: Desc)], map: "idx_job_runs_job_created")
+  @@index([status], map: "idx_job_runs_status")
+  @@map("job_runs")
+}
+
+model JobRunStep {
+  id            String    @id @default(uuid()) @db.Uuid
+  runId         String    @map("run_id") @db.Uuid
+  stepOrder     Int       @map("step_order")
+  name          String    @db.VarChar(255)
+  type          String    @db.VarChar(20)
+  resolvedImage String?   @map("resolved_image") @db.VarChar(500)
+  command       Json?     @db.JsonB
+  k8sJobName    String?   @map("k8s_job_name") @db.VarChar(63)
+  k8sJobUid     String?   @unique @map("k8s_job_uid") @db.VarChar(64)
+  status        String    @default("pending") @db.VarChar(20)
+  exitCode      Int?      @map("exit_code")
+  reason        String?   @db.VarChar(255)
+  logs          String?   @db.Text
+  logsTruncated Boolean   @default(false) @map("logs_truncated")
+  startedAt     DateTime? @map("started_at") @db.Timestamp(6)
+  finishedAt    DateTime? @map("finished_at") @db.Timestamp(6)
+
+  run JobRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, stepOrder])
+  @@index([runId], map: "idx_job_run_steps_run")
+  @@map("job_run_steps")
+}
+
+model Template {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(100)
+  displayName String   @map("display_name") @db.VarChar(255)
+  description String?  @db.Text
+  icon        String?  @db.VarChar(255)
+  version     String   @default("1.0.0") @db.VarChar(50)
+  category    String?  @db.VarChar(100)
+  tags        String[] @default([])
+  yaml        String   @db.Text
+  isBuiltIn   Boolean  @default(false) @map("is_built_in")
+  source      String   @default("custom") @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  instances TemplateInstance[]
+
+  @@index([category], map: "idx_templates_category")
+  @@index([isBuiltIn], map: "idx_templates_built_in")
+  @@map("templates")
+}
+
+model TemplateInstance {
+  id         String   @id @default(uuid()) @db.Uuid
+  templateId String   @map("template_id") @db.Uuid
+  projectId  String   @map("project_id") @db.Uuid
+  name       String   @db.VarChar(255)
+  parameters Json     @db.Json
+  status     String   @default("deploying") @db.VarChar(50)
+  createdBy  String?  @map("created_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  template    Template     @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  creator     User?        @relation("TemplateInstanceCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  deployments Deployment[]
+  databases   Database[]
+  ingresses   Ingress[]
+
+  @@index([projectId], map: "idx_template_instances_project")
+  @@index([templateId], map: "idx_template_instances_template")
+  @@map("template_instances")
+}
+
+model ComposeStack {
+  id            String  @id @default(uuid()) @db.Uuid
+  projectId     String  @map("project_id") @db.Uuid
+  // The environment (and thus namespace) every child deployment lands in.
+  // Null on legacy rows created before environments were threaded through the
+  // compose flow; resolved to the project default at (re)deploy time.
+  environmentId String? @map("environment_id") @db.Uuid
+  name          String  @db.VarChar(255)
+  composeYaml   String  @map("compose_yaml") @db.Text
+  status        String  @default("deploying") @db.VarChar(50)
+  lastError     String? @map("last_error") @db.Text
+
+  // GitHub source: when set, the compose file is fetched from GitHub on
+  // every (re)deploy and `build:` services are built into Harbor images.
+  githubRepo           String? @map("github_repo") @db.VarChar(500)
+  githubBranch         String? @map("github_branch") @db.VarChar(255)
+  composePath          String? @map("compose_path") @db.VarChar(500)
+  githubInstallationId BigInt? @map("github_installation_id")
+  autoDeployEnabled    Boolean @default(false) @map("auto_deploy_enabled")
+  autoDeployBranch     String? @map("auto_deploy_branch") @db.VarChar(255)
+  lastCommitSha        String? @map("last_commit_sha") @db.VarChar(64)
+
+  // Build pipeline state (mirrors Deployment build columns at the stack level).
+  buildStatus String  @default("none") @map("build_status") @db.VarChar(50)
+  buildLogs   String? @map("build_logs") @db.Text
+
+  createdBy String?  @map("created_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  environment Environment? @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  creator     User?        @relation("ComposeStackCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  deployments Deployment[]
+
+  @@unique([projectId, name])
+  @@index([projectId], map: "idx_compose_stacks_project")
+  @@index([environmentId], map: "idx_compose_stacks_environment")
+  @@index([githubInstallationId, githubRepo], map: "idx_compose_stacks_github")
+  @@map("compose_stacks")
+}
+
+enum SsoProtocol {
+  oidc
+  saml
+  oauth2
+
+  @@map("sso_protocol")
+}
+
+// One configured way in. A row with organizationId = null is instance-wide and
+// renders on the platform login page for everyone; a row with an organizationId
+// belongs to that org and only renders on its own login page at /<org-slug>.
+// Both scopes run the exact same flows, so "Sign in with Google" for the whole
+// instance and "Sign in with Acme Okta" for one org are the same object.
+//
+// `protocol` is how we talk to the IdP; `preset` is only which catalogue entry
+// filled the form in (see sso/presets.ts). GitHub is oauth2 rather than oidc
+// because it has no discovery document and no id_token.
+//
+// callbackPath exists because a redirect URI is a contract with the IdP, not a
+// derived value: rows migrated off the old sso_configs table keep the URL their
+// IdP already has registered, and everything created since derives the new one.
+model IdentityProvider {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String? @map("organization_id") @db.Uuid
+
+  slug     String      @db.VarChar(64)
+  name     String      @db.VarChar(120)
+  protocol SsoProtocol
+  preset   String      @default("generic") @db.VarChar(32)
+  enabled  Boolean     @default(true)
+
+  buttonLabel String? @map("button_label") @db.VarChar(80)
+  iconUrl     String? @map("icon_url") @db.VarChar(500)
+  sortOrder   Int     @default(0) @map("sort_order")
+
+  // OIDC / OAuth2. issuerUrl drives discovery; the explicit endpoint columns
+  // are for oauth2 providers and for IdPs whose discovery document lies.
+  issuerUrl        String? @map("issuer_url") @db.VarChar(500)
+  clientId         String? @map("client_id") @db.VarChar(255)
+  clientSecret     String? @map("client_secret") @db.Text
+  scopes           String? @db.VarChar(500)
+  authorizationUrl String? @map("authorization_url") @db.VarChar(500)
+  tokenUrl         String? @map("token_url") @db.VarChar(500)
+  userinfoUrl      String? @map("userinfo_url") @db.VarChar(500)
+
+  // SAML 2.0
+  samlEntryPoint  String? @map("saml_entry_point") @db.VarChar(500)
+  samlIssuer      String? @map("saml_issuer") @db.VarChar(500)
+  samlIdpEntityId String? @map("saml_idp_entity_id") @db.VarChar(500)
+  samlCertificate String? @map("saml_certificate") @db.Text
+  samlMetadataUrl String? @map("saml_metadata_url") @db.VarChar(500)
+
+  callbackPath String? @map("callback_path") @db.VarChar(500)
+
+  // Provisioning policy
+  jitProvisioning      Boolean          @default(true) @map("jit_provisioning")
+  defaultRole          OrganizationRole @default(member) @map("default_role")
+  allowedDomains       String[]         @default([]) @map("allowed_domains")
+  requireVerifiedEmail Boolean          @default(true) @map("require_verified_email")
+  trustEmail           Boolean          @default(true) @map("trust_email")
+
+  // Where the IdP puts group names: an OIDC ID-token claim (dotted path allowed)
+  // or a SAML attribute name. Only read when the provider has IdpGroupRules.
+  groupClaim String @default("groups") @map("group_claim") @db.VarChar(256)
+
+  createdBy String? @map("created_by") @db.Uuid
+
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamp(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization          Organization?        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  groupRules            IdpGroupRule[]
+  projectRules          IdpProjectRule[]
+  managedProjectMembers ProjectMember[]
+  autoCreateRules       IdpAutoCreateRule[]
+  federatedIdentities   FederatedIdentity[]
+  managedMembers        OrganizationMember[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId], map: "idx_identity_providers_org")
+  @@map("identity_providers")
+}
+
+// The IdP's own stable handle for a person, bound on first login. Later logins
+// match on (provider, subject) and never on email, so an IdP-side email change
+// or reassignment cannot move an identity onto another account.
+model FederatedIdentity {
+  id                String   @id @default(uuid()) @db.Uuid
+  providerId        String   @map("provider_id") @db.Uuid
+  subject           String   @db.VarChar(255)
+  userId            String   @map("user_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  lastLoginAt       DateTime @default(now()) @map("last_login_at") @db.Timestamp(6)
+  grantedSuperadmin Boolean  @default(false) @map("granted_superadmin")
+
+  provider IdentityProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, subject])
+  @@unique([providerId, userId])
+  @@index([userId], map: "idx_federated_identities_user")
+  @@map("federated_identities")
+}
+
+// Exact-match group -> (organization, role) mapping. organizationId is the org
+// the rule grants into: the provider's own org for an org provider, an explicit
+// target for an instance provider. Never owner (enforced in the service).
+model IdpGroupRule {
+  id             String           @id @default(uuid()) @db.Uuid
+  providerId     String           @map("provider_id") @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  value          String           @db.VarChar(256)
+  role           OrganizationRole
+  createdBy      String?          @map("created_by") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamp(6)
+
+  provider     IdentityProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, organizationId, value])
+  @@index([organizationId], map: "idx_idp_group_rules_org")
+  @@map("idp_group_rules")
+}
+
+// Instance providers only. A login whose groups include `value` makes Orchard
+// create one organization for it, once, and turns this into an ordinary
+// IdpGroupRule for that organization. Inert unless the instance admin has
+// switched auto-creation on.
+model IdpAutoCreateRule {
+  id             String           @id @default(uuid()) @db.Uuid
+  providerId     String           @map("provider_id") @db.Uuid
+  value          String           @db.VarChar(256)
+  role           OrganizationRole
+  organizationId String?          @unique @map("organization_id") @db.Uuid
+  createdBy      String?          @map("created_by") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamp(6)
+
+  provider     IdentityProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  organization Organization?    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, value])
+  @@map("idp_auto_create_rules")
+}
+
+// Org-level SSO posture, separate from any single provider so that adding a
+// second IdP doesn't reopen questions already answered ("is SSO on", "is it
+// mandatory", "which email domains route here").
+//
+// Two switches, two owners. platformEnabled belongs to the instance
+// superadmin: it is how the operator turns SSO on or off for one tenant
+// without touching that tenant's config. enabled belongs to the org owner.
+// Login requires both, so an operator revoking access can't be undone from
+// inside the org.
+model OrgSsoSettings {
+  organizationId String @id @map("organization_id") @db.Uuid
+
+  // Off until a platform administrator turns it on for this tenant. SSO lets
+  // an org bind an external identity source to platform accounts, so it is
+  // opt-in per tenant rather than something a new org simply has.
+  platformEnabled Boolean @default(false) @map("platform_enabled")
+  enabled         Boolean @default(false)
+  enforced        Boolean @default(false)
+
+  loginLogoUrl      String? @map("login_logo_url") @db.VarChar(500)
+  loginPrimaryColor String? @map("login_primary_color") @db.VarChar(7)
+  loginBgColor      String? @map("login_bg_color") @db.VarChar(7)
+  loginWelcomeText  String? @map("login_welcome_text") @db.VarChar(500)
+  loginTagline      String? @map("login_tagline") @db.VarChar(500)
+
+  guestsUseOwnLogin Boolean @default(true) @map("guests_use_own_login")
+  scimOnlySignIn    Boolean @default(false) @map("scim_only_sign_in")
+  maxSessionHours   Int     @default(12) @map("max_session_hours")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("org_sso_settings")
+}
+
+// An email domain an organization claims, and whether it has proved it.
+//
+// Proof is a DNS TXT record at _orchard-challenge.<domain>, which only someone
+// who controls the domain can publish. That proof is what separates "we would
+// like to own these addresses" from "we do", and two things hang off it:
+//
+//   - routing: typing a work address on the platform login page sends you to
+//     the owning org, so a tenant cannot claim gmail.com and collect the
+//     traffic of everyone who types a gmail address.
+//   - provisioning: an org IdP may only mint NEW accounts inside a namespace
+//     the org owns. Without it, any tenant admin could point a hostile IdP at
+//     ceo@bigcorp.com and pre-create that account before its real owner ever
+//     signs up: the squatting half of the SSO threat model.
+//
+// Unverified rows are harmless placeholders; nothing reads them but the
+// settings screen. Verification is exclusive: the partial unique index in the
+// migration lets many orgs *claim* a domain but only one hold it.
+model OrgDomain {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+
+  domain            String    @db.VarChar(253)
+  verificationToken String    @map("verification_token") @db.VarChar(80)
+  verifiedAt        DateTime? @map("verified_at") @db.Timestamp(6)
+  lastCheckedAt     DateTime? @map("last_checked_at") @db.Timestamp(6)
+  lastError         String?   @map("last_error") @db.VarChar(500)
+  registeredAt      DateTime? @map("registered_at") @db.Timestamp(6)
+  missingSince      DateTime? @map("missing_since") @db.Timestamp(6)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, domain])
+  @@index([domain], map: "idx_org_domains_domain")
+  @@map("org_domains")
+}
+
+// A destination and nothing else: where bytes go. Routing lives in
+// NotificationRule, personal preference in UserNotificationSetting. The breaker
+// fields are owned by the delivery worker: five consecutive failures parks the
+// destination until circuitOpenUntil so one dead webhook can't starve the pool.
+//
+// A destination belongs to a scope the same way a rule does. scopeType 'org'
+// (scopeId null) is the shared org-wide destination only an org admin can
+// touch; anything narrower belongs to a project or one of its resources, so
+// whoever admins that project can wire up their own webhook without waiting on
+// an org admin. Only rules at or below the owning scope may point at it.
+model NotificationChannel {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  scopeType      String  @default("org") @map("scope_type") @db.VarChar(20)
+  scopeId        String? @map("scope_id") @db.Uuid
+  name           String  @db.VarChar(100)
+  type           String  @db.VarChar(20)
+  config         Json    @default("{}") @db.JsonB
+  enabled        Boolean @default(true)
+  createdById    String? @map("created_by") @db.Uuid
+
+  consecutiveFailures Int       @default(0) @map("consecutive_failures")
+  circuitOpenUntil    DateTime? @map("circuit_open_until") @db.Timestamp(6)
+  autoDisabledAt      DateTime? @map("auto_disabled_at") @db.Timestamp(6)
+  lastSuccessAt       DateTime? @map("last_success_at") @db.Timestamp(6)
+  lastErrorAt         DateTime? @map("last_error_at") @db.Timestamp(6)
+  lastError           String?   @map("last_error") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator      User?                  @relation("NotificationChannelCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  deliveries   NotificationDelivery[]
+  rules        NotificationRule[]
+
+  @@index([organizationId], map: "idx_notification_channels_org")
+  @@index([organizationId, scopeType, scopeId], map: "idx_notification_channels_scope")
+  @@map("notification_channels")
+}
+
+// Team routing. Rules are additive up the scope chain (resource -> project ->
+// org); a `mute` rule at a more specific scope cancels `deliver` rules for the
+// same (channel, event) at a broader one. scopeId is null iff scopeType = 'org'.
+model NotificationRule {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  channelId      String   @map("channel_id") @db.Uuid
+  scopeType      String   @map("scope_type") @db.VarChar(20)
+  scopeId        String?  @map("scope_id") @db.Uuid
+  events         Json     @default("[]") @db.JsonB
+  mode           String   @default("deliver") @db.VarChar(10)
+  enabled        Boolean  @default(true)
+  createdById    String?  @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  channel      NotificationChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  creator      User?               @relation("NotificationRuleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, scopeType, scopeId], map: "idx_notification_rules_scope")
+  @@index([channelId], map: "idx_notification_rules_channel")
+  @@map("notification_rules")
+}
+
+// A threshold on a metric, evaluated by the server against the metrics store.
+// Sibling of NotificationRule rather than a variant of it: the rule decides
+// *whether* something is wrong, and the notification pipeline decides who
+// hears about it, so routing, muting, digests and replay carry over untouched.
+model MetricAlertRule {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  scopeType      String   @map("scope_type") @db.VarChar(20)
+  scopeId        String?  @map("scope_id") @db.Uuid
+  metric         String   @db.VarChar(40)
+  // gt | lt
+  comparator     String   @db.VarChar(4)
+  threshold      Float
+  // How long the condition must hold before it fires, and how long it must
+  // clear before it resolves.
+  forSeconds     Int      @default(300) @map("for_seconds")
+  // A 5xx ratio on a quiet app is noise; below this many requests per second
+  // the rule does not evaluate at all.
+  minRequestRate Float?   @map("min_request_rate")
+  enabled        Boolean  @default(true)
+  createdById    String?  @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator      User?              @relation("MetricAlertRuleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  states       MetricAlertState[]
+
+  @@index([organizationId, scopeType, scopeId], map: "idx_metric_alert_rules_scope")
+  @@index([enabled], map: "idx_metric_alert_rules_enabled")
+  @@map("metric_alert_rules")
+}
+
+// One row per (rule, deployment) the rule currently applies to. The clocks
+// live here rather than in memory so an episode survives restarts and leader
+// churn; `notifiedAt` is the latch that stops two evaluators both announcing
+// it. The row is deleted when the episode ends, and an episode that clears
+// before it was ever announced is deleted silently.
+model MetricAlertState {
+  id              String    @id @default(uuid()) @db.Uuid
+  ruleId          String    @map("rule_id") @db.Uuid
+  targetId        String    @map("target_id") @db.Uuid
+  firingSince     DateTime? @map("firing_since") @db.Timestamp(6)
+  okSince         DateTime? @map("ok_since") @db.Timestamp(6)
+  notifiedAt      DateTime? @map("notified_at") @db.Timestamp(6)
+  unknownSince    DateTime? @map("unknown_since") @db.Timestamp(6)
+  lastValue       Float?    @map("last_value")
+  lastEvaluatedAt DateTime? @map("last_evaluated_at") @db.Timestamp(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  rule MetricAlertRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@unique([ruleId, targetId], map: "uq_metric_alert_state_rule_target")
+  @@index([targetId], map: "idx_metric_alert_states_target")
+  @@map("metric_alert_states")
+}
+
+// A public page that reads an org's apps and databases as a list of
+// components with a status. Nothing on it is stored as state: every field a
+// visitor sees is derived at read time from the crash states, the mirrored
+// workloads, the alert states and the pod transitions, so it can never say
+// "operational" about something the platform already knows is down.
+model StatusPage {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  slug           String   @unique @db.VarChar(64)
+  title          String   @db.VarChar(120)
+  description    String?  @db.VarChar(500)
+  // Optional host under BASE_DOMAIN; the ingress is created after the row
+  // commits, as the vanity domain does.
+  subdomain      String?  @unique @db.VarChar(100)
+  isPublic       Boolean  @default(true) @map("is_public")
+  // Ordered [{ id, kind: 'deployment' | 'database', resourceId, name }]
+  components     Json     @default("[]") @db.JsonB
+  createdById    String?  @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId], map: "idx_status_pages_org")
+  @@map("status_pages")
+}
+
+// Personal preference, Sentry-style fine tuning. One row per (user, scope,
+// category); absent rows inherit the next broader scope and finally the system
+// default 'subscribed'. Never suppresses a NotificationRule, only the personal lane.
+model UserNotificationSetting {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  scopeType String   @map("scope_type") @db.VarChar(20)
+  // Not a uuid column and not nullable: Postgres treats NULLs as distinct in a
+  // unique index, so a nullable scope would let the same global preference be
+  // inserted over and over. The account-wide row stores the literal 'global'.
+  scopeId   String   @map("scope_id") @db.VarChar(64)
+  category  String   @db.VarChar(20)
+  value     String   @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, scopeType, scopeId, category], map: "uq_user_notification_setting")
+  @@index([userId], map: "idx_user_notification_settings_user")
+  @@map("user_notification_settings")
+}
+
+// Where a person's own notifications go. The implicit email destination is
+// seeded from User.email on first save; webhook destinations pass the same SSRF
+// guard as org channels and carry their own breaker state.
+model UserNotificationDestination {
+  id      String  @id @default(uuid()) @db.Uuid
+  userId  String  @map("user_id") @db.Uuid
+  type    String  @db.VarChar(20)
+  config  Json    @default("{}") @db.JsonB
+  enabled Boolean @default(true)
+
+  consecutiveFailures Int       @default(0) @map("consecutive_failures")
+  circuitOpenUntil    DateTime? @map("circuit_open_until") @db.Timestamp(6)
+  lastSuccessAt       DateTime? @map("last_success_at") @db.Timestamp(6)
+  lastErrorAt         DateTime? @map("last_error_at") @db.Timestamp(6)
+  lastError           String?   @map("last_error") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  user       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@index([userId], map: "idx_user_notification_destinations_user")
+  @@map("user_notification_destinations")
+}
+
+// The outbox. One row per real-world state transition, keyed by a natural
+// dedupeKey so racing replicas insert once. Retains the rendered payload for 30
+// days, which is what makes replay-after-an-outage possible.
+model NotificationEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  // Null for an event about a person rather than about org infrastructure: a
+  // sign-in belongs to an account, not to any one organization that account is
+  // a member of, and an org-filtered read must never pick it up.
+  organizationId String?   @map("organization_id") @db.Uuid
+  event          String    @db.VarChar(50)
+  scopeType      String    @map("scope_type") @db.VarChar(20)
+  scopeId        String?   @map("scope_id") @db.Uuid
+  projectId      String?   @map("project_id") @db.Uuid
+  actorUserId    String?   @map("actor_user_id") @db.Uuid
+  payload        Json      @db.JsonB
+  dedupeKey      String    @unique(map: "uq_notification_events_dedupe") @map("dedupe_key") @db.VarChar(200)
+  status         String    @default("pending") @db.VarChar(20)
+  lockedBy       String?   @map("locked_by") @db.VarChar(120)
+  lockedAt       DateTime? @map("locked_at") @db.Timestamp(6)
+  occurredAt     DateTime  @default(now()) @map("occurred_at") @db.Timestamp(6)
+  fannedOutAt    DateTime? @map("fanned_out_at") @db.Timestamp(6)
+
+  organization Organization?          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deliveries   NotificationDelivery[]
+
+  @@index([status, occurredAt], map: "idx_notification_events_pending")
+  @@index([organizationId, occurredAt], map: "idx_notification_events_org")
+  @@map("notification_events")
+}
+
+// One row per (event, destination). The unique constraint is what makes fanout
+// exactly-once across crashes and replicas; sending itself is at-least-once.
+model NotificationDelivery {
+  id             String @id @default(uuid()) @db.Uuid
+  eventId        String @map("event_id") @db.Uuid
+  destinationKey String @map("destination_key") @db.VarChar(120)
+
+  channelId  String? @map("channel_id") @db.Uuid
+  userDestId String? @map("user_destination_id") @db.Uuid
+  userId     String? @map("user_id") @db.Uuid
+
+  event    String  @db.VarChar(50)
+  targetId String? @map("target_id") @db.Uuid
+
+  status        String    @default("pending") @db.VarChar(20)
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamp(6)
+  lockedBy      String?   @map("locked_by") @db.VarChar(120)
+  lockedAt      DateTime? @map("locked_at") @db.Timestamp(6)
+
+  httpStatus     Int?      @map("http_status")
+  error          String?   @db.Text
+  coalescedInto  String?   @map("coalesced_into") @db.Uuid
+  coalescedCount Int?      @map("coalesced_count")
+  firstAttemptAt DateTime? @map("first_attempt_at") @db.Timestamp(6)
+  deliveredAt    DateTime? @map("delivered_at") @db.Timestamp(6)
+  durationMs     Int?      @map("duration_ms")
+  deliveredTo    String[]  @default([]) @map("delivered_to")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  notificationEvent NotificationEvent            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  channel           NotificationChannel?         @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userDestination   UserNotificationDestination? @relation(fields: [userDestId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, destinationKey], map: "uq_notification_deliveries_event_dest")
+  @@index([status, nextAttemptAt], map: "idx_notification_deliveries_claim")
+  @@index([channelId, createdAt], map: "idx_notification_deliveries_lookup")
+  @@index([userId, createdAt], map: "idx_notification_deliveries_user")
+  @@map("notification_deliveries")
+}
+
+// Long-lived bearer credential an IdP presents to the SCIM endpoints. Scoped to
+// one org; only the sha256 digest is stored (mirrors ApiToken). The plaintext is
+// shown once at mint time. lastUsedAt powers "is this connector still live".
+model InstanceScimToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String    @db.VarChar(255)
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(128)
+  createdBy  String?   @map("created_by") @db.Uuid
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamp(6)
+  expiresAt  DateTime? @map("expires_at") @db.Timestamp(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("instance_scim_tokens")
+}
+
+model ScimToken {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  name           String    @db.VarChar(255)
+  tokenHash      String    @unique @map("token_hash") @db.VarChar(128)
+  createdBy      String?   @map("created_by") @db.Uuid
+  lastUsedAt     DateTime? @map("last_used_at") @db.Timestamp(6)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamp(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId], map: "idx_scim_tokens_org")
+  @@map("scim_tokens")
+}
+
+// A membership an IdP has deactivated with `active: false`. RFC 7644 treats
+// deactivation as a state change, not a delete: the resource stays readable and
+// the same id has to come back to life on `active: true`. We still drop the
+// organization_members row so access is genuinely revoked, and park the SCIM
+// identity here: reusing the old membership id as the primary key keeps the
+// SCIM resource id stable across deactivate/reactivate. DELETE clears both.
+model ScimDeprovisionedMember {
+  id             String           @id @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  externalId     String?          @map("external_id") @db.VarChar(255)
+  role           OrganizationRole @default(member)
+  enterprise     Json?            @map("enterprise")
+  userName       String?          @map("user_name") @db.VarChar(255)
+  givenName      String?          @map("given_name") @db.VarChar(255)
+  familyName     String?          @map("family_name") @db.VarChar(255)
+  displayName    String?          @map("display_name") @db.VarChar(255)
+  deactivatedAt  DateTime         @default(now()) @map("deactivated_at") @db.Timestamp(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([organizationId], map: "idx_scim_deprovisioned_org")
+  @@map("scim_deprovisioned_members")
+}
+
+model ScimGroup {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  displayName    String   @map("display_name") @db.VarChar(256)
+  externalId     String?  @map("external_id") @db.VarChar(255)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      ScimGroupMember[]
+
+  @@unique([organizationId, displayName])
+  @@index([organizationId], map: "idx_scim_groups_org")
+  @@map("scim_groups")
+}
+
+model ScimGroupMember {
+  groupId        String @map("group_id") @db.Uuid
+  userId         String @map("user_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+
+  group        ScimGroup    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([organizationId, userId], map: "idx_scim_group_members_org_user")
+  @@map("scim_group_members")
+}
+
+// Append-only audit ledger. Pruned at 180 days by AuditService.
+// Lightweight by design: no full row snapshots, metadata is small JSON.
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  // Verb-style action key, e.g. "deployment.created", "org.member.role_changed".
+  action         String   @db.VarChar(80)
+  // Who did it. Null = system / unauthenticated action.
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  actorEmail     String?  @map("actor_email") @db.VarChar(255)
+  // Scoping. All three nullable: a global event has no org, a project event has no deployment, etc.
+  organizationId String?  @map("organization_id") @db.Uuid
+  projectId      String?  @map("project_id") @db.Uuid
+  deploymentId   String?  @map("deployment_id") @db.Uuid
+  // Generic target reference for things outside the three FKs (e.g. user, member, token).
+  targetType     String?  @map("target_type") @db.VarChar(40)
+  targetId       String?  @map("target_id") @db.VarChar(64)
+  targetLabel    String?  @map("target_label") @db.VarChar(255)
+  // Small structured context, e.g. {"role":["member","admin"]}. Capped at ~2KB by service.
+  metadata       Json?    @db.JsonB
+
+  @@index([createdAt(sort: Desc)], map: "idx_audit_logs_created")
+  @@index([organizationId, createdAt(sort: Desc)], map: "idx_audit_logs_org")
+  @@index([projectId, createdAt(sort: Desc)], map: "idx_audit_logs_project")
+  @@index([deploymentId, createdAt(sort: Desc)], map: "idx_audit_logs_deployment")
+  @@index([actorUserId, createdAt(sort: Desc)], map: "idx_audit_logs_actor")
+  @@map("audit_logs")
+}
+
+// Cluster nodes managed by admins. Synced from Kubernetes on demand.
+model Node {
+  id             String    @id @default(uuid()) @db.Uuid
+  clusterId      String    @default("home") @map("cluster_id") @db.VarChar(24)
+  name           String    @db.VarChar(255)
+  labels         Json?     @db.JsonB
+  // Live node taints (`spec.taints`): array of { key, value?, effect }.
+  // Reflected from the cluster by the node informer; edited via patchNode.
+  taints         Json?     @db.JsonB
+  schedulable    Boolean   @default(true)
+  notes          String?   @db.Text
+  // Optional admin-set caps (overrides measured capacity when enforcing quotas)
+  cpuCapacity    String?   @map("cpu_capacity") @db.VarChar(32)
+  memoryCapacity String?   @map("memory_capacity") @db.VarChar(32)
+  lastSeenAt     DateTime? @map("last_seen_at") @db.Timestamp(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  assignments OrgNodeAssignment[]
+  cluster     Cluster             @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+
+  @@unique([clusterId, name])
+  @@map("nodes")
+}
+
+enum ClusterAuth {
+  in_cluster
+  kubeconfig
+  oidc
+
+  @@map("cluster_auth")
+}
+
+model Cluster {
+  id                String      @id @db.VarChar(24)
+  name              String      @db.VarChar(255)
+  isDefault         Boolean     @default(false) @map("is_default")
+  auth              ClusterAuth @default(kubeconfig)
+  apiServer         String?     @map("api_server") @db.VarChar(500)
+  kubeconfig        String?     @db.Text
+  kubeSystemUid     String?     @map("kube_system_uid") @db.VarChar(64)
+  kubernetesVersion String?     @map("kubernetes_version") @db.VarChar(40)
+  status            String      @default("connecting") @db.VarChar(20)
+  statusMessage     String?     @map("status_message") @db.Text
+  lastSeenAt        DateTime?   @map("last_seen_at") @db.Timestamp(6)
+  settings          Json        @default("{}") @db.JsonB
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organizations Organization[]
+  environments  Environment[]
+  nodes         Node[]
+  nodePools     NodePool[]
+  mirror        K8sObject[]
+  applyQueue    K8sApplyItem[]
+
+  @@map("clusters")
+}
+
+enum NodePoolAffinityMode {
+  required
+  preferred
+}
+
+// A superadmin-defined scheduling lane. Maps a friendly name to a node
+// label selector plus optional tolerations to inject, so a workload can be
+// assigned to the pool without ever seeing raw taints/labels. `userSelectable`
+// lets tenants pick it (only when USERSPACE_NODE_SCHEDULING is enabled).
+model NodePool {
+  id             String               @id @default(uuid()) @db.Uuid
+  name           String               @db.VarChar(255)
+  slug           String               @unique @db.VarChar(255)
+  description    String?              @db.Text
+  // nodeSelector: array of { key, operator, values? } matchExpressions
+  // (kubernetes.io/hostname is reserved for org allow/deny; use custom labels).
+  nodeSelector   Json                 @default("[]") @db.JsonB
+  // tolerations: array of { key, operator?, value?, effect? } injected into
+  // every pod assigned to this pool, so it can land on tainted nodes.
+  tolerations    Json                 @default("[]") @db.JsonB
+  affinityMode   NodePoolAffinityMode @default(preferred)
+  userSelectable Boolean              @default(false) @map("user_selectable")
+  clusterId      String?              @map("cluster_id") @db.VarChar(24)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployments Deployment[]
+  jobs        Job[]
+  databases   Database[]
+  cluster     Cluster?     @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+
+  @@index([clusterId], map: "idx_node_pools_cluster")
+  @@map("node_pools")
+}
+
+enum NodeAssignmentMode {
+  allow
+  deny
+}
+
+// Per-(org, node) placement + quota rule.
+// If an org has any ALLOW rows, it can only place on those nodes. DENY excludes a node.
+model OrgNodeAssignment {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  nodeId         String             @map("node_id") @db.Uuid
+  mode           NodeAssignmentMode @default(allow)
+  // Quota (nullable = unlimited). CPU in cores (e.g. "2"), memory (e.g. "4Gi").
+  cpuLimit       String?            @map("cpu_limit") @db.VarChar(32)
+  memoryLimit    String?            @map("memory_limit") @db.VarChar(32)
+  maxServices    Int?               @map("max_services")
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  node         Node         @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, nodeId])
+  @@index([nodeId], map: "idx_org_node_assignments_node")
+  @@index([organizationId], map: "idx_org_node_assignments_org")
+  @@map("org_node_assignments")
+}
+
+// Generic instance-level (self-host) settings, keyed by a stable string.
+// Superadmin-managed from the admin panel; a matching env var overrides the
+// stored value at read time (see InstanceSettingsService).
+model InstanceSetting {
+  key       String   @id @db.VarChar(191)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("instance_settings")
+}
+
+model GraftMigration {
+  graftId   String   @map("graft_id") @db.VarChar(48)
+  name      String   @db.VarChar(255)
+  checksum  String   @db.Char(64)
+  appliedAt DateTime @default(now()) @map("applied_at") @db.Timestamptz(6)
+
+  @@id([graftId, name])
+  @@map("graft_migrations")
+}
+
+model GraftArtifact {
+  digest    String   @id @db.VarChar(80)
+  graftId   String   @map("graft_id") @db.VarChar(48)
+  version   String   @db.VarChar(64)
+  size      Int
+  content   Bytes
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([graftId])
+  @@map("graft_artifacts")
+}
+
+model McpOauthClient {
+  id           String    @id @db.VarChar(64)
+  clientSecret String?   @map("client_secret") @db.VarChar(128)
+  name         String    @db.VarChar(255)
+  redirectUris Json      @map("redirect_uris")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  lastUsedAt   DateTime? @map("last_used_at") @db.Timestamp(6)
+
+  @@map("mcp_oauth_clients")
+}
+
+// Short-lived OAuth authorization-code and pending-authorize state. Held in
+// Postgres rather than process memory so the flow survives MCP restarts and
+// works across replicas: the `/authorize` -> `/authorize/complete` -> `/token`
+// hops can each land on a different process. `id` is the lookup key: the
+// one-time auth code, or `pending_<state>` / `client_state_<state>` for the
+// in-flight authorize handshake. Rows are single-use (deleted on exchange) and
+// swept once expired.
+model McpOauthCode {
+  id                  String   @id @db.VarChar(191)
+  clientId            String   @map("client_id") @db.Text
+  redirectUri         String   @default("") @map("redirect_uri") @db.Text
+  codeChallenge       String?  @map("code_challenge") @db.Text
+  codeChallengeMethod String?  @map("code_challenge_method") @db.VarChar(16)
+  orchardToken        String   @default("") @map("orchard_token") @db.Text
+  expiresAt           DateTime @map("expires_at") @db.Timestamp(6)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([expiresAt], map: "idx_mcp_oauth_codes_expires_at")
+  @@map("mcp_oauth_codes")
+}
+
+// Error groups are ingested server-side by a leader-elected sweep so history
+// survives redeploys and accumulates whether or not anyone is watching. A
+// group is unique per (deployment, fingerprint); occurrences roll up per
+// deploy so "seen in N deploys" and "introduced in <sha>" are real joins.
+model ErrorGroup {
+  id                  String    @id @default(uuid()) @db.Uuid
+  deploymentId        String    @map("deployment_id") @db.Uuid
+  fingerprint         String    @db.VarChar(64)
+  type                String    @db.VarChar(200)
+  message             String    @db.Text
+  status              String    @default("unresolved") @db.VarChar(20)
+  assigneeId          String?   @map("assignee_id") @db.Uuid
+  githubIssueUrl      String?   @map("github_issue_url") @db.VarChar(500)
+  githubIssueNumber   Int?      @map("github_issue_number")
+  totalCount          Int       @default(0) @map("total_count")
+  firstSeenAt         DateTime  @map("first_seen_at") @db.Timestamp(6)
+  lastSeenAt          DateTime  @map("last_seen_at") @db.Timestamp(6)
+  firstImageHistoryId String?   @map("first_image_history_id") @db.Uuid
+  resolvedAt          DateTime? @map("resolved_at") @db.Timestamp(6)
+  resolvedById        String?   @map("resolved_by_id") @db.Uuid
+  sampleStack         String?   @map("sample_stack") @db.Text
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  deployment        Deployment        @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  assignee          User?             @relation("ErrorGroupAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  resolvedBy        User?             @relation("ErrorGroupResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  firstImageHistory ImageHistory?     @relation(fields: [firstImageHistoryId], references: [id], onDelete: SetNull)
+  occurrences       ErrorOccurrence[]
+
+  @@unique([deploymentId, fingerprint], map: "uq_error_group_deployment_fingerprint")
+  @@index([deploymentId, status], map: "idx_error_group_deployment_status")
+  @@index([deploymentId, lastSeenAt(sort: Desc)], map: "idx_error_group_deployment_last_seen")
+  @@index([lastSeenAt], map: "idx_error_group_last_seen")
+  @@map("error_groups")
+}
+
+model ErrorOccurrence {
+  id             String   @id @default(uuid()) @db.Uuid
+  errorGroupId   String   @map("error_group_id") @db.Uuid
+  imageHistoryId String?  @map("image_history_id") @db.Uuid
+  count          Int      @default(0)
+  firstSeenAt    DateTime @map("first_seen_at") @db.Timestamp(6)
+  lastSeenAt     DateTime @map("last_seen_at") @db.Timestamp(6)
+
+  errorGroup   ErrorGroup    @relation(fields: [errorGroupId], references: [id], onDelete: Cascade)
+  imageHistory ImageHistory? @relation(fields: [imageHistoryId], references: [id], onDelete: SetNull)
+
+  @@unique([errorGroupId, imageHistoryId], map: "uq_error_occurrence_group_image")
+  @@index([errorGroupId], map: "idx_error_occurrence_group")
+  @@map("error_occurrences")
+}

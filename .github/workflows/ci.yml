@@ -1,0 +1,559 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Decide which components changed so the rest can skip natively (no runner).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      server: ${{ steps.filter.outputs.server == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      hostctl: ${{ steps.filter.outputs.hostctl == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      gateway: ${{ steps.filter.outputs.gateway == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      cli: ${{ steps.filter.outputs.cli == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      contracts: ${{ steps.filter.outputs.contracts == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      r2_proxy: ${{ steps.filter.outputs.r2_proxy == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      fc_builder: ${{ steps.filter.outputs.fc_builder == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      registry: ${{ steps.filter.outputs.registry == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      chart: ${{ steps.filter.outputs.chart }}
+      docs: ${{ steps.filter.outputs.docs == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      landing: ${{ steps.filter.outputs.landing == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+      deps: ${{ steps.filter.outputs.deps == 'true' && !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.user.login == 'leafdbot[bot]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        id: filter
+        with:
+          filters: |
+            frontend:
+              - 'apps/frontend/**'
+              - 'packages/contracts/**'
+              - 'packages/health/**'
+              - 'scripts/typecheck.mjs'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'package.json'
+              - '.oxlintrc.json'
+              - '.oxfmtrc.json'
+              - '.github/workflows/**'
+            server:
+              - 'apps/server/**'
+              - 'packages/contracts/**'
+              - 'packages/health/**'
+              - 'packages/graft-sdk/**'
+              - 'grafts/**'
+              - 'install/**'
+              - 'infra/charts/**'
+              - 'scripts/typecheck.mjs'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'package.json'
+              - '.oxlintrc.json'
+              - '.oxfmtrc.json'
+              - '.github/workflows/**'
+            hostctl:
+              - 'apps/server/hostctl/**'
+              - 'infra/charts/orchard/values.yaml'
+              - 'apps/server/src/docker/buildkit-image.ts'
+              - 'apps/server/src/docker/image-builder.service.ts'
+              - '.github/workflows/**'
+            gateway:
+              - 'apps/gateway/**'
+              - '.github/workflows/**'
+            cli:
+              - 'apps/cli/**'
+              - 'packages/contracts/**'
+              - '.github/workflows/**'
+            contracts:
+              - 'packages/contracts/**'
+              - 'scripts/typecheck.mjs'
+              - '.github/workflows/**'
+            r2_proxy:
+              - 'apps/r2-proxy/**'
+              - '.github/workflows/**'
+            fc_builder:
+              - 'apps/fc-builder/**'
+              - '.github/workflows/**'
+            registry:
+              - 'apps/registry/**'
+              - '.github/workflows/**'
+            docs:
+              - 'apps/docs/**'
+              - 'apps/frontend/src/lib/design/**'
+              - 'apps/cli/**'
+              - 'apps/server/src/mcp/**'
+              - 'packages/contracts/**'
+              - '.env.example'
+              - 'pnpm-lock.yaml'
+              - '.oxlintrc.json'
+              - '.oxfmtrc.json'
+              - '.github/workflows/**'
+            landing:
+              - 'apps/landing/**'
+              - 'pnpm-lock.yaml'
+              - '.oxlintrc.json'
+              - '.oxfmtrc.json'
+              - '.github/workflows/**'
+            chart:
+              - 'infra/charts/**'
+              - '.github/workflows/**'
+            deps:
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'package.json'
+              - 'apps/*/package.json'
+              - 'packages/*/package.json'
+              - 'grafts/*/package.json'
+              - '.github/workflows/**'
+
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.LEAFDBOT_PRIVATE_KEY != '' }}
+    steps:
+      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
+        id: app-token
+        if: env.SAME_REPO == 'true'
+        with:
+          app-id: 1090304
+          private-key: ${{ secrets.LEAFDBOT_PRIVATE_KEY }}
+          permission-contents: write
+          repositories: ${{ github.event.repository.name }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: env.SAME_REPO == 'true'
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: env.SAME_REPO != 'true'
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Oxfmt (auto-fix + self-commit)
+        id: fmt
+        if: env.SAME_REPO == 'true'
+        run: |
+          pnpm exec oxfmt
+          if git diff --quiet; then echo "already formatted"; exit 0; fi
+          if ! pnpm exec oxfmt --check >/dev/null 2>&1; then
+            echo "oxfmt output failed re-validation — refusing to commit" >&2
+            git checkout -- .; exit 1
+          fi
+          git config user.name "leafdbot[bot]"
+          git config user.email "192038741+leafdbot[bot]@users.noreply.github.com"
+          git commit -am "chore(ci): apply formatter fixes"
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+      - name: Push formatter fixes
+        if: env.SAME_REPO == 'true' && steps.fmt.outputs.committed == 'true'
+        env:
+          TOKEN: ${{ steps.app-token.outputs.token }}
+        run: git push "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${GITHUB_HEAD_REF}"
+      - name: Oxfmt (check only)
+        if: env.SAME_REPO != 'true'
+        run: pnpm format:check
+      - name: Oxlint
+        run: pnpm exec oxlint --quiet --format github
+      - name: Design guardrails
+        run: node apps/frontend/scripts/check-design.mjs
+
+  commitlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6.2.1
+        with:
+          configFile: ./commitlint.config.cjs
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: trufflesecurity/trufflehog@4dd8831c5f12599465d4d45c3c447b4018a34c85 # v3.97.9
+        with:
+          extra_args: --only-verified
+
+  audit:
+    needs: changes
+    if: needs.changes.outputs.deps == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level moderate
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Unit tests
+        run: pnpm --filter frontend test
+      - name: Build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: pnpm --filter frontend build
+
+  frontend-e2e:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install browsers
+        run: pnpm --filter frontend exec playwright install --with-deps chromium firefox webkit
+      - name: Terminal tests in Chromium, Firefox and WebKit
+        run: pnpm --filter frontend test:e2e
+
+  typecheck:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.server == 'true' || needs.changes.outputs.contracts == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Both generate types the checker needs: the Prisma client, and
+      # .svelte-kit/tsconfig.json plus SvelteKit's ambient declarations.
+      - name: Generate Prisma client
+        run: pnpm --filter server prisma:generate
+      - name: Sync SvelteKit types
+        run: pnpm --filter frontend exec svelte-kit sync
+      - name: Typecheck (TypeScript 7)
+        run: node scripts/typecheck.mjs
+      - name: Contracts tests
+        run: pnpm --filter @orchard/contracts test
+
+  server-build-test:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:8.10.3-alpine
+        ports:
+          - 16379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma clients
+        run: |
+          pnpm --filter server prisma:generate
+          pnpm --filter @grafts/greenhouse prebuild
+      - name: Build server
+        run: pnpm --filter server build
+      - name: Server tests
+        env:
+          TEST_REDIS_URL: redis://localhost:16379
+          TEST_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: |
+          sudo apt-get install -y -qq busybox >/dev/null
+          export PATH="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1):$PATH"
+          pnpm --filter server test
+      - name: Greenhouse graft tests
+        run: pnpm --filter @grafts/greenhouse test
+      - name: Forum graft tests
+        run: pnpm --filter @grafts/forum test
+
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: orchard
+          POSTGRES_PASSWORD: orchard
+          POSTGRES_DB: orchard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orchard"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://orchard:orchard@localhost:5432/orchard
+      TEST_DATABASE_URL: postgresql://orchard:orchard@localhost:5432/orchard
+      JWT_SECRET: ci-e2e-secret-ci-e2e-secret-ci-e2e-secret
+      PORT: '3001'
+      SERVER_URL: http://localhost:3001
+      FRONTEND_URL: http://localhost:4000
+      NODE_ENV: test
+      DD_TRACE_ENABLED: 'false'
+      OTEL_SDK_DISABLED: 'true'
+      HACKCLUB_CLIENT_ID: ci-dummy
+      HACKCLUB_CLIENT_SECRET: ci-dummy
+      HACKCLUB_REDIRECT_URI: http://localhost:3001/apiv1/auth/callback
+      SSO_ENCRYPTION_KEY: '0000000000000000000000000000000000000000000000000000000000000000'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrate + generate
+        run: |
+          pnpm --filter server prisma:generate
+          cd apps/server && pnpm exec prisma migrate deploy
+      - name: Migrations match schema.prisma
+        run: |
+          pnpm --filter server test:migration-drift
+          pnpm --filter server prisma:check-drift
+      - name: Build server
+        run: pnpm --filter server build
+      # Engine SQL (batch upsert, natural-key replacement, array-bound
+      # stale sweep, tombstones) and the debounced crash/recovery state machine.
+      - name: Postgres-backed tests
+        env:
+          TEST_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: pnpm --filter server test:postgres
+      - name: Cross-tenant isolation replay
+        run: pnpm --filter server test:isolation
+      - name: Boot server + run RBAC e2e
+        run: |
+          (cd apps/server && node dist/main &)
+          for i in $(seq 1 90); do
+            (echo > /dev/tcp/localhost/3001) >/dev/null 2>&1 && break
+            sleep 1
+            [ "$i" = 90 ] && { echo "server never listened on :3001" >&2; exit 1; }
+          done
+          pnpm --filter server test:rbac
+
+  # orchardctl dispatches on the name it was invoked by, and a mistake there
+  # turns a host command into a help screen rather than an error. Cheap to pin.
+  hostctl:
+    needs: changes
+    if: needs.changes.outputs.hostctl == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: apps/server/hostctl/go.mod
+          cache-dependency-path: apps/server/hostctl/go.sum
+      - run: cd apps/server/hostctl && go vet ./... && go test ./... -count=1
+
+  go-cli:
+    needs: changes
+    if: needs.changes.outputs.cli == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: apps/cli/go.mod
+          cache-dependency-path: apps/cli/go.sum
+      - shell: bash
+        run: |
+          cd apps/cli
+          set +e
+          { go vet ./... && go test ./... -count=1; } 2>&1 | tee /tmp/go-cli.log
+          status=${PIPESTATUS[0]}
+          grep -E -- '--- FAIL|^FAIL|panic:|_test\.go:[0-9]+|\.go:[0-9]+:[0-9]+:' /tmp/go-cli.log | head -40 | while IFS= read -r line; do echo "::error::${line}"; done
+          exit "$status"
+
+  go-gateway:
+    needs: changes
+    if: needs.changes.outputs.gateway == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: apps/gateway/go.mod
+      - run: cd apps/gateway && go vet ./... && go build ./...
+
+  go-r2-proxy:
+    needs: changes
+    if: needs.changes.outputs.r2_proxy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: apps/r2-proxy/go.mod
+      - run: cd apps/r2-proxy && go vet ./... && go test -race ./...
+
+  go-fc-builder:
+    needs: changes
+    if: needs.changes.outputs.fc_builder == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: apps/fc-builder/go.mod
+      - run: cd apps/fc-builder && go vet ./... && go test -race ./...
+
+  go-registry:
+    needs: changes
+    if: needs.changes.outputs.registry == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: apps/registry/go.mod
+      - run: cd apps/registry && go vet ./... && go test ./...
+
+  landing:
+    needs: changes
+    if: needs.changes.outputs.landing == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm --filter landing build
+
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+      # The CLI reference is generated by running the CLI's own command dump.
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: '1.26'
+          cache-dependency-path: apps/cli/go.sum
+      - run: pnpm install --frozen-lockfile
+      - name: Generated reference is up to date
+        run: pnpm --filter docs check:generated
+      - name: Build
+        run: pnpm --filter docs build
+
+  helm-lint:
+    needs: changes
+    if: needs.changes.outputs.chart == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4.3.1
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: infra/charts/orchard/policies/celtest/go.mod
+          cache-dependency-path: infra/charts/orchard/policies/celtest/go.sum
+      - name: CEL policy tests
+        run: cd infra/charts/orchard/policies/celtest && go test ./...
+      - run: helm lint infra/charts/orchard
+      - name: The documented minimal values render clean
+        run: |
+          helm template orchard infra/charts/orchard --namespace orchard \
+            -f infra/charts/orchard/examples/minimal-values.yaml > minimal.yaml
+          if grep -nE 'db\.orchard\.my|longhorn' minimal.yaml; then exit 1; fi
+          dupes=$(yq -N 'select(.spec.template.spec.containers) | .spec.template.spec.containers[] | (.env // []) | map(.name) | group_by(.) | map(select(length > 1) | .[0]) | .[]' minimal.yaml)
+          test -z "$dupes" || { echo "duplicate env names: $dupes"; exit 1; }
+      - name: The Flannel policy enforcer renders only when enabled
+        run: |
+          if grep -n 'kube-router' minimal.yaml; then exit 1; fi
+          helm template orchard infra/charts/orchard --namespace orchard \
+            -f infra/charts/orchard/examples/minimal-values.yaml \
+            --set networkPolicy.enforcer.enabled=true > enforcer.yaml
+          test "$(yq -N 'select(.kind == "DaemonSet" and .metadata.name == "kube-router") | .metadata.namespace' enforcer.yaml)" = orchard-netpol
+          test "$(yq -N 'select(.kind == "Namespace" and .metadata.name == "orchard-netpol") | .metadata.labels["pod-security.kubernetes.io/enforce"]' enforcer.yaml)" = privileged
+      - name: The member chart lints and renders
+        run: |
+          helm lint infra/charts/orchard-member --set clusterId=ci \
+            --set home.metricsRemoteWriteUrl=https://ingest.example.com/api/v1/write \
+            --set home.logsUrl=https://ingest.example.com
+          helm template orchard-member infra/charts/orchard-member --namespace orchard \
+            --set clusterId=ci \
+            --set home.metricsRemoteWriteUrl=https://ingest.example.com/api/v1/write \
+            --set home.logsUrl=https://ingest.example.com > member.yaml
+          if helm template orchard-member infra/charts/orchard-member --set clusterId=home > /dev/null 2>&1; then exit 1; fi
+
+  validate-images:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.server == 'true' || needs.changes.outputs.r2_proxy == 'true' || needs.changes.outputs.fc_builder == 'true'
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          cleanup: false
+      - name: Build changed images (no push)
+        run: |
+          arch=$(dpkg --print-architecture)
+          build() { docker buildx build "$3" -f "$2" --build-arg VERSION=0.0.0-ci -t "ci/$1" --load=false --cache-from "type=registry,ref=ghcr.io/hackclub/orchard/$1:buildcache-$arch"; }
+          if [ "${{ needs.changes.outputs.frontend }}" = "true" ]; then build frontend apps/frontend/Dockerfile .; fi
+          if [ "${{ needs.changes.outputs.server }}" = "true" ]; then build server apps/server/Dockerfile .; build mcp apps/server/Dockerfile.mcp .; fi
+          if [ "${{ needs.changes.outputs.r2_proxy }}" = "true" ]; then build r2-proxy apps/r2-proxy/Dockerfile apps/r2-proxy; fi
+          if [ "${{ needs.changes.outputs.fc_builder }}" = "true" ]; then build fc-builder apps/fc-builder/Dockerfile apps/fc-builder; fi
+
+  ci-ok:
+    if: always()
+    needs: [changes, lint, commitlint, secret-scan, audit, frontend, frontend-e2e, typecheck, server-build-test, e2e, hostctl, go-cli, go-gateway, go-r2-proxy, go-fc-builder, go-registry, landing, docs, helm-lint, validate-images]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'all(.[]; . == "success" or . == "skipped")' <<<"$RESULTS"

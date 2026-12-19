@@ -1,0 +1,12 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+import { markdownPath, normalizePath } from '../lib/nav';
+
+const { entry } = Astro.locals.starlightRoute;
+const is404 = entry.id === '404' || entry.id.endsWith('/404');
+const path = normalizePath(Astro.url.pathname);
+---
+
+<Default />
+<link rel="preload" href="/fonts/Allo-Variable.woff2" as="font" type="font/woff2" crossorigin />
+{!is404 && <link rel="alternate" type="text/markdown" href={markdownPath(path)} />}

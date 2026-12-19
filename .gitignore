@@ -1,0 +1,37 @@
+node_modules
+dist
+
+# Local tool state and generated output
+.claude/
+CLAUDE.local.md
+graphify-out/
+
+# Large binaries and design exports
+*.pdf
+
+# Compiled Go binaries (build outputs)
+/apps/cli/orchard
+/apps/gateway/gateway
+/apps/r2-proxy/r2-proxy
+/apps/registry/registry
+/apps/server/hostctl/hostctl
+/apps/server/hostctl/orchardctl
+/apps/fc-builder/fc-host
+/apps/fc-builder/fc-guest
+/apps/cli/tofu-provider/tofu-provider
+/apps/cli/tofu-provider/terraform-provider-orchard
+.env
+.env.*
+!.env.example
+.env.bak.*
+
+# Cluster credentials and infrastructure state
+kubeconfig
+*.tfstate
+
+# OS
+.DS_Store
+
+# Private keys and certificates (test fixtures stay tracked)
+*.pem
+!apps/server/test/fixtures/*.pem

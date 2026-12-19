@@ -1,0 +1,415 @@
+{{- define "orchard.builderEgressRules" -}}
+    # DNS (kube-dns)
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    # HTTPS to the public internet (git, package registries): exclude
+    # RFC1918, link-local, and the carrier-grade NAT range so builds can't
+    # reach the apiserver, IMDS, or other internal services by IP.
+    - ports:
+        - port: 443
+          protocol: TCP
+      to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+{{ include "orchard.egressExceptList" . | trim | indent 14 }}
+    # HTTP for the handful of package mirrors that still need it.
+    - ports:
+        - port: 80
+          protocol: TCP
+      to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+{{ include "orchard.egressExceptList" . | trim | indent 14 }}
+    # Where the image push is allowed to go. Pod-level policy ⇒ these rules
+    # cover both buildkit and the push sidecar in the same pod.
+    #
+    # Driven by builders.registryEgress rather than hardcoded, because the
+    # registry is not in the same place on every cluster: this project runs
+    # Harbor in a `harbor` namespace behind an HAProxy LB, a self-hosted
+    # instance may run zot next to the server. A registry missing from this
+    # list fails the build at push with "connection refused".
+{{- range .Values.builders.registryEgress }}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .namespace }}
+          {{- with .podLabels }}
+          podSelector:
+            matchLabels:
+              {{- toYaml . | nindent 14 }}
+          {{- end }}
+      {{- with .ports }}
+      ports:
+        {{- range . }}
+        - port: {{ .port }}
+          protocol: {{ .protocol | default "TCP" }}
+        {{- end }}
+      {{- end }}
+{{- end }}
+{{- if include "orchard.r2ProxyActive" . }}
+    # The S3 build cache goes through the r2-proxy with a key limited to the
+    # tenant's own prefix, so build pods may reach the proxy and nothing else
+    # in its namespace.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.r2Proxy.namespace }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: r2-proxy
+      ports:
+        - port: 9000
+          protocol: TCP
+{{- end }}
+{{- end }}
+{{- if .Values.builders.enabled }}
+{{- $bns := .Values.builders.namespace -}}
+{{- $appNs := .Values.namespace -}}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $bns }}
+  labels:
+    app.kubernetes.io/managed-by: leaf-image-builder
+    purpose: image-builds
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: image-builder
+  namespace: {{ $bns }}
+  labels:
+    app.kubernetes.io/name: image-builder
+    app.kubernetes.io/managed-by: leaf
+---
+# NB: the image-builder ServiceAccount intentionally has NO RoleBinding.
+# Build pods don't need to talk to the K8s API at all: they clone from
+# GitHub, build via BuildKit, push to Harbor via the sidecar pusher. The
+# pod spec also sets `automountServiceAccountToken: false`, but we drop
+# the Role too so that even a misconfigured pod that re-enables
+# auto-mount has nothing to do with the resulting token.
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: harbor-registry-creds
+  namespace: {{ $bns }}
+  labels:
+    app.kubernetes.io/name: image-builder
+    app.kubernetes.io/managed-by: leaf
+type: kubernetes.io/dockerconfigjson
+stringData:
+  # The push sidecar uses skopeo, which reads docker auth files via
+  # containers/image. That parser expects the `auth` field (base64 of
+  # `user:pass`): username/password alone produces "authentication
+  # required" on push because skopeo can't synthesize the header from
+  # the split fields. Emit `auth` alongside user/pass so both skopeo
+  # and any Docker-CLI-style consumer work.
+  .dockerconfigjson: |
+    {
+      "auths": {
+{{- $hosts := .Values.builders.harbor.hosts }}
+{{- $user := .Values.builders.harbor.username }}
+{{- $pass := .Values.builders.harbor.password }}
+{{- if and $hosts (not (and $user $pass)) }}
+{{- fail "builders.harbor.hosts lists registries, so builders.harbor.username and builders.harbor.password are required" }}
+{{- end }}
+{{- $auth := printf "%s:%s" $user $pass | b64enc }}
+{{- $httpHosts := .Values.builders.httpRegistries | default list }}
+{{- $sep := "" }}
+{{- range $h := $hosts }}
+        {{ $sep }}"{{ $h }}": { "username": "{{ $user }}", "password": "{{ $pass }}", "auth": "{{ $auth }}" }
+{{- $sep = "," }}
+{{- if and (has $h $httpHosts) (not (regexMatch ":\\d+$" $h)) }}
+        {{ $sep }}"{{ $h }}:80": { "username": "{{ $user }}", "password": "{{ $pass }}", "auth": "{{ $auth }}" }
+{{- end }}
+{{- end }}
+      }
+    }
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: buildkit-s3-cache-creds
+  namespace: {{ $bns }}
+  labels:
+    app.kubernetes.io/name: image-builder
+    app.kubernetes.io/managed-by: leaf
+type: Opaque
+stringData:
+  AWS_ACCESS_KEY_ID: {{ .Values.builders.r2.accessKeyId | quote }}
+  AWS_SECRET_ACCESS_KEY: {{ .Values.builders.r2.secretAccessKey | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: buildkit-config
+  namespace: {{ $bns }}
+  labels:
+    app.kubernetes.io/name: image-builder
+    app.kubernetes.io/managed-by: leaf
+data:
+  buildkitd.toml: |
+    debug = true
+
+    [worker.oci]
+      max-parallelism = 4
+      # Garbage-collect one tenant's slice of the shared cache. This bounds a
+      # single buildkitd root, NOT the PVC — each build gets its own worker in
+      # its own subPath, so the cross-tenant total is bounded by the
+      # cache-evict init container instead. Keep this under
+      # .Values.builders.localCache.size so no one tenant can fill the volume.
+      #
+      # NOTE: the server replaces this ConfigMap at runtime (see
+      # ensureBuildkitConfig in image-builder.service.ts) — the same values are
+      # passed to it as BUILDKIT_GC_* env, so keep the two in sync.
+      #
+      # Two policies, evaluated top-to-bottom:
+      #   1. Ephemeral entries (local source uploads, RUN --mount=cache
+      #      contents, transient git checkouts) — keep small. These churn
+      #      heavily and benefit from aggressive eviction.
+      #   2. Everything else — capped by the total ceiling.
+      gc = true
+
+      [[worker.oci.gcpolicy]]
+        keepBytes = "{{ .Values.builders.localCache.gcEphemeralKeepBytes | default "1GB" }}"
+        filters = ["type==source.local", "type==exec.cachemount", "type==source.git.checkout"]
+
+      [[worker.oci.gcpolicy]]
+        all = true
+        keepBytes = "{{ .Values.builders.localCache.gcKeepBytes | default "18GB" }}"
+
+    [worker.containerd]
+      enabled = false
+
+{{- range .Values.builders.httpRegistries }}
+    [registry.{{ . | quote }}]
+      http = true
+{{- end }}
+  buildkitd.rootless.toml: |
+    debug = true
+
+    [worker.oci]
+      max-parallelism = 4
+      # Garbage-collect one tenant's slice of the shared cache. This bounds a
+      # single buildkitd root, NOT the PVC — each build gets its own worker in
+      # its own subPath, so the cross-tenant total is bounded by the
+      # cache-evict init container instead. Keep this under
+      # .Values.builders.localCache.size so no one tenant can fill the volume.
+      #
+      # NOTE: the server replaces this ConfigMap at runtime (see
+      # ensureBuildkitConfig in image-builder.service.ts) — the same values are
+      # passed to it as BUILDKIT_GC_* env, so keep the two in sync.
+      #
+      # Two policies, evaluated top-to-bottom:
+      #   1. Ephemeral entries (local source uploads, RUN --mount=cache
+      #      contents, transient git checkouts) — keep small. These churn
+      #      heavily and benefit from aggressive eviction.
+      #   2. Everything else — capped by the total ceiling.
+      gc = true
+
+      [[worker.oci.gcpolicy]]
+        keepBytes = "{{ .Values.builders.localCache.gcEphemeralKeepBytes | default "1GB" }}"
+        filters = ["type==source.local", "type==exec.cachemount", "type==source.git.checkout"]
+
+      [[worker.oci.gcpolicy]]
+        all = true
+        keepBytes = "{{ .Values.builders.localCache.gcKeepBytes | default "18GB" }}"
+
+    [worker.containerd]
+      enabled = false
+
+{{- range .Values.builders.httpRegistries }}
+    [registry.{{ . | quote }}]
+      http = true
+{{- end }}
+{{- if .Values.builders.localCache.enabled }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.builders.localCache.pvcName }}
+  namespace: {{ $bns }}
+  labels:
+    app.kubernetes.io/name: image-builder
+    app.kubernetes.io/managed-by: leaf
+spec:
+  accessModes:
+    - {{ .Values.builders.localCache.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.builders.localCache.size | quote }}
+  {{- with include "orchard.storageClass" (dict "value" .Values.builders.localCache.storageClass "apiVersion" "v1" "kind" "PersistentVolumeClaim" "namespace" $bns "name" .Values.builders.localCache.pvcName) }}
+  storageClassName: {{ . }}
+  {{- end }}
+{{- end }}
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: builder-quota
+  namespace: {{ $bns }}
+spec:
+  hard:
+    requests.cpu: {{ .Values.builders.quota.requestsCpu | quote }}
+    requests.memory: {{ .Values.builders.quota.requestsMemory | quote }}
+    limits.cpu: {{ .Values.builders.quota.limitsCpu | quote }}
+    limits.memory: {{ .Values.builders.quota.limitsMemory | quote }}
+    pods: {{ .Values.builders.quota.pods | quote }}
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: builder-limits
+  namespace: {{ $bns }}
+spec:
+  limits:
+    - default:
+        cpu: "4"
+        memory: "8Gi"
+      defaultRequest:
+        cpu: "500m"
+        memory: "1Gi"
+      type: Container
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: builder-network-policy
+  namespace: {{ $bns }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: image-builder
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  # Allow-list egress for build pods. Blanket `- {}` let a malicious Dockerfile
+  # exfil source/env/secrets anywhere, probe internal cluster services, or hit
+  # the cloud metadata IMDS. Kata isolates the process but doesn't restrict
+  # network, this NetworkPolicy does.
+  egress:
+{{ include "orchard.builderEgressRules" . }}
+    # build pods talk to their own tenant's buildkitd; the daemon's ingress
+    # policy (created by the server per tenant) is what enforces the tenant.
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: buildkit-daemon
+      ports:
+        - port: 1234
+          protocol: TCP
+---
+# Persistent buildkitd pods: nothing may connect in except through the
+# per-tenant ingress policies the server creates, and egress is limited to the
+# same allow-list as build pods (no cluster-internal ranges, no IMDS, no apiserver).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: buildkit-daemon-network-policy
+  namespace: {{ $bns }}
+spec:
+  podSelector:
+    matchLabels:
+      orchard.my/buildkit-daemon: "true"
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress:
+{{ include "orchard.builderEgressRules" . }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: buildkit-daemon-legacy-deny
+  namespace: {{ $bns }}
+spec:
+  podSelector:
+    matchLabels:
+      orchard.dev/buildkit-daemon: "true"
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress:
+{{ include "orchard.builderEgressRules" . }}
+---
+# Builder-namespace Role: full secrets/configmaps management for the builders
+# namespace only. Replaces the cluster-wide secrets grant for this use case.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ .Release.Name }}-image-builder-secrets
+  namespace: {{ $bns }}
+  labels:
+    app.kubernetes.io/name: image-builder
+    app.kubernetes.io/managed-by: leaf
+rules:
+  - apiGroups: [""]
+    resources: ["secrets", "configmaps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ .Release.Name }}-image-builder-secrets
+  namespace: {{ $bns }}
+  labels:
+    app.kubernetes.io/name: image-builder
+    app.kubernetes.io/managed-by: leaf
+subjects:
+  - kind: ServiceAccount
+    name: orchard-server
+    namespace: {{ $appNs }}
+roleRef:
+  kind: Role
+  name: {{ .Release.Name }}-image-builder-secrets
+  apiGroup: rbac.authorization.k8s.io
+---
+# Cert-manager source-namespace Role: read-only access to the single wildcard
+# TLS secret the server mirrors into tenant namespaces. Scoped via
+# resourceNames so even within this namespace the server cannot read other
+# secrets.
+{{- $tlsNs := (.Values.publicTls.db.sourceNamespace | default .Values.certificates.namespace) | default "network" }}
+{{- $tlsSecret := (.Values.publicTls.db.sourceSecret | default .Values.certificates.wildcards.db.secretName) | default "wildcard-db-orchard-my-tls" }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ .Release.Name }}-wildcard-tls-reader
+  namespace: {{ $tlsNs }}
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/managed-by: leaf
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: [{{ $tlsSecret | quote }}]
+    verbs: ["get", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ .Release.Name }}-wildcard-tls-reader
+  namespace: {{ $tlsNs }}
+  labels:
+    app.kubernetes.io/name: server
+    app.kubernetes.io/managed-by: leaf
+subjects:
+  - kind: ServiceAccount
+    name: orchard-server
+    namespace: {{ $appNs }}
+roleRef:
+  kind: Role
+  name: {{ .Release.Name }}-wildcard-tls-reader
+  apiGroup: rbac.authorization.k8s.io
+{{- end }}

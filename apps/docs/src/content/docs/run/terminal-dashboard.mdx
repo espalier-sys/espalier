@@ -1,0 +1,72 @@
+---
+title: Use the terminal dashboard
+description: Manage Orchard projects, apps, and databases from an interactive dashboard in your terminal with orchard ui.
+sidebar:
+  order: 13
+---
+
+The terminal dashboard gives you most of the web dashboard without leaving your terminal, which helps over SSH or when you already work in a shell. The `orchard ui` command opens it. From there you can read logs, deploy, scale, and manage databases with the keyboard.
+
+## Prerequisites
+
+- The [Orchard CLI](/cli/), installed and signed in.
+
+## Open the dashboard
+
+```sh
+orchard ui
+```
+
+The aliases `orchard dash` and `orchard tui` run the same command.
+
+The bottom of each screen lists the keys for that screen.
+
+## Global keys
+
+| Key               | Action               |
+| ----------------- | -------------------- |
+| `CTRL + K` or `/` | Search.              |
+| `o`               | Switch organization. |
+
+## Projects screen
+
+| Key         | Action            |
+| ----------- | ----------------- |
+| `↑` and `↓` | Move.             |
+| `ENTER`     | Open a project.   |
+| `n`         | Create a project. |
+| `r`         | Refresh.          |
+| `q`         | Quit.             |
+
+## App screen
+
+The app screen has the tabs **Overview**, **Env**, **Deploys**, **Network**, **Storage**, **Resources**, and **Advanced**. Press `[` and `]` to change tabs.
+
+| Tab           | Key         | Action                                 |
+| ------------- | ----------- | -------------------------------------- |
+| **Overview**  | `f`         | Follow logs.                           |
+| **Overview**  | `b`         | Switch between build and runtime logs. |
+| **Overview**  | `s`         | Open a shell.                          |
+| **Overview**  | `S`         | Scale.                                 |
+| **Overview**  | `+` and `-` | Change replicas.                       |
+| **Overview**  | `R`         | Restart.                               |
+| **Overview**  | `B`         | Rebuild.                               |
+| **Overview**  | `x`         | Delete.                                |
+| **Env**       | `e`         | Edit variables.                        |
+| **Deploys**   | `R`         | Roll back.                             |
+| **Deploys**   | `a`         | Change auto-deploy.                    |
+| **Network**   | `a`         | Add a domain or port.                  |
+| **Storage**   | `a`         | Add a volume.                          |
+| **Storage**   | `x`         | Remove a volume.                       |
+| **Resources** | `e`         | Edit requests.                         |
+| **Advanced**  | `t`         | Change the update strategy.            |
+| **Advanced**  | `h`         | Change the health check.               |
+
+## Database screen
+
+Press `←` and `→` to change tabs. Press `s` to open `psql`, and `ESC` to go back. The other keys depend on the tab.
+
+## Related resources
+
+- [`orchard ui` reference](/reference/cli/#ui) - The command and its aliases.
+- [Keyboard shortcuts and search](/account/command-palette/) - Use the command palette and keyboard shortcuts in the web dashboard.

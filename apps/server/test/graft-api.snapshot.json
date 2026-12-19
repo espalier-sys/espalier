@@ -1,0 +1,295 @@
+{
+  "doors": {
+    "apply@1": {
+      "status": "stable",
+      "capability": "kube.apply",
+      "methods": {
+        "enqueue": 1,
+        "hasOpenItem": 1,
+        "registerHandler": 2,
+        "retryForSubject": 1,
+        "serverSideApply": 1
+      },
+      "properties": []
+    },
+    "audit@1": {
+      "status": "stable",
+      "capability": "audit",
+      "methods": {
+        "log": 1
+      },
+      "properties": []
+    },
+    "auth@1": {
+      "status": "stable",
+      "capability": null,
+      "methods": {
+        "authenticateTerminalUpgrade": 1,
+        "authenticateUpgrade": 2,
+        "can": 2,
+        "deviceName": 3,
+        "getOrgAccess": 2,
+        "getProjectAccess": 2,
+        "isSuperAdmin": 1,
+        "isUnrestrictedSuperAdmin": 1,
+        "listVisibleProjectIds": 2,
+        "mintDeviceToken": 1,
+        "originAllowed": 2,
+        "registerOrgScopedDevice": 1,
+        "rejectUpgrade": 3,
+        "requestContext": 0,
+        "require": 2,
+        "requireOrgAdmin": 2,
+        "requireOrgCanCreateProjects": 2,
+        "requireOrgMember": 2,
+        "requireOrgOwner": 2,
+        "requireProjectEdit": 2,
+        "requireProjectView": 2,
+        "revokeDeviceSessions": 2,
+        "runWithContext": 2,
+        "validateSession": 1
+      },
+      "properties": []
+    },
+    "context@1": {
+      "status": "stable",
+      "capability": null,
+      "methods": {},
+      "properties": ["apiBase", "id", "manifest", "role", "schema", "version"]
+    },
+    "db@1": {
+      "status": "stable",
+      "capability": "db",
+      "methods": {
+        "pool": 0,
+        "query": 2
+      },
+      "properties": ["role", "schema"]
+    },
+    "events@1": {
+      "status": "stable",
+      "capability": "events",
+      "methods": {
+        "emitOrg": 2,
+        "stream": 0
+      },
+      "properties": []
+    },
+    "exec@1": {
+      "status": "stable",
+      "capability": "kube.exec",
+      "methods": {
+        "register": 1
+      },
+      "properties": []
+    },
+    "flags@1": {
+      "status": "stable",
+      "capability": "flags",
+      "methods": {
+        "isEnabled": 2
+      },
+      "properties": ["configured"]
+    },
+    "github@1": {
+      "status": "stable",
+      "capability": "github",
+      "methods": {
+        "installationToken": 1,
+        "onIssueComment": 1,
+        "repoToken": 3,
+        "userToken": 1
+      },
+      "properties": ["github"]
+    },
+    "http@1": {
+      "status": "stable",
+      "capability": "http.upgrade",
+      "methods": {
+        "hostRouter": 1,
+        "onListen": 1,
+        "upgrade": 2
+      },
+      "properties": []
+    },
+    "kube@1": {
+      "status": "stable",
+      "capability": "kube.read",
+      "methods": {
+        "databaseTlsHostname": 2,
+        "isLeader": 0,
+        "onLeaderAcquired": 1,
+        "registerEngineShard": 1,
+        "registerMirrorShard": 1
+      },
+      "properties": ["kc", "kubernetes"]
+    },
+    "kube@2": {
+      "status": "stable",
+      "capability": "kube.read",
+      "methods": {
+        "clusterIds": 0,
+        "clusterKc": 1,
+        "clusterOf": 1,
+        "connectedClusterIds": 0,
+        "databaseTlsHostname": 2,
+        "isLeader": 0,
+        "kcFor": 1,
+        "onLeaderAcquired": 1,
+        "registerEngineShard": 1,
+        "registerMirrorShard": 1
+      },
+      "properties": ["homeClusterId", "kc"]
+    },
+    "metrics@1": {
+      "status": "stable",
+      "capability": "metrics",
+      "methods": {
+        "escapeLabel": 1,
+        "queryInstant": 1
+      },
+      "properties": ["configured", "vm"]
+    },
+    "notifications@1": {
+      "status": "stable",
+      "capability": "notifications",
+      "methods": {
+        "notifyAccount": 3,
+        "registerEvent": 1
+      },
+      "properties": []
+    },
+    "projects@1": {
+      "status": "deprecated",
+      "removeIn": "3.0.0",
+      "capability": "projects.read",
+      "methods": {
+        "attachConsole": 2,
+        "createAutoIngressForDeployment": 0,
+        "createDeployment": 0,
+        "createDeploymentFromGitHub": 0,
+        "createEnvironment": 0,
+        "deleteDeployment": 2,
+        "deleteEnvironment": 0,
+        "deleteEnvironmentFromCluster": 0,
+        "deletePodFile": 4,
+        "execInPod": 3,
+        "getDeployment": 1,
+        "getDeploymentPods": 1,
+        "getPodLogs": 2,
+        "listOwnDeployments": 0,
+        "listPodFiles": 4,
+        "onEnvironmentEnvChanged": 1,
+        "readPodFile": 4,
+        "rebuildDeployment": 0,
+        "restartDeployment": 2,
+        "scaleDeployment": 3,
+        "setDeploymentBranch": 2,
+        "startDeployment": 2,
+        "stopDeployment": 2,
+        "updateDeploymentEnvVars": 3,
+        "updateDeploymentImage": 3,
+        "updateDeploymentVolumes": 3,
+        "updateStartCommand": 3,
+        "writePodFile": 5
+      },
+      "properties": []
+    },
+    "projects@2": {
+      "status": "stable",
+      "capability": "projects.read",
+      "methods": {
+        "attachConsole": 3,
+        "createAutoIngressForDeployment": 0,
+        "createDeployment": 0,
+        "createDeploymentFromGitHub": 0,
+        "createEnvironment": 0,
+        "deleteDeployment": 2,
+        "deleteEnvironment": 0,
+        "deleteEnvironmentFromCluster": 0,
+        "deletePodFile": 5,
+        "execInPod": 4,
+        "getDeployment": 2,
+        "getDeploymentPods": 2,
+        "getPodLogs": 3,
+        "listOwnDeployments": 0,
+        "listPodFiles": 5,
+        "onEnvironmentEnvChanged": 1,
+        "readPodFile": 5,
+        "rebuildDeployment": 3,
+        "restartDeployment": 2,
+        "scaleDeployment": 3,
+        "setDeploymentBranch": 3,
+        "startDeployment": 2,
+        "stopDeployment": 2,
+        "updateDeploymentEnvVars": 3,
+        "updateDeploymentImage": 3,
+        "updateDeploymentVolumes": 3,
+        "updateStartCommand": 3,
+        "writePodFile": 6
+      },
+      "properties": []
+    },
+    "rateLimit@1": {
+      "status": "stable",
+      "capability": "rateLimit",
+      "methods": {
+        "check": 3,
+        "consume": 2,
+        "define": 3
+      },
+      "properties": ["limits", "throttle"]
+    },
+    "secrets@1": {
+      "status": "stable",
+      "capability": "secrets",
+      "methods": {
+        "decrypt": 1,
+        "decryptForUser": 2,
+        "encrypt": 1,
+        "encryptForUser": 2,
+        "isEncrypted": 1,
+        "maybeDecrypt": 1,
+        "open": 1,
+        "seal": 1
+      },
+      "properties": ["enabled"]
+    },
+    "settings@1": {
+      "status": "stable",
+      "capability": "settings",
+      "methods": {
+        "all": 1,
+        "flag": 2,
+        "isConfigured": 1,
+        "store": 2,
+        "storeIfAbsent": 2,
+        "stored": 1,
+        "validate": 2,
+        "value": 2
+      },
+      "properties": ["generation"]
+    },
+    "storage@1": {
+      "status": "stable",
+      "capability": "storage",
+      "methods": {
+        "delete": 1,
+        "owns": 1,
+        "upload": 1
+      },
+      "properties": ["configured", "publicBase"]
+    },
+    "users@1": {
+      "status": "stable",
+      "capability": "users.read",
+      "methods": {
+        "findByUsername": 1,
+        "get": 1,
+        "getMany": 1,
+        "resolve": 2
+      },
+      "properties": []
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@orchardlabs/graft-ui",
+  "version": "1.1.1",
+  "license": "AGPL-3.0-only",
+  "description": "Orchard's UI components and design tokens for graft screens",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hackclub/orchard.git",
+    "directory": "packages/graft-ui"
+  },
+  "homepage": "https://docs.orchard.hackclub.com/grafts/build/ui/",
+  "type": "module",
+  "files": [
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "svelte": "./src/index.ts",
+  "exports": {
+    ".": {
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./tokens.css": "./src/tokens.css",
+    "./components/*": "./src/components/*",
+    "./utils/*": "./src/utils/*.ts",
+    "./stores/*": "./src/stores/*.ts"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "prepare": "node scripts/sync.mjs",
+    "prepack": "node scripts/sync.mjs"
+  },
+  "dependencies": {
+    "lucide-svelte": "^0.510.0",
+    "melt": "^0.42.0",
+    "@blobatar/svelte": "^2.7.0",
+    "blobatar": "^2.7.0",
+    "motion": "^12.38.0",
+    "ansi_up": "^6.0.6"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  }
+}

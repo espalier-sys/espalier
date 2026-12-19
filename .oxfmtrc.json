@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "trailingComma": "none",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/build/**",
+    "**/.svelte-kit/**",
+    "**/.astro/**",
+    "**/static/**",
+    "apps/docs/public/**",
+    "apps/docs/openapi.generated.json",
+    "apps/docs/src/content/docs/reference/**",
+    "apps/server/prisma/migrations/**",
+    "CHANGELOG.md",
+    "apps/frontend/AGENTS.md",
+    "**/*.generated.ts",
+    "**/*.generated.json",
+    "grafts/*/graft.json",
+    "packages/contracts/openapi.json",
+    "packages/contracts/agent-spec.json",
+    "packages/contracts/test/fixtures/**",
+    "**/test/fixtures/**",
+    "**/*.astro",
+    "**/*.mjml",
+    "infra/**",
+    ".github/**",
+    "apps/cli/**",
+    "apps/gateway/**",
+    "apps/r2-proxy/**"
+  ],
+  "overrides": [
+    {
+      "files": ["apps/frontend/**", "apps/landing/**"],
+      "options": {
+        "useTabs": true,
+        "svelte": true
+      }
+    }
+  ]
+}
