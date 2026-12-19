@@ -1,4 +1,3 @@
-import { isIP } from 'node:net';
 import type { Handle, RequestEvent } from '@sveltejs/kit';
 
 const RELAY = '/relay';
@@ -50,10 +49,12 @@ function pick(source: Headers, names: readonly string[]): Headers {
 }
 
 function clientAddress(event: RequestEvent): string | null {
-	const raw = event.request.headers.get('x-real-ip')?.trim();
-	if (!raw) return null;
-	const address = MAPPED_IPV4.exec(raw)?.[1] ?? raw;
-	return isIP(address) ? address : null;
+	try {
+		const raw = event.getClientAddress();
+		return MAPPED_IPV4.exec(raw)?.[1] ?? raw;
+	} catch {
+		return null;
+	}
 }
 
 async function relay(event: RequestEvent): Promise<Response> {

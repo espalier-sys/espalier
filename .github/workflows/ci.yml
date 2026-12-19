@@ -102,6 +102,7 @@ jobs:
               - '.github/workflows/**'
             landing:
               - 'apps/landing/**'
+              - 'scripts/prepare-cloudflare.mjs'
               - 'pnpm-lock.yaml'
               - '.oxlintrc.json'
               - '.oxfmtrc.json'

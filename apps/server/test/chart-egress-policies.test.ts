@@ -108,10 +108,10 @@ test(
     const peers = scan.spec.egress.flatMap((r: any) => r.to ?? []);
     const namespaces = peers.map(namespaceOf).filter(Boolean);
     assert.deepEqual([...new Set(namespaces)].sort(), [
+      'espalier',
       'harbor',
       'kube-system',
-      'network',
-      'espalier'
+      'network'
     ]);
     const server = scan.spec.egress.find((r: any) =>
       r.to?.some((t: any) => namespaceOf(t) === 'espalier')

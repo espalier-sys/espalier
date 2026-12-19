@@ -3248,9 +3248,15 @@ cnpg_chart_versions() {
 cnpg_upgrade_steps() {
   local installed=$1 target=$2
   [ -n "$installed" ] || return 0
-  grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | awk -F. -v from="$installed" -v to="$target" '
+  awk -F. -v from="$installed" -v to="$target" '
     BEGIN { split(from, f, "."); split(to, t, ".") }
-    $1 == f[1] && $1 == t[1] && $2 + 0 > f[2] + 0 && $2 + 0 < t[2] + 0 { best[$2 + 0] = $0 }
+    NF == 3 && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ {
+      minor = $2 + 0; patch = $3 + 0
+      if ($1 == f[1] && $1 == t[1] && minor > f[2] + 0 && minor < t[2] + 0 && (!(minor in best) || patch > best_patch[minor])) {
+        best[minor] = $0
+        best_patch[minor] = patch
+      }
+    }
     END { for (m = f[2] + 1; m < t[2] + 0; m++) if (m in best) print best[m] }
   '
 }

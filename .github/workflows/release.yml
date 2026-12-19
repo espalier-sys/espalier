@@ -21,6 +21,7 @@ jobs:
       issues: write
       pull-requests: write
     outputs:
+      enabled: ${{ steps.preflight.outputs.enabled }}
       any: ${{ steps.rp1.outputs.releases_created || steps.rp2.outputs.releases_created || steps.rp3.outputs.releases_created }}
       platform: ${{ steps.rp1.outputs['apps/frontend--release_created'] || steps.rp2.outputs['apps/frontend--release_created'] || steps.rp3.outputs['apps/frontend--release_created'] || steps.rp1.outputs['apps/server--release_created'] || steps.rp2.outputs['apps/server--release_created'] || steps.rp3.outputs['apps/server--release_created'] || steps.rp1.outputs['apps/gateway--release_created'] || steps.rp2.outputs['apps/gateway--release_created'] || steps.rp3.outputs['apps/gateway--release_created'] || steps.rp1.outputs['apps/cli--release_created'] || steps.rp2.outputs['apps/cli--release_created'] || steps.rp3.outputs['apps/cli--release_created'] || steps.rp1.outputs['apps/r2-proxy--release_created'] || steps.rp2.outputs['apps/r2-proxy--release_created'] || steps.rp3.outputs['apps/r2-proxy--release_created'] || steps.rp1.outputs['apps/registry--release_created'] || steps.rp2.outputs['apps/registry--release_created'] || steps.rp3.outputs['apps/registry--release_created'] || steps.rp1.outputs['apps/fc-builder--release_created'] || steps.rp2.outputs['apps/fc-builder--release_created'] || steps.rp3.outputs['apps/fc-builder--release_created'] }}
       frontend: ${{ steps.rp1.outputs['apps/frontend--release_created'] || steps.rp2.outputs['apps/frontend--release_created'] || steps.rp3.outputs['apps/frontend--release_created'] }}
@@ -48,6 +49,17 @@ jobs:
       pr: ${{ steps.rp1.outputs.pr || steps.rp2.outputs.pr || steps.rp3.outputs.pr }}
     environment: release
     steps:
+      - id: preflight
+        env:
+          TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Release automation is skipped until RELEASE_PLEASE_TOKEN is configured." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       # release-please's merge-commit walk intermittently trips GitHub's GraphQL,
       # which answers "Something went wrong while executing your query" at a
       # random point (first page, or eighty commits deep). It is a known
@@ -56,26 +68,27 @@ jobs:
       # continue-on-error, so a genuine failure still fails the job.
       - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         id: rp1
+        if: steps.preflight.outputs.enabled == 'true'
         continue-on-error: true
         with:
-          token: ${{ github.token }}
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 
-      - if: steps.rp1.outcome == 'failure'
+      - if: steps.preflight.outputs.enabled == 'true' && steps.rp1.outcome == 'failure'
         run: sleep 20
       - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         id: rp2
-        if: steps.rp1.outcome == 'failure'
+        if: steps.preflight.outputs.enabled == 'true' && steps.rp1.outcome == 'failure'
         continue-on-error: true
         with:
-          token: ${{ github.token }}
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 
-      - if: steps.rp1.outcome == 'failure' && steps.rp2.outcome == 'failure'
+      - if: steps.preflight.outputs.enabled == 'true' && steps.rp1.outcome == 'failure' && steps.rp2.outcome == 'failure'
         run: sleep 45
       - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         id: rp3
-        if: steps.rp1.outcome == 'failure' && steps.rp2.outcome == 'failure'
+        if: steps.preflight.outputs.enabled == 'true' && steps.rp1.outcome == 'failure' && steps.rp2.outcome == 'failure'
         with:
-          token: ${{ github.token }}
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 
   image-frontend:
     needs: release-please

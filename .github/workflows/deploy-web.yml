@@ -1,0 +1,82 @@
+name: deploy-web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/landing/**'
+      - 'apps/docs/**'
+      - 'apps/frontend/src/lib/design/**'
+      - 'scripts/prepare-cloudflare.mjs'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.repository == 'espalier-sys/espalier' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - id: credentials
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare deployment skipped because repository secrets are not configured." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.credentials.outputs.configured == 'true'
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        if: steps.credentials.outputs.configured == 'true'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.credentials.outputs.configured == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        if: steps.credentials.outputs.configured == 'true'
+        with:
+          go-version: '1.26'
+          cache-dependency-path: apps/cli/go.sum
+      - if: steps.credentials.outputs.configured == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.credentials.outputs.configured == 'true'
+        run: pnpm --filter docs check:generated
+      - if: steps.credentials.outputs.configured == 'true'
+        run: pnpm --filter docs build
+      - if: steps.credentials.outputs.configured == 'true'
+        env:
+          PUBLIC_SITE_URL: 'https://espalier.cret.uk'
+          PUBLIC_DOCS_URL: 'https://espalier.cret.uk/docs'
+        run: pnpm --filter landing build
+      - if: steps.credentials.outputs.configured == 'true'
+        run: node scripts/prepare-cloudflare.mjs
+      - if: steps.credentials.outputs.configured == 'true'
+        name: Ensure the R2 bucket exists
+        run: |
+          if output=$(pnpm --filter landing exec wrangler r2 bucket create espalier-assets 2>&1); then
+            printf '%s\n' "$output"
+          elif [[ "$output" == *"already exists"* ]]; then
+            echo "R2 bucket espalier-assets already exists."
+          else
+            printf '%s\n' "$output" >&2
+            exit 1
+          fi
+      - if: steps.credentials.outputs.configured == 'true'
+        name: Deploy the Worker
+        run: pnpm --filter landing exec wrangler deploy

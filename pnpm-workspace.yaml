@@ -19,6 +19,7 @@ allowBuilds:
   protobufjs: true
   sharp: false
   unrs-resolver: true
+  workerd: true
 auditConfig:
   ignoreGhsas:
     - GHSA-p8p7-x288-28g6
