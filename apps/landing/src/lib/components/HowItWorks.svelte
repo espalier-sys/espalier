@@ -519,9 +519,9 @@
 																>
 																	<span
 																		class="grid size-4 place-items-center rounded-[4px] bg-[#e5484d] text-[9px] font-bold text-white"
-																		>h</span
+																		>e</span
 																	>
-																	<span class="flex-1">hackclub</span>
+																	<span class="flex-1">espalier-sys</span>
 																	<ChevronDown size={12} class="text-[#5e5e5e]" />
 																</span>
 																<span

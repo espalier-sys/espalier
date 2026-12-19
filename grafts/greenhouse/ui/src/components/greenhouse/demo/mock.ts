@@ -523,12 +523,12 @@ export function integrationRoutes(): Route[] {
     [
       /^\/apiv1\/users\/me\/integrations\/linear$/,
       'GET',
-      () => ({ connected: linearOn, workspaceName: linearOn ? 'Hack Club' : null })
+      () => ({ connected: linearOn, workspaceName: linearOn ? 'Espalier' : null })
     ],
     [
       /^\/apiv1\/users\/me\/integrations\/linear$/,
       'PUT',
-      () => ({ connected: true, workspaceName: 'Hack Club' })
+      () => ({ connected: true, workspaceName: 'Espalier' })
     ],
     [
       /^\/apiv1\/integrations\/slack\/link\/preview$/,
@@ -546,7 +546,7 @@ export function integrationRoutes(): Route[] {
               teamId: 'T0123ABCD',
               slackUserId: 'U04SEB',
               slackUserName: 'seb',
-              teamDomain: 'hackclub',
+              teamDomain: 'espalier-sys',
               expiresAt: new Date(Date.now() + 9 * 60_000).toISOString()
             }
     ],

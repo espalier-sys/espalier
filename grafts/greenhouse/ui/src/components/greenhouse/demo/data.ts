@@ -187,7 +187,7 @@ export const repos: {
     name: 'espalier',
     branch: 'main',
     dirtyFiles: 0,
-    github: { owner: 'hackclub', name: 'espalier' },
+    github: { owner: 'espalier-sys', name: 'espalier' },
     icon: 'github'
   }
 ];

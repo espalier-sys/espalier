@@ -31,7 +31,7 @@
 		{
 			tool: 'list_github_deploy_targets',
 			args: '',
-			result: 'hackclub · app installed · linked as leafd',
+			result: 'espalier-sys · app installed · linked as leafd',
 			verb: 'Checking',
 			ms: 900
 		},

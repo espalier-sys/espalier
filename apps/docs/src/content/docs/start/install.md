@@ -742,13 +742,13 @@ To verify the install script:
 ```sh
 curl -fsSLO https://espalier.cret.uk/assets/install.sh
 curl -fsSLO https://espalier.cret.uk/assets/install.sh.sigstore.jsonl
-gh attestation verify install.sh --bundle install.sh.sigstore.jsonl --owner hackclub
+gh attestation verify install.sh --bundle install.sh.sigstore.jsonl --owner espalier-sys
 ```
 
 To verify a container image:
 
 ```sh
-gh attestation verify oci://ghcr.io/espalier-sys/espalier/server:<version> --owner hackclub --bundle-from-oci
+gh attestation verify oci://ghcr.io/espalier-sys/espalier/server:<version> --owner espalier-sys --bundle-from-oci
 ```
 
 CLI downloads include `attestation.sigstore.jsonl` on the release page. Espalier signs [grafts](/grafts/overview/) in the Extension Marketplace with its own key and checks the signature on every install.

@@ -7,12 +7,12 @@ no UI code with `apps/frontend`.
 
 ```sh
 pnpm --filter landing dev       # http://localhost:5173
-pnpm --filter landing build     # adapter-node output in build/
+pnpm --filter landing build     # Cloudflare Worker output in .svelte-kit/cloudflare/
 pnpm --filter landing preview
 ```
 
-The build is a Node server, not static files, because some pages load data at request time. Start a
-build with `node build`.
+The landing Worker handles request-time data and is deployed with `apps/landing/wrangler.jsonc`.
+`scripts/prepare-cloudflare.mjs` copies the generated docs into the same asset bundle at `/docs`.
 
 ## Layout
 
@@ -24,7 +24,7 @@ build with `node build`.
   registry.
 - `src/lib/credits.generated.json`: written by `pnpm credits` at the repo root. Don't edit it by
   hand.
-- `static/`: logos, brand art, Hack Club imagery, fonts, favicons and `og.png`.
+- `static/`: logos, brand art, fonts and favicons.
 - `src/lib/assets/fonts/Allo/`: the Allo files come from `scripts/fonts/subset-allo.py`. Don't edit
   them by hand; the [frontend README](../frontend/README.md#fonts) says how to regenerate them.
 
@@ -35,24 +35,21 @@ build with `node build`.
 - `GITHUB_TOKEN`: optional. Used by `/credits` when it asks the GitHub API for contributors, to
   avoid the unauthenticated rate limit.
 
-The `/relay` analytics proxy sends PostHog the visitor's address from `X-Real-IP` as
-`X-Forwarded-For`, and never passes on what the visitor sent. The site runs behind Espalier's
-ingress, which always overwrites `X-Real-IP` with the connection's client address (Traefik on an
-install; on Hack Club's cluster, HAProxy fills it from Cloudflare's `CF-Connecting-IP`). If the
-header is missing or isn't a single IPv4 or IPv6 address, the relay still forwards the event, with
-no address.
+The `/relay` analytics proxy sends PostHog the visitor's address from SvelteKit's platform client
+address as `X-Forwarded-For`, and never passes on what the visitor sent. If the address is missing,
+the relay still forwards the event without one.
 
 ## Shipping
 
-CI builds the site on any pull request that touches `apps/landing`. The site is not part of
-release-please, and there is no deploy workflow in this repo.
+CI builds the site on any pull request that touches `apps/landing`. Pushes to `main` deploy it with
+`.github/workflows/deploy-web.yml` when the Cloudflare repository secrets are configured.
 
 ## Brand assets
 
-This site holds most of the project's brand assets: the Espalier logos and the Hack Club name, logo,
-Orpheus mascot and photos. They are not covered by the AGPL. Forks that redistribute a modified
-version must replace them. [TRADEMARK.md](../../TRADEMARK.md) lists every covered path, including:
+This site holds the project's Espalier brand assets. They are not covered by the AGPL. Forks that
+redistribute a modified version must replace them. [TRADEMARK.md](../../TRADEMARK.md) lists every
+covered path, including:
 
-- `static/logo/`, `static/favicon/`, `static/brand/`, `static/hackclub/`
-- `src/lib/components/Logo.svelte`, `HackClub.svelte`, `HackClubFlag.svelte`
+- `static/logo/`, `static/favicon/`, `static/brand/`
+- `src/lib/components/Logo.svelte`
 - `src/lib/mark.ts`, `src/lib/mark3d.ts`

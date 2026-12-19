@@ -275,7 +275,7 @@ test('greenhouse command parsing, linear refs, mentions and remotes', () => {
   assert.equal(parseLinearRef('https://linear.app/acme/issue/ENG-12/some-title'), 'ENG-12');
   assert.equal(parseLinearRef('#12'), null);
   assert.deepEqual(repoMentions('fix espalier-sys/espalier. and see next.js/next.js, src/foo'), [
-    { owner: 'hackclub', repo: 'espalier' },
+    { owner: 'espalier-sys', repo: 'espalier' },
     { owner: 'next.js', repo: 'next.js' },
     { owner: 'src', repo: 'foo' }
   ]);
@@ -284,7 +284,7 @@ test('greenhouse command parsing, linear refs, mentions and remotes', () => {
   assert.deepEqual(
     parseRepoRemotes('espalier|git@github.com:espalier-sys/espalier.git\nnotes|\n../x|y\n'),
     [
-      { name: 'espalier', owner: 'hackclub', repo: 'espalier' },
+      { name: 'espalier', owner: 'espalier-sys', repo: 'espalier' },
       { name: 'notes', owner: null, repo: null }
     ]
   );
@@ -535,12 +535,12 @@ test('machine choice prefers running machines with the repo cloned', () => {
     },
     {
       sandbox: { id: 's2', name: 'two', status: 'running' as const },
-      remotes: [{ name: 'espalier-fork', owner: 'hackclub', repo: 'espalier' }]
+      remotes: [{ name: 'espalier-fork', owner: 'espalier-sys', repo: 'espalier' }]
     }
   ];
   assert.deepEqual(
     chooseMachine({
-      target: { kind: 'repo', owner: 'HackClub', repo: 'Espalier' },
+      target: { kind: 'repo', owner: 'Espalier-Sys', repo: 'Espalier' },
       running,
       recent: null
     }),
@@ -966,7 +966,7 @@ function signed(body: string) {
 test('slack slash command acks before any work runs', async () => {
   const { service, started, release } = slackHarness();
   const form =
-    'command=%2Fgreenhouse&text=fix+hackclub%2Fespalier&team_id=T1&user_id=U123&channel_id=C456&trigger_id=t1&response_url=https%3A%2F%2Fhooks.slack.com%2Fcommands%2Fx';
+    'command=%2Fgreenhouse&text=fix+espalier-sys%2Fespalier&team_id=T1&user_id=U123&channel_id=C456&trigger_id=t1&response_url=https%3A%2F%2Fhooks.slack.com%2Fcommands%2Fx';
   const body = Object.fromEntries(new URLSearchParams(form));
   const ack = await service.handleCommand({ ...signed(form), body });
   assert.equal(ack.response_type, 'ephemeral');
