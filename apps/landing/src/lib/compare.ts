@@ -8,7 +8,7 @@ export const PLATFORMS = ['Espalier', 'Coolify', 'Dokploy', 'Kubero', 'Dokku', '
 
 export const VERSIONS = 'Coolify 4.7.5, Dokploy 0.31.2, Kubero 3.1.1 and CapRover 1.16.0';
 
-const DOCS = 'https://docs.espalier.systems';
+const DOCS = 'https://espalier.cret.uk/docs';
 
 const SRC = {
 	upstream: 'https://github.com/espalier-sys/espalier',

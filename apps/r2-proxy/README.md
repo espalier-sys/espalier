@@ -99,6 +99,6 @@ release-please versions it as `r2-proxy/vX.Y.Z` from `fix(r2-proxy):` and
 
 ## Docs
 
-- [Backups](https://docs.espalier.systems/data/backups/)
-- [Add S3 storage](https://docs.espalier.systems/operate/storage/)
-- [Security and isolation](https://docs.espalier.systems/operate/security/)
+- [Backups](https://espalier.cret.uk/docs/data/backups/)
+- [Add S3 storage](https://espalier.cret.uk/docs/operate/storage/)
+- [Security and isolation](https://espalier.cret.uk/docs/operate/security/)

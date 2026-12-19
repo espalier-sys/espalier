@@ -1,6 +1,6 @@
 # Landing
 
-The marketing site at <https://espalier.systems>. A SvelteKit app styled with Tailwind. It shares
+The marketing site at <https://espalier.cret.uk>. A SvelteKit app styled with Tailwind. It shares
 no UI code with `apps/frontend`.
 
 ## Run it
@@ -31,7 +31,7 @@ build with `node build`.
 ## Environment
 
 - `REGISTRY_URL`: optional. Where `/templates` and `/extensions` read from. Defaults to
-  `https://assets.espalier.systems/registry`.
+  `https://espalier.cret.uk/assets/registry`.
 - `GITHUB_TOKEN`: optional. Used by `/credits` when it asks the GitHub API for contributors, to
   avoid the unauthenticated rate limit.
 

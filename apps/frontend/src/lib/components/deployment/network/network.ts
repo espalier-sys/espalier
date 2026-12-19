@@ -17,7 +17,7 @@ export type PublicStatus = {
 };
 
 export const PUBLIC_ADDRESS_DOCS =
-	'https://docs.espalier.systems/deploy/networking/#troubleshoot-a-public-address';
+	'https://espalier.cret.uk/docs/deploy/networking/#troubleshoot-a-public-address';
 
 export function publicStatusMeta(status: PublicStatus | null | undefined): StatusMeta | null {
 	switch (status?.state) {

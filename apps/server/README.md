@@ -113,8 +113,8 @@ same version.
 
 ## More
 
-- [Architecture](https://docs.espalier.systems/operate/architecture/)
-- [Configuration](https://docs.espalier.systems/operate/configuration/) and the
-  [environment variable reference](https://docs.espalier.systems/reference/configuration/)
-- [Host commands](https://docs.espalier.systems/operate/host-commands/)
-- [Connect an MCP client](https://docs.espalier.systems/mcp/)
+- [Architecture](https://espalier.cret.uk/docs/operate/architecture/)
+- [Configuration](https://espalier.cret.uk/docs/operate/configuration/) and the
+  [environment variable reference](https://espalier.cret.uk/docs/reference/configuration/)
+- [Host commands](https://espalier.cret.uk/docs/operate/host-commands/)
+- [Connect an MCP client](https://espalier.cret.uk/docs/mcp/)

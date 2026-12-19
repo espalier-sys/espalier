@@ -1,6 +1,6 @@
 # Community grafts
 
-List a graft in the Extension Marketplace at `https://assets.espalier.systems/registry`.
+List a graft in the Extension Marketplace at `https://espalier.cret.uk/assets/registry`.
 
 Grafts are Espalier's extensions. Official grafts live in this repository, and Espalier signs them. Community grafts live in their author's GitHub repository, and the author signs them.
 

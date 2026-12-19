@@ -13,7 +13,7 @@ export const TELEMETRY_SENT: string[] = [
 export const TELEMETRY_NEVER =
 	'Espalier collects nothing from users unless statistics are enabled.';
 
-export const TELEMETRY_DOCS_URL = 'https://docs.espalier.systems/operate/telemetry/';
+export const TELEMETRY_DOCS_URL = 'https://espalier.cret.uk/docs/operate/telemetry/';
 
 export const TELEMETRY_ENV_NOTE =
 	'Set ESPALIER_TELEMETRY=false to turn this off and lock the setting.';

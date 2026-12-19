@@ -46,8 +46,8 @@ A graft bundles its copy of the kit. A graft built against an older version keep
 
 ## Documentation
 
-- [Add UI](https://docs.espalier.systems/grafts/build/ui/)
-- [Get started](https://docs.espalier.systems/grafts/build/quickstart/)
+- [Add UI](https://espalier.cret.uk/docs/grafts/build/ui/)
+- [Get started](https://espalier.cret.uk/docs/grafts/build/quickstart/)
 
 ## License
 

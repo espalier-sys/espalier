@@ -1,7 +1,7 @@
 # The Espalier registry
 
-Everything in this directory is published to `https://assets.espalier.systems/registry`
-and shown in the gallery at `https://espalier.systems/templates`. Every Espalier instance
+Everything in this directory is published to `https://espalier.cret.uk/assets/registry`
+and shown in the gallery at `https://espalier.cret.uk/templates`. Every Espalier instance
 pulls the catalogue from there unless `TEMPLATE_REGISTRY_URL` says otherwise, so a
 merged template shows up in the hosted instance and in self-hosted ones alike.
 

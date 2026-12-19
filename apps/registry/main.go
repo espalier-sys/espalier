@@ -90,7 +90,7 @@ publish and validate flags:
 sync-community and validate-community flags:
   -listings DIR    directory of <id>.json community listings (default registry/community)
   -official DIR    graft sources whose ids listings may not use, read from DIR/*/graft.json (validate only)
-  -public URL      public url the bucket is served from (default https://assets.espalier.systems/registry)
+  -public URL      public url the bucket is served from (default https://espalier.cret.uk/assets/registry)
   -revoked FILE    revoked artifact digests merged into grafts/index.json
   -github URL      GitHub API base url (default https://api.github.com)
 
@@ -183,7 +183,7 @@ func main() {
 		fs := flag.NewFlagSet(command, flag.ExitOnError)
 		var dirs multiFlag
 		fs.Var(&dirs, "grafts", "directory of packed <id>-<version>.graft files (repeatable)")
-		publicBase := fs.String("public", "https://assets.espalier.systems/registry", "public url the bucket is served from, recorded in each version's url")
+		publicBase := fs.String("public", "https://espalier.cret.uk/assets/registry", "public url the bucket is served from, recorded in each version's url")
 		revoked := fs.String("revoked", "", "file of revoked artifact digests, one per line")
 		requireSigned := fs.Bool("require-signed", true, "refuse to publish unsigned grafts")
 		fs.Parse(args)
@@ -223,7 +223,7 @@ func main() {
 		fs := flag.NewFlagSet(command, flag.ExitOnError)
 		listings := fs.String("listings", "registry/community", "directory of <id>.json community listings")
 		official := fs.String("official", "", "directory of official graft sources whose ids listings may not use")
-		publicBase := fs.String("public", "https://assets.espalier.systems/registry", "public url the bucket is served from, recorded in each version's url")
+		publicBase := fs.String("public", "https://espalier.cret.uk/assets/registry", "public url the bucket is served from, recorded in each version's url")
 		revoked := fs.String("revoked", "", "file of revoked artifact digests, one per line")
 		githubAPI := fs.String("github", env("GITHUB_API_URL", "https://api.github.com"), "GitHub API base url")
 		fs.Parse(args)

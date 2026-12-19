@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { YAML_FORMAT_GUIDE } from './query';
 
-export const DOCS_URL = (process.env.ESPALIER_DOCS_URL || 'https://docs.espalier.systems').replace(
+export const DOCS_URL = (process.env.ESPALIER_DOCS_URL || 'https://espalier.cret.uk/docs').replace(
   /\/$/,
   ''
 );

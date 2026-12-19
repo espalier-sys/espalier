@@ -23,7 +23,7 @@ export function parseLatest(raw: unknown): PublishedNote | null {
 }
 
 export function updatesBase(env: NodeJS.ProcessEnv = process.env): string | null {
-  const raw = (env.UPDATES_URL ?? 'https://assets.espalier.systems/updates/ui').trim();
+  const raw = (env.UPDATES_URL ?? 'https://espalier.cret.uk/assets/updates/ui').trim();
   if (!raw || raw === 'off') return null;
   return raw.replace(/\/+$/, '');
 }

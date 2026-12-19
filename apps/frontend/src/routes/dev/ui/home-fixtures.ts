@@ -81,49 +81,49 @@ export const TEMPLATE_SHELVES: { title: string; items: ShelfItem[] }[] = [
 				'n8n',
 				'n8n',
 				'Workflow automation with a visual editor and hundreds of integrations.',
-				'https://assets.espalier.systems/registry/templates/n8n/1.0.0/icon.jpg',
+				'https://espalier.cret.uk/assets/registry/templates/n8n/1.0.0/icon.jpg',
 				'automation'
 			),
 			tpl(
 				'ghost',
 				'Ghost Blog',
 				'Modern publishing platform powered by Ghost with Postgres storage and public domain.',
-				'https://assets.espalier.systems/registry/templates/ghost/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/ghost/1.0.0/icon.png',
 				'cms'
 			),
 			tpl(
 				'uptime-kuma',
 				'Uptime Kuma',
 				'Uptime monitoring with status pages and notifications to just about anything.',
-				'https://assets.espalier.systems/registry/templates/uptime-kuma/1.0.0/icon.svg',
+				'https://espalier.cret.uk/assets/registry/templates/uptime-kuma/1.0.0/icon.svg',
 				'monitoring'
 			),
 			tpl(
 				'plausible',
 				'Plausible',
 				'Lightweight, privacy-first web analytics. Ships with its own ClickHouse and Postgres.',
-				'https://assets.espalier.systems/registry/templates/plausible/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/plausible/1.0.0/icon.png',
 				'analytics'
 			),
 			tpl(
 				'vaultwarden',
 				'Vaultwarden',
 				'A Bitwarden-compatible password server that runs in a few megabytes of RAM.',
-				'https://assets.espalier.systems/registry/templates/vaultwarden/1.0.0/icon.svg',
+				'https://espalier.cret.uk/assets/registry/templates/vaultwarden/1.0.0/icon.svg',
 				'security'
 			),
 			tpl(
 				'open-webui',
 				'Open WebUI',
 				'A chat interface for any OpenAI-compatible API, with accounts, history and document uploads.',
-				'https://assets.espalier.systems/registry/templates/open-webui/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/open-webui/1.0.0/icon.png',
 				'ai'
 			),
 			tpl(
 				'outline',
 				'Outline',
 				'A team wiki with a fast editor. Needs an OpenID Connect provider to sign in, so pair it with Keycloak.',
-				'https://assets.espalier.systems/registry/templates/outline/1.0.0/icon.jpg',
+				'https://espalier.cret.uk/assets/registry/templates/outline/1.0.0/icon.jpg',
 				'docs'
 			),
 			tpl(
@@ -142,56 +142,56 @@ export const TEMPLATE_SHELVES: { title: string; items: ShelfItem[] }[] = [
 				'redis',
 				'Valkey Cache',
 				'In-memory key-value cache, Redis-compatible. Internal-only, no public exposure.',
-				'https://assets.espalier.systems/registry/templates/redis/1.1.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/redis/1.1.0/icon.png',
 				'database'
 			),
 			tpl(
 				'mongo',
 				'MongoDB',
 				'A document database for the apps that need one. Internal-only, no public exposure.',
-				'https://assets.espalier.systems/registry/templates/mongo/1.0.0/icon.jpg',
+				'https://espalier.cret.uk/assets/registry/templates/mongo/1.0.0/icon.jpg',
 				'database'
 			),
 			tpl(
 				'mariadb',
 				'MariaDB',
 				'A MySQL-compatible database for the apps that will not talk to Postgres. Internal-only, no public exposure.',
-				'https://assets.espalier.systems/registry/templates/mariadb/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/mariadb/1.0.0/icon.png',
 				'database'
 			),
 			tpl(
 				'clickhouse',
 				'ClickHouse',
 				'A column store for analytics at scale. Internal-only; what Plausible and Langfuse want underneath.',
-				'https://assets.espalier.systems/registry/templates/clickhouse/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/clickhouse/1.0.0/icon.png',
 				'database'
 			),
 			tpl(
 				'qdrant',
 				'Qdrant',
 				'A vector database for embeddings and similarity search. Internal-only.',
-				'https://assets.espalier.systems/registry/templates/qdrant/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/qdrant/1.0.0/icon.png',
 				'database'
 			),
 			tpl(
 				'meilisearch',
 				'Meilisearch',
 				'A fast, typo-tolerant search engine with an easy API. Internal-only; front it from your app.',
-				'https://assets.espalier.systems/registry/templates/meilisearch/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/meilisearch/1.0.0/icon.png',
 				'database'
 			),
 			tpl(
 				'typesense',
 				'Typesense',
 				'An open-source search engine built for instant results. Internal-only; front it from your app.',
-				'https://assets.espalier.systems/registry/templates/typesense/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/typesense/1.0.0/icon.png',
 				'database'
 			),
 			tpl(
 				'pocketbase',
 				'PocketBase',
 				'A backend in one file: SQLite, realtime, auth and an admin UI. Create the first admin on first visit.',
-				'https://assets.espalier.systems/registry/templates/pocketbase/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/pocketbase/1.0.0/icon.png',
 				'backend'
 			)
 		]
@@ -203,56 +203,56 @@ export const TEMPLATE_SHELVES: { title: string; items: ShelfItem[] }[] = [
 				'code-server',
 				'code-server',
 				'VS Code in the browser, with your home directory on a volume.',
-				'https://assets.espalier.systems/registry/templates/code-server/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/code-server/1.0.0/icon.png',
 				'developer'
 			),
 			tpl(
 				'forgejo',
 				'Forgejo',
 				'A community-run Git service with issues, pull requests and Actions. The Codeberg fork of Gitea.',
-				'https://assets.espalier.systems/registry/templates/forgejo/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/forgejo/1.0.0/icon.png',
 				'developer'
 			),
 			tpl(
 				'grafana',
 				'Grafana',
 				'Dashboards over Prometheus, Postgres, Loki and everything else. Config in Postgres so the pod is disposable.',
-				'https://assets.espalier.systems/registry/templates/grafana/1.0.0/icon.jpg',
+				'https://espalier.cret.uk/assets/registry/templates/grafana/1.0.0/icon.jpg',
 				'monitoring'
 			),
 			tpl(
 				'mailpit',
 				'Mailpit',
 				'A fake SMTP server with a web inbox. Point your app at it and read every email it sends.',
-				'https://assets.espalier.systems/registry/templates/mailpit/1.0.0/icon.svg',
+				'https://espalier.cret.uk/assets/registry/templates/mailpit/1.0.0/icon.svg',
 				'developer'
 			),
 			tpl(
 				'it-tools',
 				'IT Tools',
 				'A hundred small developer utilities on one page: encoders, hashes, converters, generators. No configuration.',
-				'https://assets.espalier.systems/registry/templates/it-tools/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/it-tools/1.0.0/icon.png',
 				'developer'
 			),
 			tpl(
 				'excalidraw',
 				'Excalidraw',
 				'A whiteboard with a hand-drawn feel. No accounts, drawings stay in the browser.',
-				'https://assets.espalier.systems/registry/templates/excalidraw/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/excalidraw/1.0.0/icon.png',
 				'developer'
 			),
 			tpl(
 				'pgadmin',
 				'pgAdmin',
 				'The Postgres admin UI. Point it at your managed databases.',
-				'https://assets.espalier.systems/registry/templates/pgadmin/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/pgadmin/1.0.0/icon.png',
 				'developer'
 			),
 			tpl(
 				'drawio',
 				'draw.io',
 				'Diagrams in the browser: flowcharts, architecture, UML. Export to PNG, SVG or PDF.',
-				'https://assets.espalier.systems/registry/templates/drawio/1.0.0/icon.png',
+				'https://espalier.cret.uk/assets/registry/templates/drawio/1.0.0/icon.png',
 				'developer'
 			)
 		]

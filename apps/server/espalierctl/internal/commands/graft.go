@@ -26,7 +26,7 @@ import (
 const (
 	graftsPath             = "grafts"
 	graftSettingsPath      = "graftSettings"
-	defaultGraftMarketURL  = "https://assets.espalier.systems/registry"
+	defaultGraftMarketURL  = "https://espalier.cret.uk/assets/registry"
 	graftSnapshotsKept     = 5
 	graftAdminScript       = "dist/scripts/graft-admin.js"
 	graftTrustWarning      = "Grafts run with the same access as Espalier, including your database and your users' data. Only install grafts you trust."

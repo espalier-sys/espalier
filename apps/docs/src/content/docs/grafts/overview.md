@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-A graft is an extension that adds features to an Espalier instance, so you can add what your team needs without forking Espalier and keeping the fork up to date. It can add pages, API endpoints, its own database tables, [Model Context Protocol (MCP) tools](/mcp/#choose-toolsets), instance settings, and cards or tabs on existing pages. You find grafts in the [Extension Marketplace](https://espalier.systems/extensions). You install them with [`espalierctl graft add`](/grafts/install/) or with Helm values, and Espalier rolls out the change like an upgrade.
+A graft is an extension that adds features to an Espalier instance, so you can add what your team needs without forking Espalier and keeping the fork up to date. It can add pages, API endpoints, its own database tables, [Model Context Protocol (MCP) tools](/mcp/#choose-toolsets), instance settings, and cards or tabs on existing pages. You find grafts in the [Extension Marketplace](https://espalier.cret.uk/extensions). You install them with [`espalierctl graft add`](/grafts/install/) or with Helm values, and Espalier rolls out the change like an upgrade.
 
 :::caution
 Only install grafts you trust. A graft runs inside Espalier with the same access as Espalier: your database, your users' data, and your cluster. Espalier checks signatures, versions, and declared requirements, and shows them to you before you install. These checks are not a sandbox.

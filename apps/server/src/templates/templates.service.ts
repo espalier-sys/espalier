@@ -98,7 +98,7 @@ export function sealTemplateEnv<T>(env: T, secretValues: readonly string[]): T {
   }) as T;
 }
 
-export const DEFAULT_REGISTRY_URL = 'https://assets.espalier.systems/registry';
+export const DEFAULT_REGISTRY_URL = 'https://espalier.cret.uk/assets/registry';
 
 export function registryUrl(): string | null {
   const raw = process.env.TEMPLATE_REGISTRY_URL;

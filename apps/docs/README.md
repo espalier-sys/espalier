@@ -1,6 +1,6 @@
 # Docs
 
-The documentation site at <https://docs.espalier.systems>. Built with Astro and Starlight, with
+The documentation site at <https://espalier.cret.uk/docs>. Built with Astro and Starlight, with
 `starlight-openapi` for the API reference.
 
 ## Run it

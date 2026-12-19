@@ -60,7 +60,7 @@ S3_READY=false
 S3_PROBE_ERROR=''
 ASSUME_YES=${ESPALIER_ASSUME_YES:-false}
 ALLOW_IPV6_ONLY=${ESPALIER_ALLOW_IPV6_ONLY:-false}
-INSTALL_URL=${ESPALIER_INSTALL_URL:-https://assets.espalier.systems/install.sh}
+INSTALL_URL=${ESPALIER_INSTALL_URL:-https://espalier.cret.uk/assets/install.sh}
 PROMPT_TIMEOUT=${ESPALIER_PROMPT_TIMEOUT:-900}
 PROMPT_FD_OPEN=false
 PORTS_BUSY=''
@@ -775,7 +775,7 @@ preflight() {
   if [ ! -d "$STATE_DIR" ] && command -v kubectl >/dev/null 2>&1 && kubectl cluster-info >/dev/null 2>&1; then
     warn "an existing Kubernetes cluster is reachable from this shell."
     warn "This installer creates its own k3s cluster and won't touch it."
-    warn "To install into that cluster instead, use the Helm chart: https://docs.espalier.systems/start/install/#install-on-an-existing-cluster"
+    warn "To install into that cluster instead, use the Helm chart: https://espalier.cret.uk/docs/start/install/#install-on-an-existing-cluster"
     if [ "$(ask 'Continue and create a new k3s cluster? (yes/no)' no)" != yes ]; then
       die "stopped so the existing cluster is left alone"
     fi
@@ -4593,7 +4593,7 @@ backup_method_notice() {
   note "sudo espalierctl env set CNPG_BARMAN_PLUGIN on --apply"
   note "Then turn on Instance admin > Configuration > Databases >"
   note "Move backups to the Barman Cloud plugin."
-  note "https://docs.espalier.systems/operate/upgrades/#move-database-backups-to-the-barman-cloud-plugin"
+  note "https://espalier.cret.uk/docs/operate/upgrades/#move-database-backups-to-the-barman-cloud-plugin"
 }
 
 sandbox_notice() {
@@ -4707,7 +4707,7 @@ EOF
   printf '\n  %sNext, in the dashboard%s\n' "$C_BOLD" "$C_RESET"
   note "Setup walks you through what is left: your organization, the GitHub App,"
   note "storage, resource limits and email. Then deploy an app:"
-  note "https://docs.espalier.systems/start/first-deploy/"
+  note "https://espalier.cret.uk/docs/start/first-deploy/"
 
   printf '\n  %sChange these later%s\n' "$C_BOLD" "$C_RESET"
   note "Public IP, custom domains target, SMTP, storage: Instance admin > Configuration"

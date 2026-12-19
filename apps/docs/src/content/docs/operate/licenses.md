@@ -29,7 +29,7 @@ Each part of Espalier includes the copyright notices and license texts of the op
 | [Host commands](/operate/host-commands/) | `espalierctl licenses`                                                                        |
 | This documentation                       | [third-party-notices.txt](/third-party-notices.txt)                                           |
 
-For all notices in one place, refer to [espalier.systems/credits](https://espalier.systems/credits).
+For all notices in one place, refer to [espalier.cret.uk/credits](https://espalier.cret.uk/credits).
 
 ## Related resources
 

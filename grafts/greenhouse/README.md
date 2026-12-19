@@ -11,7 +11,7 @@ The graft also adds MCP tools, and starts sessions from GitHub, Linear, and Slac
 
 The graft adopts the `sandboxes`, `sandbox_*`, and related tables that older Espalier releases keep in core, so existing machines keep their data.
 
-For the user guide, refer to the [Greenhouse docs](https://docs.espalier.systems/greenhouse/). To install and configure it, refer to [Run Greenhouse](https://docs.espalier.systems/operate/greenhouse/).
+For the user guide, refer to the [Greenhouse docs](https://espalier.cret.uk/docs/greenhouse/). To install and configure it, refer to [Run Greenhouse](https://espalier.cret.uk/docs/operate/greenhouse/).
 
 To pack the graft, run:
 

@@ -5,7 +5,7 @@ This file explains how Espalier works, for people changing it. Every name here i
 - Setup, commits and pull requests are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - The repo map, generated files and project rules are in [AGENTS.md](AGENTS.md).
 - How the server could split into services is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- Running an instance is covered at <https://docs.espalier.systems>.
+- Running an instance is covered at <https://espalier.cret.uk/docs>.
 - How one instance runs tenants on several clusters is in [Multiple clusters](#multiple-clusters).
 
 ## Kubernetes is the source of truth

@@ -19,7 +19,7 @@ Each template creates a game server with its port and its volume already set.
 | Satisfactory | A dedicated server with autosave, which pauses when nobody plays                                     |
 | Enshrouded   | A dedicated server                                                                                   |
 
-To browse every template, go to [espalier.systems/templates](https://espalier.systems/templates).
+To browse every template, go to [espalier.cret.uk/templates](https://espalier.cret.uk/templates).
 
 ## Prerequisites
 

@@ -96,7 +96,7 @@ const cache = new Map<string, { until: number; value: unknown }>();
 const CACHE_MAX = 512;
 
 export function registryBase() {
-	return (env.REGISTRY_URL || 'https://assets.espalier.systems/registry').replace(/\/+$/, '');
+	return (env.REGISTRY_URL || 'https://espalier.cret.uk/assets/registry').replace(/\/+$/, '');
 }
 
 export function registryHref(path: string) {

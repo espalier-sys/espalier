@@ -8,14 +8,14 @@ Publishes and serves Espalier's template catalogue and Extension Marketplace
 ## Who runs it
 
 The Espalier project, not each instance. It publishes the content behind
-`https://assets.espalier.systems/registry`, which every instance reads unless
+`https://espalier.cret.uk/assets/registry`, which every instance reads unless
 `TEMPLATE_REGISTRY_URL` or `ESPALIER_GRAFT_MARKETPLACE_URL` points somewhere
 else. An instance never runs this service.
 
 You can run your own. Instances only trust signatures from the Espalier key, so
 publish without `GRAFT_SIGNING_KEY` (the indexes go out unsigned) and set
 `ESPALIER_REGISTRY_SIGNATURE=auto` on the instance. Refer to
-[The community registry](https://docs.espalier.systems/run/templates/#the-community-registry).
+[The community registry](https://espalier.cret.uk/docs/run/templates/#the-community-registry).
 
 ## Commands
 

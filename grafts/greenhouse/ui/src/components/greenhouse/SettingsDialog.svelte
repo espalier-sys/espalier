@@ -32,7 +32,7 @@
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
-	const DOCS = 'https://docs.espalier.systems/greenhouse/';
+	const DOCS = 'https://espalier.cret.uk/docs/greenhouse/';
 	const ACCOUNT = '/user/settings?tab=profile';
 
 	const app = getGreenhouseApp();

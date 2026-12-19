@@ -81,7 +81,7 @@
 			{#snippet hint()}
 				Needs a wildcard DNS record, *.{appDomain || 'apps.example.com'}. If blank, apps get no URL.
 				<a
-					href="https://docs.espalier.systems/operate/wildcard-certificates/"
+					href="https://espalier.cret.uk/docs/operate/wildcard-certificates/"
 					target="_blank"
 					rel="noreferrer">Set up wildcard certificates</a
 				>

@@ -6,7 +6,8 @@ import starlightOpenAPI, { openAPISidebarGroups } from 'starlight-openapi';
 import rehypeWrapTables from './src/lib/rehype-wrap-tables.mjs';
 
 export default defineConfig({
-  site: 'https://docs.espalier.systems',
+  site: 'https://espalier.cret.uk',
+  base: '/docs',
   redirects: {
     '/run/sandboxes': '/greenhouse/',
     '/operate/node-pools': '/operate/nodes/',

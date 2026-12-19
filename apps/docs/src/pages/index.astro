@@ -4,6 +4,8 @@ import CopyPromptButton from '../components/CopyPromptButton.astro';
 import Icon from '../components/Icon.astro';
 import AgentPanel from '../components/home/AgentPanel.astro';
 import { HERO_TEXT, homeSections, homeStarts } from '../lib/home';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <StarlightPage
@@ -22,7 +24,7 @@ import { HERO_TEXT, homeSections, homeStarts } from '../lib/home';
       <h1>Espalier Docs</h1>
       <p>{HERO_TEXT}</p>
       <div class="actions">
-        <a class="o-btn o-btn-primary" href="/start/what-is-espalier/">Get started</a>
+        <a class="o-btn o-btn-primary" href={`${base}/start/what-is-espalier/`}>Get started</a>
         <CopyPromptButton />
       </div>
     </section>

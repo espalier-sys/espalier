@@ -76,5 +76,5 @@ jobs:
           go build -C apps/registry -o "$RUNNER_TEMP/registry" .
           "$RUNNER_TEMP/registry" sync-community \
             -listings registry/community \
-            -public https://assets.espalier.systems/registry \
+            -public https://espalier.cret.uk/assets/registry \
             -revoked registry/grafts-revoked.txt

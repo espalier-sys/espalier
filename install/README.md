@@ -3,7 +3,7 @@
 For a single Linux box with an IPv4 address and nothing on it yet:
 
 ```bash
-curl -fsSL https://assets.espalier.systems/install.sh -o espalier-install.sh && sudo bash espalier-install.sh
+curl -fsSL https://espalier.cret.uk/assets/install.sh -o espalier-install.sh && sudo bash espalier-install.sh
 ```
 
 IPv6-only servers are not supported yet. On a server with no IPv4 address, the
@@ -158,7 +158,7 @@ without S3.
 
 Add or change it later with `sudo espalierctl backups s3 set`, or under Instance
 admin. Provider settings are at
-[docs.espalier.systems/operate/storage](https://docs.espalier.systems/operate/storage/).
+[espalier.cret.uk/docs/operate/storage](https://espalier.cret.uk/docs/operate/storage/).
 
 ## Claiming the instance
 
@@ -249,7 +249,7 @@ refuses less than 20G of free disk and warns under 60G.
 Espalier runs on 2 GiB of RAM, and 8 GiB is recommended. The installer never
 refuses on memory. Under 8Gi it trims metrics, logs and the scanner, and under
 3.5Gi it uses its smallest profile, with MCP and image scanning off.
-[Run on a small server](https://docs.espalier.systems/operate/small-servers/)
+[Run on a small server](https://espalier.cret.uk/docs/operate/small-servers/)
 has every threshold and value, and `espalierctl config set` changes any of them.
 
 ## What it deliberately leaves off
@@ -260,7 +260,7 @@ builds run in rootless BuildKit and share this machine's kernel, which is fine
 when the person building the image owns the box. On Ubuntu 24.04 the installer
 sets `kernel.apparmor_restrict_unprivileged_userns=0`, because rootless builds
 need it. If strangers will push code here, install a runtime first and follow
-[Turn on kernel isolation](https://docs.espalier.systems/operate/security/#turn-on-kernel-isolation).
+[Turn on kernel isolation](https://espalier.cret.uk/docs/operate/security/#turn-on-kernel-isolation).
 
 **Off-box backups.** Database backups go to an S3 store on this same machine.
 That undoes a bad migration or a dropped table, but it is not disaster recovery:
@@ -270,7 +270,7 @@ for that; "Moving backups to real S3 or R2" in
 copying what is already there. `--object-storage false` installs without the
 local store, and then backups are off until you configure storage.
 
-**Multi-node.** One box only. For multiple nodes, use the Helm chart. [Add and remove nodes](https://docs.espalier.systems/operate/nodes/#on-an-installer-host) explains why.
+**Multi-node.** One box only. For multiple nodes, use the Helm chart. [Add and remove nodes](https://espalier.cret.uk/docs/operate/nodes/#on-an-installer-host) explains why.
 
 **Custom ports.** `--http-port` and `--https-port` move Traefik off 80 and 443,
 and only `lan` mode accepts them. `public` needs 80 for the ACME HTTP-01
@@ -280,7 +280,7 @@ the `url` the API returns for every ingress carries them and the dashboard, CLI
 and TUI all link correctly.
 
 **Wildcard certificates.** Apps get per-hostname certificates. Wildcards need a
-DNS-01 issuer; see [Wildcard certificates](https://docs.espalier.systems/operate/wildcard-certificates/).
+DNS-01 issuer; see [Wildcard certificates](https://espalier.cret.uk/docs/operate/wildcard-certificates/).
 
 **Public TCP/UDP in tunnel mode.** Cloudflare Tunnels carry HTTP only, so
 publicly exposed databases and raw ports are unavailable there.

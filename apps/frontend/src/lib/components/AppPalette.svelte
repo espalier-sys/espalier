@@ -229,7 +229,7 @@
 			icon: BookOpen,
 			keywords: ['help', 'documentation', 'guide'],
 			shortcut: '⌘/',
-			run: () => window.open('https://docs.espalier.systems', '_blank', 'noopener')
+			run: () => window.open('https://espalier.cret.uk/docs', '_blank', 'noopener')
 		},
 		{
 			id: 'sign-out',

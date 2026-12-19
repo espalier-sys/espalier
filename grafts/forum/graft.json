@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "publisher": "espalier",
   "description": "A forum for the people on your instance: bug reports, feature requests, votes and replies.",
-  "homepage": "https://docs.espalier.systems/run/grove/",
+  "homepage": "https://espalier.cret.uk/docs/run/grove/",
   "engines": {
     "platform": ">=2.70.0 <3",
     "sdk": "^1.0.0"

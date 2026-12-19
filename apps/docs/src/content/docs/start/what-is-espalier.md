@@ -41,7 +41,7 @@ Your apps and databases run as normal Kubernetes workloads, so they do not depen
 | Interfaces    | Use the dashboard, the CLI, the [Model Context Protocol (MCP) server](/mcp/), or [Terraform](/run/terraform/). | [Use the CLI](/cli/)                                    |
 | Extensions    | Add pages, API endpoints, and MCP tools with grafts, which are extensions that the operator installs.          | [Grafts](/grafts/overview/)                             |
 
-A graft is an extension that adds features to an Espalier instance without a fork. Espalier publishes its own grafts, such as [Greenhouse](/greenhouse/), which runs coding agents on cloud machines. For the full feature list, refer to [Features](/start/features/). To compare Espalier with other self-hosted platforms, refer to [Compare](https://espalier.systems/compare).
+A graft is an extension that adds features to an Espalier instance without a fork. Espalier publishes its own grafts, such as [Greenhouse](/greenhouse/), which runs coding agents on cloud machines. For the full feature list, refer to [Features](/start/features/). To compare Espalier with other self-hosted platforms, refer to [Compare](https://espalier.cret.uk/compare).
 
 ## Choose how to run Espalier
 

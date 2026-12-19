@@ -29,7 +29,7 @@ values for you.
 | --- | --- | --- |
 | `PORT` | `3001` |  |
 | `FRONTEND_URL` | `http://localhost:4000` | The origin the browser actually loads. In dev that is the gateway on :4000, not Vite on :3000: the API's CORS allowlist is built from this, so pointing it at Vite makes every request from the gateway fail as a CORS error. |
-| `PLATFORM_ORIGINS` |  | Extra first-party origins allowed to make credentialed API calls, comma separated. e.g. `https://docs.espalier.systems,https://status.example.com` Together with FRONTEND_URL these are also the only origins a cookie session may change state from; a POST from anywhere else gets a 403. |
+| `PLATFORM_ORIGINS` |  | Extra first-party origins allowed to make credentialed API calls, comma separated. e.g. `https://espalier.cret.uk/docs,https://status.example.com` Together with FRONTEND_URL these are also the only origins a cookie session may change state from; a POST from anywhere else gets a 403. |
 | `SECRETS_ENCRYPTION_KEY` |  | Encrypts stored secret env vars; required to save secrets. Falls back to SSO_ENCRYPTION_KEY. |
 | `REDIS_URL` | `redis://localhost:6379` | Cross-replica SSE event bus + cache. Optional: single-instance mode without it. |
 
@@ -151,7 +151,7 @@ values for you.
 | `LOCAL_STORE_REGION` |  |  |
 | `LOCAL_STORE_ACCESS_KEY_ID` |  |  |
 | `LOCAL_STORE_SECRET_ACCESS_KEY` |  |  |
-| `TEMPLATE_REGISTRY_URL` | `https://assets.espalier.systems/registry` | Community template registry. The server pulls the catalogue from here on boot and every six hours and lists those templates alongside the built-in ones. Unset means the public registry below; set it empty on air-gapped instances. |
+| `TEMPLATE_REGISTRY_URL` | `https://espalier.cret.uk/assets/registry` | Community template registry. The server pulls the catalogue from here on boot and every six hours and lists those templates alongside the built-in ones. Unset means the public registry below; set it empty on air-gapped instances. |
 | `EMAIL_AVATAR_LOOKUP` |  | Import a profile picture from Gravatar/Libravatar when a user has one set up for their email. The server does the lookup and copies the image into R2, so users' browsers never contact the avatar service and no email hash leaks to it from a viewer's IP. Set to false to never look anything up; requires R2. |
 | `EMAIL_AVATAR_PROVIDERS` |  | Comma-separated, tried in order. Defaults to "libravatar,gravatar". |
 | `SIGN_IN_LOCATION_LOOKUP` |  | Show the approximate location of each sign-in in the session list and in sign-in alerts. Set to true to turn it on; it sends the public IP address of every sign-in to ipwho.is. Off by default, and nothing is sent while it is off. |

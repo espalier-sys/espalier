@@ -87,7 +87,7 @@
 	{#snippet footer()}
 		<Button
 			variant="secondary"
-			href="https://docs.espalier.systems/reference/cli/"
+			href="https://espalier.cret.uk/docs/reference/cli/"
 			target="_blank"
 			rel="noopener"
 		>

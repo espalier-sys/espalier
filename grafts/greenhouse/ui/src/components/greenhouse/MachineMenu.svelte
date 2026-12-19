@@ -158,7 +158,7 @@
 		<Plus size={14} /> New machine…
 	</MenuItem>
 	<div class="gh-menu-sep"></div>
-	<MenuItem href="https://docs.espalier.systems/greenhouse/" target="_blank" rel="noopener">
+	<MenuItem href="https://espalier.cret.uk/docs/greenhouse/" target="_blank" rel="noopener">
 		<CircleHelp size={14} /> Help
 	</MenuItem>
 	<MenuItem href="/"><ArrowLeft size={14} /> Back to Espalier</MenuItem>

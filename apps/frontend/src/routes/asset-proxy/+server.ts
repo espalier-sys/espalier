@@ -2,7 +2,7 @@ import { env } from '$env/dynamic/private';
 import type { RequestHandler } from './$types';
 
 const allowedHosts = new Set(
-	(env.ASSET_PROXY_HOSTS || 'assets.espalier.systems')
+	(env.ASSET_PROXY_HOSTS || 'espalier.cret.uk/assets')
 		.split(',')
 		.map((h) => h.trim().toLowerCase())
 		.filter(Boolean)

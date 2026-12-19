@@ -26,7 +26,7 @@ import {
 import { parseManifest } from './manifest';
 import { extractTarGz } from './untar';
 
-export const DEFAULT_MARKETPLACE_URL = 'https://assets.espalier.systems/registry';
+export const DEFAULT_MARKETPLACE_URL = 'https://espalier.cret.uk/assets/registry';
 
 const specSchema = z.array(
   z

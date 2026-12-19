@@ -37,7 +37,7 @@ jobs:
           fi
           for note in $notes; do
             file=$(basename "$note")
-            if ! curl -fsI "https://assets.espalier.systems/updates/ui/$file" >/dev/null; then
+            if ! curl -fsI "https://espalier.cret.uk/assets/updates/ui/$file" >/dev/null; then
               echo "$file is not published yet; the ui release publishes it"
               continue
             fi
@@ -52,7 +52,7 @@ jobs:
         if: github.event_name == 'push'
         run: |
           set -euo pipefail
-          current=$(curl -fsSL "https://assets.espalier.systems/updates/ui/latest.json?v=$GITHUB_SHA" | jq -r '.file // empty' || true)
+          current=$(curl -fsSL "https://espalier.cret.uk/assets/updates/ui/latest.json?v=$GITHUB_SHA" | jq -r '.file // empty' || true)
           for note in $(git diff --name-only --diff-filter=D "$BEFORE" HEAD -- releases/ui/notes/); do
             file=$(basename "$note")
             if [ "$file" = "$current" ]; then

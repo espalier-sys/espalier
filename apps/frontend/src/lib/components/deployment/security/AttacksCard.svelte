@@ -22,7 +22,7 @@
 		active
 	}: { deploymentId: string; hasDomains?: boolean; active: boolean } = $props();
 
-	const ACCESS_LOGS_DOCS = 'https://docs.espalier.systems/operate/logs/';
+	const ACCESS_LOGS_DOCS = 'https://espalier.cret.uk/docs/operate/logs/';
 
 	const DAY = 24 * 60 * 60_000;
 	const KINDS: { id: Kind; label: string; color: string }[] = [

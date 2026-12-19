@@ -5,9 +5,9 @@
 	import DevBar from '../../DevBar.svelte';
 
 	const ICONS = [
-		'https://assets.espalier.systems/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
-		'https://assets.espalier.systems/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png',
-		'https://assets.espalier.systems/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif'
+		'https://espalier.cret.uk/assets/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
+		'https://espalier.cret.uk/assets/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png',
+		'https://espalier.cret.uk/assets/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif'
 	];
 
 	const LADDER = [

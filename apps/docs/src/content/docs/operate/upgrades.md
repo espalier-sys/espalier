@@ -64,7 +64,7 @@ The chart has no release page of its own. Its version is the highest version amo
 helm list -n espalier
 ```
 
-After a dashboard release, the dashboard shows its release notes to each person once. The notes come from `assets.espalier.systems`. To turn them off, set `UPDATES_URL=off`.
+After a dashboard release, the dashboard shows its release notes to each person once. The notes come from `espalier.cret.uk/assets`. To turn them off, set `UPDATES_URL=off`.
 
 ## Upgrade k3s
 

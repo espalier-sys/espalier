@@ -4,7 +4,7 @@ This folder is its own release track (`ui`, tags `ui/vX.Y.Z`). Committing here b
 the `ui` version; the frontend, server and every other app keep theirs.
 
 When release-please cuts a `ui` release, the release workflow uploads
-`notes/<version>.md` and a `latest.json` to `assets.espalier.systems/updates/ui/`. Every Espalier
+`notes/<version>.md` and a `latest.json` to `espalier.cret.uk/assets/updates/ui/`. Every Espalier
 instance reads that through `GET /apiv1/updates/latest` and shows the note once per user in
 the What's new sheet (`UpdatesModal`). No deploy is needed for a note to appear.
 

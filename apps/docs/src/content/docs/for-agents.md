@@ -10,8 +10,8 @@ Every page of this documentation is also available as plain Markdown, so an agen
 Add `.md` to a documentation URL:
 
 ```txt
-https://docs.espalier.systems/start/install/      the page
-https://docs.espalier.systems/start/install.md    its Markdown source
+https://espalier.cret.uk/docs/start/install/      the page
+https://espalier.cret.uk/docs/start/install.md    its Markdown source
 ```
 
 The home page is at `/index.md`.
@@ -32,8 +32,8 @@ Two files follow the [llms.txt](https://llmstxt.org) convention.
 
 | File                                                            | Contents                                                         |
 | --------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [`/llms.txt`](https://docs.espalier.systems/llms.txt)           | An index of every page, grouped by section, with Markdown links. |
-| [`/llms-full.txt`](https://docs.espalier.systems/llms-full.txt) | The entire documentation set as one document.                    |
+| [`/llms.txt`](https://espalier.cret.uk/docs/llms.txt)           | An index of every page, grouped by section, with Markdown links. |
+| [`/llms-full.txt`](https://espalier.cret.uk/docs/llms-full.txt) | The entire documentation set as one document.                    |
 
 Use `llms.txt` to decide what to read. Use `llms-full.txt` to load everything in one request.
 

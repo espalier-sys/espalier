@@ -2,8 +2,8 @@
   <title id="title">Espalier animated mark</title>
   <desc id="desc">The continuous Espalier knot rotates one smooth revolution around its center.</desc>
   <style>
-    .mark { transform-origin: 32px 32px; animation: orbit 1.8s linear infinite; }
-    @keyframes orbit { to { transform: rotate(360deg); } }
+    .mark { transform-origin: 32px 32px; animation: orbit 1.8s cubic-bezier(.65,0,.35,1) 1 both; }
+    @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .mark { animation: none; } }
   </style>
   <defs>

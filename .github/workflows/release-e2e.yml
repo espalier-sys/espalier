@@ -605,7 +605,7 @@ jobs:
         run: |
           sudo apt-get install -y -qq apache2-utils jq >/dev/null
           sudo rm -f "$(command -v helm)"
-          curl -fsSL https://assets.espalier.systems/install.sh -o "$RUNNER_TEMP/published-install.sh"
+          curl -fsSL https://espalier.cret.uk/assets/install.sh -o "$RUNNER_TEMP/published-install.sh"
           ghcr=$(curl -fsS "https://ghcr.io/token?scope=repository:espalier-sys/espalier/charts/espalier:pull" | jq -r .token)
           version=$(curl -fsS -H "authorization: Bearer $ghcr" "https://ghcr.io/v2/espalier-sys/espalier/charts/espalier/tags/list?n=10000" \
             | jq -r '.tags[]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)

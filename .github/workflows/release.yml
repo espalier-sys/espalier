@@ -295,7 +295,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ui/v${{ needs.release-please.outputs.ui_v }}
-      - name: Publish the note to assets.espalier.systems
+      - name: Publish the note to espalier.cret.uk/assets
         run: |
           note="releases/ui/notes/$VERSION.md"
           test -f "$note" || { echo "::error::$note is missing, so there is nothing to show"; exit 1; }
@@ -314,7 +314,7 @@ jobs:
             --only-show-errors
       - name: Check what instances get
         run: |
-          curl -fsSL "https://assets.espalier.systems/updates/ui/latest.json?v=$GITHUB_SHA" | jq -e --arg v "$VERSION" '.version == $v'
+          curl -fsSL "https://espalier.cret.uk/assets/updates/ui/latest.json?v=$GITHUB_SHA" | jq -e --arg v "$VERSION" '.version == $v'
 
   installer:
     needs: release-please
@@ -343,7 +343,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Pack grafts
-        run: scripts/grafts-pack.sh "$RUNNER_TEMP/grafts" https://assets.espalier.systems/registry
+        run: scripts/grafts-pack.sh "$RUNNER_TEMP/grafts" https://espalier.cret.uk/assets/registry
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: grafts
@@ -397,7 +397,7 @@ jobs:
           "$RUNNER_TEMP/registry" sign-grafts -grafts "$RUNNER_TEMP/grafts"
           "$RUNNER_TEMP/registry" publish-grafts \
             -grafts "$RUNNER_TEMP/grafts" \
-            -public https://assets.espalier.systems/registry \
+            -public https://espalier.cret.uk/assets/registry \
             -revoked registry/grafts-revoked.txt
           echo "packed=true" >> "$GITHUB_OUTPUT"
       - if: steps.publish.outputs.packed == 'true'

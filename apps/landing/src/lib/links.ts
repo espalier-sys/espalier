@@ -1,11 +1,11 @@
-const docsBase = import.meta.env.PUBLIC_DOCS_URL || 'https://docs.espalier.systems';
+const docsBase = import.meta.env.PUBLIC_DOCS_URL || 'https://espalier.cret.uk/docs';
 
 export const links = {
 	install: `${docsBase}/start/install/`,
 	docs: docsBase,
 	mcp: `${docsBase}/mcp/`,
 	cli: `${docsBase}/reference/cli/`,
-	status: 'https://status.espalier.systems',
+	status: 'https://espalier.cret.uk/status',
 	github: 'https://github.com/espalier-sys/espalier',
 	readme: 'https://github.com/espalier-sys/espalier#readme',
 	license: 'https://github.com/espalier-sys/espalier/blob/main/LICENSE',
@@ -31,4 +31,4 @@ export const links = {
 export const installPrompt = `Install Espalier on my server following ${docsBase}/start/install.md. Ask me before anything that is not reversible.`;
 
 export const installScript =
-	'curl -fsSL https://assets.espalier.systems/install.sh -o espalier-install.sh && sudo bash espalier-install.sh';
+	'curl -fsSL https://espalier.cret.uk/assets/install.sh -o espalier-install.sh && sudo bash espalier-install.sh';

@@ -10,7 +10,7 @@ function escape(text: string) {
 
 function safeHref(href: string) {
 	try {
-		const url = new URL(href, 'https://espalier.systems');
+		const url = new URL(href, 'https://espalier.cret.uk');
 		if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
 		return escape(url.href);
 	} catch {

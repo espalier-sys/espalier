@@ -45,7 +45,7 @@ public database exposure, and other ingress controllers. Hack Club runs Espalier
 this chart on a six-node Talos Linux cluster.
 
 To install the prerequisites, including the commands and a ClusterIssuer example,
-refer to [Install the prerequisites](https://docs.espalier.systems/start/install/#install-the-prerequisites).
+refer to [Install the prerequisites](https://espalier.cret.uk/docs/start/install/#install-the-prerequisites).
 
 **1. Create the namespaces and the Secret.** The Secret holds two values the
 server needs at boot. `jwt` signs sessions and must be at least 32 characters.
@@ -159,7 +159,7 @@ inside the cluster, or configure external storage. Refer to
 This was not tested on this path.
 
 For the steps in full, refer to
-[Turn on image builds](https://docs.espalier.systems/start/install/#turn-on-image-builds).
+[Turn on image builds](https://espalier.cret.uk/docs/start/install/#turn-on-image-builds).
 
 Inspect what will be applied first:
 
@@ -167,7 +167,7 @@ Inspect what will be applied first:
 helm template espalier oci://ghcr.io/espalier-sys/espalier/charts/espalier -f my-values.yaml | less
 ```
 
-[Install on an existing cluster](https://docs.espalier.systems/start/install/#install-on-an-existing-cluster) walks through the rest.
+[Install on an existing cluster](https://espalier.cret.uk/docs/start/install/#install-on-an-existing-cluster) walks through the rest.
 
 ---
 
@@ -255,7 +255,7 @@ tag. `espalierctl update` moves them within their policy and pins the digest it 
 | `tenant.ingressNamespaces` | `""` | Namespaces that may reach tenant pods, as `TENANT_INGRESS_NAMESPACES`. Tenant pods may reach the same list, except Espalier's own namespace, unless `TENANT_EGRESS_NAMESPACES` in `server.env` says otherwise. Empty means `network,espalier`. The ingress controller has to be on this list, or apps are unreachable and HTTP-01 certificates never issue. Traefik in its own namespace wants `traefik,espalier`. The Traefik bundled with k3s runs in `kube-system`, so that cluster wants `kube-system,espalier`. |
 | `tenant.cnpgOperatorNamespace` | `""` | Where CloudNativePG runs, as `CNPG_OPERATOR_NAMESPACE`. Empty leaves the server's default, `postgresql`. A value in `server.env` wins. With the wrong one, the tenant policy keeps the operator out of database pods, and databases show `Instance Status Extraction Error`. |
 | `tenant.wildcardDomains` | `""` | `.suffix=tlsSecret` pairs generated app URLs are built from. Empty derives one from `gateway.http.appDomain`. |
-| `tenant.publicPortClientIp` | `false` | Starts **Let ports keep client addresses** switched on, via `PUBLIC_PORT_CLIENT_IP_DEFAULT`. Set it only when the load balancer sends each public port's traffic to the node running the app, as k3s ServiceLB on one node does. A superadmin can still switch it off. See [Client addresses](https://docs.espalier.systems/operate/client-addresses/). |
+| `tenant.publicPortClientIp` | `false` | Starts **Let ports keep client addresses** switched on, via `PUBLIC_PORT_CLIENT_IP_DEFAULT`. Set it only when the load balancer sends each public port's traffic to the node running the app, as k3s ServiceLB on one node does. A superadmin can still switch it off. See [Client addresses](https://espalier.cret.uk/docs/operate/client-addresses/). |
 | `tenant.publicIp` | `""` | Fallback external IP publicly exposed ports and databases are published on, via `PUBLIC_EXPOSURE_IP`. An organization that sets its own overrides it. Empty means every organization must configure one before it can expose anything, and setting it here locks the admin-panel field. |
 | `tenant.egressBandwidth` | `""` | Outbound bandwidth cap per tenant pod, as `TENANT_EGRESS_BANDWIDTH` (for example `50M`), set through the `kubernetes.io/egress-bandwidth` annotation. Empty sets nothing. Only enforced where the CNI shapes traffic: Cilium with `bandwidthManager.enabled=true`, or the `bandwidth` CNI plugin, which k3s chains after its default Flannel. Other CNIs ignore it. |
 | `tenant.newOrgCpu` | `""` | Seed for the CPU cap of NEW organizations, as `NEW_ORG_CPU`. Empty means uncapped; a superadmin can set an instance default in the admin panel, which wins. Existing organizations are never changed. |
@@ -477,7 +477,7 @@ Experimental. One privileged pod per node runs a Firecracker microVM per project
 the hosts does nothing on its own: builds route here only when `serverEnabled` is true, and
 then the routing mode decides which. The defaults below are sized for a large dedicated
 build node. On an installer host, `espalierctl fast-builder enable` sizes everything to the
-machine instead. See the [fast builder guide](https://docs.espalier.systems/operate/fast-builder/).
+machine instead. See the [fast builder guide](https://espalier.cret.uk/docs/operate/fast-builder/).
 
 | Key | Default | Description |
 |---|---|---|
@@ -589,7 +589,7 @@ Empty turns uploads off until S3 storage is added.
 
 Use the setup flow, **Instance admin**, or `sudo espalierctl backups s3 set`. No
 chart value changes. See
-[Add S3 storage](https://docs.espalier.systems/operate/storage/) for provider settings.
+[Add S3 storage](https://espalier.cret.uk/docs/operate/storage/) for provider settings.
 
 New databases back up to the new bucket. Databases that already exist keep their
 bucket, so they keep archiving to the local store and restoring from it. To let
@@ -826,7 +826,7 @@ Renders `cert-manager.io/v1 Certificate` resources for the configured wildcards.
 |---|---|---|
 | `certificates.enabled` | `true` | Render `Certificate` resources. Set `false` if you pre-provision the TLS Secrets out-of-band. |
 | `certificates.namespace` | `network` | Where Certificates + their Secrets live. Same as `gateway.namespace` in the default layout. |
-| `certificates.issuer.name` | `letsencrypt-dns01-wildcard` | Name of the `ClusterIssuer` (or `Issuer`). **Must support DNS-01.** See [Wildcard certificates](https://docs.espalier.systems/operate/wildcard-certificates/). |
+| `certificates.issuer.name` | `letsencrypt-dns01-wildcard` | Name of the `ClusterIssuer` (or `Issuer`). **Must support DNS-01.** See [Wildcard certificates](https://espalier.cret.uk/docs/operate/wildcard-certificates/). |
 | `certificates.issuer.kind` | `ClusterIssuer` | `ClusterIssuer` or `Issuer`. |
 | `certificates.duration` | `2160h` | Cert lifetime. |
 | `certificates.renewBefore` | `360h` | Renewal lead time. |
@@ -976,7 +976,7 @@ Upgrading across the 2026-09 security release:
   BuildKit config. If you pushed to a plaintext registry other than the
   internal Harbor, list it.
 - identity-provider-initiated SAML sign-in stops working, and org owners only
-  sign in through providers they created; see https://docs.espalier.systems/teams/sso/.
+  sign in through providers they created; see https://espalier.cret.uk/docs/teams/sso/.
 
 Upgrading to the release with cluster-neutral storage defaults:
 

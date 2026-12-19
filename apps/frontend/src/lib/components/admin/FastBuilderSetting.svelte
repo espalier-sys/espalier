@@ -14,7 +14,7 @@
 		flagConfigured?: boolean;
 	}
 
-	const DOCS_URL = 'https://docs.espalier.systems/operate/fast-builder/';
+	const DOCS_URL = 'https://espalier.cret.uk/docs/operate/fast-builder/';
 
 	const ORDER: Routing[] = ['all', 'per_app', 'off', 'flag'];
 

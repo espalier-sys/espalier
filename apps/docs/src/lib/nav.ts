@@ -1,17 +1,17 @@
 import type { IconName } from './icons';
 
-export const SITE_URL = 'https://docs.espalier.systems';
+export const SITE_URL = 'https://espalier.cret.uk/docs';
 export const REPO_URL = 'https://github.com/espalier-sys/espalier';
 export const MCP_URL = 'https://mcp.your-espalier-domain';
 
 export const DOCS_PROMPT =
-  'Read the Espalier docs at https://docs.espalier.systems/llms.txt and use them to help me. Fetch the pages you need before you answer, and link the pages you used.';
+  'Read the Espalier docs at https://espalier.cret.uk/docs/llms.txt and use them to help me. Fetch the pages you need before you answer, and link the pages you used.';
 
 export const INSTALL_PROMPT =
-  'Install Espalier on my server following https://docs.espalier.systems/start/install.md. Ask me before anything that is not reversible.';
+  'Install Espalier on my server following https://espalier.cret.uk/docs/start/install.md. Ask me before anything that is not reversible.';
 
 export const SETUP_PROMPT =
-  'Connect to my Espalier instance over MCP. Follow https://docs.espalier.systems/agent-setup.md. Ask me for my Espalier domain first.';
+  'Connect to my Espalier instance over MCP. Follow https://espalier.cret.uk/docs/agent-setup.md. Ask me for my Espalier domain first.';
 
 export const groupIcons: Record<string, IconName> = {
   Deploy: 'rocket',
@@ -72,7 +72,7 @@ export const footerColumns = [
   {
     title: 'Project',
     links: [
-      { label: 'espalier.systems', href: 'https://espalier.systems' },
+      { label: 'espalier.cret.uk', href: 'https://espalier.cret.uk' },
       { label: 'GitHub', href: REPO_URL },
       { label: 'Report an issue', href: `${REPO_URL}/issues/new` },
       { label: 'Licenses', href: '/operate/licenses/' }

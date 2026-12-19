@@ -45,7 +45,7 @@ No, not unless you opt in. Anonymous usage reports are off until a superadmin tu
 
 Coolify, Dokploy, and CapRover run apps as Docker containers and manage them from a web dashboard. Dokku gives you git-push deploys on a Docker host. Espalier runs on Kubernetes, with k3s set up for you by the installer. Because of this, apps get default-deny network isolation on a network plugin (CNI) that enforces NetworkPolicy, managed Postgres runs on CloudNativePG with point-in-time restore, builds run in rootless BuildKit, and the Helm chart can run Espalier on a multi-node cluster. The cost is weight: the cluster, the operators, and the metrics and logs stack use memory before your first app runs. Espalier runs on 2 GiB of RAM, and 8 GiB is recommended.
 
-For a feature-by-feature table with sources, refer to [Compare](https://espalier.systems/compare).
+For a feature-by-feature table with sources, refer to [Compare](https://espalier.cret.uk/compare).
 
 ## What license is Espalier under?
 

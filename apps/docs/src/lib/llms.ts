@@ -1,7 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { toPlainMarkdown } from './markdown';
 
-export const SITE = 'https://docs.espalier.systems';
+export const SITE = 'https://espalier.cret.uk/docs';
 
 type Doc = CollectionEntry<'docs'>;
 

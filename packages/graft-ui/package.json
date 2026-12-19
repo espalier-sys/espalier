@@ -8,7 +8,7 @@
     "url": "git+https://github.com/espalier-sys/espalier.git",
     "directory": "packages/graft-ui"
   },
-  "homepage": "https://docs.espalier.systems/grafts/build/ui/",
+  "homepage": "https://espalier.cret.uk/docs/grafts/build/ui/",
   "type": "module",
   "files": [
     "src"

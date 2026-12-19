@@ -62,7 +62,7 @@
 		['GITHUB_CLIENT_ID', 'Iv1.4f2a9c1b81e0d4aa'],
 		['SMTP_HOST', 'smtp.postmarkapp.com'],
 		['SMTP_PORT', '587'],
-		['CDN_URL', 'https://assets.espalier.systems'],
+		['CDN_URL', 'https://espalier.cret.uk/assets'],
 		['RATE_LIMIT_PER_MINUTE', '120'],
 		['TZ', 'UTC']
 	];

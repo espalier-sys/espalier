@@ -3,6 +3,8 @@ import CopyPromptButton from '../CopyPromptButton.astro';
 import Icon from '../Icon.astro';
 import { AGENT_PANEL } from '../../lib/home';
 import { INSTALL_PROMPT } from '../../lib/nav';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <section class="agent-panel not-content" aria-labelledby="agent-heading">
@@ -14,7 +16,7 @@ import { INSTALL_PROMPT } from '../../lib/nav';
   </div>
   <div class="side">
     <h3>{AGENT_PANEL.sideHeading}</h3>
-    <a class="o-btn o-btn-primary o-btn-sm" href="/agent-setup/">
+    <a class="o-btn o-btn-primary o-btn-sm" href={`${base}/agent-setup/`}>
       {AGENT_PANEL.sideLink}
       <Icon name="arrow-right" size={14} />
     </a>

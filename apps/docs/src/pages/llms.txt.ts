@@ -29,7 +29,7 @@ export const GET: APIRoute = async () => {
     `- [Docs home](${SITE}/index.md)`,
     `- [What is Espalier](${SITE}/start/what-is-espalier.md)`,
     `- [Features](${SITE}/start/features.md)`,
-    `- [Compare](https://espalier.systems/compare): how Espalier compares with other self-hosted platforms`,
+    `- [Compare](https://espalier.cret.uk/compare): how Espalier compares with other self-hosted platforms`,
     `- [Agent setup](${SITE}/agent-setup.md): connect an MCP client to an Espalier instance`,
     `- [Directory](${SITE}/directory.md): everything Espalier does, with links`,
     ''

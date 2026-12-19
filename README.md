@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/espalier-sys/espalier/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/espalier-sys/espalier/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://docs.espalier.systems"><img alt="Docs" src="https://img.shields.io/badge/docs-docs.espalier.systems-1b1d22"></a>
+  <a href="https://espalier.cret.uk/docs"><img alt="Docs" src="https://img.shields.io/badge/docs-espalier.cret.uk/docs-1b1d22"></a>
   <a href="LICENSE"><img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-1f6f78"></a>
 </p>
 
@@ -85,7 +85,7 @@ Kubernetes remains the source of truth. Request paths read the mirrored state in
 
 ## Security
 
-Deployments share a node kernel unless an operator installs and enables gVisor or Kata. A default installation is not safe for hostile tenants. Read [SECURITY.md](SECURITY.md) and the [security documentation](https://docs.espalier.systems/operate/security/) before accepting untrusted workloads.
+Deployments share a node kernel unless an operator installs and enables gVisor or Kata. A default installation is not safe for hostile tenants. Read [SECURITY.md](SECURITY.md) and the [security documentation](https://espalier.cret.uk/docs/operate/security/) before accepting untrusted workloads.
 
 Report vulnerabilities privately through the repository's Security tab or [me@cret.uk](mailto:me@cret.uk).
 

@@ -2,10 +2,12 @@
 import Icon from '../components/Icon.astro';
 import ThemeSelect from './ThemeSelect.astro';
 import { REPO_URL } from '../lib/nav';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <div class="mobile-footer">
-  <a class="o-btn o-btn-primary o-btn-sm" href="/start/install/">Install</a>
+  <a class="o-btn o-btn-primary o-btn-sm" href={`${base}/start/install/`}>Install</a>
   <a class="o-icon-button" href={REPO_URL} aria-label="GitHub" title="GitHub">
     <Icon mark="github" size={18} />
   </a>

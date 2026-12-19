@@ -4,6 +4,8 @@ import Icon from '../components/Icon.astro';
 import SiteTitle from './SiteTitle.astro';
 import ThemeSelect from './ThemeSelect.astro';
 import { REPO_URL } from '../lib/nav';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <div class="bar">
@@ -16,7 +18,7 @@ import { REPO_URL } from '../lib/nav';
       <Icon mark="github" size={18} />
     </a>
     <span class="theme"><ThemeSelect /></span>
-    <a class="o-btn o-btn-primary o-btn-sm install" href="/start/install/">Install</a>
+    <a class="o-btn o-btn-primary o-btn-sm install" href={`${base}/start/install/`}>Install</a>
   </div>
 </div>
 

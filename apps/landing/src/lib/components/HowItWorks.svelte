@@ -627,7 +627,7 @@
 														<span
 															class="flex items-center gap-1.5 rounded-full border border-[#e6e6e6] px-3 py-1 font-mono text-[11px] text-[#1f6f78]"
 														>
-															site.myespalierinstance.espalier.systems <ExternalLink size={10} />
+															site.myespalierinstance.example.com <ExternalLink size={10} />
 														</span>
 													</p>
 
@@ -740,7 +740,7 @@
 														<p
 															class="mt-2 inline-flex items-center gap-1 rounded-full bg-[#f4f1f1] px-2.5 py-1 text-[11px] text-[#333333]"
 														>
-															site.myespalierinstance.espalier.systems <ExternalLink size={10} />
+															site.myespalierinstance.example.com <ExternalLink size={10} />
 														</p>
 													</div>
 													<span class="flex items-center gap-2">

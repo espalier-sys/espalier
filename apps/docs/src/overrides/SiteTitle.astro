@@ -1,8 +1,10 @@
 ---
 import EspalierLogo from '../components/EspalierLogo.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<a href="/" class="site-home" aria-label="Espalier Docs home">
+<a href={`${base}/`} class="site-home" aria-label="Espalier Docs home">
   <EspalierLogo />
   <span class="pill" aria-hidden="true">Docs</span>
 </a>

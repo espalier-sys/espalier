@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://espalier.systems/sitemap.xml
+Sitemap: https://espalier.cret.uk/sitemap.xml

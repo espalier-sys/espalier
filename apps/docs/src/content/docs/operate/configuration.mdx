@@ -241,8 +241,8 @@ A change to the public IP does not move ports and databases that are already pub
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Signup mode                         | `sudo espalierctl config set signupMode open --apply`                                                |
 | MCP endpoint, if it is not deployed | `sudo espalierctl mcp enable --apply`                                                                |
-| Updates                             | `curl -fsSL https://assets.espalier.systems/install.sh \| sudo bash -s -- --yes --updates automatic` |
-| Ingress mode                        | `curl -fsSL https://assets.espalier.systems/install.sh \| sudo bash -s -- --yes --mode public`       |
+| Updates                             | `curl -fsSL https://espalier.cret.uk/assets/install.sh \| sudo bash -s -- --yes --updates automatic` |
+| Ingress mode                        | `curl -fsSL https://espalier.cret.uk/assets/install.sh \| sudo bash -s -- --yes --mode public`       |
 
 Updates and ingress mode have no separate command, so these commands [run the installer again](/start/install/#run-the-installer-again).
 
@@ -351,7 +351,7 @@ The dashboard shows each person the latest release notes once. The server reads 
 
 | Setting                | Default                                      |
 | ---------------------- | -------------------------------------------- |
-| `UPDATES_URL`          | `https://assets.espalier.systems/updates/ui` |
+| `UPDATES_URL`          | `https://espalier.cret.uk/assets/updates/ui` |
 | `updates.url` in chart | Empty, which keeps the server default.       |
 
 A value in `server.env` takes precedence over `updates.url`.

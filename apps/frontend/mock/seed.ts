@@ -21,13 +21,13 @@ const ASSETS = {
 	userAvatar:
 		'https://pub-6e404eda1f0844309753a4da3ef3ccca.r2.dev/users/b0141f8d-69bb-43e2-a766-54d9a433c77e.webp',
 	hackclubSite:
-		'https://assets.espalier.systems/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
+		'https://espalier.cret.uk/assets/project-icons/0619ec20-62fc-44e0-9f97-17bb4a5da550.png',
 	terraIcon:
-		'https://assets.espalier.systems/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif',
+		'https://espalier.cret.uk/assets/project-icons/f01ab01c-3801-488b-8ad1-256d707f935d.gif',
 	terraBackground:
-		'https://assets.espalier.systems/project-backgrounds/82672415-a9cd-437f-b2f8-f4571e5306fa.png',
+		'https://espalier.cret.uk/assets/project-backgrounds/82672415-a9cd-437f-b2f8-f4571e5306fa.png',
 	flavortown:
-		'https://assets.espalier.systems/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png'
+		'https://espalier.cret.uk/assets/project-icons/cbaa0fa9-462f-4ed5-a201-329af4792120.png'
 };
 
 const GIB = 1024 ** 3;

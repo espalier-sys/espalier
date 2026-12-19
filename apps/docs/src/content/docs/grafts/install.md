@@ -75,7 +75,7 @@ If a graft includes a cluster chart for CRDs or RBAC, `add` installs it as the H
 
 ## Install with Helm values
 
-Add an entry to your values. The graft's [Extension Marketplace](https://espalier.systems/extensions) page shows the entry to copy.
+Add an entry to your values. The graft's [Extension Marketplace](https://espalier.cret.uk/extensions) page shows the entry to copy.
 
 ```yaml
 grafts:
@@ -185,7 +185,7 @@ Go to **Instance admin** > **Grafts**. The page lists each graft with its status
 | `graftSettings.registrySignature` | `ESPALIER_REGISTRY_SIGNATURE`    | `required`. Set `auto` to accept an unsigned revocation list from a registry you run yourself.                                       |
 | `graftSettings.taps`              | `ESPALIER_GRAFT_TAPS`            | None. Each tap has a `name`, `url`, and `key`.                                                                                       |
 | `graftSettings.keys`              | `ESPALIER_GRAFT_KEYS`            | None                                                                                                                                 |
-| `graftSettings.marketplaceUrl`    | `ESPALIER_GRAFT_MARKETPLACE_URL` | `https://assets.espalier.systems/registry`                                                                                           |
+| `graftSettings.marketplaceUrl`    | `ESPALIER_GRAFT_MARKETPLACE_URL` | `https://espalier.cret.uk/assets/registry`                                                                                           |
 | `graftSettings.strict`            | `ESPALIER_GRAFTS_STRICT`         | `false`. When true, a graft that fails stops the pod instead of being skipped. The rollout halts and the previous pods keep serving. |
 | `graftSettings.safeMode`          | `ESPALIER_GRAFTS_SAFE_MODE`      | `false`. When true, no grafts load.                                                                                                  |
 | `graftSettings.pools`             | `ESPALIER_GRAFT_POOLS`           | None. Database connections per pod by graft ID, for example `{ greenhouse: 15 }`.                                                    |

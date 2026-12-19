@@ -103,7 +103,7 @@ Remove the failing graft, then set `graftSettings.safeMode` back to `false`.
 
 ## Still stuck?
 
-Collect the phase and reason from **Instance admin** > **Grafts**, and the output of `sudo espalierctl graft list`. Then contact the graft's publisher. Its details are on its [Extension Marketplace](https://espalier.systems/extensions) page.
+Collect the phase and reason from **Instance admin** > **Grafts**, and the output of `sudo espalierctl graft list`. Then contact the graft's publisher. Its details are on its [Extension Marketplace](https://espalier.cret.uk/extensions) page.
 
 ## Related resources
 

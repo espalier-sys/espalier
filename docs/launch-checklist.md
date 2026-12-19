@@ -5,7 +5,7 @@ This checklist covers the external state that code and CI cannot create by thems
 ## GitHub
 
 - Recreate the remote repository as a public repository under `espalier-sys/espalier`.
-- Set the homepage to `https://espalier.systems` once DNS is ready.
+- Set the homepage to `https://espalier.cret.uk` once DNS is ready.
 - Add topics: `paas`, `kubernetes`, `self-hosted`, `sveltekit`, `nestjs`, `swiftui`, `infrastructure`.
 - Enable branch protection for `main` and require the CI, server, frontend, contract, Go and action checks.
 - Allow GitHub Actions to read and write repository contents and publish packages.
@@ -14,10 +14,10 @@ This checklist covers the external state that code and CI cannot create by thems
 
 ## Domains and hosting
 
-- Point `espalier.systems` at the landing site.
-- Point `docs.espalier.systems` at the static documentation site.
-- Point `assets.espalier.systems` at the release bucket and configure immutable cache headers for versioned assets.
-- Point `status.espalier.systems` at the status deployment if it is enabled.
+- Point `espalier.cret.uk` at the landing site.
+- Point `espalier.cret.uk/docs` at the static documentation site.
+- Point `espalier.cret.uk/assets` at the release bucket and configure immutable cache headers for versioned assets.
+- Point `espalier.cret.uk/status` at the status deployment if it is enabled.
 - Configure `PUBLIC_SITE_URL` and `PUBLIC_DOCS_URL` in the landing deployment.
 - Configure TLS and redirect all HTTP traffic to HTTPS.
 
@@ -26,7 +26,7 @@ This checklist covers the external state that code and CI cannot create by thems
 - Publish `ghcr.io/espalier-sys/espalier/{frontend,server,mcp,r2-proxy,fc-builder,registry,sandbox}` packages from Actions.
 - Make the container packages public after the first successful release.
 - Publish `oci://ghcr.io/espalier-sys/espalier/charts/espalier` and `espalier-member`.
-- Publish `install.sh`, signatures, update notes and the graft registry to `assets.espalier.systems`.
+- Publish `install.sh`, signatures, update notes and the graft registry to `espalier.cret.uk/assets`.
 - Configure release secrets for R2, graft signing, optional Datadog markers and optional Flux reconciliation.
 - Configure npm trusted publishing for `@espalierlabs/graft-sdk` and `@espalierlabs/graft-ui`.
 - Sign and verify the first installer, images and chart.

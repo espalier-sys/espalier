@@ -93,7 +93,7 @@
 						class="mt-4 rounded-[20px] bg-cream p-4 text-crimson shadow-[0_20px_50px_-30px_rgb(0_0_0/0.75)]"
 					>
 						<div class="flex items-center justify-between">
-							<span class="font-semibold">espalier.systems</span>
+							<span class="font-semibold">espalier.cret.uk</span>
 							<span class="status">Healthy</span>
 						</div>
 						<p class="mt-1 font-mono text-[11px] text-crimson-deep/65">v1.8.4 · 3 replicas</p>
@@ -105,7 +105,7 @@
 					</div>
 					<div class="mt-3 rounded-[18px] border border-white/10 bg-white/[0.055] p-4">
 						<div class="flex items-center justify-between">
-							<span class="font-medium text-cream">api.espalier.systems</span>
+							<span class="font-medium text-cream">api.example.com</span>
 							<span class="status status-building">Building</span>
 						</div>
 						<div class="mt-3 h-1 overflow-hidden rounded-full bg-white/10">

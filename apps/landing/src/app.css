@@ -33,6 +33,11 @@
 	--color-night-300: #9aa3c0;
 	--color-night-100: #eef1fb;
 	--color-live: #33d6a6;
+
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--duration-base: 180ms;
+	--duration-slow: 280ms;
+	--button-radius-expressive: 18px 7px 18px 7px;
 }
 
 :root {
@@ -67,19 +72,36 @@ body {
 }
 
 @utility pill {
+	--button-radius: 20px;
 	display: inline-flex;
+	position: relative;
 	align-items: center;
 	justify-content: center;
 	gap: 0.625rem;
-	border-radius: 20px 8px 20px 8px;
+	overflow: hidden;
+	border-radius: var(--button-radius);
 	background: #fff;
 	color: var(--color-crimson);
 	white-space: nowrap;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
 	transition:
-		background-color 0.18s ease,
-		color 0.18s ease;
+		background-color var(--duration-slow) var(--ease-out),
+		color var(--duration-slow) var(--ease-out),
+		border-radius 260ms var(--ease-out),
+		box-shadow 260ms var(--ease-out),
+		translate 260ms var(--ease-out),
+		scale 260ms var(--ease-out);
 	&:hover {
 		background: var(--color-blush);
+		border-radius: var(--button-radius-expressive);
+		box-shadow: 0 2px 0 rgb(27 29 34 / 0.14);
+		translate: 0 -1px;
+	}
+	&:active {
+		scale: 0.985;
+		translate: 0 1px;
+		box-shadow: 0 0 0 transparent;
 	}
 	&:focus-visible {
 		outline: 3px solid var(--color-cream);
@@ -88,25 +110,44 @@ body {
 }
 
 @utility pill-solid {
+	--button-radius: 20px;
 	display: inline-flex;
+	position: relative;
 	align-items: center;
 	justify-content: center;
 	gap: 0.5rem;
-	border-radius: 20px 8px 20px 8px;
+	overflow: hidden;
+	border-radius: var(--button-radius);
 	background: var(--color-crimson);
 	color: #fff;
 	white-space: nowrap;
-	transition: background-color 0.18s ease;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		background-color var(--duration-slow) var(--ease-out),
+		border-radius 260ms var(--ease-out),
+		box-shadow 260ms var(--ease-out),
+		translate 260ms var(--ease-out),
+		scale 260ms var(--ease-out);
 	&:hover {
 		background: var(--color-crimson-deep);
+		border-radius: var(--button-radius-expressive);
+		box-shadow: 0 2px 0 rgb(27 29 34 / 0.2);
+		translate: 0 -1px;
+	}
+	&:active {
+		scale: 0.985;
+		translate: 0 1px;
+		box-shadow: 0 0 0 transparent;
 	}
 	&:focus-visible {
-		outline: 3px solid var(--color-crimson-deep);
+		outline: 3px solid var(--color-rose);
 		outline-offset: 3px;
 	}
 }
 
 @utility pill-lg {
+	--button-radius: 24px;
 	height: 54px;
 	width: 289px;
 	max-width: 100%;
@@ -116,6 +157,7 @@ body {
 }
 
 @utility pill-sm {
+	--button-radius: 16px;
 	padding: 10px 12px;
 	font-size: 1rem;
 }
@@ -322,5 +364,23 @@ html[data-intro='cascade'] #hero [data-cascade='cta'] {
 	.bob,
 	.pulse-dot::after {
 		animation: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pill,
+	.pill-solid {
+		transition-duration: 0.01ms;
+	}
+
+	.pill:hover,
+	.pill-solid:hover {
+		translate: 0;
+		scale: 1;
+	}
+
+	.pill:active,
+	.pill-solid:active {
+		scale: 1;
 	}
 }

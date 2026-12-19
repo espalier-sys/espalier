@@ -8,7 +8,7 @@
     "url": "git+https://github.com/espalier-sys/espalier.git",
     "directory": "packages/graft-sdk"
   },
-  "homepage": "https://docs.espalier.systems/grafts/build/quickstart/",
+  "homepage": "https://espalier.cret.uk/docs/grafts/build/quickstart/",
   "type": "module",
   "files": [
     "bin",

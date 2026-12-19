@@ -39,7 +39,7 @@ grafts:
     digest: sha256:<digest>
 ```
 
-The [Extension Marketplace page](https://espalier.systems/extensions/greenhouse) shows the current version and digest. The rollout works like an [Espalier upgrade](/operate/upgrades/).
+The [Extension Marketplace page](https://espalier.cret.uk/extensions/greenhouse) shows the current version and digest. The rollout works like an [Espalier upgrade](/operate/upgrades/).
 
 ### Control who can use Greenhouse
 

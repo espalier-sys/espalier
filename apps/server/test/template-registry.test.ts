@@ -92,7 +92,7 @@ function service(prisma: unknown) {
 
 test('registryUrl defaults to the public registry, trims a trailing slash and turns off when blank', () => {
   delete process.env.TEMPLATE_REGISTRY_URL;
-  assert.equal(registryUrl(), 'https://assets.espalier.systems/registry');
+  assert.equal(registryUrl(), 'https://espalier.cret.uk/assets/registry');
   process.env.TEMPLATE_REGISTRY_URL = 'https://registry.example.com/';
   assert.equal(registryUrl(), 'https://registry.example.com');
   process.env.TEMPLATE_REGISTRY_URL = '   ';

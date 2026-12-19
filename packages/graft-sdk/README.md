@@ -90,12 +90,12 @@ Grafts run with the same access as Espalier. Only ship what you would install yo
 
 ## Documentation
 
-- [Get started](https://docs.espalier.systems/grafts/build/quickstart/)
-- [graft.json](https://docs.espalier.systems/grafts/build/manifest/)
-- [Write server code](https://docs.espalier.systems/grafts/build/server/)
-- [Add UI](https://docs.espalier.systems/grafts/build/ui/)
-- [Use the database](https://docs.espalier.systems/grafts/build/database/)
-- [Publish a graft](https://docs.espalier.systems/grafts/build/publishing/)
+- [Get started](https://espalier.cret.uk/docs/grafts/build/quickstart/)
+- [graft.json](https://espalier.cret.uk/docs/grafts/build/manifest/)
+- [Write server code](https://espalier.cret.uk/docs/grafts/build/server/)
+- [Add UI](https://espalier.cret.uk/docs/grafts/build/ui/)
+- [Use the database](https://espalier.cret.uk/docs/grafts/build/database/)
+- [Publish a graft](https://espalier.cret.uk/docs/grafts/build/publishing/)
 
 ## License
 

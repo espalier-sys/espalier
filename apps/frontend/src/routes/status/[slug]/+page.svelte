@@ -169,7 +169,7 @@
 
 		<footer class="sp-foot">
 			<span>30 day history</span>
-			<a href="https://espalier.systems" rel="noopener">Powered by Espalier</a>
+			<a href="https://espalier.cret.uk" rel="noopener">Powered by Espalier</a>
 		</footer>
 	{/if}
 </div>

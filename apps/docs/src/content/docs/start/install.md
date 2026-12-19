@@ -73,7 +73,7 @@ To install Espalier on the machine:
 1. Run the installer:
 
    ```bash
-   curl -fsSL https://assets.espalier.systems/install.sh -o espalier-install.sh && sudo bash espalier-install.sh
+   curl -fsSL https://espalier.cret.uk/assets/install.sh -o espalier-install.sh && sudo bash espalier-install.sh
    ```
 
 2. Answer the questions. Each question shows a default in brackets. To accept it, press Enter. For the full list, refer to [Installer questions](#installer-questions).
@@ -93,7 +93,7 @@ Download the script to a file and run it, as shown. If you pipe the script into 
 To read the script before you run it:
 
 ```bash
-curl -fsSL https://assets.espalier.systems/install.sh -o espalier-install.sh
+curl -fsSL https://espalier.cret.uk/assets/install.sh -o espalier-install.sh
 less espalier-install.sh
 sudo bash espalier-install.sh
 ```
@@ -199,7 +199,7 @@ To move an instance from `sslip.io` to a domain you own:
 1. Run the installer again:
 
    ```bash
-   curl -fsSL https://assets.espalier.systems/install.sh -o espalier-install.sh && sudo bash espalier-install.sh
+   curl -fsSL https://espalier.cret.uk/assets/install.sh -o espalier-install.sh && sudo bash espalier-install.sh
    ```
 
 2. On the review screen, type the number of **Dashboard**, and enter your domain. The apps domain, the MCP hostname, and the custom domains target follow it.
@@ -241,7 +241,7 @@ If the installer cannot read or update the values file, it stops and does not ch
 Pass your answers as flags and add `--yes`:
 
 ```bash
-curl -fsSL https://assets.espalier.systems/install.sh | sudo bash -s -- \
+curl -fsSL https://espalier.cret.uk/assets/install.sh | sudo bash -s -- \
   --yes --mode public --domain espalier.example.com
 ```
 
@@ -351,7 +351,7 @@ A `lan` install serves the dashboard on the addresses that the machine has at in
 To serve on other ports, pass `--http-port` and `--https-port`. Only `lan` mode accepts these flags.
 
 ```bash
-curl -fsSL https://assets.espalier.systems/install.sh -o espalier-install.sh && sudo bash espalier-install.sh \
+curl -fsSL https://espalier.cret.uk/assets/install.sh -o espalier-install.sh && sudo bash espalier-install.sh \
   --mode lan --http-port 8080 --https-port 8443
 ```
 
@@ -401,7 +401,7 @@ Use `lan` mode for a machine that you reach over Tailscale. The installer detect
 An agent with SSH access to the machine can run the installer. Point the agent at the [Markdown version of this page](/for-agents/#get-a-page-as-markdown):
 
 ```text
-Install Espalier on <host> following https://docs.espalier.systems/start/install.md
+Install Espalier on <host> following https://espalier.cret.uk/docs/start/install.md
 My domain is example.com.
 Ask me before anything that is not reversible.
 ```
@@ -740,8 +740,8 @@ GitHub Actions builds every Espalier release and signs a record of the commit an
 To verify the install script:
 
 ```sh
-curl -fsSLO https://assets.espalier.systems/install.sh
-curl -fsSLO https://assets.espalier.systems/install.sh.sigstore.jsonl
+curl -fsSLO https://espalier.cret.uk/assets/install.sh
+curl -fsSLO https://espalier.cret.uk/assets/install.sh.sigstore.jsonl
 gh attestation verify install.sh --bundle install.sh.sigstore.jsonl --owner hackclub
 ```
 

@@ -2,7 +2,7 @@
 
 Installs what a member cluster needs so that an Espalier instance on another cluster (the home cluster) can run tenant namespaces on it. Do not install it on the home cluster: the main `espalier` chart already installs the same pieces there.
 
-The home cluster keeps the control plane: the server, builds, the registry, metrics and log storage, and the backup proxy. A member runs tenant apps and databases only. For the full picture, refer to [Multiple clusters](https://docs.espalier.systems/operate/multiple-clusters/).
+The home cluster keeps the control plane: the server, builds, the registry, metrics and log storage, and the backup proxy. A member runs tenant apps and databases only. For the full picture, refer to [Multiple clusters](https://espalier.cret.uk/docs/operate/multiple-clusters/).
 
 ## What it installs
 

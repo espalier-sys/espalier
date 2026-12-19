@@ -206,7 +206,7 @@ Deploy a template end to end before you publish it. A template can deploy withou
 
 ## The community registry
 
-Espalier publishes its built-in templates and community templates to `https://assets.espalier.systems/registry`. The gallery is at [espalier.systems/templates](https://espalier.systems/templates).
+Espalier publishes its built-in templates and community templates to `https://espalier.cret.uk/assets/registry`. The gallery is at [espalier.cret.uk/templates](https://espalier.cret.uk/templates).
 
 Each instance reads the catalog when it starts and every six hours. To use another registry, set `TEMPLATE_REGISTRY_URL`. On an air-gapped instance, set the variable to an empty value. The built-in templates still load from the server image.
 
@@ -230,10 +230,10 @@ You cannot edit or delete imported templates from the instance. An import does n
 Published versions cannot change. To ship a change, increase `metadata.version`. Every version stays available:
 
 ```text
-https://assets.espalier.systems/registry/templates/index.json
-https://assets.espalier.systems/registry/templates/<name>/index.json
-https://assets.espalier.systems/registry/templates/<name>/<version>/template.yaml
-https://assets.espalier.systems/registry/templates/<name>/latest/template.yaml
+https://espalier.cret.uk/assets/registry/templates/index.json
+https://espalier.cret.uk/assets/registry/templates/<name>/index.json
+https://espalier.cret.uk/assets/registry/templates/<name>/<version>/template.yaml
+https://espalier.cret.uk/assets/registry/templates/<name>/latest/template.yaml
 ```
 
 ## Related resources

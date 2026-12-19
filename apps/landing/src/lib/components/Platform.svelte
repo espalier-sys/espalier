@@ -67,7 +67,7 @@
 	const DOMAINS = [
 		{ host: 'site.example.com', redirect: '' },
 		{ host: 'www.site.example.com', redirect: 'site.example.com' },
-		{ host: 'site.myespalierinstance.espalier.systems', redirect: '' }
+		{ host: 'site.myespalierinstance.example.com', redirect: '' }
 	];
 
 	const PINGS = [
@@ -613,8 +613,7 @@
 										<span>Type</span><span>Name</span><span>Value</span>
 									</p>
 									<p class="mt-0.5 grid grid-cols-[46px_40px_1fr_auto] items-center">
-										<span>CNAME</span><span>site</span><span
-											>myespalierinstance.espalier.systems</span
+										<span>CNAME</span><span>site</span><span>myespalierinstance.example.com</span
 										><Copy size={10} class="text-[#5e5e5e]" />
 									</p>
 								</div>

@@ -355,7 +355,7 @@ await app.listen({ port: Number(process.env.PORT ?? 3000) });
 			<CodeBlock code={'{ "status": "ok", "uptime": 86412 }'} />
 			<CommandSnippet command="espalier deploy" />
 			<CommandSnippet
-				command="curl -fsSL https://assets.espalier.systems/install.sh | sh -s -- --channel stable"
+				command="curl -fsSL https://espalier.cret.uk/assets/install.sh | sh -s -- --channel stable"
 			/>
 			<CommandSnippet prompt="" command="espalier env pull --environment production > .env.local" />
 		</div>
