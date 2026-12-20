@@ -18,7 +18,14 @@ IMAGE_GC_FILE=${ESPALIER_IMAGE_GC_FILE:-/var/lib/rancher/k3s/agent/etc/kubelet.c
 
 K3S_VERSION=${K3S_VERSION:-}
 K3S_CHANNEL=${K3S_CHANNEL:-v1.36}
+K3S_INSTALLER_URL=${ESPALIER_K3S_INSTALLER_URL:-https://get.k3s.io}
+K3S_MIRROR=${ESPALIER_K3S_MIRROR:-}
 HELM_VERSION=${HELM_VERSION:-v4.3.1}
+HELM_INSTALLER_URL=${ESPALIER_HELM_INSTALLER_URL:-https://raw.githubusercontent.com/helm/helm/refs/tags/v4.3.0/scripts/get-helm-3}
+YQ_DOWNLOAD_BASE=${ESPALIER_YQ_DOWNLOAD_BASE:-https://github.com/mikefarah/yq/releases/download}
+TRAEFIK_CHART_REPO=${ESPALIER_TRAEFIK_CHART_REPO:-https://traefik.github.io/charts}
+CNPG_CHART_REPO=${ESPALIER_CNPG_CHART_REPO:-https://cloudnative-pg.github.io/charts}
+JETSTACK_CHART_REPO=${ESPALIER_JETSTACK_CHART_REPO:-https://charts.jetstack.io}
 CNPG_CHART_VERSION=${CNPG_CHART_VERSION:-0.29.1}
 BARMAN_PLUGIN_PINNED=0.9.0
 BARMAN_PLUGIN_CHART_VERSION=${BARMAN_PLUGIN_CHART_VERSION:-$BARMAN_PLUGIN_PINNED}
@@ -375,8 +382,13 @@ usage() {
     --registry-host <host>       ESPALIER_REGISTRY_HOST    name the kubelet pulls by
     --state-dir <path>           ESPALIER_STATE_DIR        where values.yaml is written
 
-  Also honoured: NO_COLOR disables all colour, ESPALIER_NO_PACING=1 removes the
-  brief pauses in the opening screen.
+  Also honoured: ESPALIER_K3S_MIRROR=cn uses the Rancher China mirror for k3s
+  binaries. ESPALIER_K3S_INSTALLER_URL, ESPALIER_HELM_INSTALLER_URL,
+  ESPALIER_YQ_DOWNLOAD_BASE, ESPALIER_TRAEFIK_CHART_REPO,
+  ESPALIER_CNPG_CHART_REPO and ESPALIER_JETSTACK_CHART_REPO can point to
+  trusted mirrors. HTTP_PROXY/HTTPS_PROXY are honoured by curl. Downloads retry
+  transient failures. NO_COLOR disables all colour; ESPALIER_NO_PACING=1
+  removes the brief pauses in the opening screen.
 
   Fully non-interactive example:
 
@@ -728,6 +740,10 @@ preflight() {
 
   command -v openssl >/dev/null 2>&1 \
     || die "the installer needs openssl to create the database backup plugin's certificates. Install it and run the installer again"
+  command -v curl >/dev/null 2>&1 \
+    || die "the installer needs curl to download Kubernetes components and charts. Install it and run the installer again"
+  command -v sha256sum >/dev/null 2>&1 \
+    || die "the installer needs sha256sum to verify downloaded components. Install it and run the installer again"
   if [ -n "$RELEASE_KEYS" ] && [ "$(unsigned_commands_allowed)" != true ] && ! openssl_checks_signatures; then
     die "the installer checks release signatures and needs OpenSSL 3 or newer. Upgrade it, or set ESPALIER_ALLOW_UNSIGNED_COMMANDS=true to install without the check"
   fi
@@ -2864,10 +2880,23 @@ verify_bootstrap() {
 }
 
 k3s_download() {
-  curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="$K3S_VERSION" INSTALL_K3S_CHANNEL="$K3S_CHANNEL" sh -s - server \
-    --disable=traefik \
-    --write-kubeconfig-mode=600 \
-    --service-node-port-range="$NODE_PORT_RANGE"
+  local installer
+  installer=$(mktemp)
+  if ! curl_download -o "$installer" "$K3S_INSTALLER_URL"; then
+    rm -f "$installer"
+    return 1
+  fi
+  if ! INSTALL_K3S_VERSION="$K3S_VERSION" \
+    INSTALL_K3S_CHANNEL="$K3S_CHANNEL" \
+    INSTALL_K3S_MIRROR="$K3S_MIRROR" \
+    sh "$installer" server \
+      --disable=traefik \
+      --write-kubeconfig-mode=600 \
+      --service-node-port-range="$NODE_PORT_RANGE"; then
+    rm -f "$installer"
+    return 1
+  fi
+  rm -f "$installer"
 }
 
 coredns_custom_manifest() {
@@ -3095,15 +3124,36 @@ install_k3s() {
   run_step "blocking reverse DNS lookups from pods" 15s harden_coredns
 }
 
+curl_download() {
+  curl --fail --show-error --location --retry 4 --retry-delay 2 --connect-timeout 15 "$@"
+}
+
 helm_download() {
-  curl -fsSL https://raw.githubusercontent.com/helm/helm/refs/tags/v4.3.0/scripts/get-helm-3 | bash -s -- --version "$HELM_VERSION"
+  local installer
+  installer=$(mktemp)
+  if ! curl_download -o "$installer" "$HELM_INSTALLER_URL"; then
+    rm -f "$installer"
+    return 1
+  fi
+  if ! bash "$installer" --version "$HELM_VERSION"; then
+    rm -f "$installer"
+    return 1
+  fi
+  rm -f "$installer"
 }
 
 ensure_helm() {
+  local installed desired
   step
   if command -v helm >/dev/null 2>&1; then
-    info "helm already installed"
-    return
+    installed=$(helm version --short 2>/dev/null | sed -n 's/^\(v[0-9][0-9.]*\).*/\1/p' || true)
+    desired=${HELM_VERSION%%+*}
+    case "$desired" in v*) ;; *) desired="v$desired" ;; esac
+    if [ "$installed" = "$desired" ]; then
+      info "helm $installed already installed"
+      return
+    fi
+    info "helm ${installed:-unknown} found; installing requested version $desired"
   fi
   run_step "downloading helm" 20s helm_download
 }
@@ -3131,7 +3181,7 @@ yq_download() {
     return 1
   fi
   tmp=$(mktemp)
-  if ! curl -fsSL -o "$tmp" "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_${ARCH}"; then
+  if ! curl_download -o "$tmp" "${YQ_DOWNLOAD_BASE}/${YQ_VERSION}/yq_linux_${ARCH}"; then
     rm -f "$tmp"
     return 1
   fi
@@ -3147,16 +3197,21 @@ yq_download() {
 # Backs espalier-config. Editing the values file by hand is the alternative, and
 # a stray indent there breaks the next upgrade rather than the edit.
 ensure_yq() {
+  local installed
   if command -v yq >/dev/null 2>&1; then
-    return
+    installed=$(yq --version 2>/dev/null | grep -oE 'v?[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 | sed 's/^v//' || true)
+    case "$installed" in
+      4.*) info "yq v$installed already installed"; return ;;
+    esac
+    info "yq ${installed:-unknown} found; installing the required v4 release"
   fi
   run_step "downloading yq" 20s yq_download
 }
 
 add_helm_repos() {
-  helm repo add traefik https://traefik.github.io/charts >/dev/null 2>&1 || true
-  helm repo add cnpg https://cloudnative-pg.github.io/charts >/dev/null 2>&1 || true
-  helm repo add jetstack https://charts.jetstack.io >/dev/null 2>&1 || true
+  helm repo add traefik "$TRAEFIK_CHART_REPO" --force-update >/dev/null 2>&1 || true
+  helm repo add cnpg "$CNPG_CHART_REPO" --force-update >/dev/null 2>&1 || true
+  helm repo add jetstack "$JETSTACK_CHART_REPO" --force-update >/dev/null 2>&1 || true
   helm repo update >/dev/null
 }
 
