@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/espalier-sys/espalier/compare/server/v0.2.0...server/v0.2.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **server:** trust next host command release key ([f728ff5](https://github.com/espalier-sys/espalier/commit/f728ff599b004cacab26ca0d1ef48c91c1522768))
+* **server:** trust next host command release key ([13765e7](https://github.com/espalier-sys/espalier/commit/13765e79d3b54a53796c2e11843effb0673daca8))
+
 ## [0.2.0](https://github.com/espalier-sys/espalier/compare/server/v0.1.0...server/v0.2.0) (2026-12-20)
 
 
