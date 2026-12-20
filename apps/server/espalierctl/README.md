@@ -88,3 +88,7 @@ against `internal/release/keys.go` before it replaces itself, and refuses an old
 
 A release build fails if keys are set and the secret is
 missing or doesn't match, because hosts would refuse that release.
+Store the matching PKCS#8 Ed25519 PEM as the `HOSTCTL_SIGNING_KEY` secret in
+the `release` Actions environment. The image workflow passes it to BuildKit as
+an environment secret so its PEM lines stay intact. Never commit the private
+key.
