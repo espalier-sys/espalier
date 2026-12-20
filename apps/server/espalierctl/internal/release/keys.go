@@ -7,4 +7,5 @@ package release
 // While this is empty, signatures aren't checked.
 var PublicKeys = []string{
 	"MCowBQYDK2VwAyEAGZ/AMiI95EFw93YNrsui6YQg3FMqdUVZ1FQh/+k92co=",
+	"MCowBQYDK2VwAyEAyB2ITdEUMHoIxdVoBq4S4Agn+sRSOmYIbn8UlosrXSk=",
 }

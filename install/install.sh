@@ -2817,7 +2817,7 @@ databaseDumps:
 EOF
 }
 
-RELEASE_KEYS="MCowBQYDK2VwAyEAGZ/AMiI95EFw93YNrsui6YQg3FMqdUVZ1FQh/+k92co="
+RELEASE_KEYS="MCowBQYDK2VwAyEAGZ/AMiI95EFw93YNrsui6YQg3FMqdUVZ1FQh/+k92co= MCowBQYDK2VwAyEAyB2ITdEUMHoIxdVoBq4S4Agn+sRSOmYIbn8UlosrXSk="
 
 # Images from anywhere but a published Espalier release have no signature to check.
 unsigned_commands_allowed() {
