@@ -47,7 +47,7 @@ fi
 
 # Release signature, checked here as well as in espalierctl because this is what
 # installs the first binary on a host. Needs an openssl with ed25519 -rawin.
-RELEASE_KEYS="MCowBQYDK2VwAyEAGZ/AMiI95EFw93YNrsui6YQg3FMqdUVZ1FQh/+k92co="
+RELEASE_KEYS="MCowBQYDK2VwAyEAGZ/AMiI95EFw93YNrsui6YQg3FMqdUVZ1FQh/+k92co= MCowBQYDK2VwAyEAyB2ITdEUMHoIxdVoBq4S4Agn+sRSOmYIbn8UlosrXSk="
 verify_release() {
   [ -n "$RELEASE_KEYS" ] || return 0
   [ "${ESPALIER_ALLOW_UNSIGNED_COMMANDS:-}" = true ] && return 0
