@@ -49,6 +49,8 @@ jobs:
           password: ${{ secrets.GHCR_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         id: build
+        env:
+          HOSTCTL_SIGNING_KEY: ${{ inputs.service == 'server' && secrets.HOSTCTL_SIGNING_KEY || '' }}
         with:
           context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
@@ -58,7 +60,7 @@ jobs:
             VERSION=${{ inputs.version }}
             REQUIRE_SIGNED=${{ inputs.service == 'server' }}
             BUILDKIT_INLINE_CACHE=1
-          secrets: ${{ inputs.service == 'server' && secrets.HOSTCTL_SIGNING_KEY != '' && format('espalierctl_signing_key={0}', secrets.HOSTCTL_SIGNING_KEY) || '' }}
+          secret-envs: ${{ inputs.service == 'server' && secrets.HOSTCTL_SIGNING_KEY != '' && 'espalierctl_signing_key=HOSTCTL_SIGNING_KEY' || '' }}
           outputs: type=image,name=ghcr.io/espalier-sys/espalier/${{ inputs.service }},push-by-digest=true,name-canonical=true,push=true
           no-cache-filters: ${{ inputs.service == 'server' && 'espalierctl' || '' }}
           cache-from: type=gha,scope=release-${{ inputs.service }}-${{ matrix.arch }}
