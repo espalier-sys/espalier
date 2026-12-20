@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/espalier-sys/espalier/compare/server/v0.2.1...server/v0.2.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **server:** pass host signing key intact ([0be9891](https://github.com/espalier-sys/espalier/commit/0be9891c3b1a0f7ad68cf2a6802003f9e074c266))
+* **server:** pass host signing key intact ([8af3cd6](https://github.com/espalier-sys/espalier/commit/8af3cd612e7f2d39d7424f096552db9b1af18b11))
+
 ## [0.2.1](https://github.com/espalier-sys/espalier/compare/server/v0.2.0...server/v0.2.1) (2026-12-20)
 
 
