@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - install/install.sh
+      - install/test-dependencies.sh
       - infra/charts/espalier/**
       - apps/server/Dockerfile
       - apps/frontend/Dockerfile
@@ -56,6 +57,8 @@ jobs:
       KUBECTL: sudo k3s kubectl
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check installer dependency detection
+        run: bash install/test-dependencies.sh
 
       - name: Free disk for the installer's 20G floor
         run: |

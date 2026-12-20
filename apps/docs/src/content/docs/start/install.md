@@ -86,9 +86,23 @@ To install Espalier on the machine:
 
 The installer writes its settings to `/etc/espalier/values.yaml` and to the Espalier database. Next, [claim the instance](#claim-the-instance).
 
+After a script change is merged to `main` and the installer publishing workflow succeeds, new downloads from this URL receive the updated script. A copy already downloaded to a server does not update itself; download it again to get installer changes.
+
 :::note
 Download the script to a file and run it, as shown. If you pipe the script into `sudo bash` with no flags, the installer cannot read your answers, so it stops before it installs anything. Do not pass the script to `bash -c`, because it is too long for a single command-line argument.
 :::
+
+### Restricted networks and mirrors
+
+The installer honors `HTTP_PROXY` and `HTTPS_PROXY` for its downloads and retries transient download failures. For networks where GitHub-hosted resources are slow or unreachable, set a trusted mirror for the components you need before running it. For example, the official Rancher mirror can serve k3s binaries:
+
+```bash
+sudo env ESPALIER_K3S_MIRROR=cn bash espalier-install.sh
+```
+
+`ESPALIER_K3S_INSTALLER_URL` can point to a trusted mirror of the k3s installer script. `ESPALIER_HELM_INSTALLER_URL` and `ESPALIER_YQ_DOWNLOAD_BASE` override the Helm installer script and yq release base URL; yq downloads are still checked against the pinned SHA-256. The Helm chart repositories can be overridden with `ESPALIER_TRAEFIK_CHART_REPO`, `ESPALIER_CNPG_CHART_REPO`, and `ESPALIER_JETSTACK_CHART_REPO`. If you mirror Espalier's chart and container images, set `ESPALIER_CHART` and `ESPALIER_IMAGE_REGISTRY` to those mirrors as well. Use mirrors you trust; the installer does not silently route downloads through an unaffiliated proxy.
+
+The installer skips downloading k3s when it is already present, and skips Helm or yq when the installed version is suitable. Helm releases are still reconciled with `helm upgrade --install` on reruns, so changed configuration and chart versions are applied rather than incorrectly skipped.
 
 To read the script before you run it:
 
