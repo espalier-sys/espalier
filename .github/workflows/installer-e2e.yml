@@ -8,6 +8,7 @@ on:
     paths:
       - install/install.sh
       - install/test-dependencies.sh
+      - install/test-download-fallbacks.sh
       - infra/charts/espalier/**
       - apps/server/Dockerfile
       - apps/frontend/Dockerfile
@@ -59,6 +60,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check installer dependency detection
         run: bash install/test-dependencies.sh
+      - name: Check installer download fallbacks
+        run: bash install/test-download-fallbacks.sh
 
       - name: Free disk for the installer's 20G floor
         run: |

@@ -117,6 +117,35 @@ Updates are manual by default: run `sudo espalierctl update` when you want a new
 version. To update nightly with a systemd timer, run the installer with
 `--updates automatic`.
 
+## Restricted networks and download sources
+
+The installer prefers upstream sources and retries transient failures. It
+automatically falls back to Rancher's China mirror for k3s and jsDelivr for the
+Helm installer script; the Helm script is checked against a pinned SHA-256
+before it runs. The k3s binary mirror is used only when its installer fallback
+is needed, unless you explicitly set `ESPALIER_K3S_MIRROR=cn`. Set
+`ESPALIER_K3S_INSTALLER_FALLBACK_URL=off` or
+`ESPALIER_HELM_INSTALLER_FALLBACK_URL=off` to disable either automatic
+fallback.
+
+For other network-restricted downloads, configure a trusted fallback for the
+component that is unreachable:
+
+| Component | Fallback setting |
+| --- | --- |
+| yq release binary | `ESPALIER_YQ_DOWNLOAD_FALLBACK_BASE` |
+| Traefik chart repository | `ESPALIER_TRAEFIK_CHART_REPO_FALLBACK` |
+| CloudNativePG chart repository | `ESPALIER_CNPG_CHART_REPO_FALLBACK` |
+| cert-manager chart repository | `ESPALIER_JETSTACK_CHART_REPO_FALLBACK` |
+| Espalier chart | `ESPALIER_CHART_FALLBACK` |
+
+These are fallbacks, not replacements: the installer tries the official source
+first. Existing `ESPALIER_*_URL`, `ESPALIER_*_REPO`, `ESPALIER_CHART` and
+`ESPALIER_IMAGE_REGISTRY` settings can select a primary mirror. yq binaries
+remain SHA-256 checked, including when downloaded from a fallback. Helm chart
+and container mirrors should contain the same Espalier-compatible versions and
+image paths; only use sources you trust.
+
 ## S3 storage
 
 S3 storage is optional. Database backups and uploads work without it, on this box.

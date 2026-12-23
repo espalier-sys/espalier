@@ -19,13 +19,21 @@ IMAGE_GC_FILE=${ESPALIER_IMAGE_GC_FILE:-/var/lib/rancher/k3s/agent/etc/kubelet.c
 K3S_VERSION=${K3S_VERSION:-}
 K3S_CHANNEL=${K3S_CHANNEL:-v1.36}
 K3S_INSTALLER_URL=${ESPALIER_K3S_INSTALLER_URL:-https://get.k3s.io}
+K3S_INSTALLER_FALLBACK_URL=${ESPALIER_K3S_INSTALLER_FALLBACK_URL-https://rancher-mirror.rancher.cn/k3s/k3s-install.sh}
 K3S_MIRROR=${ESPALIER_K3S_MIRROR:-}
 HELM_VERSION=${HELM_VERSION:-v4.3.1}
 HELM_INSTALLER_URL=${ESPALIER_HELM_INSTALLER_URL:-https://raw.githubusercontent.com/helm/helm/refs/tags/v4.3.0/scripts/get-helm-3}
+HELM_INSTALLER_FALLBACK_URL=${ESPALIER_HELM_INSTALLER_FALLBACK_URL:-https://cdn.jsdelivr.net/gh/helm/helm@v4.3.0/scripts/get-helm-3}
+HELM_INSTALLER_SHA256=${ESPALIER_HELM_INSTALLER_SHA256:-08edc9569a7115a22fdc4ec164a653d072440ad14a8dbe51ca9b321c903c59a9}
 YQ_DOWNLOAD_BASE=${ESPALIER_YQ_DOWNLOAD_BASE:-https://github.com/mikefarah/yq/releases/download}
+YQ_DOWNLOAD_FALLBACK_BASE=${ESPALIER_YQ_DOWNLOAD_FALLBACK_BASE:-}
 TRAEFIK_CHART_REPO=${ESPALIER_TRAEFIK_CHART_REPO:-https://traefik.github.io/charts}
+TRAEFIK_CHART_REPO_FALLBACK=${ESPALIER_TRAEFIK_CHART_REPO_FALLBACK:-}
 CNPG_CHART_REPO=${ESPALIER_CNPG_CHART_REPO:-https://cloudnative-pg.github.io/charts}
+CNPG_CHART_REPO_FALLBACK=${ESPALIER_CNPG_CHART_REPO_FALLBACK:-}
 JETSTACK_CHART_REPO=${ESPALIER_JETSTACK_CHART_REPO:-https://charts.jetstack.io}
+JETSTACK_CHART_REPO_FALLBACK=${ESPALIER_JETSTACK_CHART_REPO_FALLBACK:-}
+CHART_REF_FALLBACK=${ESPALIER_CHART_FALLBACK:-}
 CNPG_CHART_VERSION=${CNPG_CHART_VERSION:-0.29.1}
 BARMAN_PLUGIN_PINNED=0.9.0
 BARMAN_PLUGIN_CHART_VERSION=${BARMAN_PLUGIN_CHART_VERSION:-$BARMAN_PLUGIN_PINNED}
@@ -187,32 +195,34 @@ box_top() { printf '%s%s╭%s╮%s\n' '  ' "$C_BRAND" "$(rule $WIDTH)" "$C_RESET
 box_bottom() { printf '%s%s╰%s╯%s\n' '  ' "$C_BRAND" "$(rule $WIDTH)" "$C_RESET"; }
 
 banner() {
+  local line
   printf '\n'
-  pace 0.15
-  box_top
-  pad_line ""
-  pace 0.2
-  pad_line "$C_BRIGHT$C_BOLD  ESPALIER$C_RESET$C_DIM   self-hosted app platform$C_RESET"
-  pad_line ""
-  pace 0.35
-  pad_line "$C_DIM  One box, one command. A few minutes on a clean machine.$C_RESET"
-  pad_line ""
-  box_bottom
+  while IFS= read -r line; do
+    printf '  %s%s%s\n' "$C_BRAND" "$line" "$C_RESET"
+  done <<'EOF'
+           ..
+         =#%%*-
+       .#@@%%@@*
+      #@*:  -%%#*=.
+     -@#  :. :%@@@%-
+     *@- +@%- :::*%%:
+     #@: %%%*     +@*
+    =%@- *%@: =@#  #%.
+   :%%=   -= .%%@= *@:
+   *@= .=    :%%@= *@:
+   %%. %@%-   .++ .%%.
+  .%% -@#@= .:    *@+
+   #%. #@%  #%*  #%#.
+   +@+  -. -%#@: #%.
+   .%%+.   -@@%. %%.
+    -%@%#%- -+: =@*
+     .+#%%%:   -%@-
+        .*@%*+#@@+
+          =%@@@#-
+             :::
+EOF
   printf '\n'
   pace 0.5
-}
-
-show_plan() {
-  printf '  %sWhat happens next%s\n' "$C_BOLD" "$C_RESET"
-  pace 0.25
-  local i=0
-  while [ "$i" -lt "$STEP_TOTAL" ]; do
-    printf '  %s%2d  %s%s\n' "$C_GREY" $((i + 1)) "${PLAN_TITLES[$i]}" "$C_RESET"
-    pace 0.05
-    i=$((i + 1))
-  done
-  printf '\n'
-  pace 0.6
 }
 
 info() { printf '      %s%s%s\n' "$C_GREY" "$*" "$C_RESET"; }
@@ -290,6 +300,7 @@ run_step() {
   else
     printf '      ok %s (%s)\n' "$label" "$(fmt_secs "$secs")"
   fi
+  sed -n 's/^ESPALIER_MIRROR: /      ! /p' "$log"
   rm -f "$log"
 }
 
@@ -382,13 +393,15 @@ usage() {
     --registry-host <host>       ESPALIER_REGISTRY_HOST    name the kubelet pulls by
     --state-dir <path>           ESPALIER_STATE_DIR        where values.yaml is written
 
-  Also honoured: ESPALIER_K3S_MIRROR=cn uses the Rancher China mirror for k3s
-  binaries. ESPALIER_K3S_INSTALLER_URL, ESPALIER_HELM_INSTALLER_URL,
-  ESPALIER_YQ_DOWNLOAD_BASE, ESPALIER_TRAEFIK_CHART_REPO,
-  ESPALIER_CNPG_CHART_REPO and ESPALIER_JETSTACK_CHART_REPO can point to
-  trusted mirrors. HTTP_PROXY/HTTPS_PROXY are honoured by curl. Downloads retry
-  transient failures. NO_COLOR disables all colour; ESPALIER_NO_PACING=1
-  removes the brief pauses in the opening screen.
+  Downloads try official sources first. On failure, k3s and Helm automatically
+  switch to their configured fallback sources. ESPALIER_K3S_MIRROR=cn selects
+  Rancher's China mirror for k3s binaries. ESPALIER_K3S_INSTALLER_FALLBACK_URL,
+  ESPALIER_HELM_INSTALLER_FALLBACK_URL, ESPALIER_YQ_DOWNLOAD_FALLBACK_BASE,
+  ESPALIER_*_CHART_REPO_FALLBACK and ESPALIER_CHART_FALLBACK configure other
+  trusted fallbacks. ESPALIER_*_URL and ESPALIER_*_REPO variables override
+  primary sources.
+  HTTP_PROXY/HTTPS_PROXY are honoured by curl. NO_COLOR disables colour.
+  ESPALIER_NO_PACING=1 removes the brief pauses in the opening screen.
 
   Fully non-interactive example:
 
@@ -2880,15 +2893,16 @@ verify_bootstrap() {
 }
 
 k3s_download() {
-  local installer
+  local installer mirror=$K3S_MIRROR
   installer=$(mktemp)
-  if ! curl_download -o "$installer" "$K3S_INSTALLER_URL"; then
+  if ! download_with_fallback "$installer" "$K3S_INSTALLER_URL" "$K3S_INSTALLER_FALLBACK_URL"; then
     rm -f "$installer"
     return 1
   fi
+  if [ "$DOWNLOAD_USED_FALLBACK" = true ] && [ -z "$mirror" ]; then mirror=cn; fi
   if ! INSTALL_K3S_VERSION="$K3S_VERSION" \
     INSTALL_K3S_CHANNEL="$K3S_CHANNEL" \
-    INSTALL_K3S_MIRROR="$K3S_MIRROR" \
+    INSTALL_K3S_MIRROR="$mirror" \
     sh "$installer" server \
       --disable=traefik \
       --write-kubeconfig-mode=600 \
@@ -3128,11 +3142,33 @@ curl_download() {
   curl --fail --show-error --location --retry 4 --retry-delay 2 --connect-timeout 15 "$@"
 }
 
+DOWNLOAD_USED_FALLBACK=false
+download_with_fallback() {
+  local destination=$1 primary_url=$2 fallback_url=$3
+  DOWNLOAD_USED_FALLBACK=false
+  if curl_download -o "$destination" "$primary_url"; then return 0; fi
+  rm -f "$destination"
+  case "$fallback_url" in
+    ''|off|none|"$primary_url") return 1 ;;
+  esac
+  DOWNLOAD_USED_FALLBACK=true
+  printf 'ESPALIER_MIRROR: The primary download source failed; switched to its configured fallback.\n'
+  if curl_download -o "$destination" "$fallback_url"; then return 0; fi
+  rm -f "$destination"
+  return 1
+}
+
 helm_download() {
-  local installer
+  local installer checksum
   installer=$(mktemp)
-  if ! curl_download -o "$installer" "$HELM_INSTALLER_URL"; then
+  if ! download_with_fallback "$installer" "$HELM_INSTALLER_URL" "$HELM_INSTALLER_FALLBACK_URL"; then
     rm -f "$installer"
+    return 1
+  fi
+  checksum=$(sha256sum "$installer" | cut -d' ' -f1)
+  if [ "$checksum" != "$HELM_INSTALLER_SHA256" ]; then
+    rm -f "$installer"
+    printf 'Helm installer checksum mismatch; refusing to run the downloaded script\n' >&2
     return 1
   fi
   if ! bash "$installer" --version "$HELM_VERSION"; then
@@ -3175,13 +3211,17 @@ yq_sha256() {
 }
 
 yq_download() {
-  local sum tmp
+  local sum tmp fallback_url=''
   if ! sum=$(yq_sha256); then
     echo "yq $YQ_VERSION has no known checksum; set YQ_SHA256 to the sha256 of yq_linux_$ARCH" >&2
     return 1
   fi
   tmp=$(mktemp)
-  if ! curl_download -o "$tmp" "${YQ_DOWNLOAD_BASE}/${YQ_VERSION}/yq_linux_${ARCH}"; then
+  if [ -n "$YQ_DOWNLOAD_FALLBACK_BASE" ]; then
+    fallback_url="${YQ_DOWNLOAD_FALLBACK_BASE%/}/${YQ_VERSION}/yq_linux_${ARCH}"
+  fi
+  if ! download_with_fallback "$tmp" \
+    "${YQ_DOWNLOAD_BASE%/}/${YQ_VERSION}/yq_linux_${ARCH}" "$fallback_url"; then
     rm -f "$tmp"
     return 1
   fi
@@ -3208,11 +3248,28 @@ ensure_yq() {
   run_step "downloading yq" 20s yq_download
 }
 
+helm_repo_add_with_fallback() {
+  local name=$1 primary_url=$2 fallback_url=$3
+  if helm repo add "$name" "$primary_url" --force-update >/dev/null 2>&1 \
+    && helm repo update "$name" >/dev/null 2>&1; then
+    return 0
+  fi
+  case "$fallback_url" in
+    ''|off|none|"$primary_url")
+      helm repo add "$name" "$primary_url" --force-update >/dev/null || return 1
+      helm repo update "$name"
+      return
+      ;;
+  esac
+  printf 'ESPALIER_MIRROR: The %s chart repository failed; switched to its configured fallback.\n' "$name"
+  helm repo add "$name" "$fallback_url" --force-update >/dev/null || return 1
+  helm repo update "$name"
+}
+
 add_helm_repos() {
-  helm repo add traefik "$TRAEFIK_CHART_REPO" --force-update >/dev/null 2>&1 || true
-  helm repo add cnpg "$CNPG_CHART_REPO" --force-update >/dev/null 2>&1 || true
-  helm repo add jetstack "$JETSTACK_CHART_REPO" --force-update >/dev/null 2>&1 || true
-  helm repo update >/dev/null
+  helm_repo_add_with_fallback traefik "$TRAEFIK_CHART_REPO" "$TRAEFIK_CHART_REPO_FALLBACK"
+  helm_repo_add_with_fallback cnpg "$CNPG_CHART_REPO" "$CNPG_CHART_REPO_FALLBACK"
+  helm_repo_add_with_fallback jetstack "$JETSTACK_CHART_REPO" "$JETSTACK_CHART_REPO_FALLBACK"
 }
 
 install_operators() {
@@ -4525,6 +4582,19 @@ wait_for_dashboard_cert() {
 install_espalier() {
   step
 
+  if [ -n "$CHART_REF_FALLBACK" ] \
+    && [ "$CHART_REF_FALLBACK" != off ] \
+    && [ "$CHART_REF_FALLBACK" != none ] \
+    && [ "$CHART_REF_FALLBACK" != "$CHART_REF" ] \
+    && [ ! -d "$CHART_REF" ]; then
+    local -a chart_version_args=()
+    if [ -n "$ESPALIER_VERSION" ]; then chart_version_args+=(--version "$ESPALIER_VERSION"); fi
+    if ! helm show chart "$CHART_REF" "${chart_version_args[@]}" >/dev/null 2>&1; then
+      printf '  ! Primary Espalier chart source failed; switching to its configured fallback.\n'
+      CHART_REF=$CHART_REF_FALLBACK
+    fi
+  fi
+
   if [ "$PREVIOUS_INSTALL" = false ]; then : > "$STATE_DIR/settings-pending"; fi
 
   kubectl create namespace network >/dev/null 2>&1 || true
@@ -4794,6 +4864,7 @@ EOF
 
 main() {
   parse_args "$@"
+  banner
   load_previous_answers
   settle_image_tag
   settle_pull_policy
@@ -4817,8 +4888,6 @@ main() {
     i=$((i + 1))
   done
 
-  banner
-  show_plan
   preflight
   detect_network
   require_ipv4

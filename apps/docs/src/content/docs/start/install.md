@@ -94,15 +94,15 @@ Download the script to a file and run it, as shown. If you pipe the script into 
 
 ### Restricted networks and mirrors
 
-The installer honors `HTTP_PROXY` and `HTTPS_PROXY` for its downloads and retries transient download failures. For networks where GitHub-hosted resources are slow or unreachable, set a trusted mirror for the components you need before running it. For example, the official Rancher mirror can serve k3s binaries:
+The installer tries upstream sources first and retries transient failures. If the k3s installer or Helm installer script cannot be reached, it switches automatically to Rancher's China mirror or jsDelivr, respectively. The Helm script is checked against a pinned SHA-256 before it runs. The k3s binary mirror is selected only when the k3s installer fallback is used, unless you explicitly select it:
 
 ```bash
 sudo env ESPALIER_K3S_MIRROR=cn bash espalier-install.sh
 ```
 
-`ESPALIER_K3S_INSTALLER_URL` can point to a trusted mirror of the k3s installer script. `ESPALIER_HELM_INSTALLER_URL` and `ESPALIER_YQ_DOWNLOAD_BASE` override the Helm installer script and yq release base URL; yq downloads are still checked against the pinned SHA-256. The Helm chart repositories can be overridden with `ESPALIER_TRAEFIK_CHART_REPO`, `ESPALIER_CNPG_CHART_REPO`, and `ESPALIER_JETSTACK_CHART_REPO`. If you mirror Espalier's chart and container images, set `ESPALIER_CHART` and `ESPALIER_IMAGE_REGISTRY` to those mirrors as well. Use mirrors you trust; the installer does not silently route downloads through an unaffiliated proxy.
+Set `ESPALIER_K3S_INSTALLER_FALLBACK_URL=off` or `ESPALIER_HELM_INSTALLER_FALLBACK_URL=off` to disable those automatic fallbacks. For other network-restricted downloads, set a trusted fallback for the affected component: `ESPALIER_YQ_DOWNLOAD_FALLBACK_BASE`, `ESPALIER_TRAEFIK_CHART_REPO_FALLBACK`, `ESPALIER_CNPG_CHART_REPO_FALLBACK`, `ESPALIER_JETSTACK_CHART_REPO_FALLBACK`, or `ESPALIER_CHART_FALLBACK`. The installer tries the corresponding primary source first. Existing `ESPALIER_K3S_INSTALLER_URL`, `ESPALIER_HELM_INSTALLER_URL`, `ESPALIER_YQ_DOWNLOAD_BASE`, chart repository variables, `ESPALIER_CHART` and `ESPALIER_IMAGE_REGISTRY` can select primary mirrors. yq downloads remain pinned by SHA-256, including when a fallback is used. Use only mirrors you trust.
 
-The installer skips downloading k3s when it is already present, and skips Helm or yq when the installed version is suitable. Helm releases are still reconciled with `helm upgrade --install` on reruns, so changed configuration and chart versions are applied rather than incorrectly skipped.
+`HTTP_PROXY` and `HTTPS_PROXY` are honored by curl. The installer skips downloading k3s when it is already present, and skips Helm or yq when the installed version is suitable. Helm releases are still reconciled with `helm upgrade --install` on reruns, so changed configuration and chart versions are applied rather than incorrectly skipped.
 
 To read the script before you run it:
 
