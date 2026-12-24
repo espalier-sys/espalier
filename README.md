@@ -2,7 +2,7 @@
 
 <h1 align="center">Espalier</h1>
 
-<p align="center">Deploy and operate sites on infrastructure you own.</p>
+<p align="center">One control plane for cloud platforms and infrastructure you own.</p>
 
 <p align="center">
   <a href="https://github.com/espalier-sys/espalier/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/espalier-sys/espalier/actions/workflows/ci.yml/badge.svg"></a>
@@ -10,26 +10,23 @@
   <a href="LICENSE"><img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-1f6f78"></a>
 </p>
 
-Espalier is an open-source, self-hosted platform for deploying and operating sites you control. It turns Kubernetes into a practical deployment target with managed Postgres, HTTPS, logs, metrics, jobs, rollbacks and a shared API for the Web console, CLI, automation and a planned iPhone client.
+Espalier is evolving into a self-hostable control plane for cloud services and infrastructure people own. Its direction is to bring provider resources, deployments, health, logs, metrics, domains, alerts and controlled operations into one resource model and one API, with Web, CLI, MCP and eventually an iPhone client as interfaces.
 
-## What you get
+## Current implementation
 
-- Deploy from GitHub, GitLab, Gitea, a local directory or an OCI image.
-- Run applications on Kubernetes with rolling releases, health checks, scaling and resource limits.
-- Connect domains and TLS without hand-writing ingress manifests.
-- Manage Postgres with backups, point-in-time recovery, replicas, connection pooling and restore tests.
-- Inspect build and runtime logs, metrics, anomalies and deploy results from one place.
-- Automate the same operations through the REST API, OpenAPI contract, CLI and MCP.
-- Control access with organizations, projects, roles, SSO, SCIM, API scopes and audit logs.
-- Extend the product with versioned grafts that add pages, routes, database tables and MCP tools.
+The existing product is still centered on a Kubernetes-backed app platform. It includes Git/image deployments, managed Postgres, jobs, domains, logs, metrics, organization/project access controls, audit, REST/OpenAPI, CLI and MCP. Cloudflare and Vercel integrations currently cover specific edge/domain-protection workflows; they are not yet general resource-sync providers.
 
-The iPhone client is planned as a full management surface for project health, deployment progress, logs, notifications and safe recovery actions.
+General Vercel/Railway/Cloudflare account inventory and sync, arbitrary server/NAS/VM node management, and a native iPhone app are not complete capabilities yet. The CLI has a broad current-API command surface, but its end-to-end user workflows are being audited separately.
 
-## Project status
+## Product direction
 
-Espalier is preparing its first branded release. The source, Web console, CLI, API and documentation are functional, but the public image, chart, installer and hosted documentation endpoints must be published and verified before a fresh install is treated as production-ready.
+- Connect external providers and self-owned nodes through explicit adapters.
+- Normalize resource identity and status while retaining each provider's source of truth, capabilities, freshness and errors.
+- Synchronize through polling, webhooks or events with caching, rate-limit handling and history.
+- Provide role-checked, audited deployment and recovery actions; require confirmation for high-risk changes.
+- Add read-only AI diagnosis first, and gate any AI-triggered write behind permission, approval and audit.
 
-Until then, use the development environment or the upstream Orchard release path for evaluation.
+The public code in this repository is currently licensed under AGPL-3.0; see [LICENSE](LICENSE) and [TRADEMARK.md](TRADEMARK.md) for applicable notices. Future repository boundaries and distribution plans are not part of this transition step.
 
 ## Development
 
@@ -81,7 +78,7 @@ Database-backed tests require a disposable `TEST_DATABASE_URL`. Never point test
 - `brand`: Espalier SVG and GitHub avatar assets.
 - `prompt`: staged implementation and release prompts.
 
-Kubernetes remains the source of truth. Request paths read the mirrored state in Postgres, while writes use the existing services and reliable apply queue. Read [DEVELOPERS.md](DEVELOPERS.md) before changing the engine, cluster access or isolation boundaries.
+The current Kubernetes implementation treats the cluster as the source of truth and mirrors state into Postgres. That remains an important current provider boundary; the new provider-neutral model must not weaken its isolation or its existing write/retry guarantees. Read [DEVELOPERS.md](DEVELOPERS.md) before changing the engine, cluster access or isolation boundaries.
 
 ## Security
 
@@ -95,13 +92,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Commits f
 
 ## Brand and licensing
 
-Code is licensed under [AGPL-3.0](LICENSE). Espalier retains the upstream Orchard copyright and license notices. The Espalier name, wordmark and logo are covered separately by [TRADEMARK.md](TRADEMARK.md).
+Code is licensed under [AGPL-3.0](LICENSE). This repository retains required upstream Orchard copyright and license notices; those notices are legal attribution, not the current product identity. The Espalier name, wordmark and logo are covered separately by [TRADEMARK.md](TRADEMARK.md).
 
 Espalier is an independent fork and is not affiliated with or endorsed by Hack Club.
-
-## Upstream
-
-```text
-origin    https://github.com/espalier-sys/espalier
-upstream  https://github.com/hackclub/orchard
-```

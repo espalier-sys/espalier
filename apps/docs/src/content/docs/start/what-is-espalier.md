@@ -1,17 +1,17 @@
 ---
 title: What is Espalier
-description: Espalier is an open-source, self-hosted platform as a service (PaaS) for infrastructure you control. Install it on your own server or Kubernetes cluster, then deploy apps and Postgres databases from Git, the CLI, or an AI agent.
+description: Espalier is evolving into a self-hostable control plane for cloud platforms and infrastructure you own. The current implementation is a Kubernetes-backed app platform.
 sidebar:
   order: 1
 ---
 
-Espalier is an independent, open-source, self-hosted platform as a service (PaaS). It gives you the push-to-deploy workflow of a hosted platform on hardware that you control. You connect a Git repository, and Espalier builds the app, runs it behind an HTTPS URL, and runs a managed Postgres database next to it, with backups to S3-compatible storage and point-in-time restore.
+Espalier's direction is to bring services from cloud providers and infrastructure you own into one self-hostable operations console. The goal is a shared resource model for projects, services, deployments, domains, certificates, databases, secrets, logs, metrics and alerts, with each provider's actual capabilities and source of truth preserved.
 
-Espalier runs on Kubernetes, but you do not need to know Kubernetes to use it. On a single Linux server, one command sets up a k3s cluster and every component Espalier needs. On a cluster that you already operate, a Helm chart installs Espalier on top of it. After that, you work in the dashboard, the CLI, or an AI agent, the same way you would on a hosted platform.
+The current implementation is still centered on Kubernetes: it can build and run apps, manage Postgres, domains, jobs and observability on a cluster. Existing Cloudflare and Vercel support is limited to specific edge/domain-protection workflows; general provider account inventory and synchronization are not yet available. Arbitrary server/NAS/VM management and a native iPhone app are also future work.
 
-Espalier is free and licensed under [AGPL-3.0](/operate/licenses/). The SDK for building extensions is licensed under MIT. There is no hosted version, so you run the instance yourself. The project is based on Orchard by Hack Club.
+The current server, Web console and operator workflow are self-hosted. The current platform code is licensed under [AGPL-3.0](/operate/licenses/); extension SDK packages have their own licenses. Do not treat planned capabilities as available until the corresponding provider and end-to-end workflow are documented and tested.
 
-## How it works
+## How the current platform works
 
 1. You install Espalier. The installer sets up k3s, Espalier, a container registry, and the operators for databases and certificates. The Helm chart installs Espalier on a cluster that already has them.
 2. You connect a repository from GitHub, GitLab, Gitea, or another Git host over HTTPS. You can also deploy a container image, or, when the instance has S3 storage, deploy a folder from your computer with `espalier up`.
@@ -19,13 +19,13 @@ Espalier is free and licensed under [AGPL-3.0](/operate/licenses/). The SDK for 
 4. Espalier runs the app, routes HTTPS traffic to it, and keeps it running. By default, the new version must be ready before Espalier stops the old one. An app with a volume stops first instead.
 5. With auto-deploy on, each push to the branch that you choose deploys again. On GitHub, this needs the GitHub App. If a deploy goes wrong, you roll back to an earlier build.
 
-Your apps and databases run as normal Kubernetes workloads, so they do not depend on the Espalier dashboard or API. If Espalier itself stops, your apps keep serving traffic, and only new deploys and changes wait until it is back. The exception is a domain with access protection, which routes requests through the Espalier server. For the components and how they connect, refer to [Architecture](/operate/architecture/).
+Apps and databases in the current Kubernetes platform run as normal Kubernetes workloads, so they do not depend on the Espalier dashboard or API. If Espalier itself stops, those workloads keep serving traffic, and only new deploys and changes wait until it is back. For the components and how they connect, refer to [Architecture](/operate/architecture/).
 
-## Who it is for
+## Current users and direction
 
-- Developers and students who want push-to-deploy hosting on a VPS or a home server, without learning DevOps.
-- Teams that want one platform for their apps, databases, and jobs, with roles, single sign-on (SSO), and audit logs.
-- People who already run Kubernetes and want a PaaS on top of it. They install the [Helm chart](/start/install/#install-on-an-existing-cluster) instead of the installer.
+- Today, developers and teams can use Espalier's Kubernetes-backed app deployment and operations features.
+- The longer-term audience includes people who manage multiple cloud accounts alongside servers, NAS devices, VMs and edge nodes.
+- Provider coverage is incremental. Check each integration's documentation for what it can discover, observe and change.
 
 ## Features
 

@@ -1,12 +1,14 @@
 # 共享 API、iPhone 鉴权与操作追踪提示词
 
-让 iPhone 通过当前平台 API 安全访问同一资源。阅读 `packages/contracts/openapi.json`、`apps/server/src/auth`、CLI 网页授权和已有 MCP OAuth 的会话实现、`apps/server/src/events`、`apps/server/src/projects` 与隔离测试。确认每个候选机制的 token 受众、scope、重定向、会话撤销与支持的登录方式。把验证过的契约交给 Swift 工程。
+建立 Web、CLI、MCP 和未来 iPhone 客户端共同使用的 Provider/资源 API。阅读 `packages/contracts/openapi.json`、`apps/server/src/auth`、CLI 网页授权和已有 MCP OAuth 的会话实现、`apps/server/src/events`、Provider 集成、Prisma 模型与隔离测试。确认每种 Provider 凭据的所有者、用途、scope、过期/撤销语义和可执行能力；先做真实能力审计，再设计统一契约。不要把已有 PaaS API 当作完整多云 API。
+
+Provider 连接必须按组织/用户授权边界隔离。秘密加密保存、写入后不回显；查询资源时返回 Provider 来源、稳定 ID、同步时间、新鲜度和操作能力。同步失败、限流、不可访问和资源删除要有不同状态。变更 API 前核对对现有 Web、CLI、MCP 和 graft 契约的影响。
 
 ## 契约与常用操作
 
-- 以真实 OpenAPI schema 和响应为准，核对部署、项目、配置、日志、历史、数据库、任务、权限与审计。标明分页、稳定 ID、时间格式、错误结构和需幂等的写操作。后端返回应用 URL 与允许行为所需的数据。
+- 以真实 OpenAPI schema 和响应为准，核对 Provider 连接、统一资源、同步状态、部署、日志、历史、数据库、任务、权限与审计。标明分页、Provider 稳定 ID、来源、时间格式、错误结构、限流响应和需幂等的写操作。后端返回资源 URL 与实际允许的行为。
 - 决定使用 Swift OpenAPI 生成客户端还是只包住已验证的操作。原型验证现有 schema、事件流、增量更新和编译成本。把生成命令或适配层纳入 CI，标明支持的服务端版本。客户端解码要容忍新增字段和可扩展的枚举。
-- 对一项需要异步完成的操作，识别现有任务 ID、活动事件、构建记录或资源版本如何代表结果。基于证据补齐契约。关键操作核对幂等拦截器、作用域、重试和审计行为。对回滚显式确认目标镜像与环境，处理版本已变化或目标已失效的情况。
+- 对一项需要异步完成的同步或运维操作，识别任务 ID、活动事件、Provider operation ID、资源版本和最终状态如何关联。基于证据补齐契约。关键操作核对幂等拦截器、作用域、429/退避、重试和审计行为。对部署/回滚显式确认 Provider、目标资源、环境和版本；处理版本变化、权限撤销或 Provider 不支持该操作的情况。
 
 ## 设备会话
 
